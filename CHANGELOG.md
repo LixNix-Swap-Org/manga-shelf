@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Before updating
+- **Database migration 64** runs at the first start, after the usual backup: it adds shelf invitations and shelf view links. 4.3.0 cannot open the migrated database; going back restores that backup.
+
+### What's new
+- **Shelf invitations:** "Einladen" in the shelves dialog no longer adds a person at once; they get an invitation with the role (Leser, Bearbeiter, Verwalter) and what it means, on the start page and at the top of the shelves dialog, and join with "Annehmen" or drop it with "Ablehnen". Until then they see nothing of the shelf and the members see nothing of theirs. A Verwalter sees open invitations in the member list and can withdraw them. Existing members stay as they are.
+- **View link for a shelf:** a Verwalter can create one read-only link per shelf ("Zum Ansehen teilen") for people without an account. The page shows the shelf's series with cover, author, publisher and how many volumes are there, and per series which volumes are there, ordered or missing, with a search. It shows no prices, notes, conditions, owners, reading status, lendings, wishlists or names, and nothing on it can change anything. "Neuen Link erzeugen" stops the old link at once, "Teilen beenden" stops it for good.
+
 ## 4.3.0 – 2026-11-29
 
 ### Für alle

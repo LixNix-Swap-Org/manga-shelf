@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { Library, Pencil, Trash2, UserPlus } from 'lucide-react';
+import { Library, Mail, Pencil, Trash2 } from 'lucide-react';
 import ToolDialog from './ToolDialog';
 import ConfirmDialog from './ConfirmDialog';
-import api from '../../utils/api';
+import api, { isLocalMode } from '../../utils/api';
 import { notify } from '../../utils/notify';
 import { formatCount } from '../../utils/format';
 import { invalidateShelves } from '../../utils/shelfScope';
+import { acceptShelfInvite, declineShelfInvite, inviteRoleText, loadShelfInvites, SHELF_INVITES_EVENT } from '../../utils/shelfInvites';
+import ShelfSharePanel from './ShelfSharePanel';
 import { t } from '../../i18n/index.js';
 
 const SHELF_UNDO_MS = 10000;
@@ -54,6 +56,9 @@ export default function ShelvesModal({ onClose, user, onChanged }) {
   const [name, setName] = useState('');
   const [open, setOpen] = useState(null);
   const [members, setMembers] = useState([]);
+  // open invitations of the open shelf (for its Verwalter) and the caller's own
+  const [invites, setInvites] = useState([]);
+  const [myInvites, setMyInvites] = useState([]);
   const [newMember, setNewMember] = useState('');
   const [newRole, setNewRole] = useState('viewer');
   const [busy, setBusy] = useState(false);
@@ -77,6 +82,7 @@ export default function ShelvesModal({ onClose, user, onChanged }) {
   const memberId = useId();
   const roleId = useId();
   const othersId = useId();
+  const invitesId = useId();
   const canCreate = user?.role === 'admin' || user?.role === 'editor';
 
   const load = useCallback(async () => {
@@ -88,6 +94,14 @@ export default function ShelvesModal({ onClose, user, onChanged }) {
     }
   }, []);
   useEffect(() => { load(); }, [load]);
+  const loadMyInvites = useCallback(() => {
+    loadShelfInvites().then(setMyInvites).catch(() => setMyInvites([]));
+  }, []);
+  useEffect(() => {
+    loadMyInvites();
+    window.addEventListener(SHELF_INVITES_EVENT, loadMyInvites);
+    return () => window.removeEventListener(SHELF_INVITES_EVENT, loadMyInvites);
+  }, [loadMyInvites]);
   // admins: the shelves they are no member of (name, Verwalter and counts only), so a private shelf is not unknown to them
   const isAdmin = user?.role === 'admin';
   useEffect(() => {
@@ -107,6 +121,7 @@ export default function ShelvesModal({ onClose, user, onChanged }) {
     openRef.current = shelf.id;
     setOpen(shelf.id);
     setMembers([]);
+    setInvites([]);
     setRenaming(false);
     setEditName(shelf.name);
     setEditColor(shelf.color || '#6366f1');
@@ -114,6 +129,7 @@ export default function ShelvesModal({ onClose, user, onChanged }) {
       const detail = await api.get(`/api/shelves/${shelf.id}`);
       if (openRef.current !== shelf.id) return;
       setMembers(detail.members || []);
+      setInvites(detail.invites || []);
       if (shelf.role === 'owner') {
         const dir = await api.get('/api/users/directory').catch(() => null);
         if (openRef.current === shelf.id) setDirectory(dir?.users || []);
@@ -158,12 +174,31 @@ export default function ShelvesModal({ onClose, user, onChanged }) {
   const addMember = (e) => {
     e.preventDefault();
     if (!newMember.trim() || open === null) return;
+    // nobody is put into a shelf unasked: the person gets an invitation and joins once they accept it
     run(async () => {
       const res = await api.post(`/api/shelves/${open}/members`, { username: newMember.trim(), role: newRole });
       setMembers(res.members || []);
+      setInvites(res.invites || []);
       setNewMember('');
-    }, t('Mitglied hinzugefügt'));
+      notify.success(t('Einladung an {name} verschickt', { name: res.invited || newMember.trim() }));
+    });
   };
+
+  const withdrawInvite = (invite) => run(async () => {
+    await api.del(`/api/shelves/invites/${invite.id}`);
+    setInvites((list) => list.filter((i) => i.id !== invite.id));
+  }, t('Einladung an {name} zurückgezogen', { name: invite.username }));
+
+  const answerInvite = (invite, accept) => run(async () => {
+    if (accept) {
+      await acceptShelfInvite(invite);
+      notify.success(t('Du bist jetzt im Regal „{name}“.', { name: invite.shelf_name }));
+    } else {
+      await declineShelfInvite(invite);
+      notify.info(t('Einladung abgelehnt'));
+    }
+    setMyInvites((list) => list.filter((i) => i.id !== invite.id));
+  });
 
   const setRole = (member, role) => run(async () => {
     try {
@@ -219,7 +254,7 @@ export default function ShelvesModal({ onClose, user, onChanged }) {
     target?.focus();
   }, [refocus]);
 
-  const candidates = directory.filter((u) => !members.some((m) => m.user_id === u.id));
+  const candidates = directory.filter((u) => !members.some((m) => m.user_id === u.id) && !invites.some((i) => i.user_id === u.id));
 
   const removeShelf = (shelf) => {
     setShelfToDelete(shelf);
@@ -244,6 +279,27 @@ export default function ShelvesModal({ onClose, user, onChanged }) {
   return (
     <ToolDialog id="shelves-modal" title={t('Regale')} subtitle={t('Sammlungen teilen und trennen')} Icon={Library} onClose={onClose} busy={busy}>
       {error && <p role="alert" className="text-sm text-red-300 mb-3">{error}</p>}
+      {myInvites.length > 0 && (
+        <section aria-labelledby={invitesId} id="shelf-invites-list" className="mb-5 rounded-2xl border border-sky-500/40 bg-sky-950/40 p-3 space-y-2">
+          <h3 id={invitesId} className="text-xs font-bold text-slate-200">{t('Einladungen ({n})', { n: myInvites.length })}</h3>
+          <ul className="divide-y divide-slate-800">
+            {myInvites.map((invite) => (
+              <li key={invite.id} className="py-2 first:pt-0 last:pb-0 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: invite.color }} aria-hidden="true" />
+                <span className="flex-1 min-w-[12rem] text-sm text-slate-100">
+                  <span className="font-semibold break-words [overflow-wrap:anywhere]">„{invite.shelf_name}“</span>
+                  <span className="text-xs text-slate-400"> · {invite.invited_by ? t('von {name}', { name: invite.invited_by }) : null}{invite.invited_by ? ' · ' : ''}{t('als {role}', { role: ROLE_LABEL[invite.role]?.() || invite.role })} · {formatCount(invite.series_count, 'Reihe', 'Reihen')}</span>
+                  <span className="block text-[11px] text-slate-400 mt-0.5">{inviteRoleText(invite)}</span>
+                </span>
+                <span className="flex gap-2 ml-auto">
+                  <button type="button" className="btn-secondary text-xs px-3 min-h-[40px]" disabled={busy} onClick={() => answerInvite(invite, false)}>{t('Ablehnen')}</button>
+                  <button type="button" className="btn-primary text-xs px-3 min-h-[40px]" disabled={busy} onClick={() => answerInvite(invite, true)}>{t('Annehmen')}</button>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {canCreate && (
         <form onSubmit={create} className="flex gap-2 mb-5">
           <label htmlFor={nameId} className="sr-only">{t('Neues Regal')}</label>
@@ -294,6 +350,19 @@ export default function ShelvesModal({ onClose, user, onChanged }) {
                       )}
                     </li>
                   ))}
+                  {shelf.role === 'owner' && invites.map((invite) => (
+                    <li key={`invite-${invite.id}`} className="flex items-center gap-2 text-sm rounded-xl border border-dashed border-amber-600/70 bg-amber-900/20 px-2.5 py-1">
+                      <Mail className="w-4 h-4 text-amber-300 shrink-0" aria-hidden="true" />
+                      <span className="flex-1 min-w-0 text-slate-200">
+                        <span className="truncate">{invite.username}</span>
+                        <span className="text-xs font-semibold text-amber-200"> · {t('Eingeladen als {role}, wartet auf Antwort', { role: ROLE_LABEL[invite.role]?.() || invite.role })}</span>
+                      </span>
+                      <button type="button" className="min-h-[44px] px-2 text-xs font-semibold text-rose-300 hover:text-rose-200 shrink-0" onClick={() => withdrawInvite(invite)} disabled={busy}
+                        aria-label={`${invite.username}: ${t('Einladung zurückziehen')}`}>
+                        {t('Zurückziehen')}
+                      </button>
+                    </li>
+                  ))}
                 </ul>
                 {members.some(soleOwner) && (
                   <p className="text-[11px] text-slate-400">{t('Du bist der einzige Verwalter dieses Regals. Gib zuerst jemand anderem die Rolle „{role}“, bevor du deine Rolle änderst oder das Regal verlässt.', { role: ROLE_LABEL.owner() })}</p>
@@ -310,10 +379,12 @@ export default function ShelvesModal({ onClose, user, onChanged }) {
                       <select id={roleId} className="input-field w-auto" value={newRole} onChange={(e) => setNewRole(e.target.value)}>
                         {ROLES.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]()}</option>)}
                       </select>
-                      <button type="submit" className="btn-secondary text-xs px-3 py-2 flex items-center gap-1.5" disabled={busy || !newMember.trim()}>
-                        <UserPlus className="w-3.5 h-3.5" aria-hidden="true" /> {t('Hinzufügen')}
+                      <button type="submit" className="btn-primary text-xs px-3 py-2 flex items-center gap-1.5" disabled={busy || !newMember.trim()}>
+                        <Mail className="w-3.5 h-3.5" aria-hidden="true" /> {t('Einladen')}
                       </button>
                     </form>
+                    <p className="text-[11px] text-slate-400">{t('Die Person bekommt eine Einladung und sieht das Regal erst, wenn sie annimmt. Erst danach seht ihr gegenseitig euren Lesestand bei Reihen dieses Regals.')}</p>
+                    {!isLocalMode() && <ShelfSharePanel shelf={shelf} />}
                     {!shelf.is_default && (
                       <button type="button" className="btn-secondary text-xs px-3 py-2 text-red-300" onClick={() => removeShelf(shelf)} disabled={busy}>{t('Regal löschen')}</button>
                     )}

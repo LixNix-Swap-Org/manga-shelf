@@ -8,6 +8,7 @@ import MainViewSwitcher from './components/dashboard/MainViewSwitcher';
 import { STATS_PATH, statsPath, statsTabFromPath } from './utils/statsRoute';
 import CollectionStats from './components/dashboard/CollectionStats';
 import ContinueReading from './components/dashboard/ContinueReading';
+import ShelfInvitesBanner from './components/dashboard/ShelfInvitesBanner';
 import TodoList from './components/dashboard/TodoList';
 import WhatsNewHint from './components/whatsNew/WhatsNewHint';
 import useWhatsNew from './hooks/useWhatsNew';
@@ -588,6 +589,11 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
               completedSeries={completedSeries}
               handleOpenStats={handleOpenStats}
               isOfflineMode={isOfflineMode}
+            />
+            <ShelfInvitesBanner
+              enabled={!isOfflineMode && Boolean(user)}
+              onOpenShelves={() => handleOpenTool('shelves')}
+              onChanged={() => { fetchMangas(); fetchShoppingList(); fetchReleaseRadar(); }}
             />
             <ContinueReading userId={user?.id} enabled={!isOfflineMode} canMark={canEdit} onChanged={fetchMangas} />
             <TodoList enabled={showTodo && !isOfflineMode && Boolean(user)} shelfId={scopedShelfId} reloadKey={dataAt} onCount={setTodoCount} />
