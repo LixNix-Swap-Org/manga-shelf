@@ -26,6 +26,7 @@ const trash = require('./handlers/trash');
 const publishers = require('./handlers/publishers');
 const cleanup = require('./handlers/cleanup');
 const shelves = require('./handlers/shelves');
+const sharedShelf = require('./handlers/sharedShelf');
 const copy = require('./handlers/copy');
 const { guidesHandler } = require('./sources/guides');
 const { listVolumeSearch } = require('./snapshot');
@@ -63,6 +64,12 @@ const routes = [
     { method: 'POST', path: '/shelves', role: 'editor', handler: shelves.create },
     // admins: shelves they are no member of (name, Verwalter, counts; no content)
     { method: 'GET', path: '/shelves/others', role: 'admin', handler: shelves.others },
+    // invitations into a shelf (migration 64): the invited person accepts or declines, a Verwalter can take one back
+    { method: 'GET', path: '/shelves/invites', role: 'auth', handler: shelves.myInvites },
+    { method: 'POST', path: '/shelves/invites/:id/accept', role: 'auth', handler: shelves.acceptInvite },
+    { method: 'DELETE', path: '/shelves/invites/:id', role: 'auth', handler: shelves.dropInvite },
+    // people without an account: the shelf's view link (POST /shelves/:id/share-link in routes/system.js) is the credential
+    { method: 'GET', path: '/shelves/shared', role: 'public', handler: sharedShelf.sharedShelf },
     { method: 'GET', path: '/shelves/:id', role: 'auth', handler: shelves.detail },
     { method: 'PUT', path: '/shelves/:id', role: 'editor', handler: shelves.update },
     { method: 'DELETE', path: '/shelves/:id', role: 'editor', handler: shelves.remove },

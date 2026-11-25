@@ -10,7 +10,7 @@ const schema = require('../core/schema');
 const TABLE_LAYERS = {
     shared: ['works', 'catalog_series', 'catalog_volumes', 'catalog_merge_log', 'publisher_aliases', 'animes', 'anime_links',
         'anime_airings', 'anime_work_links'],
-    shelf: ['shelves', 'shelf_members', 'mangas', 'volumes', 'trash'],
+    shelf: ['shelves', 'shelf_members', 'shelf_invites', 'shelf_share_links', 'mangas', 'volumes', 'trash'],
     person: ['users', 'volume_copies', 'volume_reads', 'chapter_progress', 'anime_progress', 'anime_tags', 'anime_sync',
         'user_api_credentials', 'calendar_feeds', 'saved_filters', 'series_wishes', 'push_subscriptions', 'push_announced'],
     technical: ['app_settings', 'schema_migrations', 'data_versions', 'api_cache', 'manga_passion_cache', 'sqlite_sequence',
@@ -21,6 +21,9 @@ const TABLE_LAYERS = {
 const ACCOUNT_REFERENCES = {
     'shelves.owner_user_id': 'SET NULL',
     'shelf_members.user_id': 'CASCADE',
+    'shelf_invites.user_id': 'CASCADE',
+    'shelf_invites.invited_by': 'SET NULL',
+    'shelf_share_links.created_by': 'SET NULL',
     'mangas.updated_by': 'SET NULL',
     'trash.deleted_by': 'SET NULL',
     'animes.updated_by': 'SET NULL',

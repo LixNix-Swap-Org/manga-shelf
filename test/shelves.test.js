@@ -1,7 +1,7 @@
 // Shelves: isolation between accounts, sharing with a role, moving a series, members, scoping of lists and statistics.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { startTestServer } = require('./helpers');
+const { startTestServer, joinShelf } = require('./helpers');
 
 let ctx;
 let admin;
@@ -60,13 +60,13 @@ test('shelves: a foreign shelf is invisible everywhere and its ids answer 404', 
 test('shelves: sharing as viewer reads, editor writes, removing the member closes the door', async () => {
     const shelf = await myShelf(anna);
     const [series] = (await anna('GET', '/mangas')).body;
-    const added = await anna('POST', `/shelves/${shelf.id}/members`, { username: 'ben', role: 'viewer' });
+    const added = await joinShelf(anna, ben, shelf.id, { username: 'ben', role: 'viewer' });
     assert.equal(added.status, 201);
     assert.equal(added.body.members.length, 2);
     assert.equal((await ben('GET', `/mangas/${series.id}`)).status, 200);
     assert.equal((await ben('GET', '/mangas')).body.length, 1);
     assert.equal((await ben('PUT', `/mangas/${series.id}`, { title: 'Nope' })).status, 403);
-    assert.equal((await ben('POST', `/shelves/${shelf.id}/members`, { username: 'gast' })).status, 403);
+    assert.equal((await joinShelf(ben, guest, shelf.id, { username: 'gast' })).status, 403);
 
     assert.equal((await anna('PUT', `/shelves/${shelf.id}/members/${benId}`, { role: 'editor' })).status, 200);
     assert.equal((await ben('PUT', `/mangas/${series.id}`, { title: 'Anna Only' })).status, 200);
@@ -78,9 +78,9 @@ test('shelves: sharing as viewer reads, editor writes, removing the member close
 
 test('shelves: a read-only account is never more than a viewer of a shelf', async () => {
     const shelf = await myShelf(anna);
-    const higher = await anna('POST', `/shelves/${shelf.id}/members`, { username: 'gast', role: 'editor' });
+    const higher = await joinShelf(anna, guest, shelf.id, { username: 'gast', role: 'editor' });
     assert.deepEqual([higher.status, higher.body.code], [400, 'SHELF_ROLE_CAPPED']);
-    assert.equal((await anna('POST', `/shelves/${shelf.id}/members`, { username: 'gast', role: 'viewer' })).status, 201);
+    assert.equal((await joinShelf(anna, guest, shelf.id, { username: 'gast', role: 'viewer' })).status, 201);
     const gastId = (await guest('GET', '/auth/me')).body.user.id;
     assert.equal((await anna('PUT', `/shelves/${shelf.id}/members/${gastId}`, { role: 'owner' })).status, 400);
     const [series] = (await anna('GET', '/mangas')).body;
@@ -94,9 +94,9 @@ test('shelves: members rules - last owner stays, members can leave, unknown user
     assert.equal((await anna('PUT', `/shelves/${shelf.id}/members/${annaId}`, { role: 'viewer' })).status, 409);
     assert.equal((await anna('DELETE', `/shelves/${shelf.id}/members/${annaId}`)).status, 409);
     assert.equal((await anna('POST', `/shelves/${shelf.id}/members`, { username: 'niemand' })).status, 404);
-    assert.equal((await anna('POST', `/shelves/${shelf.id}/members`, { username: 'ben', role: 'boss' })).status, 400);
-    assert.equal((await anna('POST', `/shelves/${shelf.id}/members`, { username: 'ben', role: 'viewer' })).status, 201);
-    assert.equal((await anna('POST', `/shelves/${shelf.id}/members`, { username: 'ben', role: 'viewer' })).status, 409);
+    assert.equal((await joinShelf(anna, ben, shelf.id, { username: 'ben', role: 'boss' })).status, 400);
+    assert.equal((await joinShelf(anna, ben, shelf.id, { username: 'ben', role: 'viewer' })).status, 201);
+    assert.equal((await joinShelf(anna, ben, shelf.id, { username: 'ben', role: 'viewer' })).status, 409);
     assert.equal((await ben('DELETE', `/shelves/${shelf.id}/members/${benId}`)).status, 200, 'a member may leave');
     assert.equal((await ben('GET', `/shelves/${shelf.id}`)).status, 404);
 });
@@ -125,7 +125,7 @@ test('shelves: moving a series needs editor rights in both shelves; trash and lo
     await ben('POST', '/volumes', { manga_id: id, volume_number: '1', isbn: '9783551757210' });
     const annaShelf = await myShelf(anna);
     assert.equal((await ben('PUT', `/mangas/${id}/shelf`, { shelf_id: annaShelf.id })).status, 404, 'foreign target shelf');
-    await anna('POST', `/shelves/${annaShelf.id}/members`, { username: 'ben', role: 'viewer' });
+    await joinShelf(anna, ben, annaShelf.id, { username: 'ben', role: 'viewer' });
     assert.equal((await ben('PUT', `/mangas/${id}/shelf`, { shelf_id: annaShelf.id })).status, 403, 'viewer in the target');
     await anna('PUT', `/shelves/${annaShelf.id}/members/${benId}`, { role: 'editor' });
     assert.equal((await ben('PUT', `/mangas/${id}/shelf`, { shelf_id: annaShelf.id })).status, 200);
@@ -154,8 +154,8 @@ test('shelves: deleting a shelf names the members who got an empty shelf of thei
     const ritaId = (await rita('GET', '/auth/me')).body.user.id;
     const own = (await myShelf(rita)).id;
     const extra = (await anna('POST', '/shelves', { name: 'Kurz' })).body.id;
-    assert.equal((await anna('POST', `/shelves/${extra}/members`, { username: 'rita', role: 'editor' })).status, 201);
-    assert.equal((await anna('POST', `/shelves/${extra}/members`, { username: 'ben', role: 'viewer' })).status, 201);
+    assert.equal((await joinShelf(anna, rita, extra, { username: 'rita', role: 'editor' })).status, 201);
+    assert.equal((await joinShelf(anna, ben, extra, { username: 'ben', role: 'viewer' })).status, 201);
     // rita leaves her own shelf by deleting it, so "Kurz" is her only one
     assert.equal((await rita('DELETE', `/shelves/${own}`)).status, 200);
     const res = await anna('DELETE', `/shelves/${extra}`);
@@ -182,7 +182,7 @@ test('shelves: the user directory names only accounts that share a shelf with th
     assert.equal((await names(anna)).includes('paula'), false);
     assert.equal((await names(admin)).includes('paula'), true);
     const paulaShelf = (await myShelf(paula)).id;
-    assert.equal((await paula('POST', `/shelves/${paulaShelf}/members`, { username: 'anna', role: 'viewer' })).status, 201, 'adding by name still works');
+    assert.equal((await joinShelf(paula, anna, paulaShelf, { username: 'anna', role: 'viewer' })).status, 201, 'adding by name still works');
     assert.deepEqual((await names(paula)).sort(), ['anna', 'paula']);
     assert.equal((await names(anna)).includes('paula'), true);
     assert.equal((await paula('DELETE', `/shelves/${paulaShelf}/members/${annaId}`)).status, 200);
@@ -306,7 +306,7 @@ test('shelves: readers and owners of a series are the shelf members, not every a
     const shelf = await myShelf(anna);
     const before = await names(anna);
     assert.ok(!before.includes('carl'));
-    await anna('POST', `/shelves/${shelf.id}/members`, { username: 'carl', role: 'viewer' });
+    await joinShelf(anna, outsider, shelf.id, { username: 'carl', role: 'viewer' });
     assert.deepEqual(await names(anna), [...before, 'carl'].sort());
 });
 
@@ -333,10 +333,10 @@ test('shelves: only an owner of the source shelf can move a series out of it', a
     const own = await myShelf(anna);
     const benShelf = await myShelf(ben);
     const id = (await anna('POST', '/mangas', { title: 'Bleibt hier' })).body.id;
-    await anna('POST', `/shelves/${own.id}/members`, { username: 'ben', role: 'editor' });
+    await joinShelf(anna, ben, own.id, { username: 'ben', role: 'editor' });
     assert.equal((await ben('PUT', `/mangas/${id}/shelf`, { shelf_id: benShelf.id })).status, 403, 'an editor member cannot take it away');
     assert.equal((await anna('GET', `/mangas/${id}`)).status, 200, 'the series stays in the owner shelf');
-    await ben('POST', `/shelves/${benShelf.id}/members`, { username: 'anna', role: 'editor' });
+    await joinShelf(ben, anna, benShelf.id, { username: 'anna', role: 'editor' });
     assert.equal((await anna('PUT', `/mangas/${id}/shelf`, { shelf_id: benShelf.id })).status, 200, 'the owner can move it');
     await ben('DELETE', `/shelves/${benShelf.id}/members/${annaId}`);
     await anna('DELETE', `/shelves/${own.id}/members/${benId}`);
@@ -347,7 +347,7 @@ test('shelves: leaving or being removed takes ownership and reading marks of tha
     const id = (await anna('POST', '/mangas', { title: 'Marken-Test' })).body.id;
     const alone = (await anna('POST', '/volumes', { manga_id: id, volume_number: '1', status: 'Fehlt' })).body.id;
     const shared = (await anna('POST', '/volumes', { manga_id: id, volume_number: '2', status: 'Fehlt' })).body.id;
-    await anna('POST', `/shelves/${own.id}/members`, { username: 'ben', role: 'editor' });
+    await joinShelf(anna, ben, own.id, { username: 'ben', role: 'editor' });
     for (const vol of [alone, shared]) {
         assert.equal((await ben('POST', `/volumes/${vol}/owners`, { owned: true })).status, 200);
         assert.equal((await ben('POST', `/volumes/${vol}/read`, { read: true })).status, 200);
@@ -370,7 +370,7 @@ test('shelves: losing the last shelf creates a personal shelf instead of auto-jo
     await dora('POST', '/auth/login', { username: 'dora', password: 'password123' });
     const doraShelf = await myShelf(dora);
     const annaShelf = await myShelf(anna);
-    await anna('POST', `/shelves/${annaShelf.id}/members`, { username: 'dora', role: 'editor' });
+    await joinShelf(anna, dora, annaShelf.id, { username: 'dora', role: 'editor' });
     assert.equal((await dora('DELETE', `/shelves/${doraShelf.id}`)).status, 200);
     assert.equal((await anna('DELETE', `/shelves/${annaShelf.id}/members/${doraId}`)).status, 200);
     const after = (await dora('GET', '/shelves')).body.shelves;
@@ -383,7 +383,7 @@ test('shelves: losing the last shelf creates a personal shelf instead of auto-jo
 test('shelves: moving a series strips marks of non-target members and moves trashed volumes along', async () => {
     const own = await myShelf(anna);
     const target = (await anna('POST', '/shelves', { name: 'Archiv' })).body;
-    await anna('POST', `/shelves/${own.id}/members`, { username: 'ben', role: 'editor' });
+    await joinShelf(anna, ben, own.id, { username: 'ben', role: 'editor' });
     const id = (await anna('POST', '/mangas', { title: 'Umzugs-Reihe', shelf_id: own.id })).body.id;
     const v1 = (await anna('POST', '/volumes', { manga_id: id, volume_number: '1', status: 'Fehlt' })).body.id;
     const v2 = (await anna('POST', '/volumes', { manga_id: id, volume_number: '2', status: 'Vorhanden' })).body.id;
@@ -419,7 +419,7 @@ test('shelves: removing a member can be undone with the copies, once, by the rem
     const own = (await anna('POST', '/shelves', { name: 'Undo-Regal 1' })).body;
     const id = (await anna('POST', '/mangas', { title: 'Undo-Mitglied', shelf_id: own.id })).body.id;
     const vol = (await anna('POST', '/volumes', { manga_id: id, volume_number: '1', status: 'Fehlt' })).body.id;
-    await anna('POST', `/shelves/${own.id}/members`, { username: 'ben', role: 'editor' });
+    await joinShelf(anna, ben, own.id, { username: 'ben', role: 'editor' });
     assert.equal((await ben('POST', `/volumes/${vol}/owners`, { owned: true })).status, 200);
     const before = (await anna('GET', `/mangas/${id}`)).body.volumes.find(v => v.id === vol);
     const removed = await anna('DELETE', `/shelves/${own.id}/members/${benId}`);
@@ -449,7 +449,7 @@ test('shelves: leaving the last shelf and undoing it drops the empty personal sh
     await eva('POST', '/auth/login', { username: 'eva', password: 'password123' });
     const evaShelf = await myShelf(eva);
     const annaShelf = await myShelf(anna);
-    await anna('POST', `/shelves/${annaShelf.id}/members`, { username: 'eva', role: 'editor' });
+    await joinShelf(anna, eva, annaShelf.id, { username: 'eva', role: 'editor' });
     assert.equal((await eva('DELETE', `/shelves/${evaShelf.id}`)).status, 200);
     const left = await eva('DELETE', `/shelves/${annaShelf.id}/members/${evaId}`);
     assert.equal(left.status, 200);
@@ -464,9 +464,9 @@ test('shelves: leaving the last shelf and undoing it drops the empty personal sh
 
 test('shelves: undoing a removal fails once the remover is no owner or the member is back', async () => {
     const own = (await anna('POST', '/shelves', { name: 'Undo-Regal 2' })).body;
-    await anna('POST', `/shelves/${own.id}/members`, { username: 'ben', role: 'editor' });
+    await joinShelf(anna, ben, own.id, { username: 'ben', role: 'editor' });
     const removed = await anna('DELETE', `/shelves/${own.id}/members/${benId}`);
-    await anna('POST', `/shelves/${own.id}/members`, { username: 'ben', role: 'viewer' });
+    await joinShelf(anna, ben, own.id, { username: 'ben', role: 'viewer' });
     const again = await anna('POST', '/shelves/undo', { undo_token: removed.body.undo_token });
     assert.equal(again.status, 409);
     assert.equal(again.body.code, 'SHELF_UNDO_CHANGED');
@@ -476,7 +476,7 @@ test('shelves: undoing a removal fails once the remover is no owner or the membe
 test('shelves: moving a series names the owners who lost copies and can be undone', async () => {
     const own = (await anna('POST', '/shelves', { name: 'Undo-Regal 3' })).body;
     const target = (await anna('POST', '/shelves', { name: 'Undo-Archiv' })).body;
-    await anna('POST', `/shelves/${own.id}/members`, { username: 'ben', role: 'editor' });
+    await joinShelf(anna, ben, own.id, { username: 'ben', role: 'editor' });
     const id = (await anna('POST', '/mangas', { title: 'Undo-Umzug', shelf_id: own.id })).body.id;
     const vol = (await anna('POST', '/volumes', { manga_id: id, volume_number: '1', status: 'Fehlt' })).body.id;
     assert.equal((await ben('POST', `/volumes/${vol}/owners`, { owned: true })).status, 200);

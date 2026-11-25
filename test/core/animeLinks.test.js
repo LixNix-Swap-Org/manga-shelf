@@ -3,6 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { createMemoryCore } = require('./harness');
+const { joinShelf } = require('../joinShelf');
 
 async function setup() {
     const core = createMemoryCore();
@@ -79,7 +80,7 @@ test('a link shown only in a shelf the caller merely reads is not theirs to undo
     const { core, admin, ed, shelf, series, anime, linkOf } = await setup();
     try {
         const edShelf = await shelf(ed, 'Eds Regal');
-        assert.equal((await ed('POST', `/shelves/${edShelf}/members`, { username: 'admin', role: 'viewer' })).status, 201);
+        assert.equal((await joinShelf(ed, admin, edShelf, { username: 'admin', role: 'viewer' })).status, 201);
         const edEdition = await series(ed, 'Werk C', { shelf_id: edShelf });
         const id = await anime(ed, 'Anime C', edEdition);
         assert.equal(await linkOf(admin, id), edEdition, 'a reader of the shelf sees its link');

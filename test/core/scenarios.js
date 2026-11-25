@@ -1,6 +1,7 @@
 // Handler scenarios run against both adapters (test/core/express.test.js and test/core/memory.test.js): the same
 // requests, the same assertions. Each scenario works on its own series, so they can share one database.
 const assert = require('node:assert/strict');
+const { joinShelf } = require('../joinShelf');
 
 const pad = (n) => String(n).padStart(2, '0');
 function monthFromNow(offset) {
@@ -913,7 +914,7 @@ const scenarios = [
 
             // once ed reads the other shelf, it is no secret any more: ed's edit form says a change stays local, and the
             // local fields show
-            assert.equal((await admin('POST', `/shelves/${adminShelf}/members`, { username: 'ed', role: 'viewer' })).status, 201);
+            assert.equal((await joinShelf(admin, ed, adminShelf, { username: 'ed', role: 'viewer' })).status, 201);
             assert.deepEqual(flags(await detail(ed, edId)), [false, true, ['author']]);
             assert.deepEqual(flags(await detail(admin, adminId)), [true, true, []], 'the admin still does not belong to ed\'s shelf');
             assert.equal((await admin('DELETE', `/shelves/${adminShelf}/members/2`)).status, 200);

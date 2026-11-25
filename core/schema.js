@@ -1601,6 +1601,36 @@ function migrationList(log = silentLog) {
                 d.exec('ALTER TABLE users ADD COLUMN whats_new_seen TEXT;');
                 d.prepare('UPDATE users SET whats_new_seen = ?').run('4.2.0');
             }
+        },
+        {
+            version: 64,
+            name: 'add_shelf_invites',
+            up: (d) => {
+                // shelf_invites: a Verwalter no longer puts an account into a shelf unasked; the person accepts first
+                // (core/handlers/shelves.js). One open invitation per shelf and account; accepting makes it a membership.
+                // shelf_share_links: one read-only link per shelf for people without an account (GET /shelves/shared?token=…),
+                // stored as the token's hash plus the token sealed with the server secret so a Verwalter can show it again.
+                d.exec(`
+                    CREATE TABLE IF NOT EXISTS shelf_invites (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        shelf_id INTEGER NOT NULL REFERENCES shelves(id) ON DELETE CASCADE,
+                        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                        role TEXT NOT NULL CHECK (role IN ('owner', 'editor', 'viewer')),
+                        invited_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+                        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                        UNIQUE (shelf_id, user_id)
+                    );
+                    CREATE INDEX IF NOT EXISTS idx_shelf_invites_user ON shelf_invites (user_id);
+                    CREATE TABLE IF NOT EXISTS shelf_share_links (
+                        shelf_id INTEGER PRIMARY KEY REFERENCES shelves(id) ON DELETE CASCADE,
+                        token_hash TEXT NOT NULL UNIQUE,
+                        sealed TEXT,
+                        created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+                        created_at TEXT NOT NULL,
+                        last_used_at INTEGER
+                    );
+                `);
+            }
         }
     ];
 }

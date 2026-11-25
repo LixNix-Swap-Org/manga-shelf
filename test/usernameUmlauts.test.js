@@ -1,7 +1,7 @@
 // Usernames with umlauts ignore case like ASCII ones: login, adding a shelf member and a second account.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { startTestServer } = require('./helpers');
+const { startTestServer, joinShelf } = require('./helpers');
 const { foldUsername, sameUsername } = require('../core/lib/usernames');
 
 let ctx;
@@ -33,7 +33,9 @@ test('login works in any case of the umlaut', async () => {
 
 test('a shelf member can be added by the name in another case, a twin account is refused', async () => {
     const shelf = (await admin('POST', '/shelves', { name: 'Umlaute' })).body;
-    const added = await admin('POST', `/shelves/${shelf.id}/members`, { username: 'JÖRG', role: 'editor' });
+    const jorg = ctx.client();
+    assert.equal((await jorg('POST', '/auth/login', { username: 'jörg', password: 'password123' })).status, 200);
+    const added = await joinShelf(admin, jorg, shelf.id, { username: 'JÖRG', role: 'editor' });
     assert.ok(added.status < 300, String(added.status));
     const members = (await admin('GET', `/shelves/${shelf.id}`)).body.members.map((m) => m.username);
     assert.ok(members.includes('Jörg'));

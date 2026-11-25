@@ -77,4 +77,7 @@ async function startTestServer(options = {}) {
     return { client, close, dataDir, base, root };
 }
 
-module.exports = { startTestServer };
+// shelf invitations: test/joinShelf.js (no server state, also used by the core harness scenarios)
+const { joinShelf } = require('./joinShelf');
+
+module.exports = { joinShelf, startTestServer };
