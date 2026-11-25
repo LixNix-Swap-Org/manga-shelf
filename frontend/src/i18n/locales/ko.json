@@ -167,6 +167,7 @@
   "Allgemein": "일반",
   "Alltag": "일상",
   "Als Administrator holt die App das komplette Backup mit Covern; als anderer Benutzer die Offline-Kopie (Reihen, Bände, dein Besitz und Lesestatus; Cover werden nachgeladen). Die Sammlung auf diesem Gerät wird dabei ersetzt.": "관리자는 표지를 포함한 전체 백업을, 다른 사용자는 오프라인 사본(시리즈, 권, 내 보유 및 읽음 상태, 표지는 나중에 불러옴)을 가져와요. 이 기기의 컬렉션은 교체돼요.",
+  "Als Bearbeiter: du kannst Reihen in dieses noch leere Regal legen. Die Mitglieder sehen dann deinen Lesestand bei seinen Reihen.": "편집자로서: 아직 비어 있는 이 책장에 시리즈를 넣을 수 있습니다. 멤버들은 이 책장 시리즈의 내 읽기 상태를 보게 됩니다.",
   "Als Bearbeiter: du kannst die Reihe dieses Regals ändern. Die Mitglieder sehen dann deinen Lesestand bei dieser Reihe.|Als Bearbeiter: du kannst die {n} Reihen dieses Regals ändern. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": {
     "other": "편집자로서: 이 책장의 시리즈 {n}개를 변경할 수 있습니다. 멤버들은 그 시리즈에서 내 읽기 현황을 보게 됩니다."
   },
@@ -177,6 +178,8 @@
   "Als Leser: du siehst die Reihe dieses Regals. Die Mitglieder sehen dann deinen Lesestand bei dieser Reihe.|Als Leser: du siehst die {n} Reihen dieses Regals. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": {
     "other": "독자로서: 이 책장의 시리즈 {n}개를 볼 수 있습니다. 멤버들은 그 시리즈에서 내 읽기 현황을 보게 됩니다."
   },
+  "Als Leser: du siehst die Reihen dieses Regals, sobald es welche hat. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": "독자로서: 시리즈가 생기면 이 책장의 시리즈를 볼 수 있습니다. 멤버들은 그 시리즈의 내 읽기 상태를 보게 됩니다.",
+  "Als Verwalter: du kannst Reihen in dieses noch leere Regal legen und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei seinen Reihen.": "관리자로서: 아직 비어 있는 이 책장에 시리즈를 넣고 사람을 초대할 수 있습니다. 멤버들은 이 책장 시리즈의 내 읽기 상태를 보게 됩니다.",
   "Als Verwalter: du kannst die Reihe ändern und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei dieser Reihe.|Als Verwalter: du kannst die {n} Reihen ändern und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": {
     "other": "관리자로서: 시리즈 {n}개를 변경하고 사람을 초대할 수 있습니다. 멤버들은 그 시리즈에서 내 읽기 현황을 보게 됩니다."
   },

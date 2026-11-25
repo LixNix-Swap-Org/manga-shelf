@@ -2,7 +2,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import ShelfInvitesBanner from '../components/dashboard/ShelfInvitesBanner';
-import { SHELF_INVITES_EVENT } from '../utils/shelfInvites';
+import { inviteRoleText, SHELF_INVITES_EVENT } from '../utils/shelfInvites';
 import { fakeResponse } from './fakeResponse';
 import { recordToasts } from './toastLog';
 
@@ -74,5 +74,10 @@ describe('ShelfInvitesBanner', () => {
     render(<ShelfInvitesBanner enabled={false} onOpenShelves={vi.fn()} />);
     expect(screen.queryByRole('region')).toBeNull();
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('an empty shelf is described without "0 Reihen"', () => {
+    expect(inviteRoleText({ role: 'editor', series_count: 0 })).toBe('Als Bearbeiter: du kannst Reihen in dieses noch leere Regal legen. Die Mitglieder sehen dann deinen Lesestand bei seinen Reihen.');
+    expect(inviteRoleText({ role: 'viewer', series_count: 1 })).toBe('Als Leser: du siehst die Reihe dieses Regals. Die Mitglieder sehen dann deinen Lesestand bei dieser Reihe.');
   });
 });

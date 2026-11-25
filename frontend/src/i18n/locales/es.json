@@ -177,6 +177,7 @@
   "Allgemein": "General",
   "Alltag": "Vida cotidiana",
   "Als Administrator holt die App das komplette Backup mit Covern; als anderer Benutzer die Offline-Kopie (Reihen, Bände, dein Besitz und Lesestatus; Cover werden nachgeladen). Die Sammlung auf diesem Gerät wird dabei ersetzt.": "Como administrador, la app descarga la copia de seguridad completa con portadas; como otro usuario, la copia sin conexión (series, tomos, tu posesión y estado de lectura; las portadas se descargan después). La colección de este dispositivo se reemplaza.",
+  "Als Bearbeiter: du kannst Reihen in dieses noch leere Regal legen. Die Mitglieder sehen dann deinen Lesestand bei seinen Reihen.": "Como editor: puedes poner series en esta estantería aún vacía. Los miembros ven entonces tu progreso de lectura en sus series.",
   "Als Bearbeiter: du kannst die Reihe dieses Regals ändern. Die Mitglieder sehen dann deinen Lesestand bei dieser Reihe.|Als Bearbeiter: du kannst die {n} Reihen dieses Regals ändern. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": {
     "many": "Como editor: puedes cambiar las {n} series de esta estantería. Los miembros verán entonces tu progreso de lectura en ellas.",
     "one": "Como editor: puedes cambiar la serie de esta estantería. Los miembros verán entonces tu progreso de lectura en ella.",
@@ -191,6 +192,8 @@
     "one": "Como lector: ves la serie de esta estantería. Los miembros verán entonces tu progreso de lectura en ella.",
     "other": "Como lector: ves las {n} series de esta estantería. Los miembros verán entonces tu progreso de lectura en ellas."
   },
+  "Als Leser: du siehst die Reihen dieses Regals, sobald es welche hat. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": "Como lector: ves las series de esta estantería en cuanto tenga alguna. Los miembros ven entonces tu progreso de lectura en esas series.",
+  "Als Verwalter: du kannst Reihen in dieses noch leere Regal legen und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei seinen Reihen.": "Como administrador: puedes poner series en esta estantería aún vacía e invitar a personas. Los miembros ven entonces tu progreso de lectura en sus series.",
   "Als Verwalter: du kannst die Reihe ändern und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei dieser Reihe.|Als Verwalter: du kannst die {n} Reihen ändern und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": {
     "many": "Como gestor: puedes cambiar las {n} series e invitar a gente. Los miembros verán entonces tu progreso de lectura en ellas.",
     "one": "Como gestor: puedes cambiar la serie e invitar a gente. Los miembros verán entonces tu progreso de lectura en ella.",

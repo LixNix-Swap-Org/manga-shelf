@@ -172,6 +172,7 @@
   "Allgemein": "Algemeen",
   "Alltag": "Dagelijks leven",
   "Als Administrator holt die App das komplette Backup mit Covern; als anderer Benutzer die Offline-Kopie (Reihen, Bände, dein Besitz und Lesestatus; Cover werden nachgeladen). Die Sammlung auf diesem Gerät wird dabei ersetzt.": "Als beheerder haalt de app de volledige back-up met covers op; als andere gebruiker de offlinekopie (reeksen, delen, jouw bezit en leesstatus; covers worden nageladen). De collectie op dit apparaat wordt daarbij vervangen.",
+  "Als Bearbeiter: du kannst Reihen in dieses noch leere Regal legen. Die Mitglieder sehen dann deinen Lesestand bei seinen Reihen.": "Als bewerker: je kunt series op deze nog lege plank zetten. De leden zien dan je leesstatus bij de series ervan.",
   "Als Bearbeiter: du kannst die Reihe dieses Regals ändern. Die Mitglieder sehen dann deinen Lesestand bei dieser Reihe.|Als Bearbeiter: du kannst die {n} Reihen dieses Regals ändern. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": {
     "one": "Als redacteur: je kunt de reeks op deze plank wijzigen. De leden zien dan jouw leesvoortgang daarbij.",
     "other": "Als redacteur: je kunt de {n} reeksen op deze plank wijzigen. De leden zien dan jouw leesvoortgang daarbij."
@@ -184,6 +185,8 @@
     "one": "Als lezer: je ziet de reeks op deze plank. De leden zien dan jouw leesvoortgang daarbij.",
     "other": "Als lezer: je ziet de {n} reeksen op deze plank. De leden zien dan jouw leesvoortgang daarbij."
   },
+  "Als Leser: du siehst die Reihen dieses Regals, sobald es welche hat. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": "Als lezer: je ziet de series van deze plank zodra die er zijn. De leden zien dan je leesstatus bij deze series.",
+  "Als Verwalter: du kannst Reihen in dieses noch leere Regal legen und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei seinen Reihen.": "Als beheerder: je kunt series op deze nog lege plank zetten en mensen uitnodigen. De leden zien dan je leesstatus bij de series ervan.",
   "Als Verwalter: du kannst die Reihe ändern und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei dieser Reihe.|Als Verwalter: du kannst die {n} Reihen ändern und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": {
     "one": "Als beheerder: je kunt de reeks wijzigen en mensen uitnodigen. De leden zien dan jouw leesvoortgang daarbij.",
     "other": "Als beheerder: je kunt de {n} reeksen wijzigen en mensen uitnodigen. De leden zien dan jouw leesvoortgang daarbij."

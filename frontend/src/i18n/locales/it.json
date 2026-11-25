@@ -177,6 +177,7 @@
   "Allgemein": "Generale",
   "Alltag": "Vita quotidiana",
   "Als Administrator holt die App das komplette Backup mit Covern; als anderer Benutzer die Offline-Kopie (Reihen, Bände, dein Besitz und Lesestatus; Cover werden nachgeladen). Die Sammlung auf diesem Gerät wird dabei ersetzt.": "Come amministratore l’app scarica il backup completo con le copertine; come altro utente la copia offline (serie, volumi, il tuo possesso e stato di lettura; le copertine vengono scaricate in seguito). La collezione su questo dispositivo viene sostituita.",
+  "Als Bearbeiter: du kannst Reihen in dieses noch leere Regal legen. Die Mitglieder sehen dann deinen Lesestand bei seinen Reihen.": "Come editor: puoi mettere serie su questo scaffale ancora vuoto. I membri vedono poi il tuo stato di lettura per le sue serie.",
   "Als Bearbeiter: du kannst die Reihe dieses Regals ändern. Die Mitglieder sehen dann deinen Lesestand bei dieser Reihe.|Als Bearbeiter: du kannst die {n} Reihen dieses Regals ändern. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": {
     "many": "Come editor: puoi modificare le {n} serie di questo scaffale. I membri vedranno poi i tuoi progressi di lettura.",
     "one": "Come editor: puoi modificare la serie di questo scaffale. I membri vedranno poi i tuoi progressi di lettura.",
@@ -191,6 +192,8 @@
     "one": "Come lettore: vedi la serie di questo scaffale. I membri vedranno poi i tuoi progressi di lettura.",
     "other": "Come lettore: vedi le {n} serie di questo scaffale. I membri vedranno poi i tuoi progressi di lettura."
   },
+  "Als Leser: du siehst die Reihen dieses Regals, sobald es welche hat. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": "Come lettore: vedi le serie di questo scaffale appena ne ha. I membri vedono poi il tuo stato di lettura per queste serie.",
+  "Als Verwalter: du kannst Reihen in dieses noch leere Regal legen und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei seinen Reihen.": "Come gestore: puoi mettere serie su questo scaffale ancora vuoto e invitare persone. I membri vedono poi il tuo stato di lettura per le sue serie.",
   "Als Verwalter: du kannst die Reihe ändern und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei dieser Reihe.|Als Verwalter: du kannst die {n} Reihen ändern und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": {
     "many": "Come gestore: puoi modificare le {n} serie e invitare persone. I membri vedranno poi i tuoi progressi di lettura.",
     "one": "Come gestore: puoi modificare la serie e invitare persone. I membri vedranno poi i tuoi progressi di lettura.",

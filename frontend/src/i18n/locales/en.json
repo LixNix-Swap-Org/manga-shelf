@@ -172,6 +172,7 @@
   "Allgemein": "General",
   "Alltag": "Slice of life",
   "Als Administrator holt die App das komplette Backup mit Covern; als anderer Benutzer die Offline-Kopie (Reihen, Bände, dein Besitz und Lesestatus; Cover werden nachgeladen). Die Sammlung auf diesem Gerät wird dabei ersetzt.": "As an administrator, the app pulls the complete backup including covers; as any other user, it pulls the offline copy (series, volumes, your ownership and read status; covers are loaded afterwards). The collection on this device is replaced.",
+  "Als Bearbeiter: du kannst Reihen in dieses noch leere Regal legen. Die Mitglieder sehen dann deinen Lesestand bei seinen Reihen.": "As an editor: you can put series on this still empty shelf. The members then see your reading status for its series.",
   "Als Bearbeiter: du kannst die Reihe dieses Regals ändern. Die Mitglieder sehen dann deinen Lesestand bei dieser Reihe.|Als Bearbeiter: du kannst die {n} Reihen dieses Regals ändern. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": {
     "one": "As an editor: you can change the series on this shelf. The members then see your reading progress on it.",
     "other": "As an editor: you can change the {n} series on this shelf. The members then see your reading progress on them."
@@ -184,6 +185,8 @@
     "one": "As a reader: you see the series on this shelf. The members then see your reading progress on it.",
     "other": "As a reader: you see the {n} series on this shelf. The members then see your reading progress on them."
   },
+  "Als Leser: du siehst die Reihen dieses Regals, sobald es welche hat. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": "As a reader: you see the series of this shelf once it has some. The members then see your reading status for these series.",
+  "Als Verwalter: du kannst Reihen in dieses noch leere Regal legen und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei seinen Reihen.": "As a manager: you can put series on this still empty shelf and invite people. The members then see your reading status for its series.",
   "Als Verwalter: du kannst die Reihe ändern und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei dieser Reihe.|Als Verwalter: du kannst die {n} Reihen ändern und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": {
     "one": "As a manager: you can change the series and invite people. The members then see your reading progress on it.",
     "other": "As a manager: you can change the {n} series and invite people. The members then see your reading progress on them."

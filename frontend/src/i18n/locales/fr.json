@@ -177,6 +177,7 @@
   "Allgemein": "Général",
   "Alltag": "Tranche de vie",
   "Als Administrator holt die App das komplette Backup mit Covern; als anderer Benutzer die Offline-Kopie (Reihen, Bände, dein Besitz und Lesestatus; Cover werden nachgeladen). Die Sammlung auf diesem Gerät wird dabei ersetzt.": "En tant qu'administrateur, l'app récupère la sauvegarde complète avec les couvertures ; pour un autre utilisateur, la copie hors ligne (séries, tomes, ta possession et ton état de lecture ; les couvertures sont rechargées ensuite). La collection de cet appareil sera remplacée.",
+  "Als Bearbeiter: du kannst Reihen in dieses noch leere Regal legen. Die Mitglieder sehen dann deinen Lesestand bei seinen Reihen.": "En tant qu'éditeur : tu peux mettre des séries sur cette étagère encore vide. Les membres voient alors ton état de lecture pour ses séries.",
   "Als Bearbeiter: du kannst die Reihe dieses Regals ändern. Die Mitglieder sehen dann deinen Lesestand bei dieser Reihe.|Als Bearbeiter: du kannst die {n} Reihen dieses Regals ändern. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": {
     "many": "En tant que contributeur : vous pouvez modifier les {n} séries de cette étagère. Les membres voient alors votre progression de lecture.",
     "one": "En tant que contributeur : vous pouvez modifier la série de cette étagère. Les membres voient alors votre progression de lecture.",
@@ -191,6 +192,8 @@
     "one": "En tant que lecteur : vous voyez la série de cette étagère. Les membres voient alors votre progression de lecture.",
     "other": "En tant que lecteur : vous voyez les {n} séries de cette étagère. Les membres voient alors votre progression de lecture."
   },
+  "Als Leser: du siehst die Reihen dieses Regals, sobald es welche hat. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": "En tant que lecteur : tu vois les séries de cette étagère dès qu'elle en a. Les membres voient alors ton état de lecture pour ces séries.",
+  "Als Verwalter: du kannst Reihen in dieses noch leere Regal legen und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei seinen Reihen.": "En tant que gestionnaire : tu peux mettre des séries sur cette étagère encore vide et inviter des personnes. Les membres voient alors ton état de lecture pour ses séries.",
   "Als Verwalter: du kannst die Reihe ändern und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei dieser Reihe.|Als Verwalter: du kannst die {n} Reihen ändern und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": {
     "many": "En tant que gestionnaire : vous pouvez modifier les {n} séries et inviter des personnes. Les membres voient alors votre progression de lecture.",
     "one": "En tant que gestionnaire : vous pouvez modifier la série et inviter des personnes. Les membres voient alors votre progression de lecture.",

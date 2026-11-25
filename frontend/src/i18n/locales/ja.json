@@ -167,6 +167,7 @@
   "Allgemein": "一般",
   "Alltag": "日常",
   "Als Administrator holt die App das komplette Backup mit Covern; als anderer Benutzer die Offline-Kopie (Reihen, Bände, dein Besitz und Lesestatus; Cover werden nachgeladen). Die Sammlung auf diesem Gerät wird dabei ersetzt.": "管理者の場合、アプリはカバー付きのバックアップ一式を取得します。それ以外のユーザーはオフラインコピー(シリーズ、巻、所持状況と既読状況。カバーは後から読み込み)を取得します。この端末のコレクションは置き換えられます。",
+  "Als Bearbeiter: du kannst Reihen in dieses noch leere Regal legen. Die Mitglieder sehen dann deinen Lesestand bei seinen Reihen.": "編集者として：まだ空のこの本棚にシリーズを追加できます。メンバーはその本棚のシリーズでのあなたの読書状況を見られます。",
   "Als Bearbeiter: du kannst die Reihe dieses Regals ändern. Die Mitglieder sehen dann deinen Lesestand bei dieser Reihe.|Als Bearbeiter: du kannst die {n} Reihen dieses Regals ändern. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": {
     "other": "編集者として：この本棚の{n}シリーズを変更できます。メンバーにはあなたの読書状況が見えるようになります。"
   },
@@ -177,6 +178,8 @@
   "Als Leser: du siehst die Reihe dieses Regals. Die Mitglieder sehen dann deinen Lesestand bei dieser Reihe.|Als Leser: du siehst die {n} Reihen dieses Regals. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": {
     "other": "読者として：この本棚の{n}シリーズを見られます。メンバーにはあなたの読書状況が見えるようになります。"
   },
+  "Als Leser: du siehst die Reihen dieses Regals, sobald es welche hat. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": "読者として：シリーズが入るとこの本棚のシリーズが見えます。メンバーはそれらのシリーズでのあなたの読書状況を見られます。",
+  "Als Verwalter: du kannst Reihen in dieses noch leere Regal legen und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei seinen Reihen.": "管理者として：まだ空のこの本棚にシリーズを追加し、人を招待できます。メンバーはその本棚のシリーズでのあなたの読書状況を見られます。",
   "Als Verwalter: du kannst die Reihe ändern und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei dieser Reihe.|Als Verwalter: du kannst die {n} Reihen ändern und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": {
     "other": "管理者として：{n}シリーズを変更し、人を招待できます。メンバーにはあなたの読書状況が見えるようになります。"
   },

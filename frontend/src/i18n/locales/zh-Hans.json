@@ -167,6 +167,7 @@
   "Allgemein": "常规",
   "Alltag": "日常",
   "Als Administrator holt die App das komplette Backup mit Covern; als anderer Benutzer die Offline-Kopie (Reihen, Bände, dein Besitz und Lesestatus; Cover werden nachgeladen). Die Sammlung auf diesem Gerät wird dabei ersetzt.": "以管理员身份，应用会获取包含封面的完整备份；以其他用户身份，则获取离线副本（系列、卷、你的拥有和阅读状态；封面稍后补载）。此设备上的收藏将被替换。",
+  "Als Bearbeiter: du kannst Reihen in dieses noch leere Regal legen. Die Mitglieder sehen dann deinen Lesestand bei seinen Reihen.": "作为编辑者：你可以把系列放到这个还空着的书架上。成员随后会看到你在其系列上的阅读进度。",
   "Als Bearbeiter: du kannst die Reihe dieses Regals ändern. Die Mitglieder sehen dann deinen Lesestand bei dieser Reihe.|Als Bearbeiter: du kannst die {n} Reihen dieses Regals ändern. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": {
     "other": "作为编辑者：你可以更改这个书架的 {n} 个系列。成员随后会看到你在这些系列中的阅读进度。"
   },
@@ -177,6 +178,8 @@
   "Als Leser: du siehst die Reihe dieses Regals. Die Mitglieder sehen dann deinen Lesestand bei dieser Reihe.|Als Leser: du siehst die {n} Reihen dieses Regals. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": {
     "other": "作为读者：你可以看到这个书架的 {n} 个系列。成员随后会看到你在这些系列中的阅读进度。"
   },
+  "Als Leser: du siehst die Reihen dieses Regals, sobald es welche hat. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": "作为读者：书架有系列后你就能看到。成员随后会看到你在这些系列上的阅读进度。",
+  "Als Verwalter: du kannst Reihen in dieses noch leere Regal legen und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei seinen Reihen.": "作为管理者：你可以把系列放到这个还空着的书架上并邀请他人。成员随后会看到你在其系列上的阅读进度。",
   "Als Verwalter: du kannst die Reihe ändern und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei dieser Reihe.|Als Verwalter: du kannst die {n} Reihen ändern und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": {
     "other": "作为管理者：你可以更改 {n} 个系列并邀请他人。成员随后会看到你在这些系列中的阅读进度。"
   },

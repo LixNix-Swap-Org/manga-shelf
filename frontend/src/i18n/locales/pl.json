@@ -182,6 +182,7 @@
   "Allgemein": "Ogólne",
   "Alltag": "Obyczajowe",
   "Als Administrator holt die App das komplette Backup mit Covern; als anderer Benutzer die Offline-Kopie (Reihen, Bände, dein Besitz und Lesestatus; Cover werden nachgeladen). Die Sammlung auf diesem Gerät wird dabei ersetzt.": "Jako administrator aplikacja pobiera pełną kopię zapasową z okładkami; jako inny użytkownik – kopię offline (serie, tomy, twoje posiadanie i status czytania; okładki są doczytywane). Kolekcja na tym urządzeniu zostanie przy tym zastąpiona.",
+  "Als Bearbeiter: du kannst Reihen in dieses noch leere Regal legen. Die Mitglieder sehen dann deinen Lesestand bei seinen Reihen.": "Jako edytor: możesz dodawać serie na tę jeszcze pustą półkę. Członkowie widzą wtedy twój stan czytania jej serii.",
   "Als Bearbeiter: du kannst die Reihe dieses Regals ändern. Die Mitglieder sehen dann deinen Lesestand bei dieser Reihe.|Als Bearbeiter: du kannst die {n} Reihen dieses Regals ändern. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": {
     "few": "Jako redaktor: możesz zmieniać {n} serie z tej półki. Członkowie zobaczą wtedy twój postęp czytania.",
     "many": "Jako redaktor: możesz zmieniać {n} serii z tej półki. Członkowie zobaczą wtedy twój postęp czytania.",
@@ -198,6 +199,8 @@
     "one": "Jako czytelnik: widzisz {n} serię z tej półki. Członkowie zobaczą wtedy twój postęp czytania.",
     "other": "Jako czytelnik: widzisz {n} serie z tej półki. Członkowie zobaczą wtedy twój postęp czytania."
   },
+  "Als Leser: du siehst die Reihen dieses Regals, sobald es welche hat. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": "Jako czytelnik: widzisz serie tej półki, gdy tylko jakieś się pojawią. Członkowie widzą wtedy twój stan czytania tych serii.",
+  "Als Verwalter: du kannst Reihen in dieses noch leere Regal legen und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei seinen Reihen.": "Jako zarządca: możesz dodawać serie na tę jeszcze pustą półkę i zapraszać osoby. Członkowie widzą wtedy twój stan czytania jej serii.",
   "Als Verwalter: du kannst die Reihe ändern und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei dieser Reihe.|Als Verwalter: du kannst die {n} Reihen ändern und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": {
     "few": "Jako zarządca: możesz zmieniać {n} serie i zapraszać osoby. Członkowie zobaczą wtedy twój postęp czytania.",
     "many": "Jako zarządca: możesz zmieniać {n} serii i zapraszać osoby. Członkowie zobaczą wtedy twój postęp czytania.",

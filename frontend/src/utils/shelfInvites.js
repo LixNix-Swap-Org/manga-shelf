@@ -28,6 +28,11 @@ export async function declineShelfInvite(invite) {
 /** What the role means for the invited person, with what the members then see. */
 export function inviteRoleText(invite) {
   const n = Number(invite?.series_count) || 0;
+  if (n === 0) {
+    if (invite?.role === 'owner') return t('Als Verwalter: du kannst Reihen in dieses noch leere Regal legen und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei seinen Reihen.');
+    if (invite?.role === 'editor') return t('Als Bearbeiter: du kannst Reihen in dieses noch leere Regal legen. Die Mitglieder sehen dann deinen Lesestand bei seinen Reihen.');
+    return t('Als Leser: du siehst die Reihen dieses Regals, sobald es welche hat. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.');
+  }
   if (invite?.role === 'owner') {
     return tn('Als Verwalter: du kannst die Reihe ändern und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei dieser Reihe.',
       'Als Verwalter: du kannst die {n} Reihen ändern und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.', n);

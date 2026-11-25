@@ -172,6 +172,7 @@
   "Allgemein": "Genel",
   "Alltag": "Günlük yaşam",
   "Als Administrator holt die App das komplette Backup mit Covern; als anderer Benutzer die Offline-Kopie (Reihen, Bände, dein Besitz und Lesestatus; Cover werden nachgeladen). Die Sammlung auf diesem Gerät wird dabei ersetzt.": "Yönetici olarak uygulama kapakları dahil tüm yedeği alır; başka bir kullanıcı olarak çevrimdışı kopyayı (seriler, ciltler, senin sahipliğin ve okuma durumun; kapaklar sonradan yüklenir). Bu cihazdaki koleksiyon değiştirilir.",
+  "Als Bearbeiter: du kannst Reihen in dieses noch leere Regal legen. Die Mitglieder sehen dann deinen Lesestand bei seinen Reihen.": "Düzenleyici olarak: henüz boş olan bu rafa seri koyabilirsin. Üyeler o zaman rafın serilerindeki okuma durumunu görür.",
   "Als Bearbeiter: du kannst die Reihe dieses Regals ändern. Die Mitglieder sehen dann deinen Lesestand bei dieser Reihe.|Als Bearbeiter: du kannst die {n} Reihen dieses Regals ändern. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": {
     "one": "Editör olarak: bu raftaki seriyi değiştirebilirsiniz. Üyeler de o seride okuma durumunuzu görür.",
     "other": "Editör olarak: bu raftaki {n} seriyi değiştirebilirsiniz. Üyeler de bu serilerde okuma durumunuzu görür."
@@ -184,6 +185,8 @@
     "one": "Okuyucu olarak: bu raftaki seriyi görürsünüz. Üyeler de o seride okuma durumunuzu görür.",
     "other": "Okuyucu olarak: bu raftaki {n} seriyi görürsünüz. Üyeler de bu serilerde okuma durumunuzu görür."
   },
+  "Als Leser: du siehst die Reihen dieses Regals, sobald es welche hat. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": "Okuyucu olarak: bu rafta seri olduğunda onları görürsün. Üyeler o zaman bu serilerdeki okuma durumunu görür.",
+  "Als Verwalter: du kannst Reihen in dieses noch leere Regal legen und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei seinen Reihen.": "Yönetici olarak: henüz boş olan bu rafa seri koyabilir ve kişileri davet edebilirsin. Üyeler o zaman rafın serilerindeki okuma durumunu görür.",
   "Als Verwalter: du kannst die Reihe ändern und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei dieser Reihe.|Als Verwalter: du kannst die {n} Reihen ändern und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": {
     "one": "Yönetici olarak: seriyi değiştirebilir ve kişileri davet edebilirsiniz. Üyeler de o seride okuma durumunuzu görür.",
     "other": "Yönetici olarak: {n} seriyi değiştirebilir ve kişileri davet edebilirsiniz. Üyeler de bu serilerde okuma durumunuzu görür."

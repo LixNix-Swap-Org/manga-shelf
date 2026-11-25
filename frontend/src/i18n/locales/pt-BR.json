@@ -177,6 +177,7 @@
   "Allgemein": "Geral",
   "Alltag": "Cotidiano",
   "Als Administrator holt die App das komplette Backup mit Covern; als anderer Benutzer die Offline-Kopie (Reihen, Bände, dein Besitz und Lesestatus; Cover werden nachgeladen). Die Sammlung auf diesem Gerät wird dabei ersetzt.": "Como administrador, o app busca o backup completo com as capas; como outro usuário, a cópia offline (séries, volumes, sua posse e status de leitura; as capas são baixadas depois). A coleção neste dispositivo será substituída.",
+  "Als Bearbeiter: du kannst Reihen in dieses noch leere Regal legen. Die Mitglieder sehen dann deinen Lesestand bei seinen Reihen.": "Como editor: você pode colocar séries nesta estante ainda vazia. Os membros passam a ver seu progresso de leitura nas séries dela.",
   "Als Bearbeiter: du kannst die Reihe dieses Regals ändern. Die Mitglieder sehen dann deinen Lesestand bei dieser Reihe.|Als Bearbeiter: du kannst die {n} Reihen dieses Regals ändern. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": {
     "many": "Como editor: você pode alterar as {n} séries desta estante. Os membros passam a ver seu progresso de leitura nelas.",
     "one": "Como editor: você pode alterar a série desta estante. Os membros passam a ver seu progresso de leitura nela.",
@@ -191,6 +192,8 @@
     "one": "Como leitor: você vê a série desta estante. Os membros passam a ver seu progresso de leitura nela.",
     "other": "Como leitor: você vê as {n} séries desta estante. Os membros passam a ver seu progresso de leitura nelas."
   },
+  "Als Leser: du siehst die Reihen dieses Regals, sobald es welche hat. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": "Como leitor: você vê as séries desta estante assim que ela tiver alguma. Os membros passam a ver seu progresso de leitura nessas séries.",
+  "Als Verwalter: du kannst Reihen in dieses noch leere Regal legen und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei seinen Reihen.": "Como gestor: você pode colocar séries nesta estante ainda vazia e convidar pessoas. Os membros passam a ver seu progresso de leitura nas séries dela.",
   "Als Verwalter: du kannst die Reihe ändern und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei dieser Reihe.|Als Verwalter: du kannst die {n} Reihen ändern und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": {
     "many": "Como gestor: você pode alterar as {n} séries e convidar pessoas. Os membros passam a ver seu progresso de leitura nelas.",
     "one": "Como gestor: você pode alterar a série e convidar pessoas. Os membros passam a ver seu progresso de leitura nela.",

@@ -182,6 +182,7 @@
   "Allgemein": "Общие",
   "Alltag": "Повседневность",
   "Als Administrator holt die App das komplette Backup mit Covern; als anderer Benutzer die Offline-Kopie (Reihen, Bände, dein Besitz und Lesestatus; Cover werden nachgeladen). Die Sammlung auf diesem Gerät wird dabei ersetzt.": "Администратор получает полную резервную копию с обложками; другой пользователь — офлайн-копию (серии, тома, ваши данные о наличии и статусе чтения; обложки подгружаются позже). Коллекция на этом устройстве при этом заменяется.",
+  "Als Bearbeiter: du kannst Reihen in dieses noch leere Regal legen. Die Mitglieder sehen dann deinen Lesestand bei seinen Reihen.": "Как редактор: ты можешь добавлять серии на эту пока пустую полку. Участники тогда видят твой прогресс чтения по её сериям.",
   "Als Bearbeiter: du kannst die Reihe dieses Regals ändern. Die Mitglieder sehen dann deinen Lesestand bei dieser Reihe.|Als Bearbeiter: du kannst die {n} Reihen dieses Regals ändern. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": {
     "few": "Как редактор: вы можете изменять {n} серии этой полки. Участники тогда видят ваш прогресс чтения в них.",
     "many": "Как редактор: вы можете изменять {n} серий этой полки. Участники тогда видят ваш прогресс чтения в них.",
@@ -198,6 +199,8 @@
     "one": "Как читатель: вы видите {n} серию этой полки. Участники тогда видят ваш прогресс чтения в ней.",
     "other": "Как читатель: вы видите {n} серии этой полки. Участники тогда видят ваш прогресс чтения в них."
   },
+  "Als Leser: du siehst die Reihen dieses Regals, sobald es welche hat. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": "Как читатель: ты увидишь серии этой полки, как только они появятся. Участники тогда видят твой прогресс чтения по этим сериям.",
+  "Als Verwalter: du kannst Reihen in dieses noch leere Regal legen und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei seinen Reihen.": "Как управляющий: ты можешь добавлять серии на эту пока пустую полку и приглашать людей. Участники тогда видят твой прогресс чтения по её сериям.",
   "Als Verwalter: du kannst die Reihe ändern und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei dieser Reihe.|Als Verwalter: du kannst die {n} Reihen ändern und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": {
     "few": "Как управляющий: вы можете изменять {n} серии и приглашать людей. Участники тогда видят ваш прогресс чтения в них.",
     "many": "Как управляющий: вы можете изменять {n} серий и приглашать людей. Участники тогда видят ваш прогресс чтения в них.",
