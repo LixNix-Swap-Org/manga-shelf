@@ -422,8 +422,9 @@ test('announced volumes: the first look only remembers, a new date in the radar 
     const { createCtx } = require('../db');
     const add = (day, n) => new Date(Date.parse(`${day}T12:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
     const today = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-    // a Wednesday in the coming weeks, so the weekend is ahead of it
-    let wednesday = add(today, 7);
+    // a Wednesday in the coming weeks, so the weekend is ahead of it; three weeks out, so the pre-order of the
+    // modes test (a Wednesday 10–16 days ahead) is never the day before and never shows up as overdue here
+    let wednesday = add(today, 21);
     while (new Date(`${wednesday}T12:00:00Z`).getUTCDay() !== 3) wednesday = add(wednesday, 1);
     const atDay = (day, hour) => {
         const probe = new Date(`${day}T${String(hour).padStart(2, '0')}:30:00Z`);
