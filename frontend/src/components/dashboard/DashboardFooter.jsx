@@ -81,7 +81,7 @@ export default function DashboardFooter({
 
   return (
 <footer className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-center text-xs text-slate-400 border-t border-slate-800/60 mt-12 flex flex-col sm:flex-row items-center justify-between gap-3">
-  <div className="flex items-center gap-2">
+  <div className="flex shrink-0 items-center gap-2 whitespace-nowrap">
     <span className="font-semibold text-slate-400">{tr('Manga Shelf')}</span>
     <span className="text-slate-500" aria-hidden="true">•</span>
     {onOpenWhatsNew ? (
