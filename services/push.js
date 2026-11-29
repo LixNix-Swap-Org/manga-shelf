@@ -65,18 +65,44 @@ function isPushEndpoint(endpoint) {
     return PUSH_HOSTS.some((h) => host === h || host.endsWith(`.${h}`));
 }
 
-/** The server's VAPID key pair, made on first use and kept in app_settings: { publicKey (base64url, raw), privateKey (KeyObject) }. */
+/**
+ * The server's VAPID key pair, made on first use and kept in app_settings: { publicKey (base64url, raw), privateKey
+ * (KeyObject) }. The private key is stored sealed with the server secret (utils/secretBox, like the API keys), so a
+ * database copy or a backup ZIP alone cannot sign pushes; a key stored in plain text by an older version is sealed on
+ * first use. A key sealed with another secret (a backup restored on another server, a changed JWT_SECRET) cannot be
+ * opened: a new pair is made and every subscription goes, since browsers subscribed with the old public key and the
+ * push services refuse messages signed with another one. The browsers subscribe again (utils/webPush.js compares the key).
+ */
 function vapidKeys(db) {
+    const { sealForServer, openForServer } = require('../utils/secretBox');
     const row = db.prepare('SELECT value FROM app_settings WHERE key = ?').get(VAPID_KEY);
     let stored;
     try { stored = row ? JSON.parse(row.value) : null; } catch { stored = null; }
-    if (!stored?.jwk?.d) {
-        const { privateKey } = crypto.generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
-        stored = { jwk: privateKey.export({ format: 'jwk' }) };
-        db.prepare('INSERT OR REPLACE INTO app_settings (key, value) VALUES (?, ?)').run(VAPID_KEY, JSON.stringify(stored));
+    const save = (jwk) => db.prepare('INSERT OR REPLACE INTO app_settings (key, value) VALUES (?, ?)')
+        .run(VAPID_KEY, JSON.stringify({ sealed: sealForServer(JSON.stringify(jwk)) }));
+    let jwk = null;
+    if (stored?.jwk?.d) {
+        jwk = stored.jwk;
+        save(jwk);
+    } else if (typeof stored?.sealed === 'string') {
+        try {
+            const opened = JSON.parse(openForServer(stored.sealed));
+            if (opened?.d && opened.x && opened.y) jwk = opened;
+        } catch {
+            jwk = null;
+        }
+        if (!jwk) {
+            const dropped = db.prepare('DELETE FROM push_subscriptions').run().changes;
+            log.warn(`[Push] Der gespeicherte Push-Schlüssel gehört zu einem anderen Server-Geheimnis; neuer Schlüssel, ${dropped} Browser müssen die Erinnerungen neu einschalten.`);
+        }
     }
-    const privateKey = crypto.createPrivateKey({ key: stored.jwk, format: 'jwk' });
-    const publicKey = b64url(Buffer.concat([Buffer.from([4]), fromB64url(stored.jwk.x), fromB64url(stored.jwk.y)]));
+    if (!jwk) {
+        const { privateKey } = crypto.generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
+        jwk = privateKey.export({ format: 'jwk' });
+        save(jwk);
+    }
+    const privateKey = crypto.createPrivateKey({ key: jwk, format: 'jwk' });
+    const publicKey = b64url(Buffer.concat([Buffer.from([4]), fromB64url(jwk.x), fromB64url(jwk.y)]));
     return { publicKey, privateKey };
 }
 

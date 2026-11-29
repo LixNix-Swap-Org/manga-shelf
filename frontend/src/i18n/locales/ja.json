@@ -767,6 +767,7 @@
   "Der Name ist zu lang": "名前が長すぎます",
   "Der Ordner ist über BACKUP_COPY_DIR festgelegt und kann hier nicht geändert werden.": "このフォルダーは BACKUP_COPY_DIR で設定されているため、ここでは変更できません。",
   "Der Ordner liegt im Datenordner des Servers. Bitte einen Ordner auf einer anderen Platte wählen.": "このフォルダーはサーバーのデータフォルダー内にあります。別のディスク上のフォルダーを選んでください。",
+  "Der Ordner liegt im Programmordner, den der Server im Netz ausliefert. Bitte einen Ordner auf einer anderen Platte wählen.": "このフォルダーは、サーバーがネットワークに公開しているアプリのフォルダー内にあります。別のディスク上のフォルダーを選んでください。",
   "Der Papierkorb ist leer.": "ごみ箱は空です。",
   "Der Pfad ist zu lang.": "パスが長すぎます。",
   "Der Push-Dienst des Browsers ist gerade nicht erreichbar. Bitte später erneut versuchen.": "ブラウザのプッシュサービスに現在接続できません。後でもう一度お試しください。",

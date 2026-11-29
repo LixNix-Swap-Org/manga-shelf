@@ -789,6 +789,7 @@
   "Der Name ist zu lang": "Ad çok uzun",
   "Der Ordner ist über BACKUP_COPY_DIR festgelegt und kann hier nicht geändert werden.": "Klasör BACKUP_COPY_DIR ile ayarlandı, burada değiştirilemez.",
   "Der Ordner liegt im Datenordner des Servers. Bitte einen Ordner auf einer anderen Platte wählen.": "Klasör sunucunun veri klasörünün içinde. Lütfen başka bir diskte bir klasör seç.",
+  "Der Ordner liegt im Programmordner, den der Server im Netz ausliefert. Bitte einen Ordner auf einer anderen Platte wählen.": "Klasör, sunucunun ağda sunduğu uygulama klasörünün içinde. Lütfen başka bir diskte bir klasör seç.",
   "Der Papierkorb ist leer.": "Çöp kutusu boş.",
   "Der Pfad ist zu lang.": "Yol çok uzun.",
   "Der Push-Dienst des Browsers ist gerade nicht erreichbar. Bitte später erneut versuchen.": "Tarayıcının push hizmetine şu anda ulaşılamıyor. Lütfen daha sonra tekrar dene.",

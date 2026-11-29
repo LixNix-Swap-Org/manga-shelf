@@ -789,6 +789,7 @@
   "Der Name ist zu lang": "De naam is te lang",
   "Der Ordner ist über BACKUP_COPY_DIR festgelegt und kann hier nicht geändert werden.": "De map is ingesteld via BACKUP_COPY_DIR en kan hier niet worden gewijzigd.",
   "Der Ordner liegt im Datenordner des Servers. Bitte einen Ordner auf einer anderen Platte wählen.": "De map ligt in de gegevensmap van de server. Kies een map op een andere schijf.",
+  "Der Ordner liegt im Programmordner, den der Server im Netz ausliefert. Bitte einen Ordner auf einer anderen Platte wählen.": "De map ligt in de app-map die de server op het netwerk aanbiedt. Kies een map op een andere schijf.",
   "Der Papierkorb ist leer.": "De prullenbak is leeg.",
   "Der Pfad ist zu lang.": "Het pad is te lang.",
   "Der Push-Dienst des Browsers ist gerade nicht erreichbar. Bitte später erneut versuchen.": "De pushdienst van de browser is nu niet bereikbaar. Probeer het later opnieuw.",

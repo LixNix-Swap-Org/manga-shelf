@@ -82,6 +82,33 @@ test('VAPID: one key pair per server, the JWT is signed for the endpoint origin'
     assert.ok(crypto.verify('sha256', Buffer.from(`${m[1]}.${m[2]}`), { key: pub, dsaEncoding: 'ieee-p1363' }, Buffer.from(m[3], 'base64url')));
 });
 
+test('VAPID: the private key is stored sealed; a plain one is sealed on first use; one sealed elsewhere makes a new pair and drops the subscriptions', async () => {
+    const read = () => db.prepare('SELECT value FROM app_settings WHERE key = ?').get(push.VAPID_KEY).value;
+    const keys = push.vapidKeys(db);
+    const stored = read();
+    const jwk = JSON.parse(stored);
+    assert.equal(typeof jwk.sealed, 'string');
+    assert.equal(jwk.jwk, undefined);
+    const d = keys.privateKey.export({ format: 'jwk' }).d;
+    assert.ok(!stored.includes(d), 'the private key is not in the database in plain text');
+
+    // stored in plain text by 4.2.0: same key pair, sealed afterwards
+    db.prepare('UPDATE app_settings SET value = ? WHERE key = ?').run(JSON.stringify({ jwk: keys.privateKey.export({ format: 'jwk' }) }), push.VAPID_KEY);
+    assert.equal(push.vapidKeys(db).publicKey, keys.publicKey);
+    assert.ok(!read().includes(d));
+    assert.equal(push.vapidKeys(db).publicKey, keys.publicKey);
+
+    // sealed with another secret (a backup from another server): a new pair, the old subscriptions cannot be reached
+    const b = browser('https://fcm.googleapis.com/fcm/send/sealed-elsewhere');
+    assert.equal((await admin('PUT', '/push/subscriptions', b.json)).status, 200);
+    const { seal } = require('../utils/secretBox');
+    db.prepare('UPDATE app_settings SET value = ? WHERE key = ?').run(JSON.stringify({ sealed: seal(JSON.stringify(keys.privateKey.export({ format: 'jwk' })), 'ein-anderes-geheimnis-0123456789abcdef') }), push.VAPID_KEY);
+    const fresh = push.vapidKeys(db);
+    assert.notEqual(fresh.publicKey, keys.publicKey);
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM push_subscriptions').get().n, 0);
+    assert.equal(push.vapidKeys(db).publicKey, fresh.publicKey, 'the new pair is kept');
+});
+
 test('only https endpoints of the known push services', () => {
     for (const ok of ['https://fcm.googleapis.com/fcm/send/1', 'https://updates.push.services.mozilla.com/wpush/v2/x',
         'https://web.push.apple.com/abc', 'https://jmt17.google.com/fcm/send/x', 'https://wns2-par02p.notify.windows.com/w/?token=1']) assert.ok(push.isPushEndpoint(ok), ok);

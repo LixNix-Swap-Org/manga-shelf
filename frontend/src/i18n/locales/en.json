@@ -789,6 +789,7 @@
   "Der Name ist zu lang": "The name is too long",
   "Der Ordner ist über BACKUP_COPY_DIR festgelegt und kann hier nicht geändert werden.": "The folder is set by BACKUP_COPY_DIR and cannot be changed here.",
   "Der Ordner liegt im Datenordner des Servers. Bitte einen Ordner auf einer anderen Platte wählen.": "The folder is inside the server's data folder. Please choose a folder on another disk.",
+  "Der Ordner liegt im Programmordner, den der Server im Netz ausliefert. Bitte einen Ordner auf einer anderen Platte wählen.": "The folder is in the app folder the server serves on the network. Please choose a folder on another disk.",
   "Der Papierkorb ist leer.": "The trash is empty.",
   "Der Pfad ist zu lang.": "The path is too long.",
   "Der Push-Dienst des Browsers ist gerade nicht erreichbar. Bitte später erneut versuchen.": "The browser's push service cannot be reached right now. Please try again later.",

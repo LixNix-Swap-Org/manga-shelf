@@ -811,6 +811,7 @@
   "Der Name ist zu lang": "El nombre es demasiado largo",
   "Der Ordner ist über BACKUP_COPY_DIR festgelegt und kann hier nicht geändert werden.": "La carpeta está definida por BACKUP_COPY_DIR y no se puede cambiar aquí.",
   "Der Ordner liegt im Datenordner des Servers. Bitte einen Ordner auf einer anderen Platte wählen.": "La carpeta está dentro de la carpeta de datos del servidor. Elige una carpeta en otro disco.",
+  "Der Ordner liegt im Programmordner, den der Server im Netz ausliefert. Bitte einen Ordner auf einer anderen Platte wählen.": "La carpeta está en la carpeta de la aplicación que el servidor publica en la red. Elige una carpeta en otro disco.",
   "Der Papierkorb ist leer.": "La papelera está vacía.",
   "Der Pfad ist zu lang.": "La ruta es demasiado larga.",
   "Der Push-Dienst des Browsers ist gerade nicht erreichbar. Bitte später erneut versuchen.": "El servicio push del navegador no está disponible ahora. Inténtalo más tarde.",

@@ -833,6 +833,7 @@
   "Der Name ist zu lang": "Название слишком длинное",
   "Der Ordner ist über BACKUP_COPY_DIR festgelegt und kann hier nicht geändert werden.": "Папка задана через BACKUP_COPY_DIR и не может быть изменена здесь.",
   "Der Ordner liegt im Datenordner des Servers. Bitte einen Ordner auf einer anderen Platte wählen.": "Папка находится в папке данных сервера. Выбери папку на другом диске.",
+  "Der Ordner liegt im Programmordner, den der Server im Netz ausliefert. Bitte einen Ordner auf einer anderen Platte wählen.": "Папка находится в папке приложения, которую сервер раздаёт по сети. Выбери папку на другом диске.",
   "Der Papierkorb ist leer.": "Корзина пуста.",
   "Der Pfad ist zu lang.": "Путь слишком длинный.",
   "Der Push-Dienst des Browsers ist gerade nicht erreichbar. Bitte später erneut versuchen.": "Push-сервис браузера сейчас недоступен. Попробуй позже.",

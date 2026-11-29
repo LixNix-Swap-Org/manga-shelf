@@ -811,6 +811,7 @@
   "Der Name ist zu lang": "O nome é muito longo",
   "Der Ordner ist über BACKUP_COPY_DIR festgelegt und kann hier nicht geändert werden.": "A pasta é definida por BACKUP_COPY_DIR e não pode ser alterada aqui.",
   "Der Ordner liegt im Datenordner des Servers. Bitte einen Ordner auf einer anderen Platte wählen.": "A pasta está dentro da pasta de dados do servidor. Escolha uma pasta em outro disco.",
+  "Der Ordner liegt im Programmordner, den der Server im Netz ausliefert. Bitte einen Ordner auf einer anderen Platte wählen.": "A pasta está na pasta do aplicativo que o servidor disponibiliza na rede. Escolha uma pasta em outro disco.",
   "Der Papierkorb ist leer.": "A lixeira está vazia.",
   "Der Pfad ist zu lang.": "O caminho é longo demais.",
   "Der Push-Dienst des Browsers ist gerade nicht erreichbar. Bitte später erneut versuchen.": "O serviço push do navegador não está acessível agora. Tente novamente mais tarde.",

@@ -767,6 +767,7 @@
   "Der Name ist zu lang": "名称过长",
   "Der Ordner ist über BACKUP_COPY_DIR festgelegt und kann hier nicht geändert werden.": "该文件夹由 BACKUP_COPY_DIR 设置，无法在此更改。",
   "Der Ordner liegt im Datenordner des Servers. Bitte einen Ordner auf einer anderen Platte wählen.": "该文件夹位于服务器的数据文件夹中。请选择另一块磁盘上的文件夹。",
+  "Der Ordner liegt im Programmordner, den der Server im Netz ausliefert. Bitte einen Ordner auf einer anderen Platte wählen.": "该文件夹位于服务器在网络上提供的应用文件夹中。请选择另一块磁盘上的文件夹。",
   "Der Papierkorb ist leer.": "回收站是空的。",
   "Der Pfad ist zu lang.": "路径过长。",
   "Der Push-Dienst des Browsers ist gerade nicht erreichbar. Bitte später erneut versuchen.": "浏览器的推送服务目前无法连接，请稍后再试。",

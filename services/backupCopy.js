@@ -27,6 +27,7 @@ const COPY_TEXTS = {
     failed: 'Kopie nach {dir} fehlgeschlagen: {reason}',
     relative: 'Bitte einen vollständigen Pfad angeben (z. B. E:\\Manga-Backups oder /mnt/nas/manga).',
     insideData: 'Der Ordner liegt im Datenordner des Servers. Bitte einen Ordner auf einer anderen Platte wählen.',
+    served: 'Der Ordner liegt im Programmordner, den der Server im Netz ausliefert. Bitte einen Ordner auf einer anderen Platte wählen.',
     tooLong: 'Der Pfad ist zu lang.',
     locked: 'Der Ordner ist über BACKUP_COPY_DIR festgelegt und kann hier nicht geändert werden.'
 };
@@ -58,20 +59,59 @@ const isInside = (child, parent) => {
     return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
 };
 
+/** The real path (symlinks and junctions followed); for a path that does not exist (yet), its nearest existing parent's. */
+function realPath(dir) {
+    let current = path.resolve(dir);
+    const rest = [];
+    for (;;) {
+        try {
+            return path.join(fs.realpathSync.native(current), ...rest);
+        } catch (e) {
+            const parent = path.dirname(current);
+            if (parent === current) return path.resolve(dir);
+            rest.unshift(path.basename(current));
+            current = parent;
+        }
+    }
+}
+
+// the folders the server delivers over the network (index.js resolveFrontend): a backup there could be downloaded by anyone
+function servedDirs() {
+    const appDir = path.join(__dirname, '..');
+    return [config.frontendDir, path.join(appDir, 'frontend', 'dist'), path.join(appDir, 'dist')].filter(Boolean);
+}
+
 const dirError = (message, status = 400) => new HttpError(status, message, 'BACKUP_COPY_DIR');
 
-/** Checks a folder typed in the dialog: absolute, outside the data folder. Returns the resolved path. */
+/**
+ * null, or the msg() why `dir` may not take copies: in or around the data folder, or inside a folder the server serves.
+ * Compares real paths, so a symlink or a junction cannot lead the copies there; checked when the folder is saved and
+ * again before every copy run (the folder may have become a link since).
+ */
+function forbiddenReason(dir) {
+    const candidates = [path.resolve(dir), realPath(dir)];
+    const data = [path.resolve(dataDir), realPath(dataDir)];
+    if (candidates.some((c) => data.some((d) => isInside(c, d) || isInside(d, c)))) return msg(COPY_TEXTS.insideData);
+    const served = servedDirs().flatMap((s) => [path.resolve(s), realPath(s)]);
+    if (candidates.some((c) => served.some((s) => isInside(c, s)))) return msg(COPY_TEXTS.served);
+    return null;
+}
+
+/** Checks a folder typed in the dialog: absolute, outside the data folder and the served folders. Returns the resolved path. */
 function normalizeCopyDir(input) {
     const value = String(input ?? '').trim();
     if (value.length > MAX_DIR_LENGTH) throw dirError(msg(COPY_TEXTS.tooLong));
     if (!path.isAbsolute(value)) throw dirError(msg(COPY_TEXTS.relative));
     const dir = path.resolve(value);
-    if (isInside(dir, dataDir) || isInside(dataDir, dir)) throw dirError(msg(COPY_TEXTS.insideData));
+    const reason = forbiddenReason(dir);
+    if (reason) throw dirError(reason);
     return dir;
 }
 
 /** Throws a msg() error when `dir` is not an existing folder the server may write to. Never creates it. */
 function assertUsable(dir) {
+    const reason = forbiddenReason(dir);
+    if (reason) throw Object.assign(new Error('forbidden'), { message_: reason });
     let stat;
     try {
         stat = fs.statSync(dir);
@@ -126,8 +166,12 @@ async function copyFileAtomic(source, target) {
     }
 }
 
-/** Removes `.part` files a crash or a pulled drive left behind (only one copy runs at a time, so none is in use). */
-function removeLeftoverParts(dir) {
+/**
+ * Removes the `.part` files of snapshot copies a crash or a pulled drive left behind (only one copy runs at a time, so
+ * none is in use). Only names this service writes (`<snapshot>.zip.part`, `<snapshot>.json.part`): the folder may be a
+ * shared one where other programs keep their own `.part` files (browser downloads).
+ */
+function removeLeftoverParts(dir, scheduler) {
     let names;
     try {
         names = fs.readdirSync(dir);
@@ -135,7 +179,8 @@ function removeLeftoverParts(dir) {
         return;
     }
     for (const name of names) {
-        if (!name.endsWith('.part')) continue;
+        const match = /^(.+)\.(zip|json)\.part$/.exec(name);
+        if (!match || !scheduler.parseSnapshotName(`${match[1]}.zip`)) continue;
         try {
             fs.unlinkSync(path.join(dir, name));
         } catch (e) {
@@ -171,14 +216,21 @@ function pruneCopies(dir, scheduler) {
 }
 
 let running = null;
+let queued = null;
 
 /**
- * Removes leftover `.part` files and prunes the old copies, copies every verified snapshot the copy folder lacks (with
- * its sidecar) and prunes again. Resolves with the status (see copyStatus); without a folder with null. Concurrent
- * calls share one run. An unusable folder is found before the first await, so its status is stored when this returns.
+ * Removes leftover `.part` files of earlier copies and prunes the old copies, copies every verified snapshot the copy
+ * folder lacks (with its sidecar) and prunes again. Resolves with the status (see copyStatus); without a folder with
+ * null. Calls while one runs share one more run after it. An unusable or forbidden folder is found before the first
+ * await, so its status is stored when this returns.
  */
 function syncCopies({ now = new Date() } = {}) {
-    if (running) return running;
+    // asked again while a run is busy (a new snapshot, or the folder changed in the dialog): one more run follows it,
+    // so the new folder or the new snapshot is not left for the next backup
+    if (running) {
+        if (!queued) queued = running.then(() => { queued = null; return syncCopies({ now: new Date() }); });
+        return queued;
+    }
     running = (async () => {
         const { dir } = copyTarget();
         if (!dir) return null;
@@ -186,7 +238,7 @@ function syncCopies({ now = new Date() } = {}) {
         const previous = readStatus();
         try {
             assertUsable(dir);
-            removeLeftoverParts(dir);
+            removeLeftoverParts(dir, scheduler);
             // old copies go first, so a nearly full drive has room for the new ones
             pruneCopies(dir, scheduler);
             const have = copiedNames(dir) || new Set();

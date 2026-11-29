@@ -811,6 +811,7 @@
   "Der Name ist zu lang": "Le nom est trop long",
   "Der Ordner ist über BACKUP_COPY_DIR festgelegt und kann hier nicht geändert werden.": "Le dossier est défini par BACKUP_COPY_DIR et ne peut pas être modifié ici.",
   "Der Ordner liegt im Datenordner des Servers. Bitte einen Ordner auf einer anderen Platte wählen.": "Le dossier se trouve dans le dossier de données du serveur. Choisis un dossier sur un autre disque.",
+  "Der Ordner liegt im Programmordner, den der Server im Netz ausliefert. Bitte einen Ordner auf einer anderen Platte wählen.": "Le dossier se trouve dans le dossier de l'application que le serveur publie sur le réseau. Choisis un dossier sur un autre disque.",
   "Der Papierkorb ist leer.": "La corbeille est vide.",
   "Der Pfad ist zu lang.": "Le chemin est trop long.",
   "Der Push-Dienst des Browsers ist gerade nicht erreichbar. Bitte später erneut versuchen.": "Le service push du navigateur est injoignable pour le moment. Réessaie plus tard.",

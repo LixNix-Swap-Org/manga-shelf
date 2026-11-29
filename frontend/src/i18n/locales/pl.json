@@ -833,6 +833,7 @@
   "Der Name ist zu lang": "Nazwa jest za długa",
   "Der Ordner ist über BACKUP_COPY_DIR festgelegt und kann hier nicht geändert werden.": "Folder jest ustawiony przez BACKUP_COPY_DIR i nie można go tu zmienić.",
   "Der Ordner liegt im Datenordner des Servers. Bitte einen Ordner auf einer anderen Platte wählen.": "Folder znajduje się w folderze danych serwera. Wybierz folder na innym dysku.",
+  "Der Ordner liegt im Programmordner, den der Server im Netz ausliefert. Bitte einen Ordner auf einer anderen Platte wählen.": "Folder znajduje się w folderze aplikacji, który serwer udostępnia w sieci. Wybierz folder na innym dysku.",
   "Der Papierkorb ist leer.": "Kosz jest pusty.",
   "Der Pfad ist zu lang.": "Ścieżka jest za długa.",
   "Der Push-Dienst des Browsers ist gerade nicht erreichbar. Bitte später erneut versuchen.": "Usługa push przeglądarki jest teraz niedostępna. Spróbuj później.",
