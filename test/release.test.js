@@ -11,7 +11,7 @@ const version = require('../scripts/release/version');
 const bump = require('../scripts/release/bump-version');
 const { writeChecksums, verifyChecksums, SUMS_FILE, BUNDLE_FILE } = require('../scripts/release/checksums');
 const { detectSigning, notes } = require('../scripts/release/signing');
-const { releaseNotes, beforeUpdating, verifyCommand, PTERODACTYL_UPDATE, SYSTEM_PAGE_UPDATE } = require('../scripts/release/notes');
+const { releaseNotes, beforeUpdating, beforeUpdatingBlocks, verifyCommand, PTERODACTYL_UPDATE, SYSTEM_PAGE_UPDATE } = require('../scripts/release/notes');
 const { writeMarker, markerName, MARKER_PATTERN } = require('../scripts/release/marker');
 const C = require('../services/update/constants');
 
@@ -313,6 +313,22 @@ describe('signing detection and release text', () => {
     assert.match(text, /bundle `SHA256SUMS\.txt\.sigstore\.json`, version marker `manga-shelf-release-v3\.1\.0\.json`/);
     assert.ok(text.indexOf('cosign verify-blob') > text.indexOf('Checksums:') && text.indexOf('cosign verify-blob') < text.indexOf('### Signing'));
     assert.doesNotMatch(text, /### Before updating/, 'no block without a CHANGELOG section');
+  });
+
+  test('the translated "### Before updating (de)" blocks follow the English one in the release text', () => {
+    const changelog = [
+      '## 4.4.0 – 2026-12-01', '### Before updating', '- **Migration 64** runs.', '',
+      '### Before updating (de)', '- **Migration 64** läuft.', '', '### Fixes', '- x', '',
+      '## 4.3.0', '### Before updating (de)', '- nicht diese', ''
+    ].join('\n');
+    assert.deepEqual(beforeUpdatingBlocks(changelog, '4.4.0'), [
+      { heading: '### Before updating', text: '- **Migration 64** runs.' },
+      { heading: '### Before updating (de)', text: '- **Migration 64** läuft.' }
+    ]);
+    assert.deepEqual(beforeUpdatingBlocks(changelog, '4.3.0'), [{ heading: '### Before updating (de)', text: '- nicht diese' }]);
+    assert.equal(beforeUpdating(changelog, '4.3.0'), '', 'the English block stays its own');
+    const text = releaseNotes('v4.4.0', {}, 'LixNix-Swap-Org/manga-shelf', changelog);
+    assert.ok(text.startsWith('### Before updating\n- **Migration 64** runs.\n\n### Before updating (de)\n- **Migration 64** läuft.\n\n### Downloads\n'), text);
   });
 
   test('a "### Before updating" block of the version in CHANGELOG opens the release text', () => {

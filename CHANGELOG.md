@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Updates
+- **"Vor dem Update beachten" in the admin's language:** System → Updates shows the notes of a release in the UI language of whoever installs it when the release has them in that language (`### Before updating (de)` next to `### Before updating` in the CHANGELOG; `scripts/release/notes.js` copies both into the release text), else the English ones marked "Nur auf Englisch". The notes are shown as a list with **bold** and `code` instead of raw Markdown. "Für Admins" in "Was ist neu" uses the same block; 4.0.0 to 4.3.0 got German notes. Servers up to 4.3.0 keep showing the English block, so the German notes appear from the first update made on a server that runs this version.
+
 ## 4.3.0 – 2026-11-29
 
 ### Für alle
@@ -12,6 +17,9 @@
 
 ### Before updating
 - **Database migrations 61, 62 and 63** run at the first start, after the usual backup: 61 removes two columns that are empty since 4.0 (`mangas.manga_passion_edition_data`, `animes.tags`), 62 adds the new browser reminder choices (announced volumes, overdue pre-orders, weekend), 63 adds `users.whats_new_seen` (the last version whose news the account has seen; every existing account counts as having seen 4.2.0, so it gets one hint about this version). 4.2.0 cannot open the migrated database; going back restores that backup.
+
+### Before updating (de)
+- **Datenbank-Migrationen 61, 62 und 63** laufen beim ersten Start, nach dem üblichen Backup: 61 entfernt zwei Spalten, die seit 4.0 leer sind, 62 ergänzt die neuen Wahlmöglichkeiten der Browser-Erinnerungen (angekündigte Bände, überfällige Vorbestellungen, Wochenende), 63 merkt sich pro Konto, bis zu welcher Version es „Was ist neu“ gesehen hat (jedes bestehende Konto zählt als auf 4.2.0, bekommt also einmal den Hinweis zu dieser Version). 4.2.0 kann die migrierte Datenbank nicht öffnen; zurück geht es nur über dieses Backup.
 
 ### What's new
 - **"Was ist neu" in the app:** "Mehr" on phones, the account menu and the version in the footer open a dialog with the changes per version since 4.0.0. "Für alle" shows the German `### Für alle` block of each CHANGELOG version (in other UI languages, and for a version without that block, its English sections without the technical ones); admins also get "Für Admins" with the whole section, "Before updating" on top. After an update a card on the start page names what came since the version the account last saw, once per account on every device (`users.whats_new_seen`, `PUT /api/auth/profile`); "Später" hides it for this session, X or "Ansehen" for good. The CHANGELOG is built into the app, so this works offline and without a server too. A new account starts at the running version without a hint.
@@ -73,6 +81,9 @@
 ### Before updating
 - **Database migration 60** runs at the first start, after the usual backup: it adds the table for browser reminders (empty until someone switches them on). 4.1.0 cannot open the migrated database; going back restores that backup.
 
+### Before updating (de)
+- **Datenbank-Migration 60** läuft beim ersten Start, nach dem üblichen Backup: Sie legt die Tabelle für Browser-Erinnerungen an (leer, bis jemand sie einschaltet). 4.1.0 kann die migrierte Datenbank nicht öffnen; zurück geht es nur über dieses Backup.
+
 ### Series page
 - **Runs of missing volumes in one row:** three or more missing volumes in a row show as "Band 9 bis 29 fehlen (21 Bände)" with their price total and publisher, "Aufklappen" for the single gaps, "In die Einkaufsliste" and "Mehrere erfassen" (the batch dialog with this range). The gap notice no longer repeats the numbers when the gaps are shown in the list; a single gap card has one "Erfassen" button.
 - **Phone toolbar:** search, sort and type filters sit behind a "Filter" button (with the number of changed filters); views, "Auswählen" and "Filter" share one line, the status tabs wrap instead of being cut off.
@@ -104,6 +115,9 @@
 ### Before updating
 - **4.0.1 was not published on its own:** its changes (listed under 4.0.1 below) come with this version. Coming from 4.0.0, **database migration 59** runs at the first start, after the usual backup: it adds the loan period per account (90 days for everybody, as before). 4.0.0 cannot open the migrated database; going back restores that backup. 4.1.0 adds no further migration.
 
+### Before updating (de)
+- **4.0.1 wurde nie einzeln veröffentlicht:** Seine Änderungen (unten unter 4.0.1) kommen mit dieser Version. Von 4.0.0 aus läuft beim ersten Start, nach dem üblichen Backup, **Datenbank-Migration 59**: Sie ergänzt die Ausleihfrist pro Konto (90 Tage für alle, wie bisher). 4.0.0 kann die migrierte Datenbank nicht öffnen; zurück geht es nur über dieses Backup. 4.1.0 bringt keine weitere Migration.
+
 ### Owners: "Für wen?" in more places
 - **When adding:** a single volume, a filled gap and the volumes of "Neuer Manga" (step "Bände" and a scanned volume) with status "Vorhanden" can go to another person of the shelf or to the household, like "Mehrere Bände anlegen" already could (`owner_user_id` on `POST /api/volumes`). Other people are offered to admins; everybody can choose "Für mich" or "Noch für niemanden (Haushalt)".
 - **When buying:** the shopping list and the store scanner have a "Für wen?" choice for the volumes checked off as bought (`PUT /api/volumes/:id` takes `owner_user_id: null` for a household purchase, also from the offline queue). Over "Alle Regale" it offers only the people who are on every shelf you can edit, so a purchase never goes to a shelf without that person; pick a shelf to see all of its people.
@@ -130,6 +144,9 @@
 
 ### Before updating
 - **Database migration 59** runs at the first start, after the usual backup: it adds the loan period per account (90 days for everybody, as before). 4.0.0 cannot open the migrated database; going back restores that backup.
+
+### Before updating (de)
+- **Datenbank-Migration 59** läuft beim ersten Start, nach dem üblichen Backup: Sie ergänzt die Ausleihfrist pro Konto (90 Tage für alle, wie bisher). 4.0.0 kann die migrierte Datenbank nicht öffnen; zurück geht es nur über dieses Backup.
 
 ### Settings
 - **Adjustable loan period:** Einstellungen → Allgemein → "Ausleihfrist" decides after how long a lent volume shows up in "Zu erledigen": 2 weeks, 1, 2, 3 or 6 months, or 1 year (`users.lent_reminder_days`, default 90 days, only for this account). Below a month the entry counts weeks ("seit 2 Wochen an Mia verliehen").
@@ -165,6 +182,10 @@
 - **Database migrations 40 to 58** run at the first start, after the usual backup `backups/vor-update-v<old>-auf-v<new>-…zip`. Migration 40 checks the value columns: volumes without a type become regular volumes, a second household shelf (there should never be one) loses that mark, and triggers refuse a volume status, volume type, collecting status or series format outside the known values. Migration 41 builds the **global catalog**: every edition and every volume of it exists once, however many shelves hold it (same Manga Passion edition, a shared ISBN, or the same title, language, format and publisher). Nothing in the shelves changes; what the merge papered over (different volume counts, two ISBNs for one volume) is listed in the table `catalog_merge_log`. Migration 42 gives `mangas`, `trash`, `shelves` and `animes` the foreign keys they lacked: a series or trash entry pointing to a shelf that no longer exists moves into the household shelf, a reference to a deleted account is cleared, and the start log names how many rows that were. Migration 43 moves reading marks and webtoon chapter progress onto the catalog (see below): marks of the same edition in two shelves merge into one, keeping the earliest read and the highest chapter. Migration 44 turns ownership into **copies** (see below). Migration 45 moves the series link of every anime onto its work (see below): a linked series without a work gets one of its own. Migration 46 makes the catalog the source of the edition data (see below); a series or volume keeps every value it has, and what differs from its catalog entry counts as its own. Migration 47 adds who borrowed a copy (see Copies); nothing is lent after it. Migration 48 adds the setting to share the anime list (see Privacy). Migration 49 makes anime tags and notes personal (see Anime): every existing tag stays and anyone may still remove it, and the note of an entry goes into the own note of everybody who has it on their list. Migration 50 moves calendar feed addresses into a table of their own; every address keeps working. Migration 51 stores the Manga Passion edition data once per edition instead of once per shelf. Migration 52 makes the database refuse an account role outside the four known ones. Migration 53 adds the table for saved filters. Migration 54 adds the per-account switch for "Zu erledigen". Migration 55 adds who last changed a volume and when (empty for every existing volume). Migration 56 allows a second copy of the same volume per person; every existing copy stays as it is. Migration 57 adds wishlists per person: every series on the old shared wishlist stays wished, as the household's wish. Migration 58 lets a person share their own wishlist as a read-only link; every calendar address keeps working. Because the schema changes, 3.7.0 cannot open the migrated database; going back to 3.7.0 restores that backup, and everything changed since is lost.
 
 - **Going back to 3.7.0 restores the backup from before the update, and everything changed since is lost.** 3.7.0 cannot open a database at migration 40 or later.
+
+### Before updating (de)
+- **Datenbank-Migrationen 40 bis 58** laufen beim ersten Start, nach dem üblichen Backup `backups/vor-update-v<alt>-auf-v<neu>-…zip`. Sie bauen die Datenbank für 4.0 um: ein gemeinsamer Katalog, in dem jede Ausgabe und jeder Band nur einmal steht, egal in wie vielen Regalen; Besitz wird zu Exemplaren pro Person (mit Ausleihen); Lesestand, Anime-Tags und Notizen werden persönlich; dazu gespeicherte Filter, „Zu erledigen“, „Zuletzt geändert von“, ein zweites Exemplar pro Person, Wunschlisten pro Person und teilbare Wunschlisten-Links. In den Regalen ändert sich nichts Sichtbares; was beim Zusammenführen nicht zusammenpasste, steht in der Tabelle `catalog_merge_log`. Jede Kalender-Adresse funktioniert weiter. Die Einzelheiten pro Migration stehen in der englischen Fassung (CHANGELOG und Release-Text auf GitHub).
+- **Zurück zu 3.7.0 stellt das Backup von vor dem Update wieder her, alles seitdem Geänderte geht verloren.** 3.7.0 kann eine Datenbank ab Migration 40 nicht öffnen.
 
 ### Database
 - **Checked values:** the database itself refuses a volume status, volume type, collecting status or series format outside the lists the app knows (the legacy status "Gelesen" stays allowed for the data-quality fix). Stored rows with another value stay and remain editable; the start log names how many there are.

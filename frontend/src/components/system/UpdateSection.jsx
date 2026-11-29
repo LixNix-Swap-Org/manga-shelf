@@ -5,11 +5,12 @@ import { notify } from '../../utils/notify';
 import { formatDateTime, formatMegabytes, formatNumber, formatTime } from '../../utils/format';
 import { serverText } from '../../i18n/serverText.js';
 import { rich } from '../../i18n/react.jsx';
-import { t } from '../../i18n/index.js';
+import { getLanguage, t } from '../../i18n/index.js';
 import {
   announceUpdateOutcome, elapsedLine, getUpdateWatch, startUpdateWatch, stopUpdateWatch, subscribeUpdateWatch,
   watchStatusText, watchUpdateView
 } from '../../utils/updateWatcher';
+import ChangelogInline from '../whatsNew/ChangelogInline.jsx';
 import PasswordConfirm from './PasswordConfirm';
 import RollbackPanel, { backupDate, DataLossNotice } from './RollbackPanel';
 import { Section } from './SystemSection';
@@ -392,7 +393,7 @@ export default function UpdateSection({ update, instanceId = null, platform = ''
         : errorText(failure) || t('Download oder Prüfung fehlgeschlagen');
   const version = status?.version;
   const expires = status?.expires_at ? formatTime(status.expires_at) : '';
-  const notes = phase === 'ready' ? adminNotes(status) : [];
+  const notes = phase === 'ready' ? adminNotes(status, getLanguage()) : [];
   const noteLinks = phase === 'ready' && version ? releasesBetween(releases, current, version).filter((r) => r.has_admin_notes && releaseUrl(r)) : [];
   const restart = restartKind(install);
   const command = startCommand(install?.instructions?.argv);
@@ -463,9 +464,14 @@ export default function UpdateSection({ update, instanceId = null, platform = ''
             <div className={amberBox} data-testid="update-admin-notes">
               <p className="font-semibold flex items-center gap-1.5"><TriangleExclamationPoint className="w-4 h-4" aria-hidden="true" /> {t('Vor dem Update beachten')}</p>
               {notes.map((note, i) => (
-                <div key={`${note.version}-${i}`}>
-                  <p className="font-semibold">v{note.version}</p>
-                  <p className="whitespace-pre-wrap break-words">{note.body}</p>
+                <div key={`${note.version}-${i}`} className="space-y-1">
+                  <p className="font-semibold flex flex-wrap items-baseline gap-x-2">
+                    v{note.version}
+                    {note.english && <span className="text-[11px] font-normal text-amber-200/80">{t('Nur auf Englisch')}</span>}
+                  </p>
+                  <ul className="space-y-1 list-disc pl-4 marker:text-amber-500/60 break-words" lang={note.english ? 'en' : undefined}>
+                    {note.items.map((item, j) => <li key={j} className="leading-relaxed"><ChangelogInline text={item} /></li>)}
+                  </ul>
                 </div>
               ))}
               {noteLinks.length > 0 && (
