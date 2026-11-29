@@ -34,7 +34,7 @@ let n = 0;
 const asset = (v, name, size = 10) => ({ name, size, browser_download_url: `${DL}v${v}/${name}` });
 const rawRelease = (v, { signed = true } = {}) => ({
     tag_name: `v${v}`, draft: false, prerelease: false, published_at: '2026-10-01T00:00:00Z',
-    body: v === NEXT ? '### Before updating\nRe-import the egg.\n' : '',
+    body: v === NEXT ? '### Before updating\nRe-import the egg.\n\n### Before updating (de)\nEgg neu importieren.\n' : '',
     assets: [
         ...(signed ? [asset(v, 'SHA256SUMS.txt'), asset(v, 'SHA256SUMS.txt.sigstore.json'), asset(v, `manga-shelf-release-v${v}.json`)] : []),
         asset(v, 'pterodactyl-manga-shelf.zip', ZIP.length)
@@ -139,6 +139,7 @@ test('prepare → ready → apply → backup, new code, switch at restart, exit 
     assert.equal(status.bytes, ZIP.length);
     assert.deepEqual(status.verified, { identity: 'https://github.com/LixNix-Swap-Org/manga-shelf/.github/workflows/release.yml@refs/heads/main', log_index: '123456' });
     assert.deepEqual(status.admin_notes.map((a) => [a.version, a.text]), [[NEXT, 'Re-import the egg.']]);
+    assert.deepEqual(status.admin_notes[0].texts, { de: 'Egg neu importieren.' }, 'the German notes of the release go along');
 
     assert.throws(() => update.applyUpdate({ stagingId: started.staging_id, userId: 1 }), (e) => e.code === 'NOT_INSTALLABLE' && e.extra.reason === 'no_restart');
     let shutdowns = 0;

@@ -82,6 +82,18 @@ test('admin notes: the "### Before updating" block up to the next heading', () =
     assert.equal(github.adminNotes('## 3.2.0\n### Fixed'), null);
 });
 
+test('admin notes per language: "### Before updating (de)" blocks, the English one stays apart', () => {
+    const body = '### Before updating\n- **Migration 64** runs.\n\n### Before updating (de)\n- **Migration 64** läuft.\n\n### Before updating (pt-BR)\n- Migração.\n\n### Before updating (de)\n- second one ignored\n### Downloads\n- x';
+    assert.equal(github.adminNotes(body), '- **Migration 64** runs.');
+    assert.deepEqual(github.localizedAdminNotes(body), { de: '- **Migration 64** läuft.', 'pt-BR': '- Migração.' });
+    assert.deepEqual(github.localizedAdminNotes('### Before updating\n- x'), {});
+    assert.deepEqual(github.localizedAdminNotes('### Before updating (de)\n\n### Downloads'), {}, 'an empty block counts as none');
+    assert.deepEqual(github.localizedAdminNotes('### Before updating (<script>)\n- x'), {}, 'only language codes');
+    assert.deepEqual(github.localizedAdminNotes(null), {});
+    const only = github.normalizeRelease(raw('v3.2.0', { assets: signedAssets('3.2.0'), body: '### Before updating (de)\n- nur deutsch' }));
+    assert.equal(github.decorate(only, { current: '3.1.0', assetName: 'pterodactyl-manga-shelf.zip' }).has_admin_notes, true);
+});
+
 test('list: cached in memory and in cache/releases.json for an hour; refresh forces a fetch', async () => {
     const dataDir = h.tmpDir();
     github.resetCache();

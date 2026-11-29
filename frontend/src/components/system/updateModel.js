@@ -1,6 +1,7 @@
 import { formatDay } from '../../utils/format.js';
 import { serverText } from '../../i18n/serverText.js';
 import { t } from '../../i18n/index.js';
+import { forLanguage, listItems } from '../../utils/whatsNew.js';
 
 export const REPO_URL = 'https://github.com/LixNix-Swap-Org/manga-shelf';
 export const ISSUES_URL = `${REPO_URL}/issues`;
@@ -125,14 +126,24 @@ export function errorText(error) {
   return serverText(error);
 }
 
-/** The `### Before updating` texts of the status as [{ version, body }]. */
-export function adminNotes(status) {
+/**
+ * The `### Before updating` texts of the status as [{ version, body, items, english }]: the release's own block for the UI
+ * `language` (`### Before updating (de)`, sent as `texts`) when it has one, else the English block (`english` true unless
+ * the UI is English). `items` are its bullet points for showing with **bold** and `code`.
+ */
+export function adminNotes(status, language = 'en') {
   const raw = status?.admin_notes;
   const list = Array.isArray(raw) ? raw : (typeof raw === 'string' ? [raw] : []);
   return list
-    .map((note) => (typeof note === 'string' ? { version: status.version, body: note } : { version: note?.version || status.version, body: note?.text ?? note?.body ?? '' }))
+    .map((note) => {
+      if (typeof note === 'string') return { version: status.version, body: note, english: language !== 'en' };
+      const own = language === 'en' ? undefined : forLanguage(note?.texts, language);
+      if (typeof own === 'string' && own.trim()) return { version: note?.version || status.version, body: own, english: false };
+      return { version: note?.version || status.version, body: note?.text ?? note?.body ?? '', english: language !== 'en' };
+    })
     .map((note) => ({ ...note, body: String(note.body).trim().slice(0, 4000) }))
-    .filter((note) => note.body);
+    .filter((note) => note.body)
+    .map((note) => ({ ...note, items: listItems(note.body) }));
 }
 
 /** Releases after `current` up to and including `target`, newest first. */

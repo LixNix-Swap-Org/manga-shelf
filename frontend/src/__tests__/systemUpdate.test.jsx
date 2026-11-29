@@ -87,7 +87,10 @@ describe('System page: updates', () => {
   it('the banner button downloads and checks the newest version; the dialog stays closable; ready shows the check, backup and admin notes', async () => {
     const statuses = [
       { phase: 'downloading', version: '3.2.0', bytes: 12 * MB, total: 40 * MB, staging_id: 'st-1', expires_at: EXPIRES },
-      readyStatus({ admin_notes: [{ version: '3.1.0', text: 'Egg im Panel neu importieren.' }] })
+      readyStatus({ admin_notes: [
+        { version: '3.1.0', text: '- **Re-import** the egg in `Nests`.', texts: { de: '- **Egg** im Panel neu importieren (`Nests`).\n- Dann neu starten.' } },
+        { version: '3.2.0', text: '- **Database migration 60** runs.' }
+      ] })
     ];
     const { fetchMock, region } = await openPage({ routes: {
       'POST /api/system/update/prepare': () => fakeResponse(202, { staging_id: 'st-1', expires_at: EXPIRES }),
@@ -111,7 +114,15 @@ describe('System page: updates', () => {
     expect(ready.textContent).toContain('Die Panel-Konsole zeigt dabei einen Absturz mit Exit 75 – das ist beabsichtigt');
     const notes = within(ready).getByTestId('update-admin-notes');
     expect(notes.textContent).toContain('Vor dem Update beachten');
-    expect(notes.textContent).toContain('v3.1.0Egg im Panel neu importieren.');
+    const [german, english] = within(notes).getAllByRole('list');
+    expect(german.textContent).toBe('Egg im Panel neu importieren (Nests).Dann neu starten.');
+    expect(german.getAttribute('lang')).toBeNull();
+    expect(within(german).getByText('Egg').tagName).toBe('STRONG');
+    expect(within(german).getByText('Nests').tagName).toBe('CODE');
+    expect(notes.textContent).not.toContain('**');
+    expect(notes.textContent).not.toContain('Re-import');
+    expect(english.getAttribute('lang')).toBe('en');
+    expect(notes.textContent).toContain('v3.2.0Nur auf EnglischDatabase migration 60 runs.');
     expect(within(notes).getByRole('link', { name: /Hinweise zu v3\.1\.0/ }).getAttribute('href')).toBe(page('3.1.0'));
     expect(document.activeElement).toBe(within(ready).getByRole('button', { name: 'Installieren' }));
   });

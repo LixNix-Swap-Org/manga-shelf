@@ -3,7 +3,7 @@
 //
 // A version section `## X.Y.Z – YYYY-MM-DD` may hold `### Für alle` (short German sentences for everybody, written per
 // release, each `- **Title:** text` with an optional `[Label](app:target)` link at its end), `### Before updating`
-// (admins, also in the release text) and the English sections of the full list.
+// (admins, also in the release text), its translations `### Before updating (de)` and the English sections of the full list.
 
 // the app carries the sections from this major version on (vite.config.js cuts the rest off at build time)
 export const CHANGELOG_SINCE_MAJOR = 4;
@@ -21,6 +21,8 @@ export function changelogSince(text, since = CHANGELOG_SINCE_MAJOR) {
 const VERSION_HEADING = /^##\s+v?(\d+\.\d+\.\d+)(?:\s+[–-]\s+(\d{4}-\d{2}-\d{2}))?\s*$/;
 export const FOR_ALL = 'Für alle'; // i18n-ignore: CHANGELOG heading, not shown
 export const BEFORE_UPDATING = 'Before updating'; // i18n-ignore: CHANGELOG heading, not shown
+// `Before updating (de)`: the same notes in a UI language (the release text carries them too, for the updater)
+const LOCALIZED_BEFORE = /^Before updating \(([a-z]{2,3}(?:-[A-Za-z0-9]{2,4})?)\)$/;
 // sections that only concern whoever runs the server; their items and "Internal:" items carry the label "Technik"
 const TECHNICAL = /^(maintenance|database|security|development|scripts|tooling|tests|internal|updates|system\b|ci\b|release)/i;
 const INTERNAL_ITEM = /^\*\*Internal:\*\*/;
@@ -47,8 +49,9 @@ export function compareVersions(a, b) {
 
 export const isVersion = (value) => /^\d+\.\d+\.\d+$/.test(String(value || ''));
 
-// the bullet items (continuation lines joined) and loose paragraphs of a block of lines
-function items(lines) {
+/** The bullet items (continuation lines joined) and loose paragraphs of a Markdown block (text or lines). */
+export function listItems(block) {
+  const lines = Array.isArray(block) ? block : String(block || '').split(/\r?\n/);
   const out = [];
   let current = null;
   for (const raw of lines) {
@@ -84,7 +87,7 @@ export function parseForAllItem(text) {
 
 /**
  * The version sections of a CHANGELOG text, newest first as written:
- * [{ version, date, forAll: [{ title, text, link }], before: [text], sections: [{ heading, technical, items: [text] }] }].
+ * [{ version, date, forAll: [{ title, text, link }], before: [text], beforeIn: { de: [text] }, sections: [{ heading, technical, items: [text] }] }].
  * "Unreleased" and headings without a version are skipped.
  */
 export function parseChangelog(text) {
@@ -95,18 +98,20 @@ export function parseChangelog(text) {
   let buffer = [];
   const flush = () => {
     if (!version || !section) { buffer = []; return; }
-    const list = items(buffer);
+    const list = listItems(buffer);
     buffer = [];
     if (!list.length) return;
+    const localized = LOCALIZED_BEFORE.exec(section);
     if (section === FOR_ALL) version.forAll.push(...list.map(parseForAllItem));
     else if (section === BEFORE_UPDATING) version.before.push(...list);
+    else if (localized) version.beforeIn[localized[1]] = [...(version.beforeIn[localized[1]] || []), ...list];
     else version.sections.push({ heading: section, technical: TECHNICAL.test(section), items: list });
   };
   for (const line of lines) {
     if (/^##\s/.test(line) && !/^###/.test(line)) {
       flush();
       const match = VERSION_HEADING.exec(line.trim());
-      version = match ? { version: match[1], date: match[2] || null, forAll: [], before: [], sections: [] } : null;
+      version = match ? { version: match[1], date: match[2] || null, forAll: [], before: [], beforeIn: {}, sections: [] } : null;
       if (version) versions.push(version);
       section = version ? '' : null;
       continue;
@@ -147,6 +152,21 @@ export function forAllItems(entry, language = 'de') {
     .filter((s) => !s.technical && s.heading)
     .flatMap((s) => s.items.filter((item) => !INTERNAL_ITEM.test(item)).map(fallbackItem));
   return { items: list, english: true };
+}
+
+/** The entry of `texts` ({ de: …, en: … }) for a UI language: its own, else that of its base language ("pt" for "pt-BR"). */
+export function forLanguage(texts, language) {
+  if (!texts || typeof texts !== 'object' || !language) return undefined;
+  const own = (code) => (Object.prototype.hasOwnProperty.call(texts, code) ? texts[code] : undefined);
+  return own(language) ?? own(String(language).split('-')[0]);
+}
+
+/** "Before updating" of a version in the UI language when written for it, else the English one: `{ items, english }`. */
+export function beforeItems(entry, language = 'de') {
+  if (!entry) return { items: [], english: false };
+  const own = language === 'en' ? undefined : forLanguage(entry.beforeIn, language);
+  if (own?.length) return { items: own, english: false };
+  return { items: entry.before, english: language !== 'en' };
 }
 
 /** Whether an item of the full list is technical: its section is, or it starts with "**Internal:**". */
