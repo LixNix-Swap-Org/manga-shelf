@@ -659,6 +659,7 @@
   "Crunchyroll-Verlauf zuletzt übernommen {relative} ({platform})": "Crunchyroll 시청 기록 마지막 가져오기 {relative} ({platform})",
   "Crunchyroll-Verlauf zuordnen": "Crunchyroll 시청 기록 매칭",
   "Crunchyroll: bis Folge {episode} gesehen": "Crunchyroll: {episode}화까지 시청함",
+  "DNB, K10plus und Google Books sind gerade nicht erreichbar. Bitte später erneut versuchen.": "지금 DNB, K10plus, Google Books에 연결할 수 없어요. 나중에 다시 시도해 주세요.",
   "Danach kann sich niemand anmelden: ein neues Passwort setzt dann nur der Konsolenbefehl „passwort-reset <name>“ auf dem Server.": "이후에는 아무도 로그인할 수 없어요. 새 비밀번호는 서버에서 콘솔 명령 “passwort-reset <name>”으로만 설정할 수 있어요.",
   "Dann den Server im Panel starten.": "그런 다음 Panel에서 서버를 시작해 주세요.",
   "Das Backup enthält zu viele Dateien ({count}, erlaubt sind {max}).": "백업에 파일이 너무 많아요 ({count}개, 최대 {max}개).",

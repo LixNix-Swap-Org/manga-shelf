@@ -2,6 +2,7 @@
 // owner, editor or viewer. A user outside a shelf gets 404 for everything in it (ids cannot be probed), a viewer who
 // tries to write gets 403. A server admin sees no foreign shelves.
 const { HttpError, msg, badRequest, notFound } = require('../errors');
+const { syncUserWishes } = require('./wishes');
 
 const ROLE_WEIGHT = { viewer: 1, editor: 2, owner: 3 };
 const DEFAULT_SHELF_NAME = 'Sammlung';
@@ -115,6 +116,8 @@ function ensureMembership(ctx) {
                 const role = owns ? 'owner' : joinRole(user.role);
                 if (owns) ctx.db.prepare('UPDATE shelves SET owner_user_id = ? WHERE id = ?').run(userId, home.id);
                 ctx.db.prepare('INSERT INTO shelf_members (shelf_id, user_id, role) VALUES (?, ?, ?)').run(home.id, userId, role);
+                // wishes written before the membership (a snapshot pulled onto a device, an older database) count now
+                syncUserWishes(ctx.db, userId, home.id);
             } else {
                 createPersonalShelf(ctx.db, userId);
             }

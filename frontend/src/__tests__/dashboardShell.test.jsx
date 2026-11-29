@@ -752,7 +752,7 @@ describe('CollectionToolbar', () => {
     expect(selects.map((s) => s.getAttribute('aria-label'))).toEqual(['Verlag filtern', 'Sammelstand filtern', 'Genre filtern', 'Sortierung', 'Gruppieren']);
     for (const select of selects) {
       const chip = select.closest('label').className.split(/\s+/);
-      expect(chip).toEqual(expect.arrayContaining(['basis-[calc(50%-0.25rem)]', 'grow', 'sm:grow-0', 'lg:basis-[calc(25%-0.375rem)]', 'xl:basis-auto', 'min-w-0']));
+      expect(chip).toEqual(expect.arrayContaining(['basis-[calc(50%-0.25rem)]', 'grow', 'sm:grow-0', 'lg:basis-[calc(25%-0.375rem)]', 'xl:basis-auto', 'min-w-0', 'max-w-full']));
       expect(chip).not.toContain('flex-1');
       expect(chip).not.toContain('sm:basis-auto');
       const own = select.className.split(/\s+/);

@@ -323,7 +323,7 @@ const LAST_ADMIN_DEMOTE = 'Der letzte verbleibende Administrator kann nicht hera
 const USER_CHANGED_MEANWHILE = 'Der Benutzer wurde in der Zwischenzeit geändert. Bitte neu laden und erneut versuchen.';
 
 router.put('/users/:id', requireAdmin, async (req, res) => {
-    const userId = parseInt(req.params.id, 10);
+    const userId = access.parseId(req.params.id);
     const { role, password, current_password: currentPassword } = req.body || {};
     const user = db.prepare('SELECT id, username, role, password_hash FROM users WHERE id = ?').get(userId);
     if (!user) throw notFound('Benutzer');
@@ -391,7 +391,7 @@ router.put('/users/:id', requireAdmin, async (req, res) => {
 });
 
 router.delete('/users/:id', requireAdmin, (req, res) => {
-    const userId = parseInt(req.params.id, 10);
+    const userId = access.parseId(req.params.id);
     if (userId === req.user.id) {
         throw badRequest('Du kannst dein eigenes Administratorkonto nicht löschen');
     }

@@ -846,7 +846,9 @@ test('bulk: an undo restores stored values the input rules would refuse (long co
     await editor('POST', '/volumes/batch', { manga_id: id, from: 1, to: 3, status: 'Vorhanden' });
     const ids = (await detailOf(id)).volumes.map(v => v.id);
     const condition = 'leichte Gebrauchsspuren '.repeat(10).trim();
-    assert.equal((await editor('PUT', `/volumes/${ids[0]}`, { condition })).status, 200);
+    // longer than the 200 characters the API takes: a value from before that limit
+    rawDb().prepare('UPDATE volumes SET condition = ? WHERE id = ?').run(condition, ids[0]);
+    rawDb().prepare('UPDATE volume_copies SET condition = ? WHERE volume_id = ?').run(condition, ids[0]);
     rawDb().prepare('UPDATE volumes SET notes = ? WHERE id = ?').run('ä'.repeat(12000), ids[1]);
     rawDb().prepare("UPDATE volume_copies SET purchase_date = '09.04.2021' WHERE volume_id = ? AND owner_user_id IS NOT NULL").run(ids[2]);
 
@@ -1148,6 +1150,49 @@ test('volumes/bulk: set keys named like Object.prototype members are a 400 BULK_
     const { parseBulkSet } = require('../core/lib/validate');
     assert.deepEqual(parseBulkSet(JSON.parse('{"__proto__":5}')), { error: '__proto__' });
     assert.deepEqual(parseBulkSet({ priority: 2 }), { value: { priority: 2 } });
+});
+
+test('calendar import: a plain volume number outside 0 to 5000 is refused (QA BUG-17)', async () => {
+    for (const volume_number of ['-1', '+5', '999999']) {
+        const res = await editor('POST', '/manga-passion/import', { title: 'Grenzfall Kalender', volume_number, target_status: 'Vorbestellt' });
+        assert.deepEqual([res.status, res.body.error], [400, 'Ungültige Bandnummer (Zahl von 0 bis 5000)'], volume_number);
+    }
+    assert.equal((await editor('GET', '/mangas')).body.some((m) => m.title === 'Grenzfall Kalender'), false, 'no series left behind');
+});
+
+test('volumes: text fields have the limits of a series and refuse objects (QA BUG-04)', async () => {
+    const id = await newSeries('Feldgrenzen');
+    const post = (fields) => editor('POST', '/volumes', { manga_id: id, volume_number: '1', ...fields });
+    for (const [fields, error] of [
+        [{ condition: { evil: true } }, 'Ungültiger Zustand (höchstens 200 Zeichen)'],
+        [{ condition: 'C'.repeat(201) }, 'Ungültiger Zustand (höchstens 200 Zeichen)'],
+        [{ publisher: 'P'.repeat(301) }, 'Ungültiger Verlagsname'],
+        [{ publisher: ['Carlsen'] }, 'Ungültiger Verlagsname'],
+        [{ isbn: '9'.repeat(50) }, 'Ungültiges ISBN-Format (muss 10 oder 13 Zeichen lang sein)'],
+        [{ isbn: { evil: true } }, 'Ungültiges ISBN-Format (muss 10 oder 13 Zeichen lang sein)'],
+        [{ cover_image: { evil: true } }, 'Cover ist zu lang (maximal 2048 Zeichen)'],
+        [{ cover_image: `https://example.com/${'x'.repeat(2048)}` }, 'Cover ist zu lang (maximal 2048 Zeichen)']
+    ]) {
+        const res = await post(fields);
+        assert.deepEqual([res.status, res.body.error], [400, error], JSON.stringify(fields).slice(0, 60));
+    }
+    assert.equal((await editor('POST', '/volumes/batch', { manga_id: id, from: 1, to: 2, condition: 'C'.repeat(201) })).status, 400);
+    const ok = await post({ condition: 'Neu', publisher: 'carlsen manga', isbn: '978-3-551-77901-4', cover_image: '/uploads/a.png' });
+    assert.equal(ok.status, 200);
+    const vol = (await detailOf(id)).volumes.find((v) => v.id === ok.body.id);
+    assert.deepEqual([vol.condition, vol.publisher, vol.isbn], ['Neu', 'Carlsen Manga', '9783551779014']);
+    assert.equal((await editor('PUT', `/volumes/${vol.id}`, { condition: { evil: true } })).status, 400);
+    // a legacy row with an overlong value stays editable as long as the value is sent back unchanged
+    rawDb().prepare('UPDATE volumes SET condition = ? WHERE id = ?').run('L'.repeat(300), vol.id);
+    assert.equal((await editor('PUT', `/volumes/${vol.id}`, { condition: 'L'.repeat(300), notes: 'alt' })).status, 200);
+});
+
+test('users: an id with trailing characters is no id (QA BUG-15)', async () => {
+    const id = (await admin('POST', '/users', { username: 'strikt', password: 'password123', role: 'visitor' })).body.user.id;
+    assert.equal((await admin('PUT', `/users/${id}abc`, { role: 'editor' })).status, 404);
+    assert.equal((await admin('DELETE', `/users/${id}abc`)).status, 404);
+    assert.equal((await admin('GET', '/users')).body.find((u) => u.id === id).role, 'visitor');
+    assert.equal((await admin('DELETE', `/users/${id}`)).status, 200);
 });
 
 test('restore: admin stays signed in with a new token and the live JWT secret survives a backup with another secret', async () => {

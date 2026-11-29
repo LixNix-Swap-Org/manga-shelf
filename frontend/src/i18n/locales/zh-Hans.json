@@ -659,6 +659,7 @@
   "Crunchyroll-Verlauf zuletzt übernommen {relative} ({platform})": "Crunchyroll 观看记录上次导入：{relative}（{platform}）",
   "Crunchyroll-Verlauf zuordnen": "匹配 Crunchyroll 观看记录",
   "Crunchyroll: bis Folge {episode} gesehen": "Crunchyroll：已看到第 {episode} 集",
+  "DNB, K10plus und Google Books sind gerade nicht erreichbar. Bitte später erneut versuchen.": "DNB、K10plus 和 Google Books 当前都无法访问。请稍后再试。",
   "Danach kann sich niemand anmelden: ein neues Passwort setzt dann nur der Konsolenbefehl „passwort-reset <name>“ auf dem Server.": "之后没有人能登录：只有在服务器上执行控制台命令“passwort-reset <name>”才能设置新密码。",
   "Dann den Server im Panel starten.": "然后在 Panel 中启动服务器。",
   "Das Backup enthält zu viele Dateien ({count}, erlaubt sind {max}).": "备份包含的文件过多（{count} 个，上限 {max} 个）。",

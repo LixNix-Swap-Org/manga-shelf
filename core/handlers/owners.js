@@ -5,7 +5,7 @@ const {
 const { hasCopy, hasOwner, claimHouseholdCopy, updateCopy, removeCopy, extraCopies, addExtraCopy } = require('../lib/copies');
 const { resolveTargetUser, volumeAccess, canSeeUser } = require('../lib/access');
 const { badRequest, notFound } = require('../errors');
-const { isBlank, parsePrice, parseFlag, isValidDate, parseDate, parseCondition } = require('../lib/validate');
+const { isBlank, parsePrice, parseFlag, isValidDate, parseDate, parseCondition, parsePositiveInt } = require('../lib/validate');
 const { FIELD_ERRORS, DATE_ERROR } = require('./volumes');
 const { readLending } = require('./copies');
 const { touchVolumes } = require('../lib/volumeChanges');
@@ -37,7 +37,7 @@ function readExtraCopies(ctx, raw) {
 }
 
 function toggleOwner(ctx, { params, body }) {
-    const volumeId = parseInt(params.id, 10);
+    const volumeId = parsePositiveInt(params.id);
     const vol = ctx.db.prepare('SELECT id, manga_id, status, price, purchase_date, condition FROM volumes WHERE id = ?').get(volumeId);
     if (!vol) throw notFound('Band');
     // Everyone changes only their own ownership; admins may enter it for others who belong to the volume's shelf

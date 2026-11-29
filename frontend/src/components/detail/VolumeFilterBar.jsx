@@ -308,15 +308,16 @@ export default function VolumeFilterBar({
         </div>
 
         {/* Search & Sort Controls */}
-        <div id={`${panelId}-a`} className={`${panelOpen ? 'flex' : 'hidden'} sm:flex flex-wrap items-center gap-2 text-xs`}>
+        {/* min-w-0 max-w-full: a select is as wide as its longest option; a long publisher name must not widen the bar */}
+        <div id={`${panelId}-a`} className={`${panelOpen ? 'flex' : 'hidden'} sm:flex flex-wrap items-center gap-2 text-xs min-w-0 max-w-full`}>
           {/* Verlag Filter Dropdown */}
-          <label className="flex items-center gap-1.5 bg-slate-900/90 hover:bg-slate-800/80 border border-slate-800 hover:border-slate-700 rounded-xl px-2.5 py-1.5 cursor-pointer transition-all shadow-sm group">
+          <label className="min-w-0 max-w-full sm:max-w-[20rem] flex items-center gap-1.5 bg-slate-900/90 hover:bg-slate-800/80 border border-slate-800 hover:border-slate-700 rounded-xl px-2.5 py-1.5 cursor-pointer transition-all shadow-sm group">
             <BuildingComplex className="w-3.5 h-3.5 text-brand-400 shrink-0" />
             <select
               aria-label={t('Verlag filtern')}
               value={volumePublisherFilter}
               onChange={e => setVolumePublisherFilter(e.target.value)}
-              className="filter-chip-select font-medium text-slate-200 group-hover:text-white"
+              className="filter-chip-select font-medium text-slate-200 group-hover:text-white truncate min-w-0"
             >
               <option value="ALL">{t('Alle Verlage')}</option>
               {availablePublishers.map(pub => (
@@ -327,13 +328,13 @@ export default function VolumeFilterBar({
           </label>
 
           {/* Zustand Filter Dropdown */}
-          <label className="flex items-center gap-1.5 bg-slate-900/90 hover:bg-slate-800/80 border border-slate-800 hover:border-slate-700 rounded-xl px-2.5 py-1.5 cursor-pointer transition-all shadow-sm group">
+          <label className="min-w-0 max-w-full sm:max-w-[20rem] flex items-center gap-1.5 bg-slate-900/90 hover:bg-slate-800/80 border border-slate-800 hover:border-slate-700 rounded-xl px-2.5 py-1.5 cursor-pointer transition-all shadow-sm group">
             <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" />
             <select
               aria-label={t('Zustand filtern')}
               value={volumeConditionFilter}
               onChange={e => setVolumeConditionFilter(e.target.value)}
-              className="filter-chip-select font-medium text-slate-200 group-hover:text-white"
+              className="filter-chip-select font-medium text-slate-200 group-hover:text-white truncate min-w-0"
             >
               <option value="ALL">{t('Alle Zustände')}</option>
               {conditionsList.map(c => (
@@ -345,13 +346,13 @@ export default function VolumeFilterBar({
           </label>
 
           {/* Sort Dropdown */}
-          <label className="flex items-center gap-1.5 bg-slate-900/90 hover:bg-slate-800/80 border border-slate-800 hover:border-slate-700 rounded-xl px-2.5 py-1.5 cursor-pointer transition-all shadow-sm group">
+          <label className="min-w-0 max-w-full sm:max-w-[20rem] flex items-center gap-1.5 bg-slate-900/90 hover:bg-slate-800/80 border border-slate-800 hover:border-slate-700 rounded-xl px-2.5 py-1.5 cursor-pointer transition-all shadow-sm group">
             <ArrowUpDown className="w-3.5 h-3.5 text-sky-400 shrink-0" />
             <select
               aria-label={t('Sortierung')}
               value={volumeSort}
               onChange={e => setVolumeSort(e.target.value)}
-              className="filter-chip-select font-medium text-slate-200 group-hover:text-white"
+              className="filter-chip-select font-medium text-slate-200 group-hover:text-white truncate min-w-0"
             >
               <option value="number_asc">{t('Band-Nr. (1 → 99)')}</option>
               <option value="number_desc">{t('Band-Nr. (99 → 1)')}</option>

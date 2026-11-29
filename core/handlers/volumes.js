@@ -7,7 +7,7 @@ const {
     OWNED_STATUS, isLegacyReadStatus, addOwner, markRead, syncOwnersWithStatus, syncStatusWithOwners, convertLegacyRead,
     purchaseDateFromRemainingOwners
 } = require('../lib/owners');
-const { canonicalVolumeNumber } = require('../lib/volumeNumber');
+const { MAX_VOLUME_NUMBER, canonicalVolumeNumber, volumeNumberOutOfRange } = require('../lib/volumeNumber');
 const access = require('../lib/access');
 const catalogWrite = require('../lib/catalogWrite');
 const { resolveTargetUser } = access;
@@ -19,7 +19,7 @@ const { hasOwner, removeCopy, followVolumeValue, setOwners, extraCopies, restore
 const { parseLanguage } = require('../lib/language');
 const {
     VOLUME_STATUSES, VOLUME_TYPES, BULK_SET_FIELDS, isBlank, parsePrice, parsePages, parseSortAfter, parseYear, parsePriority, isValidDate, parseDate,
-    parseWholeNumber, parseIdList, parseBulkSet, parseFlag, isValidReadAt, isImageRef
+    parseWholeNumber, parseIdList, parseBulkSet, parseFlag, isValidReadAt, isImageRef, parseCondition
 } = require('../lib/validate');
 
 const MAX_BATCH_VOLUMES = 300;
@@ -54,8 +54,6 @@ const parseType = (val) => {
 
 const volumeKey = (num, type) => canonicalVolumeNumber(num, type).toLowerCase();
 
-// Like total_volumes and sort_after: no series has more volumes
-const MAX_VOLUME_NUMBER = 5000;
 const NUMBER_RANGE_ERROR = msg('Ungültige Bandnummer (Zahl von 0 bis {max})', { max: MAX_VOLUME_NUMBER });
 
 const parseVolumeNumber = (val, type) => {
@@ -66,8 +64,7 @@ const parseVolumeNumber = (val, type) => {
     if (s.length > 80) return { error: 'Bandnummer ist zu lang (maximal 80 Zeichen)' };
     const value = canonicalVolumeNumber(s, type);
     // A plain number ("-5", "+3", "999999") has to be a real volume number; labels ("Artbook", "Schuber 2") stay free
-    const numeric = /^([+-]?)(\d+(?:[.,]\d+)?)$/.exec(value);
-    if (numeric && (numeric[1] || Number(numeric[2].replace(',', '.')) > MAX_VOLUME_NUMBER)) return { error: NUMBER_RANGE_ERROR };
+    if (volumeNumberOutOfRange(value)) return { error: NUMBER_RANGE_ERROR };
     return { value };
 };
 
@@ -107,6 +104,47 @@ const cleanNotes = (val) => {
     if (text && text.length > MAX_NOTES_LENGTH) throw badRequest(NOTES_ERROR, 'NOTES_TOO_LONG');
     return text || null;
 };
+
+// The free-text fields of a volume, with the limits of the series (core/handlers/mangas.js) and of a copy's condition.
+// Each parser gives { value } (null when empty) or { error }; a number counts as text, an object or array never does.
+const MAX_PUBLISHER_LENGTH = 300;
+const MAX_COVER_LENGTH = 2048;
+const MAX_ISBN_LENGTH = 13;
+const CONDITION_ERROR = 'Ungültiger Zustand (höchstens 200 Zeichen)';
+const PUBLISHER_ERROR = 'Ungültiger Verlagsname';
+const ISBN_ERROR = 'Ungültiges ISBN-Format (muss 10 oder 13 Zeichen lang sein)';
+const COVER_ERROR = msg('Cover ist zu lang (maximal {max} Zeichen)', { max: MAX_COVER_LENGTH });
+const plainText = (val) => (typeof val === 'string' || (typeof val === 'number' && Number.isFinite(val)) ? String(val).trim() : null);
+const VOLUME_TEXT_PARSERS = {
+    condition: (val) => (parseCondition(val).error ? { error: CONDITION_ERROR } : parseCondition(val)),
+    publisher: (val) => {
+        if (isBlank(val)) return { value: null };
+        const text = plainText(val);
+        return text === null || text.length > MAX_PUBLISHER_LENGTH ? { error: PUBLISHER_ERROR } : { value: normalizePublisher(text) };
+    },
+    isbn: (val) => {
+        if (isBlank(val)) return { value: null };
+        const text = plainText(val);
+        const isbn = text === null ? null : normalizeIsbn(text);
+        return text === null || (isbn && isbn.length > MAX_ISBN_LENGTH) ? { error: ISBN_ERROR } : { value: isbn };
+    },
+    cover_image: (val) => {
+        if (isBlank(val)) return { value: null };
+        if (typeof val !== 'string' || val.trim().length > MAX_COVER_LENGTH) return { error: COVER_ERROR };
+        return { value: val.trim() };
+    }
+};
+
+/** The text fields of a POST body, checked; throws 400 with the first invalid one. */
+function readVolumeTexts(body, keys = Object.keys(VOLUME_TEXT_PARSERS)) {
+    const values = {};
+    for (const key of keys) {
+        const parsed = VOLUME_TEXT_PARSERS[key](body[key]);
+        if (parsed.error) throw badRequest(parsed.error);
+        values[key] = parsed.value;
+    }
+    return values;
+}
 
 const sameAsStored = (input, stored) => (isBlank(input) ? '' : String(input).trim()) === (isBlank(stored) ? '' : String(stored).trim());
 
@@ -174,14 +212,10 @@ function create(ctx, { body }) {
     const {
         manga_id,
         volume_number,
-        isbn = null,
         release_date = null,
-        condition = null,
-        publisher = null,
         purchase_date = null,
         status,
         notes = null,
-        cover_image = null,
         images = null,
         type,
         priority = 0
@@ -216,16 +250,17 @@ function create(ctx, { body }) {
     if (sortAfter.error) throw badRequest(SORT_AFTER_ERROR);
 
     const notesVal = cleanNotes(notes);
+    const { isbn, condition, publisher, cover_image: coverImage } = readVolumeTexts(body);
     const language = parseVolumeLanguage(body.language);
     if (language.error) throw badRequest(VOLUME_LANGUAGE_ERROR, 'LANGUAGE_INVALID');
-    if (!isBlank(cover_image) && !isImageRef(String(cover_image))) throw badRequest(IMAGE_URL_ERROR);
+    if (coverImage && !isImageRef(coverImage)) throw badRequest(IMAGE_URL_ERROR);
     let imagesVal = null;
     if (images) {
         const parsedImages = parseImagesInput(images);
         if (parsedImages.error) throw badRequest('Ungültige Bilderliste');
         imagesVal = parsedImages.value;
-    } else if (cover_image) {
-        imagesVal = JSON.stringify([String(cover_image).trim()]);
+    } else if (coverImage) {
+        imagesVal = JSON.stringify([coverImage]);
     }
 
     const shelfId = access.mangaAccess(ctx, mId, 'editor');
@@ -248,17 +283,17 @@ function create(ctx, { body }) {
         const result = stmt.run(
             mId,
             volNumStr,
-            normalizeIsbn(isbn),
+            isbn,
             price,
             rDate,
             year,
-            condition ? String(condition).trim() : null,
+            condition,
             pages,
-            publisher ? normalizePublisher(publisher) : null,
+            publisher,
             isBlank(purchase_date) ? null : String(purchase_date).trim(),
             st.value,
             notesVal,
-            cover_image ? String(cover_image).trim() : null,
+            coverImage,
             imagesVal,
             volType,
             prio,
@@ -282,8 +317,6 @@ function createBatch(ctx, { body }) {
         from,
         to,
         status,
-        publisher = null,
-        condition = null,
         release_date = null
     } = body;
     const mId = access.parseId(manga_id);
@@ -298,6 +331,7 @@ function createBatch(ctx, { body }) {
     if (!isValidDate(release_date)) throw badRequest(DATE_ERROR);
     const numeric = parseNumericFields(body, { default_price: parsePrice, release_year: parseYear });
     if (numeric.error) throw badRequest(numeric.error);
+    const { publisher: pub, condition: cond } = readVolumeTexts(body, ['publisher', 'condition']);
 
     const shelfId = access.mangaAccess(ctx, mId, 'editor');
     const ownerId = resolveVolumeOwner(ctx, body, shelfId);
@@ -311,8 +345,6 @@ function createBatch(ctx, { body }) {
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'volume')
     `);
 
-    const pub = publisher ? normalizePublisher(publisher) : null;
-    const cond = condition ? String(condition).trim() : null;
     const rDate = isBlank(release_date) ? null : String(release_date).trim();
     const { default_price: price, release_year: year } = numeric.values;
     let created = 0;
@@ -380,9 +412,14 @@ function update(ctx, { params, body }) {
     const { release_date, purchase_date } = dates;
     const { price, target_price, pages, release_year } = numbers;
 
-    const isbn = body.isbn !== undefined ? normalizeIsbn(body.isbn) : vol.isbn;
-    const condition = body.condition !== undefined ? (body.condition ? String(body.condition).trim() : null) : vol.condition;
-    const publisher = body.publisher !== undefined ? normalizePublisher(body.publisher) : normalizePublisher(vol.publisher);
+    const texts = {};
+    for (const [key, parse] of Object.entries(VOLUME_TEXT_PARSERS)) {
+        const parsed = updatedField(body, key, vol[key], parse);
+        if (parsed.error) throw badRequest(parsed.error);
+        texts[key] = parsed.value;
+    }
+    const { isbn, condition } = texts;
+    const publisher = body.publisher !== undefined ? texts.publisher : normalizePublisher(vol.publisher);
     // a longer legacy note sent back unchanged does not block other edits
     const notes = body.notes === undefined || sameAsStored(body.notes, vol.notes) ? vol.notes : cleanNotes(body.notes);
 
@@ -405,9 +442,7 @@ function update(ctx, { params, body }) {
         throw badRequest(IMAGE_URL_ERROR);
     }
 
-    let cover_image = body.cover_image !== undefined
-        ? (body.cover_image ? String(body.cover_image).trim() : null)
-        : vol.cover_image;
+    let cover_image = texts.cover_image;
 
     if (!cover_image && imagesVal) {
         try {

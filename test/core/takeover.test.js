@@ -194,6 +194,44 @@ test('a user with a separate shelf pulls the snapshot: the series land in the de
     await rt.close();
 });
 
+test('the snapshot pull keeps the own series wish and volumes owned by the household (QA BUG-10, BUG-11)', opts, async () => {
+    const { remoteLogin, pullFromServer } = mods.takeover;
+    const admin = await remoteLogin({ url: server.root, username: 'admin', password: PASSWORD });
+    await remotePost(admin, '/users', { username: 'nia', password: PASSWORD, role: 'editor', shelf_mode: 'personal' });
+    const nia = await remoteLogin({ url: server.root, username: 'nia', password: PASSWORD });
+    const { id } = await remotePost(nia, '/mangas', { title: 'Nias Wunsch' });
+    const wished = await fetch(`${nia.base}/api/mangas/${id}/wish`, {
+        method: 'PUT', headers: { ...bearer(nia), 'Content-Type': 'application/json' }, body: JSON.stringify({ priority: 3 })
+    });
+    assert.equal(wished.status, 200);
+    await remotePost(nia, '/volumes', { manga_id: id, volume_number: '1', status: 'Vorhanden', owner_user_id: null, price: 7.5 });
+    await remotePost(nia, '/volumes', { manga_id: id, volume_number: '2', status: 'Vorhanden' });
+    const onServer = (await remote(nia, `/mangas/${id}`)).body;
+    assert.deepEqual(onServer.volumes.map((v) => v.copies.map((c) => c.owner_user_id)), [[null], [nia.user.id]]);
+
+    const rt = await newRuntime('Nia');
+    await pullFromServer(nia, rt);
+    const [manga] = await local(rt, 'GET', '/api/mangas');
+    assert.equal(manga.wish_priority, 3, 'the own wish still counts on the device');
+    const copy = await local(rt, 'GET', `/api/mangas/${manga.id}`);
+    assert.equal(copy.my_wish, 3);
+    assert.deepEqual(copy.volumes.map((v) => v.status), ['Vorhanden', 'Vorhanden'], 'the household volume stays owned');
+    assert.deepEqual(copy.volumes[0].copies.map((c) => [c.owner_user_id, c.price]), [[null, 7.5]]);
+    await rt.close();
+});
+
+test('assignProfileToAdmin finds the admin account by name in every alphabet (QA BUG-12)', opts, async () => {
+    const { assignProfileToAdmin } = mods.takeover;
+    const rt = await newRuntime('Jörg');
+    const db = rt.getContext().db;
+    const jorg = db.prepare("SELECT id FROM users WHERE username = 'Jörg'").get().id;
+    const max = Number(db.prepare("INSERT INTO users (username, password_hash, role) VALUES ('Max', '!local-profile', 'editor')").run().lastInsertRowid);
+    assert.equal(assignProfileToAdmin(db, { profileId: max, username: 'JÖRG', passwordHash: 'hash123' }), jorg);
+    assert.deepEqual(db.prepare('SELECT username, role FROM users WHERE id = ?').get(max), { username: 'Max', role: 'editor' }, 'Max keeps name and role');
+    assert.equal(db.prepare('SELECT password_hash FROM users WHERE id = ?').get(jorg).password_hash, 'hash123');
+    await rt.close();
+});
+
 test('the CSV merge into an existing server is idempotent', opts, async () => {
     const { remoteLogin, mergeCsv } = mods.takeover;
     const rt = await newRuntime('Lea');

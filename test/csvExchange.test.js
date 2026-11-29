@@ -35,7 +35,7 @@ test('Formel-Apostroph wird beim Import genau einmal entfernt', () => {
     const { records, errors } = roundTrip([
         { series: '+Anima', volume_number: '1', notes: '-Leseprobe', condition: '@home', owners: '@bob' },
         { series: '=SUM(A1)', volume_number: '-', notes: '- Knick im Rücken' },
-        { series: "'=x", volume_number: '-1', notes: "'nur Apostroph" }
+        { series: "'=x", volume_number: '-A', notes: "'nur Apostroph" }
     ]);
     assert.deepEqual(errors, []);
     assert.equal(records[0].series, '+Anima');
@@ -46,7 +46,7 @@ test('Formel-Apostroph wird beim Import genau einmal entfernt', () => {
     assert.equal(records[1].volume_number, '-');
     assert.equal(records[1].notes, '- Knick im Rücken');
     assert.equal(records[2].series, "'=x");
-    assert.equal(records[2].volume_number, '-1');
+    assert.equal(records[2].volume_number, '-A');
     assert.equal(records[2].notes, "'nur Apostroph");
 });
 
@@ -173,6 +173,46 @@ test('Formelschutz nach Kommas (Excel mit Komma als Listentrenner), Rundlauf ble
         assert.equal(unescapeCell(guarded), v, JSON.stringify(v));
         for (const segment of guarded.split(',')) assert.doesNotMatch(segment.trimStart(), /^(?:[=+@]|-(?![\d.]+$))/, JSON.stringify(v));
     }
+});
+
+test('Formelschutz greift auch nach einem Zeilenumbruch in der Zelle (QA BUG-06)', () => {
+    const { records, errors } = roundTrip([{ series: 'Notizreihe', volume_number: '1', notes: "Zeile 1\n=cmd|' /C calc'!A0\r\n+1\n-5" }]);
+    assert.deepEqual(errors, []);
+    assert.equal(records[0].notes, "Zeile 1\n=cmd|' /C calc'!A0\r\n+1\n-5");
+    assert.equal(guardFormulas("Zeile 1\n=cmd"), "Zeile 1\n'=cmd");
+
+    // same fuzz as above with line breaks: every line of a guarded cell is harmless, and the import gets the text back
+    const alphabet = [',', '\n', '\r', ' ', '\t', "'", '=', '-', '+', '@', '1', '.', 'a'];
+    let seed = 11;
+    const rnd = (n) => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n; };
+    for (let i = 0; i < 3000; i++) {
+        let v = '';
+        for (let k = rnd(8); k >= 0; k--) v += alphabet[rnd(alphabet.length)];
+        const guarded = guardFormulas(v);
+        assert.equal(unescapeCell(guarded), v, JSON.stringify(v));
+        for (const segment of guarded.split(/[,\r\n]/)) assert.doesNotMatch(segment.trimStart(), /^(?:[=+@]|-(?![\d.]+$))/, JSON.stringify(v));
+    }
+});
+
+test('CSV-Import: Bandnummer, Zustand und Verlag haben die Grenzen der API (QA BUG-07)', () => {
+    const { records, errors } = mapCsvRows(parseCsv([
+        'Reihe;Bandnummer;Zustand;Verlag',
+        'A;-1;;',
+        'A;999999;;',
+        'A;+5;;',
+        `A;2;${'C'.repeat(201)};`,
+        `A;3;;${'P'.repeat(301)}`,
+        'A;4;gut;Carlsen',
+        'A;Artbook;;'
+    ].join('\n')));
+    assert.deepEqual(records.map((r) => r.volume_number), ['4', 'Artbook']);
+    assert.deepEqual(errors.map((e) => [e.line, e.message]), [
+        [2, 'Ungültige Bandnummer (Zahl von 0 bis 5000)'],
+        [3, 'Ungültige Bandnummer (Zahl von 0 bis 5000)'],
+        [4, 'Ungültige Bandnummer (Zahl von 0 bis 5000)'],
+        [5, 'Ungültiger Zustand (höchstens 200 Zeichen)'],
+        [6, 'Ungültiger Verlagsname']
+    ]);
 });
 
 test('parseCsv bricht bei zu vielen Zeilen, Spalten oder zu langen Zellen früh ab', () => {
@@ -831,11 +871,16 @@ test('Import-/Export-Route: Rundläufe, Unicode, Besitzer, Probelauf', async (t)
             const a = await addSeries('Lange Felder', { total_volumes: 7, status: 'Abgeschlossen', manga_passion_id: 42, tags: 'Drama' });
             db.prepare('UPDATE mangas SET description = ?, cover_image = ? WHERE id = ?')
                 .run('Beschreibung '.repeat(1600), 'data:image/jpeg;base64,' + 'B'.repeat(40000), a);
+            // covers longer than the API takes (2048 characters) only exist in old data: written to the database directly
+            const legacyCover = (mangaId, number, cover) => db.prepare('UPDATE volumes SET cover_image = ?, images = ? WHERE manga_id = ? AND volume_number = ?')
+                .run(cover, JSON.stringify([cover]), mangaId, number);
             const dataCover = 'data:image/png;base64,' + 'A'.repeat(30000);
-            await addVolume(a, { volume_number: '1', status: 'Vorhanden', cover_image: dataCover });
+            await addVolume(a, { volume_number: '1', status: 'Vorhanden' });
+            legacyCover(a, '1', dataCover);
             await addVolume(a, { volume_number: '2', status: 'Fehlt' });
             const b = await addSeries('Lange URL', { total_volumes: 3, status: 'Abgeschlossen', manga_passion_id: 43 });
-            await addVolume(b, { volume_number: '1', status: 'Vorhanden', cover_image: 'https://img.example.org/' + 'x'.repeat(2100) });
+            await addVolume(b, { volume_number: '1', status: 'Vorhanden' });
+            legacyCover(b, '1', 'https://img.example.org/' + 'x'.repeat(2100));
             await addVolume(b, { volume_number: '2', status: 'Vorhanden', cover_image: '/uploads/b2.jpg' });
             assert.ok(db.prepare('SELECT length(description) AS n FROM mangas WHERE id = ?').get(a).n > 20000);
 

@@ -168,6 +168,13 @@ test('batchImportGaps: invalid or empty entries are skipped, never stored', asyn
     assert.deepEqual(db.prepare('SELECT volume_number FROM volumes WHERE manga_id = ?').all(id).map(r => r.volume_number), ['7']);
 });
 
+test('batchImportGaps: signed or too large plain numbers are skipped like POST /volumes refuses them (QA BUG-17)', async () => {
+    const id = createManga();
+    const res = await batchImportGaps(id, ['-1', '999999', '+5', '5001', '3', 'Artbook']);
+    assert.equal(res.skipped_invalid_count, 4);
+    assert.deepEqual(db.prepare('SELECT volume_number FROM volumes WHERE manga_id = ? ORDER BY id').all(id).map(r => r.volume_number), ['3', 'Artbook']);
+});
+
 test('batchImportGaps: imported_ids lists exactly the rows it created, not updated or skipped ones', async () => {
     const id = createManga();
     addVolume(id, '1');

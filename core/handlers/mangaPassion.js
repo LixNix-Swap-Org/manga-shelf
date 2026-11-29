@@ -5,9 +5,9 @@ const { normalizePublisher } = require('../lib/publishers');
 const { qstr } = require('../lib/query');
 const { normalizeIsbn } = require('../lib/isbn');
 const { inferVolumeType } = require('../lib/volumeType');
-const { canonicalVolumeNumber } = require('../lib/volumeNumber');
+const { MAX_VOLUME_NUMBER, canonicalVolumeNumber, volumeNumberOutOfRange } = require('../lib/volumeNumber');
 const { HttpError, msg, msgList, badRequest, notFound, conflict } = require('../errors');
-const { parseOptionalId, parseTrueFlag: parseFlag } = require('../lib/validate');
+const { parseOptionalId, parsePositiveInt, parseTrueFlag: parseFlag } = require('../lib/validate');
 const { zonedToday, isValidReleaseDate } = require('../radar');
 const client = require('../mangaPassion/client');
 const catalogWrite = require('../lib/catalogWrite');
@@ -38,7 +38,7 @@ function assertMpSeries(row) {
 
 // 404 instead of a logged 500 when the series of a Manga Passion action does not exist; 409 for a non-German edition or a webtoon
 function mangaExists(ctx, params) {
-    const mangaId = parseInt(params.id, 10);
+    const mangaId = parsePositiveInt(params.id);
     const row = ctx.db.prepare('SELECT id, language, format FROM mangas WHERE id = ?').get(mangaId);
     if (!row) throw notFound('Manga');
     assertMpSeries(row);
@@ -162,7 +162,8 @@ async function autofillVolumes(ctx, { params, body }) {
 
 // Editors only: a lookup downloads covers into the uploads and may link the series to an edition
 async function volumeLookup(ctx, { query }) {
-    const mangaId = query.manga_id ? parseInt(qstr(query.manga_id), 10) : null;
+    const mangaId = query.manga_id ? parsePositiveInt(qstr(query.manga_id)) : null;
+    if (query.manga_id && !mangaId) throw notFound('Manga');
     const volumeNumber = qstr(query.volume_number);
     const isbn = normalizeIsbn(qstr(query.isbn));
     const type = qstr(query.type)?.trim() || null;
@@ -318,6 +319,8 @@ function parseImportBody(body) {
     if (!IMPORT_TYPES.includes(type)) return { error: msg('Ungültiger Typ (erlaubt: {allowed})', { allowed: IMPORT_TYPES.join(', ') }) };
     // "Band 4" is regular volume 4, like POST /volumes stores it
     volNumStr = canonicalVolumeNumber(volNumStr, type);
+    // the range of POST /volumes: "-1", "+5" or "999999" are no volume numbers
+    if (volumeNumberOutOfRange(volNumStr)) return { error: msg('Ungültige Bandnummer (Zahl von 0 bis {max})', { max: MAX_VOLUME_NUMBER }) };
 
     const editionId = optionalId(body.edition_id);
     const mpVolumeId = optionalId(body.mp_volume_id);

@@ -6,7 +6,7 @@ const { isBlank, parseFlag, isValidReadAt } = require('../lib/validate');
 const { addRead, removeRead, readOf } = require('../lib/marks');
 
 function toggleRead(ctx, { params, body }) {
-    const volumeId = parseInt(params.id, 10);
+    const volumeId = access.parseId(params.id);
     const vol = ctx.db.prepare('SELECT id FROM volumes WHERE id = ?').get(volumeId);
     if (!vol) throw notFound('Band');
     const targetUserId = resolveTargetUser(ctx, body.user_id, access.volumeAccess(ctx, volumeId, 'viewer'));

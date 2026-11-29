@@ -41,14 +41,21 @@ export function volumeStatusKind(status) {
   }
 }
 
-// i18n
-const STATUS_SPOKEN = { preordered: 'vorbestellt', ordered: 'bestellt', upcoming: 'erscheint bald', missing: 'fehlt' };
+// written as calls: the extractor takes a single lower-case word in a marked declaration for code, so it stayed German
+const statusSpoken = (kind) => {
+  switch (kind) {
+    case 'preordered': return t('vorbestellt');
+    case 'ordered': return t('bestellt');
+    case 'upcoming': return t('erscheint bald');
+    default: return t('fehlt');
+  }
+};
 
 /** Accessible name of a spine: title, then the status unless owned, then "gelesen" when the checkmark is drawn. */
 export function getSpineAriaLabel(vol, isRead) {
   const kind = volumeStatusKind(vol.status);
   const parts = [getVolumeDisplayTitle(vol)];
-  if (kind !== 'owned') parts.push(t(STATUS_SPOKEN[kind]));
+  if (kind !== 'owned') parts.push(statusSpoken(kind));
   else if (isRead) parts.push(t('gelesen'));
   return parts.join(', ');
 }

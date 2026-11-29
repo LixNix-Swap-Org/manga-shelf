@@ -43,6 +43,17 @@
 - **Phones:** the owner sheet no longer covers the "Rückgängig" toast; the series filter row and the reader chip wrap instead of running off screen; on short screens (e.g. the app with the keyboard open) the search list starts below the search field instead of covering it.
 - **Smaller fixes:** quick chapter saves show one "Rückgängig" that goes back to before all of them; very long titles wrap instead of widening the list or a dialog head; the update hint also appears after the very first visit; texts that were still German in other languages are translated (e.g. "ZIP-Datei hochladen", priorities, "installiert"), and English shows "Search..." instead of "Searching...".
 
+### Fixes from the QA audit
+- **Shelves:** an old "Rückgängig" of leaving a shelf (or of a removal) no longer brings the member back with their old role once an owner added, changed or removed them since; it answers that the shelf changed.
+- **Volume fields:** condition (200 characters), publisher (300), ISBN (13) and cover address (2048) have limits like a series has; a value that is no text is refused instead of being stored as "[object Object]". The CSV import and the Manga Passion import (calendar and gaps) refuse the volume numbers the volume form refuses (signed or above 5000); the CSV import also a too long condition or publisher.
+- **CSV export:** the formula guard also covers a formula at the start of a later line in a cell with several lines.
+- **Backup restore:** cancelling the restore dialog while the password is checked stops the restore; once a restore runs, cancelling is refused.
+- **Anime:** marking the last watched episode of a finished show without a known episode count again keeps it "Gesehen".
+- **ISBN search:** when DNB, K10plus and Google Books all fail, the search says they are unreachable instead of "no metadata found"; the shopping list then checks offline.
+- **App:** "Vom Server holen" keeps your own series wishes and the volumes owned by the household (no person named); "Auf Server übertragen" finds the admin account by name also with umlauts in another case ("Jörg"/"JÖRG").
+- **Layout:** long publisher names no longer push the statistics and the filter bars past the page, long titles no longer widen the list table, long special names stay on their spine, numbers like "Band 0.001" stay whole on the volume cards, a cover that does not load shows the book icon (not a German "Kein Bild") and a photo in "Band bearbeiten" a camera, the key figures fit on 320 px phones, and the spine labels name pre-ordered, ordered and coming soon in the app language.
+- **API:** ids with trailing characters ("4abc") are no longer read as a number by the user, API key, ownership, reading and Manga Passion routes.
+
 ### Documentation
 - **README:** a short overview with highlights, a quick start and an index; installation, updating, features, apps, configuration and development moved to `docs/` with their text kept. Older servers keep working links: the README still has the headings "Updating" and "HTTPS and reverse proxy".
 

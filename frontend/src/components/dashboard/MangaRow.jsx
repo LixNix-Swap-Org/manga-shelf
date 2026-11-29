@@ -49,7 +49,8 @@ function MangaRow({ manga, canEdit, getStatusBadge, onDelete, onAuthorClick, cla
           />
         </Link>
       </td>
-      <td className="py-2.5 px-4">
+      {/* a title or author without spaces may break anywhere, so the table never grows past its panel */}
+      <td className="py-2.5 px-4 [overflow-wrap:anywhere]">
         <div className="flex items-center gap-1.5 min-w-0">
           <Link to={`/manga/${manga.id}`} className="font-bold text-white hover:text-brand-400 transition-colors text-sm line-clamp-1 min-w-0 break-words [overflow-wrap:anywhere]">
             {manga.title}
@@ -64,7 +65,7 @@ function MangaRow({ manga, canEdit, getStatusBadge, onDelete, onAuthorClick, cla
           {!publisherFirst && publisherLine}
         </div>
       </td>
-      <td className="py-2.5 px-4 hidden lg:table-cell text-slate-300">
+      <td className="py-2.5 px-4 hidden lg:table-cell text-slate-300 [overflow-wrap:anywhere]">
         {hasPublisher(manga) ? (
           <span className="flex items-center gap-1">
             <BuildingComplex className="w-3 h-3 text-brand-400 shrink-0" />
