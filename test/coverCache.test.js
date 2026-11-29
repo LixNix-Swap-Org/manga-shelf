@@ -69,6 +69,28 @@ test('a URL no row names is never fetched and never redirected to', async () => 
     assert.deepEqual(downloads, []);
 });
 
+test('unknown URLs answer from the list of named covers, which is read again once the data changes', async (t) => {
+    const { db } = require('../db');
+    const dataVersion = require('../utils/dataVersion');
+    let version = 'v1';
+    t.mock.method(dataVersion, 'dataVersionKey', () => version);
+    const url = 'https://media.example.org/made-up/now-real.jpg';
+    for (let i = 0; i < 5; i++) assert.equal((await cover(`https://media.example.org/made-up/${i}.jpg`)).status, 404);
+    db.prepare('INSERT INTO mangas (title, cover_image, shelf_id) SELECT ?, ?, id FROM shelves LIMIT 1').run('Gerade gespeichert', url);
+    assert.equal((await cover(url)).status, 404, 'same data version: the list read for the first request answers, no scan per request');
+    assert.deepEqual(downloads, []);
+    version = 'v2';
+    assert.equal((await cover(url)).status, 200, 'a new data version reads the list again');
+    assert.deepEqual(downloads, [url]);
+    t.mock.restoreAll();
+
+    // without the mock: the trigger of the new row raises the real data version
+    const later = 'https://media.example.org/made-up/later.jpg';
+    assert.equal((await cover(later)).status, 404);
+    db.prepare('INSERT INTO mangas (title, cover_image, shelf_id) SELECT ?, ?, id FROM shelves LIMIT 1').run('Noch eine', later);
+    assert.equal((await cover(later)).status, 200, 'a cover saved after an unknown answer is known at once');
+});
+
 test('only https addresses are accepted', async () => {
     const known = 'https://user:pw@example.org/a.jpg';
     require('../db').db.prepare('INSERT INTO mangas (title, cover_image, shelf_id) SELECT ?, ?, id FROM shelves LIMIT 1').run('Mit Zugangsdaten', known);
