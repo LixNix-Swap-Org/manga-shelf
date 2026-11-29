@@ -13,6 +13,8 @@ export const PUBLISHER_SORTS = [
 ];
 
 const num = (n) => (Number.isFinite(Number(n)) ? Number(n) : 0);
+// the server groups volumes without a publisher under its stored placeholder
+const publisherName = (name) => (name === 'Unbekannt' ? t('Unbekannt') : name); // i18n-ignore: stored placeholder value
 const SORT_KEYS = {
   volumes: (p) => num(p.volume_count),
   value: (p) => num(p.total_value),
@@ -117,9 +119,9 @@ export default function PublisherTab({ publishers }) {
                 key={pub.publisher}
                 className="p-3 rounded-xl bg-slate-900/60 border border-slate-800/80 hover:border-slate-700 transition-colors flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3 text-xs"
               >
-                <div className="flex items-center gap-2.5 min-w-[180px]">
+                <div className="flex items-center gap-2.5 min-w-0 w-full lg:w-auto lg:flex-1 lg:min-w-[180px]">
                   <span aria-hidden="true" className={`w-3 h-3 rounded-full ${dotColor} shrink-0`}></span>
-                  <span className="font-bold text-white text-sm">{pub.publisher}</span>
+                  <span className="font-bold text-white text-sm min-w-0 truncate" title={publisherName(pub.publisher)}>{publisherName(pub.publisher)}</span>
                 </div>
 
                 <div className="flex-1 w-full lg:w-auto lg:max-w-[180px]">
@@ -168,8 +170,8 @@ export function TopPublishersCard({ publishers, onShowAll }) {
       <div className="space-y-3">
         {list.slice(0, 4).map(pub => (
           <div key={pub.publisher} className="space-y-1">
-            <div className="flex justify-between items-center text-xs">
-              <span className="font-medium text-slate-200 truncate">{pub.publisher}</span>
+            <div className="flex justify-between items-center gap-2 text-xs">
+              <span className="font-medium text-slate-200 truncate min-w-0" title={publisherName(pub.publisher)}>{publisherName(pub.publisher)}</span>
               <span className="font-mono text-slate-400 shrink-0">
                 <strong className="text-white">{fmtNumber(pub.volume_count)}</strong> {tn('Band', 'Bände', pub.volume_count)} ({fmtPct(pub.percentage)})
               </span>

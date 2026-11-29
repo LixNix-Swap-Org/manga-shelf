@@ -334,8 +334,9 @@ test('lookup/isbn: a found book is cached for 30 days, a complete miss for a day
     const missing = await admin('GET', '/lookup/isbn?isbn=9780306406157');
     assert.equal(missing.body.found, false);
     assert.equal(ttl('9780306406157'), 24 * 60 * 60 * 1000);
+    // no catalogue answered at all: unknown, not "not found" (QA BUG-22)
     const failing = await admin('GET', '/lookup/isbn?isbn=9780140449136');
-    assert.equal(failing.body.found, false);
+    assert.deepEqual([failing.status, failing.body.code], [503, 'SOURCES_UNAVAILABLE']);
     assert.equal(ttl('9780140449136'), null, 'not every catalogue answered');
 
     const asked = urls.length;

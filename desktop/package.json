@@ -1,7 +1,7 @@
 {
   "name": "manga-shelf-desktop",
   "productName": "Manga Shelf",
-  "version": "4.2.0",
+  "version": "4.3.0",
   "private": true,
   "description": "Manga Shelf als Desktop-App (lokaler Server, Client oder Server im Heimnetz)",
   "homepage": "https://github.com/LixNix-Swap-Org/manga-shelf",
@@ -24,7 +24,7 @@
     "test:electron": "node scripts/electronTest.js"
   },
   "devDependencies": {
-    "electron": "^44.11.5",
+    "electron": "^44.11.6",
     "electron-builder": "^26.18.0"
   },
   "overrides": {

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Camera, ChevronLeft, ChevronRight, Lightbulb, Link as LinkIcon, Plus, Sparkles, Star, Trash, Upload, X } from 'lucide-react';
 import LightboxGallery from './LightboxGallery';
 import { getVolumeDisplayTitle } from '../../utils/volumeHelpers';
-import { assetImgProps } from '../../utils/api';
+import CoverImage from '../common/CoverImage';
 import FilePickerButton from '../common/FilePickerButton';
 import { t } from '../../i18n/index.js';
 import { rich } from '../../i18n/react.jsx';
@@ -161,10 +161,17 @@ export default function VolumePhotoManager({
                   aria-label={t('Foto {number} vergrößern', { number: idx + 1 })}
                   className="w-full h-full overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-400"
                 >
-                  <img 
-                    {...assetImgProps(imgUrl)} 
-                    alt={t('Foto {number}', { number: idx + 1 })} 
+                  <CoverImage
+                    src={imgUrl}
+                    loading="eager"
+                    alt={t('Foto {number}', { number: idx + 1 })}
                     className="w-full h-full object-cover cursor-pointer hover:scale-105 transition-transform duration-200"
+                    fallback={
+                      // a photo that does not load (deleted file, dead link): a camera instead of the browser's broken image
+                      <span className="w-full h-full flex items-center justify-center">
+                        <Camera className="w-6 h-6 text-slate-400" aria-hidden="true" />
+                      </span>
+                    }
                   />
                 </button>
 

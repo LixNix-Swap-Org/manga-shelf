@@ -124,7 +124,8 @@ test('GET /lookup/isbn without a hit: message unchanged plus message_msg', async
     const fake = {
         db: { prepare: () => ({ get: () => undefined, all: () => [] }) },
         limit: async () => {},
-        http: { fetchText: async () => { throw new Error('offline'); } },
+        // every catalogue answers, none knows the book
+        http: { fetchText: async (url) => (url.includes('googleapis') ? '{}' : '<empty/>') },
         log: { child: () => quiet },
         user: null
     };

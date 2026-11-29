@@ -237,8 +237,8 @@ test('the handlers run inside the stripped context against a host ctx (node:sqli
     }
     const dry = await call('POST', '/import/csv', { csv: 'Reihe;Bandnummer\nX;1', dry_run: true });
     assert.equal(dry.body.created_volumes, 1);
-    // without ctx.http every catalogue fails like an unreachable one
-    assert.equal((await call('GET', '/lookup/isbn?isbn=9783551023452')).body.found, false);
+    // without ctx.http every catalogue fails like an unreachable one: 503, not "not found"
+    await assert.rejects(call('GET', '/lookup/isbn?isbn=9783551023452'), (err) => err.status === 503 && err.code === 'SOURCES_UNAVAILABLE');
 
     // the Manga Passion client combines its timeouts without AbortSignal.any/timeout
     const signals = [];

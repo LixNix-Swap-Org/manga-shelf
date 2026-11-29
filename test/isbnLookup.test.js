@@ -123,6 +123,15 @@ test('lookupBookByIsbn: DNB and K10plus together, DNB wins, Google Books only af
     assert.deepEqual(outcomes, [true, false, false], 'complete only when every catalogue answered');
 });
 
+test('lookupBookByIsbn: `answered` is false only when every catalogue failed (QA BUG-22)', async () => {
+    const answered = [];
+    const onSettled = (outcome) => answered.push(outcome.answered);
+    await lookupBookByIsbn('9783551745811', { onSettled, fetchText: async () => { throw new Error('HTTP 500'); } });
+    await lookupBookByIsbn('9783551745811', { onSettled, fetchText: async (u) => { if (!u.includes('dnb.de')) throw new Error('HTTP 429'); return '<empty/>'; } });
+    await lookupBookByIsbn('9783551745811', { onSettled, fetchText: async (u) => { if (!u.includes('googleapis')) throw new Error('Timeout'); return '{}'; } });
+    assert.deepEqual(answered, [false, true, true]);
+});
+
 test('titleMatchScore: same words, word-boundary containment, no accidental matches', () => {
     assert.equal(titleMatchScore('Hell\'s Paradise', { title: 'Hells Paradise' }), 100);
     assert.equal(titleMatchScore('ONE-PUNCH MAN', { title: 'One Punch Man' }), 100);

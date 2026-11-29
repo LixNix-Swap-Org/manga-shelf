@@ -503,3 +503,30 @@ test('shelves: moving a series names the owners who lost copies and can be undon
     assert.equal(stale.status, 409, 'the series moved again since');
     await anna('DELETE', `/shelves/${own.id}/members/${benId}`);
 });
+
+test('shelves: an old leave undo stays dead once the owner added the member again and removed them (QA BUG-01)', async () => {
+    const own = (await anna('POST', '/shelves', { name: 'Undo-Regal 4' })).body;
+    await anna('POST', `/shelves/${own.id}/members`, { username: 'ben', role: 'editor' });
+    const left = await ben('DELETE', `/shelves/${own.id}/members/${benId}`);
+    assert.equal(left.status, 200);
+    await anna('POST', `/shelves/${own.id}/members`, { username: 'ben', role: 'viewer' });
+    await anna('DELETE', `/shelves/${own.id}/members/${benId}`);
+    const replay = await ben('POST', '/shelves/undo', { undo_token: left.body.undo_token });
+    assert.equal(replay.status, 409);
+    assert.equal(replay.body.code, 'SHELF_UNDO_CHANGED');
+    assert.equal((await ben('GET', `/shelves/${own.id}`)).status, 404, 'ben stays out');
+    assert.equal((await anna('DELETE', `/shelves/${own.id}`)).status, 200);
+});
+
+test('shelves: a copy is only lent to an account the caller shares a shelf with (QA BUG-02)', async () => {
+    const id = (await ben('POST', '/mangas', { title: 'Ben Leiht' })).body.id;
+    await ben('POST', '/volumes', { manga_id: id, volume_number: '1' });
+    const vol = (await ben('GET', `/mangas/${id}`)).body.volumes[0];
+    const copyId = vol.copies[0].id;
+    const foreign = await ben('PUT', `/volumes/${vol.id}/copies/${copyId}`, { lent: { user_id: annaId } });
+    assert.equal(foreign.status, 400, 'anna shares no shelf with ben');
+    assert.equal((await ben('PUT', `/volumes/${vol.id}/copies/${copyId}`, { lent: { user_id: 999999 } })).body.error, foreign.body.error, 'same answer as an unknown id');
+    assert.equal((await anna('GET', '/copies/lent')).body.borrowed.some((c) => c.title === 'Ben Leiht'), false);
+    assert.equal((await ben('PUT', `/volumes/${vol.id}/copies/${copyId}`, { lent: { name: 'Nachbar' } })).status, 200, 'a name without account still works');
+    await ben('DELETE', `/mangas/${id}`);
+});

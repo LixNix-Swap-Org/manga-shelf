@@ -1,4 +1,4 @@
-// Documentation checks: .env.example and README.md stay consistent with the code.
+// Documentation checks: .env.example, README.md and docs/*.md stay consistent with the code.
 const { test, describe, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
@@ -63,32 +63,64 @@ function section(readme, heading) {
     return (next < 0 ? lines : lines.slice(0, next)).join('\n');
 }
 
-describe('README.md', () => {
+// README.md is the short overview; the details live in docs/*.md. Released servers link to the README headings
+// "Updating" and "HTTPS and reverse proxy" (routes/system.js, the system page, the dashboard footer), so those stay.
+const DOC_FILES = fs.readdirSync(path.join(root, 'docs')).filter((f) => f.endsWith('.md')).sort().map((f) => `docs/${f}`);
+const doc = (rel) => read(rel);
+const ALL_DOCS = ['README.md', ...DOC_FILES];
+const anchorsOf = (text) => new Set([...text.replace(/^```[\s\S]*?^```$/gm, '').matchAll(/^#{1,4} (.+)$/gm)].map((m) => slug(m[1])));
+
+describe('README.md and docs/', () => {
     const readme = read('README.md');
-    const anchors = new Set([...readme.matchAll(/^#{1,4} (.+)$/gm)].map((m) => slug(m[1])));
+    const anchors = anchorsOf(readme);
+    const installation = doc('docs/installation.md');
+    const configuration = doc('docs/configuration.md');
+    const apps = doc('docs/apps.md');
+    const development = doc('docs/development.md');
+    const everything = ALL_DOCS.map(read).join('\n');
 
     test('links only to the current repository', () => {
-        assert.ok(!readme.toLowerCase().includes('github.com/moltreshd'), 'README links to the old repository');
+        assert.ok(!everything.toLowerCase().includes('github.com/moltreshd'), 'the docs link to the old repository');
         assert.ok(readme.includes('](https://github.com/LixNix-Swap-Org/manga-shelf)'), 'README misses the repository link');
     });
 
-    test('every in-page link points at a heading', () => {
-        const broken = [...readme.matchAll(/\]\(#([^)]+)\)/g)].map((m) => m[1]).filter((a) => !anchors.has(a));
+    test('the README stays a short overview that links to every page of docs/', () => {
+        assert.ok(DOC_FILES.length >= 6, DOC_FILES.join(', '));
+        assert.ok(readme.split('\n').length < 150, `README has ${readme.split('\n').length} lines`);
+        for (const file of DOC_FILES) assert.ok(readme.includes(`](${file})`), `README does not link to ${file}`);
+    });
+
+    test('every link to a heading or a local file points at something that exists', () => {
+        const broken = [];
+        for (const file of ALL_DOCS) {
+            const text = read(file);
+            for (const [, target] of text.matchAll(/\]\(((?!https?:|mailto:)[^)\s]+)\)/g)) {
+                const [rel, anchor] = target.split('#');
+                const resolved = rel ? path.posix.normalize(path.posix.join(path.posix.dirname(file), rel)) : file;
+                if (!fs.existsSync(path.join(root, resolved))) { broken.push(`${file}: ${target}`); continue; }
+                if (anchor && (!resolved.endsWith('.md') || !anchorsOf(read(resolved)).has(anchor))) broken.push(`${file}: ${target}`);
+            }
+        }
         assert.deepEqual(broken, []);
     });
 
-    test('has the HTTPS section the dashboard footer links to', () => {
+    test('keeps the README headings that released servers link to', () => {
         const footer = read('frontend/src/components/dashboard/DashboardFooter.jsx');
         const url = /HTTPS_GUIDE_URL = '([^']+)'/.exec(footer)[1];
         assert.ok(url.startsWith('https://github.com/LixNix-Swap-Org/manga-shelf#'), url);
         assert.ok(anchors.has(url.split('#')[1]), `README has no heading for ${url}`);
-        assert.match(section(readme, '### HTTPS and reverse proxy'), /TRUST_PROXY/);
+        assert.match(section(readme, '## HTTPS and reverse proxy'), /TRUST_PROXY/);
+        assert.match(section(installation, '## HTTPS and reverse proxy'), /TRUST_PROXY/);
+        assert.match(read('routes/system.js'), /#updating`/);
+        assert.match(read('frontend/src/components/system/updateModel.js'), /#updating`/);
+        assert.ok(anchors.has('updating'));
+        assert.match(section(readme, '## Updating'), /\]\(docs\/updating\.md/);
     });
 
     test('the variable table lists every variable of utils/config.js and only real ones', () => {
-        const config = section(readme, '## 5. Configuration');
+        const config = section(configuration, '## Environment variables');
         const missing = DOCUMENTED.filter((name) => !config.includes(`\`${name}\``));
-        assert.deepEqual(missing, [], `missing from the README table: ${missing.join(', ')}`);
+        assert.deepEqual(missing, [], `missing from the variable table: ${missing.join(', ')}`);
         const rows = config.split('\n').filter((line) => /^\| `[A-Z]/.test(line));
         const named = rows.flatMap((line) => [...line.split('|')[1].matchAll(/`([A-Z][A-Z0-9_]+)`/g)].map((m) => m[1]));
         const unknown = named.filter((name) => !CONFIG_NAMES.has(name) && !new RegExp(`\\b${name}\\b`).test(CODE));
@@ -96,14 +128,14 @@ describe('README.md', () => {
     });
 
     test('states the TRUST_PROXY default and the SETUP_TOKEN minimum of the code', () => {
-        assert.match(readme, new RegExp(`\\| \`TRUST_PROXY\` \\| \`${DEFAULT_TRUST_PROXY}\` \\|`));
-        assert.match(readme, new RegExp(`at least ${MIN_SETUP_TOKEN_LENGTH} characters`));
-        assert.doesNotMatch(readme, new RegExp(`at least (?!${MIN_SETUP_TOKEN_LENGTH}\\b|32\\b)\\d+ characters`));
+        assert.match(configuration, new RegExp(`\\| \`TRUST_PROXY\` \\| \`${DEFAULT_TRUST_PROXY}\` \\|`));
+        assert.match(installation, new RegExp(`at least ${MIN_SETUP_TOKEN_LENGTH} characters`));
+        assert.doesNotMatch(everything, new RegExp(`at least (?!${MIN_SETUP_TOKEN_LENGTH}\\b|32\\b)\\d+ characters`));
     });
 
     test('the manual ZIP names what package.js ships', () => {
         const { PACKAGE_FILES, FRONTEND_DIST } = require('../package');
-        const pterodactyl = section(readme, '### Pterodactyl');
+        const pterodactyl = section(installation, '## Pterodactyl');
         const manual = pterodactyl.slice(pterodactyl.indexOf('If `npm run package` fails'));
         assert.ok(manual.length > 100, 'manual ZIP instructions missing');
         for (const file of [...PACKAGE_FILES, FRONTEND_DIST]) assert.ok(manual.includes(`\`${file}`), `${file} missing from the ZIP instructions`);
@@ -114,16 +146,16 @@ describe('README.md', () => {
 
     test('gives the same Pterodactyl update instruction as the release text', () => {
         const { PTERODACTYL_UPDATE, releaseNotes } = require('../scripts/release/notes');
-        assert.ok(section(readme, '### Pterodactyl').includes(`**Update:** ${PTERODACTYL_UPDATE}`));
+        assert.ok(section(installation, '## Pterodactyl').includes(`**Update:** ${PTERODACTYL_UPDATE}`));
         assert.ok(releaseNotes('v1.2.3', {}).includes(PTERODACTYL_UPDATE));
-        assert.doesNotMatch(readme + PTERODACTYL_UPDATE, /delete (the )?old files except `data\/`/i);
+        assert.doesNotMatch(everything + PTERODACTYL_UPDATE, /delete (the )?old files except `data\/`/i);
     });
 
     test('runs console commands in Docker as node and explains docker attach', () => {
-        const execs = [...readme.matchAll(/docker exec [^`]*scripts\/admin\.js/g)].map((m) => m[0]);
+        const execs = [...everything.matchAll(/docker exec [^`]*scripts\/admin\.js/g)].map((m) => m[0]);
         assert.ok(execs.length >= 1);
         assert.deepEqual(execs.filter((cmd) => !/ -u node /.test(cmd)), []);
-        assert.match(readme, /`docker attach`[^\n]*`stdin_open: true`[^\n]*`tty: true`/);
+        assert.match(installation, /`docker attach`[^\n]*`stdin_open: true`[^\n]*`tty: true`/);
         const compose = read('docker-compose.yml');
         assert.match(compose, /^\s*# stdin_open: true$/m);
         assert.match(compose, /^\s*# tty: true$/m);
@@ -132,13 +164,13 @@ describe('README.md', () => {
 
     test('the console command table lists every command of services/console.js', () => {
         const { COMMANDS } = require('../services/console');
-        const table = section(readme, '### First start');
+        const table = section(installation, '## First start');
         const missing = COMMANDS.map((c) => c.usage.split(' ')[0]).filter((name) => !table.includes(`| \`${name}`));
         assert.deepEqual(missing, []);
     });
 
     test('the headless self-build installs the root dependencies before build-sea.js', () => {
-        const line = readme.split('\n').find((l) => l.includes('node scripts/server-bin/build-sea.js') && l.startsWith('Build it yourself'));
+        const line = installation.split('\n').find((l) => l.includes('node scripts/server-bin/build-sea.js') && l.startsWith('Build it yourself'));
         assert.ok(line, 'self-build line of the headless server missing');
         const command = /`([^`]*build-sea\.js)`/.exec(line)[1];
         assert.match(command, /^npm ci && /);
@@ -146,7 +178,7 @@ describe('README.md', () => {
 
     test('names the headless defaults of scripts/server-bin/cli.js', () => {
         const { defaultDataDir } = require('../scripts/server-bin/cli');
-        const headless = section(readme, '### Headless server binary');
+        const headless = section(installation, '## Headless server binary');
         assert.ok(headless.includes(`\`${defaultDataDir('linux', {}, '~')}\``));
         assert.ok(headless.includes(`\`${defaultDataDir('darwin', {}, '~')}\``));
         assert.ok(headless.includes('`%LOCALAPPDATA%\\manga-shelf\\data`'));
@@ -157,28 +189,26 @@ describe('README.md', () => {
         const parser = source.slice(source.indexOf('function parseArgs('), source.indexOf('const isLoopback'));
         const handled = new Set([...parser.matchAll(/name === '([a-z-]+)'/g)].map((m) => m[1]));
         assert.ok(handled.size >= 7);
-        const line = section(readme, '### Desktop app').split('\n').find((l) => l.includes('Command line: `--'));
+        const line = section(apps, '## Desktop app').split('\n').find((l) => l.includes('Command line: `--'));
         assert.ok(line, 'desktop command line missing');
         const named = new Set([...line.matchAll(/`--([a-z-]+)/g)].map((m) => m[1]));
         assert.deepEqual([...named].sort(), [...handled].sort());
     });
 
     test('puts the headless command line above the environment', () => {
-        assert.match(section(readme, '## 5. Configuration'), /order of priority: the command line of the headless server[^\n]*, the environment/);
+        assert.match(section(configuration, '## Environment variables'), /order of priority: the command line of the headless server[^\n]*, the environment/);
     });
 
     test('has the section for use away from home', () => {
-        const away = section(readme, '### Away from home');
-        const apps = section(readme, '## 4. Desktop and phone apps');
-        assert.ok(apps.includes(away));
+        const away = section(apps, '## Away from home');
         assert.match(away, /offline copy/);
         assert.match(away, /Tailscale/);
-        assert.match(away, /\]\(#https-and-reverse-proxy\)/);
+        assert.match(away, /\]\(installation\.md#https-and-reverse-proxy\)/);
     });
 
     test('the npm script table names only scripts of package.json', () => {
         const scripts = JSON.parse(read('package.json')).scripts;
-        const rows = section(readme, '### npm scripts').split('\n').filter((line) => line.startsWith('| `npm '));
+        const rows = section(development, '## npm scripts').split('\n').filter((line) => line.startsWith('| `npm '));
         assert.ok(rows.length >= 10);
         const names = rows.map((line) => /^\| `npm (?:run )?([\w:-]+)`/.exec(line)[1]);
         assert.deepEqual(names.filter((name) => !scripts[name]), []);
@@ -189,28 +219,28 @@ describe('README.md', () => {
         const workflow = read('.github/workflows/release.yml');
         const passed = new Set([...workflow.matchAll(/secrets\.([A-Z][A-Z0-9_]+)/g)].map((m) => m[1]));
         passed.delete('RELEASE_TOKEN');
-        const release = section(readme, '### Release workflow');
-        const rows = release.split('\n').filter((line) => /^\| `[A-Z]/.test(line));
+        const rows = section(development, '## Signing').split('\n').filter((line) => /^\| `[A-Z]/.test(line));
         const named = new Set(rows.flatMap((line) => [...line.split('|')[1].matchAll(/`([A-Z][A-Z0-9_]+)`/g)].map((m) => m[1])));
         assert.deepEqual([...named].sort(), [...passed].sort());
-        assert.match(release, /`RELEASE_TOKEN`/);
+        assert.match(section(development, '## Release workflow'), /`RELEASE_TOKEN`/);
     });
 
     test('the workflows it names exist and the release workflow is called Release', () => {
         assert.match(read('.github/workflows/release.yml'), /^name: Release$/m);
-        assert.match(readme, /Actions → \*\*Release\*\* → \*\*Run workflow\*\*/);
+        assert.match(development, /Actions → \*\*Release\*\* → \*\*Run workflow\*\*/);
     });
 
     test('the languages section lists every UI language of core/lib/locales.js', () => {
         const { UI_LOCALES } = require('../core/lib/locales');
-        const languages = section(readme, '## 8. Languages');
+        const languages = section(doc('docs/features.md'), '## Languages');
         assert.match(languages, new RegExp(`\\b${UI_LOCALES.length} languages\\b`));
         assert.deepEqual(UI_LOCALES.filter((code) => !languages.includes(`(\`${code}\`)`)), []);
         assert.match(languages, /Gotcha 38/);
+        assert.match(readme, new RegExp(`\\b${UI_LOCALES.length} languages\\b`));
     });
 
     test('the example files it names exist', () => {
-        const names = new Set([...readme.matchAll(/`([\w.-]+\.(?:example|ya?ml))`/g)].map((m) => m[1]));
+        const names = new Set([...everything.matchAll(/`([\w.-]+\.(?:example|ya?ml))`/g)].map((m) => m[1]));
         const places = ['', '.github/workflows'];
         const missing = [...names].filter((name) => !places.some((dir) => fs.existsSync(path.join(root, dir, name))));
         assert.deepEqual(missing, []);
@@ -238,12 +268,12 @@ describe('CHANGELOG.md', () => {
     });
 });
 
-describe('README.md device backups', () => {
-    const readme = read('README.md');
+describe('device backups in docs/', () => {
+    const apps = read('docs/apps.md');
 
     test('the apps section and the standalone section say iOS backs up the app data and Android does not', () => {
-        const phones = section(readme, '### Android and iPhone');
-        const standalone = section(readme, '### Use without a server');
+        const phones = section(apps, '## Android and iPhone');
+        const standalone = section(apps, '## Use without a server');
         for (const part of [phones, standalone]) {
             assert.match(part, /iCloud/);
             assert.match(part, /Android/);
@@ -254,7 +284,7 @@ describe('README.md device backups', () => {
     });
 
     test('the backup section explains that accounts from an app backup need a password reset', () => {
-        const backups = section(readme, '### Backups and restore');
+        const backups = section(read('docs/configuration.md'), '## Backups and restore');
         assert.match(backups, /Backup from the app/);
         assert.match(backups, /password reset/);
         assert.match(backups, /`passwort-reset <name>`/);

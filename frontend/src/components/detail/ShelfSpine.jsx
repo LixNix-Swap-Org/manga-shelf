@@ -223,8 +223,8 @@ export default function ShelfSpine({
             <span className="truncate">{badge.text}{/* i18n-ignore: translated in getVolumeBadge */}</span>
           </div>
         ) : isSpecialEd ? (
-          <div className="flex flex-col items-center">
-            <span className="text-xs sm:text-sm font-black text-fuchsia-300 drop-shadow">
+          <div className="flex flex-col items-center max-w-full min-w-0">
+            <span className="text-xs sm:text-sm font-black text-fuchsia-300 drop-shadow truncate max-w-full">
               {badge.number || badge.short}
             </span>
             <span className="text-[7px] sm:text-[8px] font-bold text-fuchsia-300 bg-fuchsia-950/70 px-0.5 sm:px-1 rounded border border-fuchsia-500/40" title={badge.label}>{/* i18n-ignore: edition abbreviation (utils/volumeHelpers) */}
@@ -232,8 +232,9 @@ export default function ShelfSpine({
             </span>
           </div>
         ) : isSpecial ? (
-          <div className="flex flex-col items-center">
-            <span className="text-xs sm:text-sm font-black text-amber-300 drop-shadow">
+          // a long special label ("Sonderband mit extrem langem Titel") is cut on the spine; the title attribute has it in full
+          <div className="flex flex-col items-center max-w-full min-w-0">
+            <span className="text-xs sm:text-sm font-black text-amber-300 drop-shadow truncate max-w-full">
               {badge.text || 'SP'}
             </span>
             <span className="text-[7px] sm:text-[8px] font-bold text-amber-300 bg-amber-950/70 px-0.5 sm:px-1 rounded border border-amber-500/40">
@@ -243,7 +244,7 @@ export default function ShelfSpine({
         ) : (
           <span className={`${
             isUltraCompact ? 'text-xs sm:text-sm' : isVeryCompact ? 'text-sm sm:text-base' : 'text-base sm:text-lg'
-          } font-black text-white tracking-tight leading-none drop-shadow`}>
+          } font-black text-white tracking-tight leading-none drop-shadow truncate max-w-full`}>
             {vol.volume_number}
           </span>
         )}

@@ -110,6 +110,20 @@ function referencedKeys() {
     return keys;
 }
 
+// The keys of every URL the database names, built once per data version (utils/dataVersion.js: the triggers raise it on
+// every write of the tables above, a restore changes the generation). GET /api/covers is public: without this set every
+// request for an unknown URL would scan all cover columns and every photo list (about 16 ms at 45,000 volumes), so a
+// stream of made-up URLs could keep the server busy without an account.
+let keysCache = null;
+function knownKeys() {
+    const { dataVersionKey } = require('../utils/dataVersion');
+    const version = dataVersionKey(['collection', 'anime']);
+    if (keysCache && keysCache.version === version) return keysCache.keys;
+    const keys = referencedKeys();
+    keysCache = { version, keys };
+    return keys;
+}
+
 function findCached(key) {
     for (const ext of EXTS) {
         const file = path.join(cacheDir(), key + ext);
@@ -194,7 +208,8 @@ async function coverFile(raw) {
     if (cached) return { status: 'ok', file: cached.file, contentType: CONTENT_TYPES[cached.ext] };
     let stored = null;
     try {
-        stored = storedUrl(url);
+        // a URL no row names answers at once; only a known one is looked up for its stored spelling
+        stored = knownKeys().has(key) ? storedUrl(url) : null;
     } catch (err) {
         // database closed for a restore or an update: the device loads it from the host this once
         log.debug('[Cover] Datenbank gerade nicht lesbar:', err && err.message);
@@ -246,6 +261,7 @@ function reset() {
     failures.clear();
     cacheBytes = null;
     columnsCache = null;
+    keysCache = null;
 }
 
 module.exports = { coverFile, pruneUnused, cacheableUrl, cacheDir, keyOf, reset, MAX_CACHE_BYTES };

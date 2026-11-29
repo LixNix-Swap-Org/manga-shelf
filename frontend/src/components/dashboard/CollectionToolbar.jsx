@@ -9,7 +9,9 @@ import { languageName } from '../../utils/editions';
 
 // columns below xl: two chips per row (phones fill the row), four from lg; content-sized in one row from xl. The select
 // truncates inside its chip.
-export const CHIP_LABEL = 'basis-[calc(50%-0.25rem)] grow sm:grow-0 lg:basis-[calc(25%-0.375rem)] xl:basis-auto min-w-0 flex items-center gap-1.5 bg-slate-900/90 hover:bg-slate-800/80 border border-slate-800 hover:border-slate-700 rounded-xl px-2.5 py-1.5 cursor-pointer transition-all shadow-sm group';
+// max-w-full: a select is as wide as its longest option, so one long publisher name would push the bar past the page;
+// the chip stops at the bar's width and the select (min-w-0, truncate) shrinks inside it
+export const CHIP_LABEL = 'basis-[calc(50%-0.25rem)] grow sm:grow-0 lg:basis-[calc(25%-0.375rem)] xl:basis-auto min-w-0 max-w-full xl:max-w-[20rem] flex items-center gap-1.5 bg-slate-900/90 hover:bg-slate-800/80 border border-slate-800 hover:border-slate-700 rounded-xl px-2.5 py-1.5 cursor-pointer transition-all shadow-sm group';
 const CHIP_SELECT = 'font-medium text-slate-200 group-hover:text-white truncate min-w-0 w-full xl:w-auto';
 // phones: the selects wait behind the button "Filter" and open as their own rows below; from sm on they sit in the bar
 const PHONE_PANEL = (open) => `${open ? 'flex' : 'hidden'} order-last basis-full flex-wrap gap-2 sm:contents`;
@@ -96,7 +98,8 @@ export default function CollectionToolbar({
       </div>
 
       {/* Publisher, Sort, Reset & View Mode Controls */}
-      <div className="w-full xl:w-auto flex flex-wrap items-center xl:justify-start gap-2 text-xs">
+      {/* min-w-0 max-w-full: as a flex item of the toolbar row it would otherwise grow to its widest select */}
+      <div className="w-full xl:w-auto min-w-0 max-w-full flex flex-wrap items-center xl:justify-start gap-2 text-xs">
         {(showShelves || saved || availablePersons.length > 1) && (
           <ShelfPersonChip
             shelves={availableShelves}

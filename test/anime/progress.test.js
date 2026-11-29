@@ -105,6 +105,19 @@ test('Gesehen without a known total: +1 means Schaue, a status change alone keep
     assert.deepEqual([row.status, row.episodes_watched], ['Schaue', 14]);
 });
 
+test('Gesehen without a known total: marking the last watched episode again keeps Gesehen and its date (QA BUG-09)', () => {
+    const { save } = setup(null);
+    let row = save({ status: 'Gesehen', episodes_watched: 5 });
+    const finished = row.finished_at;
+    assert.ok(finished);
+    row = save({ episodes_watched: 5 }, { monotonic: true });
+    assert.deepEqual([row.status, row.episodes_watched, row.finished_at], ['Gesehen', 5, finished]);
+    row = save({ episodes_watched: 5, resume_url: URL7, resume_episode: 5 }, { monotonic: true });
+    assert.deepEqual([row.status, row.resume_url], ['Gesehen', URL7], 'the link still comes along');
+    row = save({ episodes_watched: 4 });
+    assert.equal(row.status, 'Schaue', 'a lowered counter is watching again');
+});
+
 test('unknown entry: null, nothing written', () => {
     const { core } = setup();
     assert.equal(saveProgress(core.ctx, 999, 2, { episodes_watched: 1 }), null);

@@ -45,7 +45,7 @@ function useDeviceSaveState(active) {
 /** Footer with app version, connection state, offline copy refresh, PWA install and the QR code for the apps. */
 export default function DashboardFooter({
   user, isOfflineMode, networkOffline, offlineCopyAt, refreshingCopy, refreshError, handleRefreshOfflineCopy,
-  pendingPurchases = 0, isInstallable, isInstalledApp, handleInstallClick
+  pendingPurchases = 0, isInstallable, isInstalledApp, handleInstallClick, onOpenWhatsNew = null
 }) {
   // formatAge depends on the clock, not only on props
   const [, setTick] = useState(0);
@@ -81,12 +81,25 @@ export default function DashboardFooter({
 
   return (
 <footer className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-center text-xs text-slate-400 border-t border-slate-800/60 mt-12 flex flex-col sm:flex-row items-center justify-between gap-3">
-  <div className="flex items-center gap-2">
+  <div className="flex shrink-0 items-center gap-2 whitespace-nowrap">
     <span className="font-semibold text-slate-400">{tr('Manga Shelf')}</span>
-    <span className="text-slate-500" aria-hidden="true">•</span>
-    <span className="inline-flex items-center gap-1 font-mono text-[11px] bg-slate-800/80 text-slate-300 px-2 py-0.5 rounded-md border border-slate-700/60">{/* i18n-ignore: version number */}
-      v{APP_VERSION}
-    </span>
+    <span className="text-slate-400" aria-hidden="true">•</span>
+    {onOpenWhatsNew ? (
+      <button
+        type="button"
+        id="btn-footer-whats-new"
+        onClick={onOpenWhatsNew}
+        title={tr('Was ist neu in {version}', { version: APP_VERSION })}
+        className="hit-44 inline-flex items-center gap-1.5 font-mono text-[11px] bg-brand-950/45 text-brand-50 px-2 py-0.5 rounded-md border border-brand-500/45 hover:border-brand-400"
+      >
+        {`v${APP_VERSION}`}
+        <span className="font-sans text-brand-300">· {tr('Was ist neu')}</span>
+      </button>
+    ) : (
+      <span className="inline-flex items-center gap-1 font-mono text-[11px] bg-slate-800/80 text-slate-300 px-2 py-0.5 rounded-md border border-slate-700/60">{/* i18n-ignore: version number */}
+        v{APP_VERSION}
+      </span>
+    )}
   </div>
   <div className="flex flex-wrap items-center justify-center gap-3 text-slate-400">
     {onDevice ? (
