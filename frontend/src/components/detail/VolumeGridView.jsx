@@ -17,7 +17,7 @@ export { readerInitials };
 // a cover that does not load: the book icon of the list views, no text in one language
 const BROKEN_COVER = (
   <span className="w-12 h-16 sm:w-13 sm:h-18 flex items-center justify-center bg-slate-900">
-    <BookOpen className="w-4 h-4 text-slate-500" aria-hidden="true" />
+    <BookOpen className="w-4 h-4 text-slate-400" aria-hidden="true" />
   </span>
 );
 

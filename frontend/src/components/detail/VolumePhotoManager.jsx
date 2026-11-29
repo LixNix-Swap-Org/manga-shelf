@@ -169,7 +169,7 @@ export default function VolumePhotoManager({
                     fallback={
                       // a photo that does not load (deleted file, dead link): a camera instead of the browser's broken image
                       <span className="w-full h-full flex items-center justify-center">
-                        <Camera className="w-6 h-6 text-slate-500" aria-hidden="true" />
+                        <Camera className="w-6 h-6 text-slate-400" aria-hidden="true" />
                       </span>
                     }
                   />
