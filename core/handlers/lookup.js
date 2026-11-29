@@ -219,17 +219,20 @@ function cacheIsbn(ctx, key, book, ttlMs) {
     }
 }
 
+// { book, unavailable }: unavailable when no catalogue answered at all (errors, timeouts), so "not found" is unknown
 async function catalogueBook(ctx, cleanIsbn, isbn13) {
     const key = `isbn:${isbn13}`;
     const cached = cache.read(ctx, key);
-    if (cached && cached.value) return cached.value.book || null;
+    if (cached && cached.value) return { book: cached.value.book || null, unavailable: false };
     await ctx.limit('lookup');
-    let complete = false;
-    const book = await lookupBookByIsbn(ctx, cleanIsbn, { onSettled: (outcome) => { complete = Boolean(outcome && outcome.complete); } });
+    let outcome = null;
+    const book = await lookupBookByIsbn(ctx, cleanIsbn, { onSettled: (settled) => { outcome = settled; } });
     if (book) cacheIsbn(ctx, key, book, cache.TTL.isbnFound);
-    else if (complete) cacheIsbn(ctx, key, null, cache.TTL.isbnNotFound);
-    return book;
+    else if (outcome && outcome.complete) cacheIsbn(ctx, key, null, cache.TTL.isbnNotFound);
+    return { book, unavailable: !book && Boolean(outcome) && !outcome.answered };
 }
+
+const ISBN_SOURCES_UNAVAILABLE = 'DNB, K10plus und Google Books sind gerade nicht erreichbar. Bitte später erneut versuchen.';
 
 // German ISBN lookup: DNB and K10plus, then Google Books (cached), then the match against the collection
 async function lookupIsbn(ctx, { query }) {
@@ -252,7 +255,8 @@ async function lookupIsbn(ctx, { query }) {
     // a volume of the collection with this ISBN is certain and needs no catalogue (also works without internet)
     const shelfIds = access.accessibleShelfIds(ctx);
     const known = access.scopedCtx(ctx, shelfIds).db.prepare('SELECT 1 FROM {volumes} WHERE isbn = ? LIMIT 1').get(isbn13);
-    const book = known ? null : await catalogueBook(ctx, cleanIsbn, isbn13);
+    const { book, unavailable } = known ? { book: null, unavailable: false } : await catalogueBook(ctx, cleanIsbn, isbn13);
+    if (unavailable) throw new HttpError(503, ISBN_SOURCES_UNAVAILABLE, 'SOURCES_UNAVAILABLE');
     if (!book && !known) {
         return {
             body: {

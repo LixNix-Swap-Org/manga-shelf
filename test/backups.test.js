@@ -1657,3 +1657,27 @@ test('aborted chunks roll back .part size, DELETE cleans up, and sweepTempArtefa
     require('../services/scheduler').sweepTempArtefacts();
     assert.equal(fs.existsSync(orphan), false);
 });
+
+test('cancelling a staged restore during the password check stops it (QA BUG-05)', async (t) => {
+    const bcrypt = require('bcryptjs');
+    const snapshot = await createSnapshot();
+    const inspected = await admin('POST', '/backup/inspect', { filename: snapshot });
+    assert.equal(inspected.status, 200);
+    const id = inspected.body.staging_id;
+    assert.equal((await admin('POST', '/mangas', { title: 'Nach dem Snapshot' })).status, 200);
+    const before = mangaCount();
+
+    // the password check yields; a cancel arriving in that moment must win
+    let release;
+    const gate = new Promise((resolve) => { release = resolve; });
+    const compare = bcrypt.compare;
+    t.mock.method(bcrypt, 'compare', async (...args) => { await gate; return compare.apply(bcrypt, args); });
+    const restoring = admin('POST', `/backup/restore/${id}`, PASSWORD);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    const cancelled = await admin('DELETE', `/backup/restore/${id}`);
+    release();
+    const restored = await restoring;
+    assert.equal(cancelled.status, 200);
+    assert.deepEqual([restored.status, restored.body.code], [404, 'STAGING_NOT_FOUND']);
+    assert.equal(mangaCount(), before, 'nothing was restored');
+});

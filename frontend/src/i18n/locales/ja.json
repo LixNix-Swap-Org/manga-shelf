@@ -652,6 +652,7 @@
   "Crunchyroll-Verlauf zuletzt übernommen {relative} ({platform})": "Crunchyrollの履歴の最終取り込み {relative}({platform})",
   "Crunchyroll-Verlauf zuordnen": "Crunchyrollの履歴を割り当て",
   "Crunchyroll: bis Folge {episode} gesehen": "Crunchyroll: {episode}話まで視聴済み",
+  "DNB, K10plus und Google Books sind gerade nicht erreichbar. Bitte später erneut versuchen.": "DNB、K10plus、Google Booksに現在接続できません。後でもう一度お試しください。",
   "Danach kann sich niemand anmelden: ein neues Passwort setzt dann nur der Konsolenbefehl „passwort-reset <name>“ auf dem Server.": "その後は誰もサインインできません。新しいパスワードは、サーバー上でコンソールコマンド「passwort-reset <name>」を実行したときだけ設定できます。",
   "Dann den Server im Panel starten.": "その後、Panelでサーバーを起動してください。",
   "Das Backup enthält zu viele Dateien ({count}, erlaubt sind {max}).": "バックアップのファイル数が多すぎます({count}件、上限は{max}件)。",
@@ -3109,6 +3110,7 @@
   "aus der Umgebung gesetzt": "環境から設定されています",
   "beginnt mit „AIza“, 39 Zeichen": "「AIza」で始まる39文字",
   "beschädigt": "破損",
+  "bestellt": "注文済み",
   "bisher {n} erschienen": "これまでに{n}巻発売",
   "collecting::Pausiert": "一時停止中",
   "copy::Übernehmen": "取り込む",
@@ -3127,6 +3129,7 @@
   "erreichbar": "接続可能",
   "erreichbar (Version {version})": "接続可能(バージョン {version})",
   "erscheint": "発売予定",
+  "erscheint bald": "近日発売",
   "erschienen": "発売済み",
   "erschienen {date}": "{date}に発売",
   "erstellt {date}": "{date}に作成",
@@ -3242,6 +3245,7 @@
   "volumes muss true oder false sein": "volumes は true か false である必要があります",
   "von {name}": "{name}から",
   "von {name} seit {date}": "{date}から{name}より",
+  "vorbestellt": "予約済み",
   "vorgemerkte Änderung geht|vorgemerkte Änderungen gehen": {
     "other": "保留中の変更"
   },

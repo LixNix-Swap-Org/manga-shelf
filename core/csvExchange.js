@@ -2,7 +2,7 @@
 const { normalizeIsbn, isValidIsbn } = require('./lib/isbn');
 const { inferVolumeType } = require('./lib/volumeType');
 const { isLegacyReadStatus, OWNED_STATUS } = require('./lib/owners');
-const { canonicalVolumeNumber } = require('./lib/volumeNumber');
+const { MAX_VOLUME_NUMBER, canonicalVolumeNumber, volumeNumberOutOfRange } = require('./lib/volumeNumber');
 const { msg, msgData, isMsg } = require('./errors');
 const { VOLUME_STATUSES: STATUSES, VOLUME_TYPES: TYPES, MANGA_STATUSES, SERIES_FORMATS, MAX_CHAPTERS, parseSortAfter } = require('./lib/validate');
 const { parseLanguage, normalizeRegion, normalizeCurrency, isWorkKey } = require('./lib/language');
@@ -48,6 +48,9 @@ const MAX_NAMES_PER_CELL = 50;
 // 2 * MAX_NOTES_LENGTH + 2 are not yet a file-level error; longer ones are a row error.
 const MAX_NOTES_LENGTH = 10000;
 const MAX_CELL_LENGTH = 2 * MAX_NOTES_LENGTH + 2;
+// as POST /volumes and a series allow
+const MAX_CONDITION_LENGTH = 200;
+const MAX_PUBLISHER_LENGTH = 300;
 
 /** `message` is text or a msg(); the msg() stays on `detail` for the error answer (core/handlers/csv.js). */
 class CsvFormatError extends Error {
@@ -67,13 +70,15 @@ const matchKey = (s) => String(s ?? '').trim().normalize('NFC').toLowerCase();
 // Spreadsheet programs evaluate cells starting with = + - @ (also after tab/CR) as formulas
 const FORMULA_START = /^(?:[=+@\t\r]|-(?![\d.,]+$))/;
 const needsFormulaGuard = (s) => FORMULA_START.test(s.replace(/^'+/, ''));
-// Excel with a comma list separator (en-US) splits the line at every comma, so a formula can start mid-cell
-const EMBEDDED_FORMULA = /,(\s*)('*)(?=[=+@\t\r]|-(?![\d.]+(?:,|$)))/g;
-const EMBEDDED_GUARDED = /,(\s*)'('*)(?=[=+@\t\r]|-(?![\d.]+(?:,|$)))/g;
+// Excel with a comma list separator (en-US) splits the line at every comma, so a formula can start mid-cell; once the
+// quotes no longer frame the cell there, a line break inside it starts a new row, so a formula can follow one as well
+// (\n covers \r\n; a leading CR is FORMULA_START's)
+const EMBEDDED_FORMULA = /([,\n])(\s*)('*)(?=[=+@\t\r]|-(?![\d.]+(?:[,\r\n]|$)))/g;
+const EMBEDDED_GUARDED = /([,\n])(\s*)'('*)(?=[=+@\t\r]|-(?![\d.]+(?:[,\r\n]|$)))/g;
 
-/** Prefixes a ' to formula characters at the cell start and after each comma; unescapeCell removes exactly these. */
+/** Prefixes a ' to formula characters at the cell start and after each comma or line break; unescapeCell removes exactly these. */
 function guardFormulas(value) {
-    let s = value.replace(EMBEDDED_FORMULA, ",$1'$2");
+    let s = value.replace(EMBEDDED_FORMULA, "$1$2'$3");
     // Values already starting with ' get one more, so the import can strip exactly one
     if (needsFormulaGuard(s)) s = "'" + s;
     return s;
@@ -87,7 +92,7 @@ function escapeCell(value) {
 /** Counterpart of guardFormulas: removes exactly the ' that the export inserted. */
 function unescapeCell(s) {
     const head = s.startsWith("'") && needsFormulaGuard(s.slice(1)) ? s.slice(1) : s;
-    return head.replace(EMBEDDED_GUARDED, ',$1$2');
+    return head.replace(EMBEDDED_GUARDED, '$1$2$3');
 }
 
 const formatAmount = (v) => (v === null || v === undefined || v === '' || !Number.isFinite(Number(v))
@@ -506,6 +511,10 @@ function mapCsvRows(rows) {
 
         const identity = { ...seriesFields, type, type_inferred: typeInferred, volume_number: canonicalVolumeNumber(volumeNumber, type) };
         const fail = (message) => reject(message, identity);
+        // the limits of POST /volumes (core/handlers/volumes.js)
+        if (volumeNumberOutOfRange(identity.volume_number)) return reject(msg('Ungültige Bandnummer (Zahl von 0 bis {max})', { max: MAX_VOLUME_NUMBER }));
+        if (get(row, 'condition').length > MAX_CONDITION_LENGTH) return fail(msg('Ungültiger Zustand (höchstens 200 Zeichen)'));
+        if ([seriesFields.publisher, seriesFields.series_publisher].some(p => p && p.length > MAX_PUBLISHER_LENGTH)) return fail(msg('Ungültiger Verlagsname'));
 
         if (row.some((c, i) => !lenientCells.has(i) && String(c ?? '').length > MAX_CELL_LENGTH)) return fail(msg('Eine Zelle ist zu lang (maximal {max} Zeichen)', { max: MAX_CELL_LENGTH }));
         if (notes && notes.length > MAX_NOTES_LENGTH) return fail(msg('Notizen sind zu lang (maximal {max} Zeichen)', { max: MAX_NOTES_LENGTH }));

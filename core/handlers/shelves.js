@@ -181,7 +181,19 @@ function addMember(ctx, { params, body }) {
     ctx.db.prepare('INSERT INTO shelf_members (shelf_id, user_id, role) VALUES (?, ?, ?)').run(id, user.id, role);
     // wishes kept from an earlier membership count again (migration 57)
     syncUserWishes(ctx.db, user.id, id);
+    supersedeMemberUndos(ctx, id, user.id);
     return { status: 201, body: { members: membersOf(ctx, id) } };
+}
+
+/**
+ * The membership was decided again since (added back, role changed, removed once more): an older undo of leaving or of
+ * a removal must not bring back the role it remembers, even when the user is out again by now. It answers 409.
+ */
+function supersedeMemberUndos(ctx, shelfId, userId) {
+    for (const entry of ctx.undo.values()) {
+        const prev = entry && entry.previous;
+        if (prev && prev.kind === 'member' && prev.shelfId === shelfId && prev.userId === userId) prev.superseded = true;
+    }
 }
 
 function memberTarget(ctx, params) {
@@ -203,6 +215,7 @@ function setMemberRole(ctx, { params, body }) {
         throw conflict(LAST_OWNER, 'SHELF_LAST_OWNER');
     }
     ctx.db.prepare('UPDATE shelf_members SET role = ? WHERE shelf_id = ? AND user_id = ?').run(role, id, userId);
+    supersedeMemberUndos(ctx, id, userId);
     return { body: { members: membersOf(ctx, id) } };
 }
 
@@ -272,6 +285,7 @@ function removeMember(ctx, { params }) {
     if (activeOwner(member) && access.activeOwnerCount(ctx.db, id, userId) === 0) {
         throw conflict(LAST_OWNER, 'SHELF_LAST_OWNER');
     }
+    supersedeMemberUndos(ctx, id, userId);
     const undo = ctx.db.transaction(() => {
         ctx.db.prepare('DELETE FROM shelf_members WHERE shelf_id = ? AND user_id = ?').run(id, userId);
         const snapshot = forgetMarks(ctx, id, userId);
@@ -378,7 +392,7 @@ function undo(ctx, { body }) {
 function undoMember(ctx, prev) {
     const shelf = ctx.db.prepare('SELECT id FROM shelves WHERE id = ?').get(prev.shelfId);
     const user = ctx.db.prepare('SELECT id, role FROM users WHERE id = ?').get(prev.userId);
-    if (!shelf || !user) throw conflict(UNDO_CHANGED, 'SHELF_UNDO_CHANGED');
+    if (!shelf || !user || prev.superseded) throw conflict(UNDO_CHANGED, 'SHELF_UNDO_CHANGED');
     if (!prev.own) access.requireShelf(ctx, prev.shelfId, 'owner');
     if (ctx.db.prepare('SELECT 1 FROM shelf_members WHERE shelf_id = ? AND user_id = ?').get(prev.shelfId, prev.userId)) {
         throw conflict(UNDO_CHANGED, 'SHELF_UNDO_CHANGED');

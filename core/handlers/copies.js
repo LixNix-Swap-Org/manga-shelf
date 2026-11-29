@@ -26,7 +26,8 @@ function readLending(ctx, lent, ownerId) {
     const lentAt = at.value || today;
     if (!isBlank(lent.user_id)) {
         const id = access.parseId(lent.user_id);
-        const user = id && ctx.db.prepare('SELECT id, username FROM users WHERE id = ?').get(id);
+        // only accounts the caller may see by name (a shared shelf): any other id answers like one that does not exist
+        const user = id && access.canSeeUser(ctx, id) && ctx.db.prepare('SELECT id, username FROM users WHERE id = ?').get(id);
         if (!user) throw badRequest('Unbekanntes Konto');
         if (user.id === ownerId) throw badRequest('Ein Exemplar kann nicht an seinen Besitzer verliehen werden');
         return { lent_to_user_id: user.id, lent_to_name: user.username, lent_at: lentAt };

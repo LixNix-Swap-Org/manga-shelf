@@ -672,6 +672,7 @@
   "Crunchyroll-Verlauf zuletzt übernommen {relative} ({platform})": "Crunchyroll geçmişi en son {relative} aktarıldı ({platform})",
   "Crunchyroll-Verlauf zuordnen": "Crunchyroll geçmişini eşleştir",
   "Crunchyroll: bis Folge {episode} gesehen": "Crunchyroll: {episode}. bölüme kadar izlendi",
+  "DNB, K10plus und Google Books sind gerade nicht erreichbar. Bitte später erneut versuchen.": "DNB, K10plus ve Google Books şu an erişilemiyor. Daha sonra tekrar dene.",
   "Danach kann sich niemand anmelden: ein neues Passwort setzt dann nur der Konsolenbefehl „passwort-reset <name>“ auf dem Server.": "Bundan sonra kimse giriş yapamaz: yeni parolayı yalnızca sunucudaki “passwort-reset <name>” konsol komutu belirleyebilir.",
   "Dann den Server im Panel starten.": "Ardından sunucuyu Panel'den başlat.",
   "Das Backup enthält zu viele Dateien ({count}, erlaubt sind {max}).": "Yedekte çok fazla dosya var ({count}, izin verilen: {max}).",
@@ -3160,6 +3161,7 @@
   "aus der Umgebung gesetzt": "ortamdan ayarlandı",
   "beginnt mit „AIza“, 39 Zeichen": "“AIza” ile başlar, 39 karakter",
   "beschädigt": "bozuk",
+  "bestellt": "sipariş edildi",
   "bisher {n} erschienen": "şimdiye kadar {n} cilt çıktı",
   "collecting::Pausiert": "Duraklatıldı",
   "copy::Übernehmen": "Aktar",
@@ -3178,6 +3180,7 @@
   "erreichbar": "erişilebilir",
   "erreichbar (Version {version})": "erişilebilir (sürüm {version})",
   "erscheint": "çıkacak:",
+  "erscheint bald": "yakında çıkıyor",
   "erschienen": "çıktı:",
   "erschienen {date}": "{date} tarihinde çıktı",
   "erstellt {date}": "{date} tarihinde oluşturuldu",
@@ -3299,6 +3302,7 @@
   "volumes muss true oder false sein": "volumes true ya da false olmalıdır",
   "von {name}": "{name} kişisinden",
   "von {name} seit {date}": "{date} tarihinden beri {name} kişisinden",
+  "vorbestellt": "ön sipariş",
   "vorgemerkte Änderung geht|vorgemerkte Änderungen gehen": {
     "one": "bekleyen değişiklik",
     "other": "bekleyen değişiklik"

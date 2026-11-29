@@ -6,6 +6,16 @@
 - **Browser reminders:** a browser switched on for the first time also hears of lendings that were overdue already (once). On a release day with overdue lendings the lendings come as a notification of their own instead of under "Heute neu erschienen" or "Morgen erscheint". A lending reminder names the longest time a volume of the group has been away, like "Zu erledigen".
 - **Browser reminder switch:** after switching on it shows the choices the server keeps for this browser; closing the permission prompt without an answer no longer shows the "blocked" hint; a test message to a browser the push service no longer knows switches the reminders off with a hint to switch them on again.
 - **Internal:** a value that is missing by mistake in a database write now fails the same way on every server and in the apps instead of being stored as empty on some of them.
+- **Shelves:** an old "Rückgängig" of leaving a shelf (or of a removal) no longer brings the member back with their old role once an owner added, changed or removed them since; it answers that the shelf changed.
+- **Lending:** a copy can only be lent to an account you share a shelf with; any other account is refused like an unknown one, so lending no longer reveals user names.
+- **Volume fields:** condition (200 characters), publisher (300), ISBN (13) and cover address (2048) have limits like a series has; a value that is no text is refused instead of being stored as "[object Object]". The CSV import and the Manga Passion import (calendar and gaps) refuse the volume numbers the volume form refuses (signed or above 5000); the CSV import also a too long condition or publisher.
+- **CSV export:** the formula guard also covers a formula at the start of a later line in a cell with several lines.
+- **Backup restore:** cancelling the restore dialog while the password is checked stops the restore; once a restore runs, cancelling is refused.
+- **Anime:** marking the last watched episode of a finished show without a known episode count again keeps it "Gesehen".
+- **ISBN search:** when DNB, K10plus and Google Books all fail, the search says they are unreachable instead of "no metadata found"; the shopping list then checks offline.
+- **App:** "Vom Server holen" keeps your own series wishes and the volumes owned by the household (no person named); "Auf Server übertragen" finds the admin account by name also with umlauts in another case ("Jörg"/"JÖRG").
+- **Layout:** long publisher names no longer push the statistics and the filter bars past the page, long titles no longer widen the list table, long special names stay on their spine, numbers like "Band 0.001" stay whole on the volume cards, a cover that does not load shows the book icon (not a German "Kein Bild") and a photo in "Band bearbeiten" a camera, the key figures fit on 320 px phones, and the spine labels name pre-ordered, ordered and coming soon in the app language.
+- **API:** ids with trailing characters ("4abc") are no longer read as a number by the user, API key, ownership, reading and Manga Passion routes.
 
 ## 4.2.0
 

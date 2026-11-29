@@ -97,7 +97,10 @@ function writeProgress(ctx, animeId, userId, change, { monotonic = false } = {})
         if (!monotonic && change.status === 'Geplant' && watched === undefined) episodes = 0;
         else status = 'Schaue';
     }
-    if (watched !== undefined && change.status === undefined && status === 'Gesehen' && (total === null || episodes < total)) status = 'Schaue';
+    // a finished entry is watched again when the count drops below a known total, or (count unknown) when it moves at all:
+    // marking an episode that was already watched leaves "Gesehen" alone
+    if (watched !== undefined && change.status === undefined && status === 'Gesehen'
+        && (total === null ? episodes !== current.episodes_watched : episodes < total)) status = 'Schaue';
     const marks = episodeMarks.parseMarks((next || now).watched_episodes);
     const final = episodeMarks.withCount({ episodes_watched: episodes, watched_episodes: marks && episodeMarks.cleanMarks(marks, total) }, episodes);
     episodes = final.episodes_watched;

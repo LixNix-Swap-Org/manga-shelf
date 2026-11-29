@@ -223,22 +223,24 @@ function bookFromGoogleBooks(gbData, cleanIsbn) {
 }
 
 /**
- * DNB and K10plus together (DNB's book wins), Google Books only after both: book | null. `onSettled({ complete })` says
- * whether every asked catalogue answered without error or timeout. `fetchText` is injectable for tests.
+ * DNB and K10plus together (DNB's book wins), Google Books only after both: book | null. `onSettled({ complete, answered })`
+ * says whether every asked catalogue answered without error or timeout, and whether any did (false: all of them failed,
+ * so "not found" is not known). `fetchText` is injectable for tests.
  */
 async function lookupBookByIsbn(ctx, cleanIsbn, { fetchText = ctx.http.fetchText, onSettled = () => {} } = {}) {
     const isbn = encodeURIComponent(cleanIsbn);
     let complete = true;
+    let answered = false;
     const catalogue = (url, source, label) => Promise.resolve()
         .then(() => fetchText(url, 6000))
-        .then((xml) => parseMarc21Xml(xml, cleanIsbn, source))
+        .then((xml) => { answered = true; return parseMarc21Xml(xml, cleanIsbn, source); })
         .catch((err) => {
             complete = false;
             log(ctx).warn(`${label} request failed or timed out:`, err && err.message);
             return null;
         });
     const settle = (book) => {
-        onSettled({ complete: Boolean(book) || complete });
+        onSettled({ complete: Boolean(book) || complete, answered: Boolean(book) || answered });
         return book;
     };
 
@@ -252,7 +254,9 @@ async function lookupBookByIsbn(ctx, cleanIsbn, { fetchText = ctx.http.fetchText
     if (fromK10plus) return settle(fromK10plus);
 
     try {
-        const book = bookFromGoogleBooks(JSON.parse(await fetchGoogleBooks(ctx, fetchText, isbn)), cleanIsbn);
+        const data = JSON.parse(await fetchGoogleBooks(ctx, fetchText, isbn));
+        answered = true;
+        const book = bookFromGoogleBooks(data, cleanIsbn);
         if (book) return settle(book);
     } catch (err) {
         complete = false;

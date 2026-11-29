@@ -6,6 +6,18 @@ function canonicalVolumeNumber(num, type) {
     return m ? m[1] : s;
 }
 
+// Like total_volumes and sort_after: no series has more volumes
+const MAX_VOLUME_NUMBER = 5000;
+
+/**
+ * Whether a volume number written as a plain number ("-5", "+3", "999999") is no real volume number (0 to
+ * MAX_VOLUME_NUMBER, unsigned). Labels ("Artbook", "Schuber 2") are never out of range.
+ */
+function volumeNumberOutOfRange(value) {
+    const numeric = /^([+-]?)(\d+(?:[.,]\d+)?)$/.exec(String(value ?? '').trim());
+    return Boolean(numeric && (numeric[1] || Number(numeric[2].replace(',', '.')) > MAX_VOLUME_NUMBER));
+}
+
 // SQL fragments on volumes.number_sort (migration 15, kept up to date by triggers): the numeric value of
 // volume_number ("Band 12" = 12, "12.5" = 12.5), NULL for labels such as "Schuber 3" or "Starter 1".
 
@@ -37,4 +49,4 @@ const volumeOrderSql = (v = 'v') => `
     END ASC,
     ${v}.volume_number ASC`;
 
-module.exports = { canonicalVolumeNumber, regularNumberedSql, volumeOrderSql };
+module.exports = { MAX_VOLUME_NUMBER, canonicalVolumeNumber, volumeNumberOutOfRange, regularNumberedSql, volumeOrderSql };

@@ -8,6 +8,7 @@ const { HttpError, msg, badRequest, notFound } = require('../utils/httpError');
 const { sealForServer, openForServer, UNREADABLE } = require('../utils/secretBox');
 const log = require('../utils/logger').child('api-keys');
 const { config } = require('../utils/config');
+const { parsePositiveInt } = require('../core/lib/validate');
 const { setCredentialProvider } = require('../core/sources/credentials');
 const { guideFor, formatError, userProviders, instanceProviders } = require('../core/sources/guides');
 const animeSettings = require('../core/anime/settings');
@@ -242,8 +243,8 @@ router.delete('/auth/api-keys/:provider', requireAuth, (req, res) => {
 
 // admins may remove another user's key, never read it (there is no read route for other users)
 router.delete('/users/:id/api-keys/:provider', requireAdmin, (req, res) => {
-    const userId = parseInt(req.params.id, 10);
-    if (!Number.isSafeInteger(userId) || !db.prepare('SELECT 1 FROM users WHERE id = ?').get(userId)) throw notFound('Benutzer');
+    const userId = parsePositiveInt(req.params.id);
+    if (!userId || !db.prepare('SELECT 1 FROM users WHERE id = ?').get(userId)) throw notFound('Benutzer');
     const provider = providerParam(req, userProviders());
     res.json({ success: true, removed: removeCredential(userId, provider) });
 });

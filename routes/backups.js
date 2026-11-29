@@ -205,9 +205,10 @@ function touchUploadSession(session) {
 const uploadNotFound = (res) => sendError(res, 404,
     'Der Upload ist abgelaufen oder unbekannt. Bitte das Backup erneut auswählen.', 'UPLOAD_NOT_FOUND');
 
-function dropStaging(id) {
+// an entry being restored stays until its restore is over: only that request drops it (force)
+function dropStaging(id, { force = false } = {}) {
     const entry = staged.get(id);
-    if (!entry) return;
+    if (!entry || (entry.restoring && !force)) return;
     staged.delete(id);
     clearTimeout(entry.timer);
     if (entry.type === 'upload') unlinkQuietly(entry.path);
@@ -215,7 +216,10 @@ function dropStaging(id) {
 }
 
 function addStaging(entry) {
-    while (staged.size >= MAX_STAGED) dropStaging(staged.keys().next().value);
+    for (const [id, other] of staged) {
+        if (staged.size < MAX_STAGED) break;
+        if (!other.restoring) dropStaging(id);
+    }
     const expiresAt = Date.now() + STAGING_TTL_MS;
     const timer = setTimeout(() => dropStaging(entry.id), STAGING_TTL_MS);
     timer.unref();
@@ -752,23 +756,29 @@ router.post('/backup/inspect', requireAdmin, refuseDuringUpdate, noRequestTimeou
 const stagingNotFound = (res) => sendError(res, 404,
     'Die Prüfung ist abgelaufen oder unbekannt. Bitte das Backup erneut auswählen und prüfen.', 'STAGING_NOT_FOUND');
 
+const restoreRunning = (res) => sendError(res, 409, 'Wiederherstellung läuft', 'RESTORE_RUNNING');
+
 router.post('/backup/restore/:stagingId', requireAdmin, refuseDuringUpdate, noRequestTimeout, async (req, res) => {
     const entry = staged.get(req.params.stagingId);
     if (!entry || entry.userId !== req.user.id) return stagingNotFound(res);
     await confirmRestorePassword(req, res);
+    // cancelled or expired while the password was checked: the dialog is gone, nothing is restored
+    if (staged.get(entry.id) !== entry) return stagingNotFound(res);
+    if (entry.restoring) return restoreRunning(res);
+    entry.restoring = true;
     try {
         if (entry.type === 'snapshot') {
             const snapshot = findSnapshot(entry.filename);
             if (!snapshot || snapshot.size !== entry.size) {
-                dropStaging(entry.id);
+                dropStaging(entry.id, { force: true });
                 return snapshotNotFound(res);
             }
         } else if (!fs.existsSync(entry.path)) {
-            dropStaging(entry.id);
+            dropStaging(entry.id, { force: true });
             return stagingNotFound(res);
         }
         const result = await restoreFromZip(entry.path, { allowNewerSchema: truthy(req.body.allow_newer_schema) });
-        dropStaging(entry.id);
+        dropStaging(entry.id, { force: true });
         Object.assign(result, sessionAfterRestore(req, res, req.user.username));
         log.info(`[Backup Restore] Restored staged ${entry.type} ${entry.filename || ''} (${result.mangaCount} Mangas)`);
         res.json({
@@ -779,10 +789,14 @@ router.post('/backup/restore/:stagingId', requireAdmin, refuseDuringUpdate, noRe
     } catch (err) {
         const status = err.status || 500;
         // an invalid archive does not become valid; anything else (busy, disk, newer schema) may be retried
-        if (status === 400 && err.code !== 'SCHEMA_NEWER') dropStaging(entry.id);
+        if (status === 400 && err.code !== 'SCHEMA_NEWER') dropStaging(entry.id, { force: true });
         if (status >= 500) log.error('[Backup Restore] Error:', err);
         else log.warn('[Backup Restore] Rejected staged backup:', err.message);
         sendRestoreError(res, 'backup', err, status);
+    } finally {
+        entry.restoring = false;
+        // its time ran out during the restore: the timer left it alone
+        if (staged.get(entry.id) === entry && Date.now() >= entry.expiresAt) dropStaging(entry.id);
     }
 });
 
@@ -790,6 +804,8 @@ router.post('/backup/restore/:stagingId', requireAdmin, refuseDuringUpdate, noRe
 router.delete('/backup/restore/:stagingId', requireAdmin, (req, res) => {
     const entry = staged.get(req.params.stagingId);
     if (!entry || entry.userId !== req.user.id) return stagingNotFound(res);
+    // the restore has begun (after the password check): it can no longer be called off
+    if (entry.restoring) return restoreRunning(res);
     dropStaging(entry.id);
     res.json({ success: true });
 });

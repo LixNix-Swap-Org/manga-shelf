@@ -672,6 +672,7 @@
   "Crunchyroll-Verlauf zuletzt übernommen {relative} ({platform})": "Crunchyroll-geschiedenis laatst overgenomen {relative} ({platform})",
   "Crunchyroll-Verlauf zuordnen": "Crunchyroll-geschiedenis koppelen",
   "Crunchyroll: bis Folge {episode} gesehen": "Crunchyroll: gezien t/m aflevering {episode}",
+  "DNB, K10plus und Google Books sind gerade nicht erreichbar. Bitte später erneut versuchen.": "DNB, K10plus en Google Books zijn momenteel niet bereikbaar. Probeer het later opnieuw.",
   "Danach kann sich niemand anmelden: ein neues Passwort setzt dann nur der Konsolenbefehl „passwort-reset <name>“ auf dem Server.": "Daarna kan niemand meer inloggen: een nieuw wachtwoord wordt dan alleen ingesteld met het consolecommando “passwort-reset <naam>” op de server.",
   "Dann den Server im Panel starten.": "Start de server daarna in het Panel.",
   "Das Backup enthält zu viele Dateien ({count}, erlaubt sind {max}).": "De back-up bevat te veel bestanden ({count}, toegestaan is {max}).",
@@ -3160,6 +3161,7 @@
   "aus der Umgebung gesetzt": "via de omgeving ingesteld",
   "beginnt mit „AIza“, 39 Zeichen": "begint met “AIza”, 39 tekens",
   "beschädigt": "beschadigd",
+  "bestellt": "besteld",
   "bisher {n} erschienen": "tot nu toe {n} verschenen",
   "collecting::Pausiert": "Gepauzeerd",
   "copy::Übernehmen": "Overnemen",
@@ -3178,6 +3180,7 @@
   "erreichbar": "bereikbaar",
   "erreichbar (Version {version})": "bereikbaar (versie {version})",
   "erscheint": "verschijnt",
+  "erscheint bald": "binnenkort",
   "erschienen": "verschenen",
   "erschienen {date}": "verschenen {date}",
   "erstellt {date}": "gemaakt {date}",
@@ -3299,6 +3302,7 @@
   "volumes muss true oder false sein": "volumes moet true of false zijn",
   "von {name}": "van {name}",
   "von {name} seit {date}": "van {name} sinds {date}",
+  "vorbestellt": "voorbesteld",
   "vorgemerkte Änderung geht|vorgemerkte Änderungen gehen": {
     "one": "genoteerde wijziging gaat",
     "other": "genoteerde wijzigingen gaan"

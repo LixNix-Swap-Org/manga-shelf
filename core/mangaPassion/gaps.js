@@ -1,6 +1,6 @@
 // Gap check and gap import of a series against its linked Manga Passion edition.
 const { inferVolumeType, volumeNumberOf } = require('../lib/volumeType');
-const { canonicalVolumeNumber } = require('../lib/volumeNumber');
+const { canonicalVolumeNumber, volumeNumberOutOfRange } = require('../lib/volumeNumber');
 const { HttpError, msg, msgList, payloadMsg } = require('../errors');
 const { normalizeTags } = require('../lib/tags');
 const { isMpLanguage } = require('../lib/language');
@@ -279,7 +279,8 @@ function planGapEntry(entry, officialVolumes) {
   const targetType = matchedOfficial ? classifyOfficialVolume(matchedOfficial) : classifyGapLabel(cleanLabel);
   // store the clean number ("26"), not the UI label ("26 (Titel)")
   const volNumber = String(matchedOfficial ? officialVolumeNumber(matchedOfficial) : cleanLabel.replace(/\s*\(.*\)\s*$/, '')).trim();
-  if (!volNumber || volNumber.length > MAX_VOLUME_NUMBER_LENGTH) return null;
+  // like POST /volumes: a signed or too large plain number ("-1", "+5", "999999") is skipped as invalid
+  if (!volNumber || volNumber.length > MAX_VOLUME_NUMBER_LENGTH || volumeNumberOutOfRange(volNumber)) return null;
   return { key: userVolumeKey(targetType, volNumber), volNumber, targetType, matchedOfficial, cleanLabel };
 }
 

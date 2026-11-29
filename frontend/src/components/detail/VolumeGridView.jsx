@@ -7,11 +7,19 @@ import { formatMoney } from '../../utils/format';
 import { editionCurrency } from '../../utils/editions';
 import { VolumeLanguagePill } from '../common/LanguagePill';
 import { assetImgProps } from '../../utils/api';
+import CoverImage from '../common/CoverImage';
 import GapRunRow from './GapRunRow';
 import { t, tn } from '../../i18n/index.js';
 import { conditionLabel, statusLabel } from '../../utils/enumLabels';
 
 export { readerInitials };
+
+// a cover that does not load: the book icon of the list views, no text in one language
+const BROKEN_COVER = (
+  <span className="w-12 h-16 sm:w-13 sm:h-18 flex items-center justify-center bg-slate-900">
+    <BookOpen className="w-4 h-4 text-slate-500" aria-hidden="true" />
+  </span>
+);
 
 /** Card grid view of a series' volumes (incl. official gaps). Purely presentational; all state and handlers come in via props. */
 export default function VolumeGridView({
@@ -251,10 +259,11 @@ export default function VolumeGridView({
                       <span className="text-[10px] px-1.5 py-0.5 rounded-md font-bold bg-amber-500/25 text-amber-300 border border-amber-500/40 flex items-center gap-1 shrink-0 shadow-sm">
                         <Sparkles className="w-2.5 h-2.5 text-amber-400" /> {t('Special')}
                       </span>
-                      <span className="truncate">{badge.text}{/* i18n-ignore: translated in getVolumeBadge */}</span>
+                      <span className="shrink-0 max-w-full truncate">{badge.text}{/* i18n-ignore: translated in getVolumeBadge */}</span>
                     </>
                   ) : (
-                    <span className="truncate">{badge.text}{/* i18n-ignore: translated in getVolumeBadge */}</span>
+                    // the number stays whole ("Band 0.001"); owner chips wrap to the next line instead
+                    <span className="shrink-0 max-w-full truncate">{badge.text}{/* i18n-ignore: translated in getVolumeBadge */}</span>
                   )}
                   <VolumeLanguagePill volume={vol} manga={manga} />
                   <OwnerBadges
@@ -316,15 +325,10 @@ export default function VolumeGridView({
                   title={t('Klicken zum Öffnen der Fotogalerie')}
                   aria-label={t('Fotogalerie öffnen: {volume}', { volume: getVolumeDisplayTitle(vol) })}
                 >
-                  <img 
-                    {...assetImgProps(vol.cover_image)} 
-                    alt="" 
-                    className="w-12 h-16 sm:w-13 sm:h-18 object-cover group-hover/cover:scale-105 transition-transform duration-200" 
-                    loading="lazy"
-                    onError={(e) => {
-                      e.currentTarget.onerror = null;
-                      e.currentTarget.src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="150" viewBox="0 0 100 150" fill="%231e293b"><rect width="100" height="150" fill="%230f172a"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="%2364748b" font-size="10" font-family="sans-serif">Kein Bild</text></svg>';
-                    }}
+                  <CoverImage
+                    src={vol.cover_image}
+                    className="w-12 h-16 sm:w-13 sm:h-18 object-cover group-hover/cover:scale-105 transition-transform duration-200"
+                    fallback={BROKEN_COVER}
                   />
                   {vol.images && vol.images.length > 1 && (
                     <span aria-hidden="true" className="absolute bottom-1 right-1 bg-black/85 text-brand-300 font-mono text-[9px] px-1.5 py-0.5 rounded-md font-bold shadow flex items-center gap-1 border border-brand-500/30">

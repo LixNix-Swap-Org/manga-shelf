@@ -11,6 +11,7 @@ import owners from '../../../core/lib/owners.js';
 import marks from '../../../core/lib/marks.js';
 import copies from '../../../core/lib/copies.js';
 import wishes from '../../../core/lib/wishes.js';
+import usernames from '../../../core/lib/usernames.js';
 import { t } from '../i18n/index.js';
 import { serverText } from '../i18n/serverText.js';
 
@@ -84,7 +85,8 @@ export async function remoteLogin({ url, username, password, fetchImpl }) {
  * (a restore swaps the users table), so the local profile becomes that admin account.
  */
 export function assignProfileToAdmin(conn, { profileId, username, passwordHash }) {
-  const existing = conn.prepare('SELECT id FROM users WHERE username = ? COLLATE NOCASE').get(username);
+  // the server's rule for names: "Jörg" and "JÖRG" are one account (COLLATE NOCASE folds ASCII only)
+  const existing = usernames.findUserByName(conn, username, 'id');
   const targetId = existing ? existing.id : profileId;
   if (!existing) conn.prepare('UPDATE users SET username = ? WHERE id = ?').run(username, profileId);
   conn.prepare("UPDATE users SET password_hash = ?, role = 'admin', password_changed_at = NULL WHERE id = ?").run(passwordHash, targetId);
@@ -225,8 +227,17 @@ export function fillFromSnapshot(conn, snapshot) {
           });
         }
       }
-      // the volume insert gave an owned volume a household copy; without an own copy it counts as missing, as before copies
-      if (!copies.hasCopy(conn, v.id, me.id)) copies.dropHouseholdCopies(conn, v.id);
+      // the volume insert gave an owned volume a household copy; it stays when the server lists one (owned, nobody named),
+      // else a volume without an own copy counts as missing (the other people's copies are not in the snapshot)
+      const household = (v.copies || []).find((c) => c.owner_user_id === null);
+      if (!copies.hasCopy(conn, v.id, me.id)) {
+        if (household) {
+          conn.prepare('UPDATE volume_copies SET purchase_price = ?, purchase_date = ?, condition = ? WHERE volume_id = ? AND owner_user_id IS NULL')
+            .run(household.price ?? null, household.purchase_date ?? null, household.condition ?? null, v.id);
+        } else {
+          copies.dropHouseholdCopies(conn, v.id);
+        }
+      }
       if ((v.read_by || []).includes(me.id)) {
         const read = (v.read_users || []).find((r) => (r.user_id ?? r.id) === me.id);
         marks.addRead(conn, v.id, me.id, hasText(read?.read_at) ? read.read_at : null);
