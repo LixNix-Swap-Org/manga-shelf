@@ -506,10 +506,10 @@ test('shelves: moving a series names the owners who lost copies and can be undon
 
 test('shelves: an old leave undo stays dead once the owner added the member again and removed them (QA BUG-01)', async () => {
     const own = (await anna('POST', '/shelves', { name: 'Undo-Regal 4' })).body;
-    await anna('POST', `/shelves/${own.id}/members`, { username: 'ben', role: 'editor' });
+    await joinShelf(anna, ben, own.id, { username: 'ben', role: 'editor' });
     const left = await ben('DELETE', `/shelves/${own.id}/members/${benId}`);
     assert.equal(left.status, 200);
-    await anna('POST', `/shelves/${own.id}/members`, { username: 'ben', role: 'viewer' });
+    await joinShelf(anna, ben, own.id, { username: 'ben', role: 'viewer' });
     await anna('DELETE', `/shelves/${own.id}/members/${benId}`);
     const replay = await ben('POST', '/shelves/undo', { undo_token: left.body.undo_token });
     assert.equal(replay.status, 409);
