@@ -1,10 +1,14 @@
 # Changelog
 
-## Unreleased
+## 4.3.0 – 2026-11-29
 
 ### Für alle
 - **Was ist neu:** Nach einem Update zeigt die App einmal oben auf der Startseite, was neu ist. Nachlesen kannst du es jederzeit unter „Was ist neu“ in „Mehr“ (Handy) oder im Kontomenü (PC).
-- **Erinnerungen im Browser:** Überfällige Ausleihen kommen als eigene Mitteilung. Ein Browser, den du neu einschaltest, meldet einmal auch Ausleihen, die schon überfällig waren. [Einstellungen öffnen](app:einstellungen)
+- **Mehr Erinnerungen im Browser:** Neu angekündigte Bände und überfällige Vorbestellungen kommen jetzt auch als Mitteilung, überfällige Ausleihen als eigene. Am Wochenende bekommst du sie auf Wunsch später oder gar nicht. [Einstellungen öffnen](app:einstellungen)
+- **Zweiter Speicherort für Backups:** Admins legen unter Backups einen Ordner auf einer anderen Platte, einem USB-Stick oder einem NAS fest. Jedes Backup wird dorthin kopiert.
+- **Besitzer am Handy:** Die Besitzer-Pille öffnet ein großes Blatt von unten, das die Meldung „Rückgängig“ nicht mehr verdeckt.
+- **Besser lesbar:** Graue Texte sind heller, kleine Knöpfe lassen sich am Touchscreen leichter treffen, und lange Titel brechen um.
+- **Tablet und Suche:** Auf Tablets steht der Verlag in der Sammlungsliste in der zweiten Zeile statt in einer engen Spalte. Am Handy führt „Alle Treffer in der Sammlung zeigen“ aus der Suche direkt zur Liste.
 
 ### Before updating
 - **Database migrations 61, 62 and 63** run at the first start, after the usual backup: 61 removes two columns that are empty since 4.0 (`mangas.manga_passion_edition_data`, `animes.tags`), 62 adds the new browser reminder choices (announced volumes, overdue pre-orders, weekend), 63 adds `users.whats_new_seen` (the last version whose news the account has seen; every existing account counts as having seen 4.2.0, so it gets one hint about this version). 4.2.0 cannot open the migrated database; going back restores that backup.
@@ -18,17 +22,29 @@
 - **Search on phones:** "Alle N Treffer in der Sammlung zeigen" under the quick list; the first Escape closes the list and keeps the text, the second clears it.
 - **Layout:** the statistics tabs wrap from 640 px instead of scrolling; "Weiterlesen" puts its button under the text between 640 and 1279 px; the radar month navigation uses two rows with icon arrows below 1280 px.
 - **Readability:** grey secondary texts and icons are a step lighter (contrast 6.9:1 instead of 3.75:1); small buttons on touch screens get 44 px hit areas without moving anything.
+
+### Reminders in the browser
 - **Browser reminders:** a browser switched on for the first time also hears of lendings that were overdue already (once). On a release day with overdue lendings the lendings come as a notification of their own instead of under "Heute neu erschienen" or "Morgen erscheint". A lending reminder names the longest time a volume of the group has been away, like "Zu erledigen".
 - **Browser reminder switch:** after switching on it shows the choices the server keeps for this browser; closing the permission prompt without an answer no longer shows the "blocked" hint; a test message to a browser the push service no longer knows switches the reminders off with a hint to switch them on again.
-- **Lending:** a copy can only be lent to an account the lender may see by name; a hidden account answers like an unknown one. Existing lendings stay.
-- **Images:** covers, banners and volume images must be a local path, an http(s) address or an inline raster image; SVG data, `javascript:` and addresses with control characters are refused (stored old values still load). The CSV import skips such image values with a warning.
-- **Restore check:** images the backup names that are neither in the ZIP nor on this server are counted and warned about; addresses on other hosts that merely contain `/uploads/` no longer count. A busy upload piece is retried after a short wait.
 - **Browser reminders, fixes:** a browser whose push keys are broken is refused when it registers and no longer stops the hourly run for everyone after it; a reminder that cannot be read is tried again at the next check instead of being marked as sent. "Wochenende: keine" no longer loses Saturday and Sunday releases: Monday reports them (and "am Vortag" on Friday reports Saturday to Monday).
+- **Browser reminders, key:** the server's push signing key is stored encrypted with the server secret, like the API keys, so a database copy or a backup ZIP alone cannot send reminders; the plain key of 4.2.0 is encrypted at the first start. After restoring a backup from another server a new key is made and browsers switch the reminders on again.
+
+### Backups
 - **Second backup location, fix:** copying runs in the background, so a large backup no longer holds up the server; a copy cut off halfway is cleaned up at the next run, and the dialog updates while a copy runs.
 - **Second backup location, safety:** the folder is compared by its real path, so a link or junction into the data folder is refused, also when the folder becomes such a link after it was saved; folders the server delivers over the network (the built frontend) are refused; only leftover `.part` files of snapshot copies are cleaned up, other programs' `.part` files in a shared folder stay; changing the folder while a copy runs starts a copy into the new folder right after it.
-- **Browser reminders, key:** the server's push signing key is stored encrypted with the server secret, like the API keys, so a database copy or a backup ZIP alone cannot send reminders; the plain key of 4.2.0 is encrypted at the first start. After restoring a backup from another server a new key is made and browsers switch the reminders on again.
+- **Restore check:** images the backup names that are neither in the ZIP nor on this server are counted and warned about; addresses on other hosts that merely contain `/uploads/` no longer count. A busy upload piece is retried after a short wait.
+
+### Security
+- **Lending:** a copy can only be lent to an account the lender may see by name; a hidden account answers like an unknown one. Existing lendings stay.
+- **Images:** covers, banners and volume images must be a local path, an http(s) address or an inline raster image; SVG data, `javascript:` and addresses with control characters are refused (stored old values still load). The CSV import skips such image values with a warning.
+- **Cover cache:** `GET /api/covers` answers an address that no series, volume or anime names from a list of the named covers, read once per data version, instead of searching the database for every request (about 16 ms at 45,000 volumes before, well under a millisecond now). A stream of made-up addresses no longer keeps the server busy.
+
+### Fixes
 - **Phones:** the owner sheet no longer covers the "Rückgängig" toast; the series filter row and the reader chip wrap instead of running off screen; on short screens (e.g. the app with the keyboard open) the search list starts below the search field instead of covering it.
 - **Smaller fixes:** quick chapter saves show one "Rückgängig" that goes back to before all of them; very long titles wrap instead of widening the list or a dialog head; the update hint also appears after the very first visit; texts that were still German in other languages are translated (e.g. "ZIP-Datei hochladen", priorities, "installiert"), and English shows "Search..." instead of "Searching...".
+
+### Documentation
+- **README:** a short overview with highlights, a quick start and an index; installation, updating, features, apps, configuration and development moved to `docs/` with their text kept. Older servers keep working links: the README still has the headings "Updating" and "HTTPS and reverse proxy".
 
 ### Maintenance
 - **Internal:** a value that is missing by mistake in a database write now fails the same way on every server and in the apps instead of being stored as empty on some of them.
