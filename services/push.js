@@ -34,10 +34,18 @@ const DEFAULT_TEXTS = Object.freeze({
     loan: '{title} {volumes} – seit {days} Tagen bei {name}',
     weekdays: 'Mo,Di,Mi,Do,Fr,Sa,So',
     announcedTitle: 'Neu angekündigt',
+    // overdue pre-orders: "Schon angekommen?" with the days since the release (preorderLate*); the older keys stay for
+    // browsers whose stored texts (another language) do not have them yet ("Termin war 12. März")
+    preorderLateTitle: 'Schon angekommen?',
+    preorderLate: '{title} {volumes} – seit {days} Tagen erschienen',
     preorderTitle: 'Vorbestellung überfällig',
     preorder: '{title} {volumes} – Termin war {date}',
     yesterday: 'gestern',
     arrived: 'Angekommen?',
+    // the admin's test of every browser (System → Push-Mitteilungen) and the preview of today's reminder
+    testBy: 'Test von {name}',
+    preview: 'Vorschau',
+    previewEmpty: 'Heute gäbe es nichts zu melden',
     date: '{d}. {month}',
     months: 'Januar,Februar,März,April,Mai,Juni,Juli,August,September,Oktober,November,Dezember'
 });
@@ -48,6 +56,10 @@ const KINDS = ['volumes', 'episodes', 'loans', 'announced', 'preorders'];
 // Saturday and Sunday: like weekdays, not before 11:00, or no reminder at all
 const WEEKEND = ['same', 'late', 'off'];
 const WEEKEND_LATE_HOUR = 11;
+// a pre-order still open this many days after its date gets a reminder ("seit 5 Tagen erschienen"), once per step
+const PREORDER_DAYS = [5, 14];
+// app_settings: { at, day, sent, gone, skipped } of the last reminder run that had something due (System page)
+const LAST_RUN_KEY = 'push_last_run';
 
 const b64url = (buf) => Buffer.from(buf).toString('base64url');
 const fromB64url = (text) => Buffer.from(String(text || ''), 'base64url');
@@ -303,25 +315,30 @@ function releasesBetween(ctx, from, to, radar = datedRadarItems(ctx)) {
 }
 
 /**
- * Pre-orders (Vorbestellt, Bestellt) whose exact date has passed and that became overdue (the day after the date) in
- * (`since`, `day`], like the point in "Zu erledigen": [{ title, numbers, release }] per series and date.
+ * Pre-orders (Vorbestellt, Bestellt) with an exact date that are still open PREORDER_DAYS (5, 14) days after it, where
+ * that day lies in (`since`, `day`]: [{ title, numbers, release, days }] per series and date, `days` since the release
+ * on `day`. Without `since` (the preview) every open one at least 5 days after its date.
  */
 function overduePreorders(ctx, day, since) {
     const access = require('../core/lib/access');
     const { volumeOrderSql } = require('../core/lib/volumeNumber');
     const scope = access.inShelves('m.shelf_id', access.requestedShelfIds(ctx, null));
-    // overdue on date + 1: the date lies in [since, day - 1]
+    const release = 'SUBSTR(TRIM(v.release_date), 1, 10)';
+    // reminder day = date + n: the date lies in (since - n, day - n]
+    const windows = since
+        ? PREORDER_DAYS.map((n) => ({ sql: `(${release} > ? AND ${release} <= ?)`, params: [addDays(since, -n), addDays(day, -n)] }))
+        : [{ sql: `${release} <= ?`, params: [addDays(day, -PREORDER_DAYS[0])] }];
     const rows = ctx.db.prepare(`
-        SELECT v.manga_id, m.title, v.volume_number, SUBSTR(TRIM(v.release_date), 1, 10) AS release
+        SELECT v.manga_id, m.title, v.volume_number, ${release} AS release
         FROM volumes v JOIN mangas m ON m.id = v.manga_id
         WHERE v.status IN ('Vorbestellt', 'Bestellt') AND TRIM(v.release_date) GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]*'
-          AND SUBSTR(TRIM(v.release_date), 1, 10) >= ? AND SUBSTR(TRIM(v.release_date), 1, 10) < ? AND ${scope.sql}
+          AND (${windows.map((w) => w.sql).join(' OR ')}) AND ${scope.sql}
         ORDER BY m.title COLLATE NOCASE, m.id, release, ${volumeOrderSql('v')}
-    `).all(since, day, ...scope.params);
+    `).all(...windows.flatMap((w) => w.params), ...scope.params);
     const groups = new Map();
     for (const r of rows) {
         const key = `${r.manga_id}\u0000${r.release}`;
-        const entry = groups.get(key) || { title: String(r.title || '').trim(), numbers: [], release: r.release };
+        const entry = groups.get(key) || { title: String(r.title || '').trim(), numbers: [], release: r.release, days: daysBetween(r.release, day) };
         entry.numbers.push(String(r.volume_number ?? '').trim());
         groups.set(key, entry);
     }
@@ -403,15 +420,21 @@ function announcedMessage(items, texts, day) {
     return { title: texts.announcedTitle, body: limitLines(lines, texts), url: '/?view=radar', tag: `announced-${day}` };
 }
 
-/** "Vorbestellung überfällig": pre-orders still open the day after their date ("Termin war gestern"). */
+/**
+ * "Schon angekommen?": pre-orders still open days after their date ("seit 5 Tagen erschienen"). A browser whose stored
+ * texts are in another language and older than these words gets the earlier wording ("Termin war 12. März").
+ */
 function preorderMessage(groups, texts, day, mode) {
+    const current = texts.preorderLate !== DEFAULT_TEXTS.preorderLate || texts.preorder === DEFAULT_TEXTS.preorder;
     const yesterday = addDays(day, -1);
-    const lines = groups.map((g) => fill(texts.preorder, {
+    const lines = groups.map((g) => fill(current ? texts.preorderLate : texts.preorder, {
         title: g.title,
         volumes: numbersLabel(g.numbers, texts),
+        days: g.days,
         date: g.release === yesterday ? texts.yesterday : dateLabel(g.release, texts)
     }).replace(/\s+–/, ' –').trim());
     if (!lines.length) return null;
+    if (current) return { title: texts.preorderLateTitle, body: limitLines(lines, texts), url: '/', tag: `preorder-${mode}-${day}` };
     return { title: texts.preorderTitle, body: limitLines(lines, texts, [texts.arrived]), url: '/', tag: `preorder-${mode}-${day}` };
 }
 
@@ -463,7 +486,7 @@ function buildMessages(found, texts, day, mode = 'day') {
  * the radar volume ids to remember as announced once the messages got through (on the first look all current ones,
  * without a message: they were there before).
  */
-function findFor(ctx, sub, day) {
+function findFor(ctx, sub, day, { preview = false } = {}) {
     const mode = MODES.includes(sub.mode) ? sub.mode : 'day';
     let { from, to } = windowOf(mode, day);
     // "Wochenende: keine Erinnerungen" skips Saturday and Sunday, so their releases come with the reminder around them:
@@ -481,22 +504,23 @@ function findFor(ctx, sub, day) {
         if (sub.volumes) found.volumes = r.volumes;
         if (sub.episodes) found.episodes = r.episodes;
     }
-    if (sub.announced && sub.id) {
+    if (sub.announced && sub.id && !preview) {
         const coming = radar.filter((item) => item.day >= day && item.id);
         const known = new Set(ctx.db.prepare('SELECT volume_id FROM push_announced WHERE subscription_id = ?').all(sub.id).map((r) => r.volume_id));
         const fresh = coming.filter((item) => !known.has(item.id));
         if (sub.announced_from) found.announced = fresh;
         announce = fresh.map((item) => item.id);
     }
-    // the day after the date, or the first reminder after it; a browser's first reminder only looks at yesterday
+    // 5 and 14 days after the date, or the first reminder after that day; a browser's first reminder only looks at today
     const since = sub.last_day && sub.last_day < day ? sub.last_day : addDays(day, -1);
-    if (sub.preorders) found.preorders = overduePreorders(ctx, day, since);
+    // the preview names every pre-order and lending that is overdue now, not only the newly overdue ones
+    if (sub.preorders) found.preorders = overduePreorders(ctx, day, preview ? null : since);
     if (sub.loans) {
         const loans = overdueLoans(ctx, day);
         // weekly: every overdue lending; daily: the ones that became overdue since the last reminder (or today). A
         // browser's first reminder (no last_day yet) names every lending that is overdue already, once.
         const loanSince = !sub.last_day ? null : since;
-        found.loans = mode === 'week' || !loanSince ? loans : loans.filter(l => l.overdueOn <= day && l.overdueOn > loanSince);
+        found.loans = mode === 'week' || !loanSince || preview ? loans : loans.filter(l => l.overdueOn <= day && l.overdueOn > loanSince);
     }
     return { mode, found, announce };
 }
@@ -600,6 +624,12 @@ function runPushRemindersIfDue({ db, createCtx, now = new Date(), timeZone, fetc
         const open = db.prepare(`SELECT count(*) AS c FROM push_subscriptions s JOIN users u ON u.id = s.user_id
             WHERE ${due} AND u.role IN ('admin', 'editor')`).get(day, monday).c;
         if (!open) db.prepare('INSERT OR REPLACE INTO app_settings (key, value) VALUES (?, ?)').run(DAY_KEY, day);
+        try {
+            db.prepare('INSERT OR REPLACE INTO app_settings (key, value) VALUES (?, ?)')
+                .run(LAST_RUN_KEY, JSON.stringify({ at: now.toISOString(), day, ...report }));
+        } catch (e) {
+            log.warn(`[Push] Letzter Lauf nicht gespeichert: ${e?.message || e}`);
+        }
         if (report.sent || report.gone) log.info(`[Push] ${report.sent} Erinnerung${report.sent === 1 ? '' : 'en'} gesendet${report.gone ? `, ${report.gone} abgelaufene Abos entfernt` : ''}`);
         return report;
     })().finally(() => { run = null; });
@@ -614,7 +644,10 @@ module.exports = {
     KINDS,
     WEEKEND,
     WEEKEND_LATE_HOUR,
+    PREORDER_DAYS,
+    LAST_RUN_KEY,
     DEFAULT_TEXTS,
+    dayOf,
     isPushEndpoint,
     vapidKeys,
     vapidAuthorization,
@@ -630,5 +663,6 @@ module.exports = {
     overdueLoans,
     overduePreorders,
     windowOf,
+    findFor,
     runPushRemindersIfDue
 };

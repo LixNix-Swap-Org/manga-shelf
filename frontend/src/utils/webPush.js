@@ -37,10 +37,13 @@ export function pushTexts() {
     // short weekday names Monday … Sunday for the weekly list
     weekdays: t('Mo,Di,Mi,Do,Fr,Sa,So'),
     announcedTitle: t('Neu angekündigt'),
-    preorderTitle: t('Vorbestellung überfällig'),
-    preorder: t('{title} {volumes} – Termin war {date}'),
-    yesterday: t('gestern'),
-    arrived: t('Angekommen?'),
+    // a pre-order still open 5 and 14 days after its date
+    preorderLateTitle: t('Schon angekommen?'),
+    preorderLate: t('{title} {volumes} – seit {days} Tagen erschienen'),
+    // the admin push test (System → Push-Mitteilungen; only for testing, to be removed later)
+    testBy: t('Test von {name}'),
+    preview: t('Vorschau'),
+    previewEmpty: t('Heute gäbe es nichts zu melden'),
     // a date in the notification ("12. März"); {d} the day, {month} a name of the list below
     date: t('{d}. {month}'),
     months: t('Januar,Februar,März,April,Mai,Juni,Juli,August,September,Oktober,November,Dezember')

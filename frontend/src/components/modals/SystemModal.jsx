@@ -8,6 +8,8 @@ import ApiKeyCard from './ApiKeyCard';
 import TmdbAttribution from '../TmdbAttribution';
 import { Facts, Section } from '../system/SystemSection';
 import UpdateSection from '../system/UpdateSection';
+// push test: admin push test, only for testing (services/pushAdmin.js says how to remove it)
+import PushTestSection from '../system/PushTestSection';
 import { useApiKeys } from './AccountModal';
 import { t, tn } from '../../i18n/index.js';
 import { payloadText } from '../../i18n/serverText.js';
@@ -143,7 +145,7 @@ function SourcesSection({ info }) {
 
 /**
  * Admin system page: version and update, health, storage, backups ("Backup jetzt"), orphaned uploads
- * ("Waisen aufräumen"), sessions ("Alle Sitzungen beenden") and the sources (pool use, instance keys).
+ * ("Waisen aufräumen"), sessions ("Alle Sitzungen beenden"), the sources (pool use, instance keys) and the push test.
  */
 export default function SystemModal({ isOpen, onClose }) {
   const dialogRef = useDialogA11y(isOpen);
@@ -392,6 +394,9 @@ export default function SystemModal({ isOpen, onClose }) {
             </Section>
 
             <SourcesSection info={info} />
+
+            {/* push test */}
+            <PushTestSection />
           </>
         )}
       </div>
