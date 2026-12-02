@@ -380,11 +380,13 @@ describe('MpTimeline', () => {
   });
 
   it('month-only and unknown dates, busy card and truncated hint', () => {
+    // a month ahead of today (a past month offers no pre-order)
+    const year = new Date().getFullYear() + 1;
     renderTimeline({
-      mpData: { truncated: true, items: [card({ id: 1, date: '2026-11', in_collection: false, user_manga_id: null }), card({ id: 2, date: null })] },
+      mpData: { truncated: true, items: [card({ id: 1, date: `${year}-11`, in_collection: false, user_manga_id: null }), card({ id: 2, date: null })] },
       importingMpIds: new Set([1])
     });
-    expect(screen.getByText('11.2026')).toBeTruthy();
+    expect(screen.getByText(`11.${year}`)).toBeTruthy();
     expect(screen.getByText('Datum offen')).toBeTruthy();
     expect(screen.getByText(/nicht alle Einträge/)).toBeTruthy();
     const buttons = screen.getAllByText('Vorbestellen').map(el => el.closest('button'));
