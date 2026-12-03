@@ -1,9 +1,12 @@
 # Changelog
 
-## Unreleased
+## 4.3.1 – 2026-12-03
 
 ### Für alle
 - **Vorbestellung noch nicht da?** Die Erinnerung im Browser fragt jetzt erst 5 Tage nach dem Erscheinungstag „Schon angekommen?“ und nennt, seit wie vielen Tagen der Band draußen ist. Nach 14 Tagen kommt sie noch einmal, danach nicht mehr. Bisher kam sie schon am Tag danach, wenn das Paket meist noch unterwegs war.
+- **Update-Hinweise auf Deutsch:** Was Admins vor einem Update beachten sollten, steht unter System → Updates jetzt in ihrer Sprache und als lesbare Liste statt als Rohtext.
+- **Push-Test für Admins:** Unter System → Push-Mitteilungen sehen Admins vorübergehend, welche Browser Erinnerungen bekommen, und können eine Test-Mitteilung schicken.
+- **Sicherer gebaut:** Die Werkzeuge, mit denen die Desktop- und Handy-App gebaut werden, sind auf dem neuesten Stand und ohne bekannte Sicherheitslücken. In der App selbst ändert sich dadurch nichts.
 
 ### Push reminders
 - **Overdue pre-orders:** a pre-order (Vorbestellt, Bestellt) with an exact date that is still open 5 days after it gets "Schon angekommen?" with "seit N Tagen erschienen", once more after 14 days, then never again (before: once, the day after the date, "Termin war gestern"). A browser whose stored texts are in another language from before keeps the earlier wording until its settings are opened once. "Zu erledigen" still lists it from the day after the date.
@@ -11,6 +14,12 @@
 
 ### Updates
 - **"Vor dem Update beachten" in the admin's language:** System → Updates shows the notes of a release in the UI language of whoever installs it when the release has them in that language (`### Before updating (de)` next to `### Before updating` in the CHANGELOG; `scripts/release/notes.js` copies both into the release text), else the English ones marked "Nur auf Englisch". The notes are shown as a list with **bold** and `code` instead of raw Markdown. "Für Admins" in "Was ist neu" uses the same block; 4.0.0 to 4.3.0 got German notes. Servers up to 4.3.0 keep showing the English block, so the German notes appear from the first update made on a server that runs this version.
+
+### Security
+- **Build tools:** `tar` 8.1.0 for the desktop and phone builds (forced over electron-builder's and Capacitor's `^7`, which have no fix: GHSA-6wwr-g865-f46r, GHSA-98v3-7xjr-fg83, GHSA-25mm-r35j-6hgm), `minimatch` 11.0.10 and `glob` 14.0.7 for the phone build, `cross-spawn` 7.1.2 everywhere (GHSA-ghv9-86vm-4v8m). Only build and development tools; nothing of this is part of the server or the apps. `npm audit` finds nothing in any of the four projects.
+
+### Development
+- A push test that failed on some days (two tests' pre-orders met on the same date) and a radar test bound to November 2026 no longer depend on today's date.
 
 ## 4.3.0 – 2026-11-29
 
