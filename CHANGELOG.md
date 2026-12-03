@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Für alle
+- **Vorbestellung noch nicht da?** Die Erinnerung im Browser fragt jetzt erst 5 Tage nach dem Erscheinungstag „Schon angekommen?“ und nennt, seit wie vielen Tagen der Band draußen ist. Nach 14 Tagen kommt sie noch einmal, danach nicht mehr. Bisher kam sie schon am Tag danach, wenn das Paket meist noch unterwegs war.
+
+### Push reminders
+- **Overdue pre-orders:** a pre-order (Vorbestellt, Bestellt) with an exact date that is still open 5 days after it gets "Schon angekommen?" with "seit N Tagen erschienen", once more after 14 days, then never again (before: once, the day after the date, "Termin war gestern"). A browser whose stored texts are in another language from before keeps the earlier wording until its settings are opened once. "Zu erledigen" still lists it from the day after the date.
+- **Admin push test (temporary):** System → "Push-Mitteilungen" shows whether the push key works, whether the page runs over HTTPS, every subscribed browser (account, push service, hour, last reminder; never the address) and how many got today's reminder. "Test an alle Browser" and a button per browser send "Erinnerungen sind eingeschaltet" / "Test von <admin>" and list what each push service answered (delivered, forgotten and removed, error code); "Heutige Erinnerung an mich" sends the admin's own browsers what today's reminder would say, titled "Vorschau", without changing the real reminders. `GET /api/push/admin`, `POST /api/push/admin/test`, `POST /api/push/admin/preview` (admins only, 10 per 10 minutes). Only meant for testing this release and to be removed later: `services/pushAdmin.js` lists the files and marked lines.
+
 ### Updates
 - **"Vor dem Update beachten" in the admin's language:** System → Updates shows the notes of a release in the UI language of whoever installs it when the release has them in that language (`### Before updating (de)` next to `### Before updating` in the CHANGELOG; `scripts/release/notes.js` copies both into the release text), else the English ones marked "Nur auf Englisch". The notes are shown as a list with **bold** and `code` instead of raw Markdown. "Für Admins" in "Was ist neu" uses the same block; 4.0.0 to 4.3.0 got German notes. Servers up to 4.3.0 keep showing the English block, so the German notes appear from the first update made on a server that runs this version.
 

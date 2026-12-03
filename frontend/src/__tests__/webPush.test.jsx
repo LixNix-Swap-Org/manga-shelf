@@ -66,7 +66,7 @@ describe('web push helpers', () => {
 
   it('keyBytes decodes base64url; the texts carry every template', () => {
     expect(Array.from(keyBytes('AQID_-8'))).toEqual([1, 2, 3, 255, 239]);
-    expect(Object.keys(pushTexts()).sort()).toEqual(['announcedTitle', 'arrived', 'box', 'date', 'episode', 'loan', 'loanTitle', 'months', 'more', 'preorder', 'preorderTitle', 'test', 'title', 'tomorrow', 'volume', 'week', 'weekdays', 'yesterday']);
+    expect(Object.keys(pushTexts()).sort()).toEqual(['announcedTitle', 'box', 'date', 'episode', 'loan', 'loanTitle', 'months', 'more', 'preorderLate', 'preorderLateTitle', 'preview', 'previewEmpty', 'test', 'testBy', 'title', 'tomorrow', 'volume', 'week', 'weekdays']);
     expect(pushTexts().months.split(',')).toHaveLength(12);
     expect(pushTexts().weekdays.split(',')).toHaveLength(7);
     expect(pushTexts().episode).toBe('{title} – Folge {episode}');

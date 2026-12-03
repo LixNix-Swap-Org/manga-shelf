@@ -443,7 +443,7 @@ test('lendings: a new browser hears of the ones overdue already, once; a release
     assert.equal(got.length, 2);
 });
 
-test('announced volumes: the first look only remembers, a new date in the radar comes once; overdue pre-orders the day after; weekend', async () => {
+test('announced volumes: the first look only remembers, a new date in the radar comes once; overdue pre-orders after 5 and 14 days; weekend', async () => {
     db.exec('DELETE FROM push_subscriptions');
     const tz = 'Europe/Berlin';
     const { createCtx } = require('../db');
@@ -491,30 +491,60 @@ test('announced volumes: the first look only remembers, a new date in the radar 
     assert.equal(got[0].tag, `announced-${add(wednesday, 1)}`);
     assert.deepEqual(await runAt(add(wednesday, 2), b), [], 'announced once');
 
-    // weekend: "keine Erinnerungen" skips Saturday and Sunday, Monday catches up the pre-order overdue on Saturday
+    // overdue pre-orders: 5 and 14 days after the date ("Schon angekommen?"); only this series' pre-orders from here on
+    db.prepare("UPDATE volumes SET status = 'Vorhanden' WHERE status IN ('Vorbestellt', 'Bestellt') AND manga_id <> ?").run(series);
     const friday = add(wednesday, 2);
     const saturday = add(wednesday, 3);
-    assert.equal((await admin('POST', '/volumes', { manga_id: series, volume_number: '4', status: 'Vorbestellt', release_date: friday })).status, 200);
-    db.prepare("UPDATE push_subscriptions SET weekend = 'off', last_day = ?").run(friday);
+    // released on the Monday before: day 5 is Saturday
+    assert.equal((await admin('POST', '/volumes', { manga_id: series, volume_number: '4', status: 'Vorbestellt', release_date: add(friday, -4) })).status, 200);
+    db.prepare('UPDATE push_subscriptions SET last_day = ?').run(add(friday, -1));
+    assert.deepEqual(await runAt(friday, b), [], 'not after 4 days');
+    // weekend: "keine Erinnerungen" skips Saturday and Sunday, Monday catches up day 5 (Saturday)
+    db.prepare("UPDATE push_subscriptions SET weekend = 'off'").run();
     assert.deepEqual(await runAt(saturday, b), []);
     assert.deepEqual(await runAt(add(saturday, 1), b), []);
     assert.equal(db.prepare('SELECT last_day FROM push_subscriptions').get().last_day, friday, 'the weekend did not count as reminded');
     got = await runAt(add(saturday, 2), b);
     assert.equal(got.length, 1);
-    assert.equal(got[0].title, 'Vorbestellung überfällig');
-    const [, fm, fd] = friday.split('-').map(Number);
-    assert.equal(got[0].body, `Ankündigungsreihe Band 4 – Termin war ${fd}. ${push.DEFAULT_TEXTS.months.split(',')[fm - 1]}\nAngekommen?`);
+    assert.equal(got[0].title, 'Schon angekommen?');
+    assert.equal(got[0].body, 'Ankündigungsreihe Band 4 – seit 7 Tagen erschienen');
+    assert.equal(got[0].tag, `preorder-day-${add(saturday, 2)}`);
     assert.deepEqual(await runAt(add(saturday, 3), b), [], 'once');
+    for (let d = 4; d <= 8; d++) assert.deepEqual(await runAt(add(saturday, d), b), [], `nothing between day 5 and day 14 (${d})`);
+    // day 14 (a Monday) once more, then never again
+    got = await runAt(add(friday, 10), b);
+    assert.equal(got.length, 1);
+    assert.equal(got[0].body, 'Ankündigungsreihe Band 4 – seit 14 Tagen erschienen');
+    assert.deepEqual(await runAt(add(friday, 11), b), []);
+    assert.deepEqual(await runAt(add(friday, 25), b), [], 'no third reminder');
+    // marked as owned: no reminder on day 14
+    assert.equal((await admin('POST', '/volumes', { manga_id: series, volume_number: '6', status: 'Vorbestellt', release_date: add(friday, 12) })).status, 200);
+    const six = db.prepare("SELECT id FROM volumes WHERE manga_id = ? AND volume_number = '6'").get(series).id;
+    db.prepare('UPDATE push_subscriptions SET last_day = ?').run(add(friday, 16));
+    got = await runAt(add(friday, 17), b);
+    assert.equal(got[0].body, 'Ankündigungsreihe Band 6 – seit 5 Tagen erschienen');
+    db.prepare("UPDATE volumes SET status = 'Vorhanden' WHERE id = ?").run(six);
+    db.prepare('UPDATE push_subscriptions SET last_day = ?').run(add(friday, 25));
+    assert.deepEqual(await runAt(add(friday, 26), b), [], 'owned now');
 
-    // "erst ab 11:00": Saturday 10:00 nothing, 11:00 the reminder ("Termin war gestern")
-    db.prepare("UPDATE push_subscriptions SET weekend = 'late', last_day = ?").run(friday);
+    // "erst ab 11:00": Saturday 10:00 nothing, 11:00 the reminder of day 5
+    db.prepare("UPDATE push_subscriptions SET weekend = 'late', last_day = ?").run(add(friday, 7));
     assert.equal((await admin('PUT', '/push/subscriptions', { ...b.json, weekend: 'late' })).status, 200);
+    assert.equal((await admin('POST', '/volumes', { manga_id: series, volume_number: '5', status: 'Bestellt', release_date: add(friday, 3) })).status, 200);
     assert.deepEqual(await runAt(add(saturday, 7), b, 10), [], 'not before 11:00 on Saturday');
-    db.prepare('UPDATE push_subscriptions SET last_day = ?').run(add(friday, 7));
-    assert.equal((await admin('POST', '/volumes', { manga_id: series, volume_number: '5', status: 'Bestellt', release_date: add(friday, 7) })).status, 200);
     got = await runAt(add(saturday, 7), b, 11);
     assert.equal(got.length, 1);
-    assert.equal(got[0].body, 'Ankündigungsreihe Band 5 – Termin war gestern\nAngekommen?');
+    assert.equal(got[0].body, 'Ankündigungsreihe Band 5 – seit 5 Tagen erschienen');
+
+    // a browser whose stored texts are in another language from before these words keeps the older wording
+    db.prepare('UPDATE push_subscriptions SET texts = ?, last_day = ?').run(JSON.stringify({ preorderTitle: 'Pre-order overdue', preorder: '{title} {volumes} – due {date}', arrived: 'Arrived?', yesterday: 'yesterday' }), add(friday, 7));
+    got = await runAt(add(saturday, 7), b, 11);
+    assert.equal(got[0].title, 'Pre-order overdue');
+    const [, rm, rd] = add(friday, 3).split('-').map(Number);
+    assert.equal(got[0].body, `Ankündigungsreihe Band 5 – due ${rd}. ${push.DEFAULT_TEXTS.months.split(',')[rm - 1]}\nArrived?`);
+    db.prepare('UPDATE push_subscriptions SET texts = NULL').run();
+    // the radar of the later tests stays free of this series' dated pre-orders
+    db.prepare("UPDATE volumes SET status = 'Vorhanden' WHERE manga_id = ? AND status IN ('Vorbestellt', 'Bestellt')").run(series);
     assert.equal((await admin('PUT', '/push/subscriptions', { ...b.json, weekend: 'sometimes' })).status, 400);
 
     // switching it off stops both; deleting the subscription removes what it was told
@@ -554,6 +584,8 @@ test('robust run: keys that are no curve point are refused, a broken row is dele
     db.prepare('DELETE FROM app_settings WHERE key = ?').run(push.DAY_KEY);
     const report = await push.runPushRemindersIfDue({ db, createCtx, now: at, timeZone: tz, fetchImpl });
     assert.equal(report.gone, 1, 'the broken row counts as gone');
+    const lastRun = JSON.parse(db.prepare('SELECT value FROM app_settings WHERE key = ?').get(push.LAST_RUN_KEY).value);
+    assert.deepEqual([lastRun.day, lastRun.gone, lastRun.sent, lastRun.at], [day, 1, report.sent, at.toISOString()], 'the system page shows the last run');
     assert.ok(sent.includes(good.json.endpoint), 'the browser after it still gets its reminder');
     assert.equal(db.prepare('SELECT count(*) AS c FROM push_subscriptions WHERE endpoint = ?').get(bad.json.endpoint).c, 0);
 
