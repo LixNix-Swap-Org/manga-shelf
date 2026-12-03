@@ -459,6 +459,9 @@ test('announced volumes: the first look only remembers, a new date in the radar 
         return new Date(probe.getTime() - offset * 3600 * 1000);
     };
     const series = (await admin('POST', '/mangas', { title: 'Ankündigungsreihe' })).body.id;
+    // only this series' pre-orders: those of the earlier tests would reach day 5 or 14 on some of the days below,
+    // depending on today's date
+    db.prepare("UPDATE volumes SET status = 'Vorhanden' WHERE status IN ('Vorbestellt', 'Bestellt') AND manga_id <> ?").run(series);
     const far = add(wednesday, 30);
     assert.equal((await admin('POST', '/volumes', { manga_id: series, volume_number: '1', status: 'Erscheint bald', release_date: far })).status, 200);
 
@@ -491,8 +494,7 @@ test('announced volumes: the first look only remembers, a new date in the radar 
     assert.equal(got[0].tag, `announced-${add(wednesday, 1)}`);
     assert.deepEqual(await runAt(add(wednesday, 2), b), [], 'announced once');
 
-    // overdue pre-orders: 5 and 14 days after the date ("Schon angekommen?"); only this series' pre-orders from here on
-    db.prepare("UPDATE volumes SET status = 'Vorhanden' WHERE status IN ('Vorbestellt', 'Bestellt') AND manga_id <> ?").run(series);
+    // overdue pre-orders: 5 and 14 days after the date ("Schon angekommen?")
     const friday = add(wednesday, 2);
     const saturday = add(wednesday, 3);
     // released on the Monday before: day 5 is Saturday
