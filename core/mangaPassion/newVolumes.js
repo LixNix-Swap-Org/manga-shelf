@@ -1,0 +1,194 @@
+// Daily check for new volumes: the regular volumes Manga Passion newly lists for a German print series that is still
+// being collected are added on their own ("Fehlt" once released, "Erscheint bald" before), so they reach the shopping
+// list, the radar and the push reminders without anyone opening the series. Runs in the server's scheduler
+// (services/scheduler.js); the state per series is in mp_volume_watch (migration 64).
+const { getEditionDetailsAndVolumes, editionCached, searchMangaPassionEditions, linkRecommendedEdition, toEditionId } = require('./client');
+const { classifyOfficialVolume, isOfficialReleased } = require('./classify');
+const gapsLib = require('./gaps');
+const catalogWrite = require('../lib/catalogWrite');
+const { inferVolumeType, volumeNumberOf } = require('../lib/volumeType');
+const { isMpLanguage, MP_LANGUAGE } = require('../lib/language');
+
+const log = (ctx) => ctx.log.child('manga-passion');
+
+// a series without an edition is searched again after this long (the search costs up to a few requests)
+const LINK_RETRY_MS = 7 * 24 * 60 * 60 * 1000;
+// more new volumes than this in one run means a wrong edition or a series nobody kept up to date: the rest follows the
+// next day, so a mistake never floods the shopping list at once
+const MAX_NEW_PER_RUN = 20;
+// between two series that had to ask Manga Passion
+const PAUSE_MS = 1500;
+
+const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+/** Series the check looks at: German print series whose collecting state is "aktiv" and that hold a regular volume. */
+function watchedSeries(ctx) {
+  return ctx.db.prepare(`
+    SELECT m.id, m.title, m.publisher, m.total_volumes, m.manga_passion_id, m.language, m.created_at,
+           w.edition_id AS watch_edition, w.through_number, w.link_checked_at
+    FROM mangas m
+    LEFT JOIN mp_volume_watch w ON w.manga_id = m.id
+    WHERE COALESCE(m.language, ?) = ? AND COALESCE(m.format, 'print') <> 'webtoon'
+      AND COALESCE(m.collecting, 'aktiv') = 'aktiv'
+      AND EXISTS (SELECT 1 FROM volumes v WHERE v.manga_id = m.id AND COALESCE(v.type, 'volume') = 'volume')
+    ORDER BY m.id
+  `).all(MP_LANGUAGE, MP_LANGUAGE);
+}
+
+/** Highest plain number among the regular volumes of the series (its own language only), 0 without one. */
+function highestUserVolume(ctx, manga) {
+  const volumes = gapsLib.germanVolumes(manga, ctx.db.prepare('SELECT volume_number, type, notes, language FROM volumes WHERE manga_id = ?').all(manga.id));
+  let highest = 0;
+  for (const v of volumes) {
+    if (inferVolumeType(v) !== 'volume') continue;
+    const n = volumeNumberOf(v);
+    if (n !== null && n > highest) highest = n;
+  }
+  return highest;
+}
+
+/** The regular, plainly numbered volumes of an edition (a double volume "10 & 11" counts as 10 and 11). */
+function regularOfficialVolumes(volumes) {
+  return (volumes || []).filter(ov => classifyOfficialVolume(ov) === 'volume'
+    && /^\d+$/.test(String(ov.volume_number || '').trim()) && Number.isInteger(ov.num) && ov.num > 0);
+}
+
+/** SQLite's CURRENT_TIMESTAMP ("YYYY-MM-DD HH:MM:SS", UTC) as a Date; null when unreadable. */
+function sqliteDate(value) {
+  if (!value) return null;
+  const d = new Date(String(value).replace(' ', 'T') + (/[zZ]|[+-]\d\d:?\d\d$/.test(String(value)) ? '' : 'Z'));
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+/**
+ * Number up to which the series counts as known. Saved state wins while it is about the same edition. On the first look
+ * it is the higher of the highest volume in the collection and the highest volume that was already out when the series
+ * was created: what came out before that was the user's own choice and stays a gap, what came later is new.
+ */
+function knownThrough(row, officialRegular, highestUser) {
+  if (row.through_number !== null && row.through_number !== undefined && Number(row.watch_edition) === Number(row.manga_passion_id)) {
+    return Math.max(Number(row.through_number), highestUser);
+  }
+  const created = sqliteDate(row.created_at);
+  let releasedThen = 0;
+  if (created) {
+    for (const ov of officialRegular) {
+      if (ov.release_date && isOfficialReleased(ov.release_date, created) && ov.num > releasedThen) releasedThen = ov.num;
+    }
+  }
+  return Math.max(highestUser, releasedThen);
+}
+
+function saveWatch(ctx, mangaId, fields) {
+  ctx.db.prepare(`
+    INSERT INTO mp_volume_watch (manga_id, edition_id, through_number, checked_at, link_checked_at)
+    VALUES (@manga_id, @edition_id, @through_number, @checked_at, @link_checked_at)
+    ON CONFLICT(manga_id) DO UPDATE SET
+      edition_id = COALESCE(@edition_id, edition_id),
+      through_number = CASE WHEN @edition_id IS NULL THEN through_number ELSE @through_number END,
+      checked_at = COALESCE(@checked_at, checked_at),
+      link_checked_at = COALESCE(@link_checked_at, link_checked_at)
+  `).run({ manga_id: mangaId, edition_id: null, through_number: null, checked_at: null, link_checked_at: null, ...fields });
+}
+
+/**
+ * Looks for an edition of a series without one; stores it only when the match is unambiguous (like the gap check).
+ * Returns the edition id or null; `asked` says whether Manga Passion was asked.
+ */
+async function findEdition(ctx, row, now, signal) {
+  const last = row.link_checked_at ? Date.parse(row.link_checked_at) : NaN;
+  if (Number.isFinite(last) && now.getTime() - last < LINK_RETRY_MS) return { editionId: null, asked: false };
+  const searchRes = await searchMangaPassionEditions(ctx, row.title, row.publisher, row.total_volumes, { signal });
+  if (searchRes.unavailable) return { editionId: null, asked: true, unavailable: true };
+  const manga = { id: row.id, manga_passion_id: null };
+  const linked = linkRecommendedEdition(ctx, manga, searchRes);
+  saveWatch(ctx, row.id, { link_checked_at: now.toISOString() });
+  const editionId = linked.confident || linked.superseded ? toEditionId(manga.manga_passion_id) : null;
+  return { editionId, asked: true, linked: Boolean(editionId && !linked.superseded) };
+}
+
+/** Raises a stored total that the new volumes passed (Manga Passion is a source: the catalog takes it for everyone). */
+function raiseTotal(ctx, row, highest, editionTotal) {
+  const stored = Number(row.total_volumes) || 0;
+  if (!stored || highest <= stored) return;
+  const total = Math.max(highest, Number(editionTotal) || 0);
+  catalogWrite.track(ctx, 'series', row.id,
+    () => ctx.db.prepare('UPDATE mangas SET total_volumes = ? WHERE id = ? AND total_volumes = ?').run(total, row.id, stored), { source: true });
+}
+
+/** One series: { added, linked, asked, skipped }. Throws only on unexpected errors. */
+async function checkSeries(ctx, row, { now, signal }) {
+  const result = { added: 0, linked: false, asked: false, numbers: [] };
+  let editionId = toEditionId(row.manga_passion_id);
+  if (!editionId) {
+    const found = await findEdition(ctx, row, now, signal);
+    result.asked = found.asked;
+    if (!found.editionId) return result;
+    editionId = found.editionId;
+    result.linked = found.linked;
+    row = { ...row, manga_passion_id: editionId };
+  }
+
+  if (!editionCached(ctx, editionId)) result.asked = true;
+  const details = await getEditionDetailsAndVolumes(ctx, editionId);
+  // only a complete, current list may decide what is new
+  if (!details || details.notFound || details.incomplete || details.stale || !details.volumes?.length) return result;
+
+  const manga = ctx.db.prepare('SELECT id, language FROM mangas WHERE id = ?').get(row.id);
+  if (!manga || !isMpLanguage(manga.language)) return result;
+  const official = regularOfficialVolumes(details.volumes);
+  const highestUser = highestUserVolume(ctx, manga);
+  const through = knownThrough(row, official, highestUser);
+
+  // dated entries only: "not announced yet" placeholders (no date) wait until Manga Passion gives them one
+  const fresh = [...new Map(official
+    .filter(ov => ov.num > through && ov.release_date)
+    .map(ov => [ov.num, ov])).values()]
+    .sort((a, b) => a.num - b.num)
+    .slice(0, MAX_NEW_PER_RUN);
+
+  let newThrough = through;
+  if (fresh.length) {
+    const imported = await gapsLib.batchImportGaps(ctx, row.id, fresh.map(ov => String(ov.num)), 'Fehlt', editionId);
+    result.added = imported.imported_count;
+    result.numbers = fresh.map(ov => ov.num);
+    newThrough = Math.max(through, ...result.numbers);
+    raiseTotal(ctx, row, newThrough, details.edition?.total_volumes);
+  }
+  saveWatch(ctx, row.id, { edition_id: editionId, through_number: newThrough, checked_at: now.toISOString() });
+  return result;
+}
+
+/**
+ * Checks every watched series once. opts: { now, shouldStop, pauseMs, signal }. Resolves with
+ * { checked, added, linked, failed, stopped, series: [{ id, title, numbers }] }.
+ */
+async function importNewVolumes(ctx, opts = {}) {
+  const now = opts.now || ctx.now();
+  const shouldStop = opts.shouldStop || (() => false);
+  const pauseMs = opts.pauseMs ?? PAUSE_MS;
+  const report = { checked: 0, added: 0, linked: 0, failed: 0, stopped: false, series: [] };
+  const rows = watchedSeries(ctx);
+  for (const row of rows) {
+    if (shouldStop()) {
+      report.stopped = true;
+      break;
+    }
+    try {
+      const r = await checkSeries(ctx, row, { now, signal: opts.signal });
+      report.checked++;
+      if (r.linked) report.linked++;
+      if (r.added) {
+        report.added += r.added;
+        report.series.push({ id: row.id, title: row.title, numbers: r.numbers });
+      }
+      if (r.asked && pauseMs > 0) await sleep(pauseMs);
+    } catch (err) {
+      report.failed++;
+      log(ctx).warn(`Neue Bände für Reihe ${row.id} konnten nicht geprüft werden:`, err);
+    }
+  }
+  return report;
+}
+
+module.exports = { importNewVolumes, checkSeries, knownThrough, watchedSeries, MAX_NEW_PER_RUN, LINK_RETRY_MS };

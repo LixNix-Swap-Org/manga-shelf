@@ -1601,6 +1601,24 @@ function migrationList(log = silentLog) {
                 d.exec('ALTER TABLE users ADD COLUMN whats_new_seen TEXT;');
                 d.prepare('UPDATE users SET whats_new_seen = ?').run('4.2.0');
             }
+        },
+        {
+            version: 64,
+            name: 'add_mp_volume_watch',
+            up: (d) => {
+                // the daily check for new volumes (core/mangaPassion/newVolumes.js), one row per series: the edition it
+                // looked at, the highest regular volume number already taken over (`through_number`; a volume someone
+                // deleted is not added again), and when it last tried to find an edition for a series without one
+                d.exec(`
+                    CREATE TABLE IF NOT EXISTS mp_volume_watch (
+                        manga_id INTEGER PRIMARY KEY REFERENCES mangas(id) ON DELETE CASCADE,
+                        edition_id INTEGER,
+                        through_number REAL,
+                        checked_at TEXT,
+                        link_checked_at TEXT
+                    );
+                `);
+            }
         }
     ];
 }
