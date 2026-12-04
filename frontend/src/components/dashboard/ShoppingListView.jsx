@@ -13,7 +13,7 @@ import { useForegroundRefresh } from '../../hooks/usePullToRefresh';
 import { readApiError } from '../../hooks/useVolumeActions';
 import { apiFetch, readJson, sessionEndAnnounced, TIMEOUTS } from '../../utils/api';
 import { BEFORE_LOGOUT_EVENT } from '../../appShell';
-import { notify } from '../../utils/notify';
+import { notify, UNDO_MS } from '../../utils/notify';
 import { formatCount, formatEuro, formatMoney } from '../../utils/format';
 import LanguagePill from '../common/LanguagePill';
 import OtherCurrencies from '../common/OtherCurrencies';
@@ -38,7 +38,6 @@ const PAGE_STEP = 50;
 const ITEM_WRAPPER_CLASS = '[content-visibility:auto] [contain-intrinsic-block-size:auto_200px]';
 const wishedSearch = createSearch((s) => ({ primary: [s.title], secondary: [s.publisher] }));
 const byTitle = (a, b) => naturalCollator.compare(a.title || '', b.title || '');
-const UNDO_MS = 5000;
 const LOAD_SETTLE_MS = 400;
 // i18n
 const SESSION_EXPIRED_TEXT = 'Sitzung abgelaufen – bitte neu anmelden.';

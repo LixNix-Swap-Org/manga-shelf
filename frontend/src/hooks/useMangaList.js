@@ -1,7 +1,7 @@
 import { useState, useLayoutEffect, useRef, useCallback } from 'react';
 import { loadMangaList, syncOfflineCopy } from '../utils/offlineStore';
 import { apiFetch, readJson, isAbortError, sessionEndAnnounced } from '../utils/api';
-import { notify, notifyResponseError } from '../utils/notify';
+import { notify, notifyResponseError, UNDO_MS } from '../utils/notify';
 import {
   readCache, writeCache, touchCache, clearDataCache, revalidateHeaders, takePrefetch, cacheOwner, PREFETCH_MANGAS, LIST_KEY
 } from '../utils/dataCache';
@@ -17,7 +17,7 @@ export function clearMangaListCache() {
 }
 
 const GATEWAY_STATUSES = new Set([502, 503, 504]);
-export const TRASH_UNDO_MS = 10000;
+export const TRASH_UNDO_MS = UNDO_MS;
 
 /**
  * The series list and deleting a series; stale-while-revalidate (memory, else offline copy, then server).

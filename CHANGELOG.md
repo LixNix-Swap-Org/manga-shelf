@@ -5,7 +5,7 @@
 ### Für alle
 - **Verleihen mit einem Tipp:** Im Besitzer-Menü eines Bandes steht ganz oben „An lena verleihen“, mit der Person, der du zuletzt etwas geliehen hast. Ein Tipp, und der Band ist ab heute verliehen, mit deiner Erinnerungsfrist. Die Person merkt sich dein Konto, Handy und PC zeigen also denselben Namen, und nur du siehst ihn. In der Liste „Verleihen an“ stehen sie und deine letzten Namen ohne Konto jetzt zuerst.
 - **Mehrere Bände auf einmal verleihen:** In der Auswahl gibt es „Verleihen…“. Die letzte Person ist schon ausgewählt, Bände, die dir nicht gehören oder schon verliehen sind, werden übersprungen.
-- **30 Sekunden Rückgängig:** Hast du dich beim Verleihen vertippt, kannst du es 30 Sekunden lang über den Hinweis unten zurücknehmen.
+- **30 Sekunden Rückgängig:** Jede Meldung mit „Rückgängig“ bleibt jetzt 30 Sekunden stehen, etwa nach dem Verleihen, Löschen, Verschieben oder „Gekauft“ in der Einkaufsliste. Vorher waren es je nach Stelle 5 bis 15 Sekunden.
 
 ### Before updating
 - **Database migration 64** runs at the first start, after the usual backup: it adds `lend_recent` (whom each account lent to last) and fills it from the lendings there are. 4.3.1 cannot open the migrated database; going back restores that backup.
@@ -16,7 +16,7 @@
 ### Lending
 - **1-click lending:** the owner menu of a volume (`OwnerBadges.jsx`) starts with "An <name> verleihen" when the user has a free own copy and lent to somebody before; one tap lends that copy from today (`PUT /api/volumes/:id/copies/:copyId`). "Verleihen an" lists that person ("zuletzt") and the last 3 names without an account ("ohne Konto") first. The last people are kept per account on the server (`lend_recent`, migration 64, `GET /api/lend/recent`), written by every lending, read only by the account itself.
 - **Bulk lending:** "Verleihen…" in the selection bar lends the user's first free own copy of every selected volume to one person (`POST /api/volumes/bulk { lend }`); volumes without one are skipped and named (`lend_skipped`). Its undo gives back exactly these copies while they are still lent the same way.
-- **Undo:** a lending (one or many) can be undone for 30 s (`LEND_UNDO_MS`); other undo toasts keep 10 s.
+- **Undo 30 s everywhere:** every toast with "Rückgängig" stays 30 s (`UNDO_MS` in `utils/notify.js`; a toast whose action is the undo gets it without a `duration`). Before, 5 s (shopping list, most single changes), 10 s (bulk edit, trash, shelves) or 15 s (move, Crunchyroll additions). The shopping list saves "Gekauft" when its undo time has run out, so other devices see a purchase up to 30 s later; hiding or closing the app still saves at once.
 
 ## 4.3.1 – 2026-12-03
 

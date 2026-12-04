@@ -4,7 +4,7 @@ import { loadMangaDetail, updateCachedManga, syncOfflineCopy } from '../utils/of
 import { prefillTotalVolumes } from '../utils/scanHelpers';
 import { readApiError, UPLOAD_CANCELLED, notifyTrashed } from './useVolumeActions';
 import { apiFetch, errorFromResponse, isAbortError, readJson, TIMEOUTS } from '../utils/api';
-import { notify, notifyResponseError } from '../utils/notify';
+import { notify, notifyResponseError, UNDO_MS } from '../utils/notify';
 import {
   readCache, writeCache, touchCache, dropCache, revalidateHeaders, cacheOwner, detailKey, LIST_KEY
 } from '../utils/dataCache';
@@ -17,7 +17,7 @@ import { formatCount } from '../utils/format';
 import { invalidateShelves } from '../utils/shelfScope';
 import { rememberRecentSeries } from '../utils/recentSeries';
 
-const MOVE_UNDO_MS = 15000;
+const MOVE_UNDO_MS = UNDO_MS;
 
 // i18n
 export const MANGA_STATUSES = ['Laufend', 'Abgeschlossen', 'Pausiert', 'Abgebrochen', 'Geplant'];

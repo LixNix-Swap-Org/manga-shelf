@@ -5,7 +5,7 @@ import { renderHook, waitFor, act } from '@testing-library/react';
 import { fakeResponse } from './fakeResponse';
 import { COOKIE, ROTATED, ACCESS, EDITOR, historyRecord, fakeBridge, fakeDesktopBridge } from './watchFakes';
 import { setServer } from '../utils/api';
-import { notify } from '../utils/notify';
+import { notify, UNDO_MS } from '../utils/notify';
 import { SECRET_KEY, readSecret, writeSecret, deleteSecret } from '../app/watch/crunchyrollSecret';
 import useCrunchyroll from '../app/watch/useCrunchyroll';
 import {
@@ -583,7 +583,7 @@ async function toastsOf(fn) {
 }
 
 describe('series added by the server', () => {
-  it('one toast with the title, 15 s and undo; the event carries the counts and the watch object', async () => {
+  it('one toast with the title, the 30 s undo time and undo; the event carries the counts and the watch object', async () => {
     const fake = fakeBridge();
     await connect(fake);
     const watch = { auto_add: true, last_at: 5, last_platform: 'ios', last_applied: 1, last_added: 1 };
@@ -597,7 +597,7 @@ describe('series added by the server', () => {
     expect(result).toEqual({ ran: true, applied: 0, added: 1, unmatched: 0 });
     expect(seen.mock.calls[0][0].detail).toEqual({ service: 'crunchyroll', applied: 0, added: 1, changed: true, watch });
     expect(toasts).toHaveLength(1);
-    expect(toasts[0]).toMatchObject({ kind: 'success', message: 'Neu in der Liste: Dandadan', duration: 15000, action: { label: 'Rückgängig' } });
+    expect(toasts[0]).toMatchObject({ kind: 'success', message: 'Neu in der Liste: Dandadan', duration: UNDO_MS, action: { label: 'Rückgängig' } });
   });
 
   it('several: counted; undo posts each key in turn, then reloads the list', async () => {

@@ -3,12 +3,12 @@ import { Library, Pencil, Trash2, UserPlus } from 'lucide-react';
 import ToolDialog from './ToolDialog';
 import ConfirmDialog from './ConfirmDialog';
 import api from '../../utils/api';
-import { notify } from '../../utils/notify';
+import { notify, UNDO_MS } from '../../utils/notify';
 import { formatCount } from '../../utils/format';
 import { invalidateShelves } from '../../utils/shelfScope';
 import { t } from '../../i18n/index.js';
 
-const SHELF_UNDO_MS = 10000;
+const SHELF_UNDO_MS = UNDO_MS;
 
 const ROLES = ['owner', 'editor', 'viewer'];
 const ROLE_LABEL = {

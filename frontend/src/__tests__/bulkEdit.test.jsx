@@ -207,7 +207,7 @@ describe('useVolumeActions.handleBulkEdit', () => {
     const toast = toasts.last();
     expect(toast.message).toBe('2 Bände auf „Vorhanden“ gesetzt');
     expect(toast.duration).toBe(BULK_UNDO_MS);
-    expect(BULK_UNDO_MS).toBe(10000);
+    expect(BULK_UNDO_MS).toBe(30000);
 
     await act(async () => { await toast.action.onClick(); });
     expect(fetchMock).toHaveBeenCalledTimes(2);

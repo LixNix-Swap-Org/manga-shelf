@@ -388,7 +388,7 @@ async function runDeepTestSuite() {
     const missingBefore = (await getVolumes(page, onePieceId)).filter(v => v.status === 'Fehlt').length;
     await clickText(page, 'Gekauft');
     await waitUntil(async () => (await getVolumes(page, onePieceId)).filter(v => v.status === 'Fehlt').length === missingBefore - 1,
-      { message: 'quick buy did not move a volume into the shelf' });
+      { timeout: 35000, message: 'quick buy did not move a volume into the shelf' }); // sent when the 30 s undo ends
     await snap('06b_shopping_after_quick_buy');
     await clickSelector(page, '#btn-nav-shelf');
 

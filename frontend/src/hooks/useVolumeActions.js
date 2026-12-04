@@ -1,7 +1,7 @@
 import { useState, useRef } from 'react';
 import { hasUserRead, getVolumeDisplayTitle, FOR_ME, ownerBody } from '../utils/volumeHelpers';
 import { apiFetch, errorFromResponse, readJson, sessionEndAnnounced, isAbortError } from '../utils/api';
-import { notify, notifyResponseError } from '../utils/notify';
+import { notify, notifyResponseError, UNDO_MS } from '../utils/notify';
 import { formatCount, formatDate } from '../utils/format';
 import { prepareImageForUpload } from '../utils/imageResize';
 import { submitChange, applyChangeToCaches } from '../utils/outbox';
@@ -53,10 +53,10 @@ export const previousReadAt = (data) => (typeof data?.previous_read_at === 'stri
   ? data.previous_read_at
   : null);
 
-export const BULK_UNDO_MS = 10000;
-// a lending stays undoable longer than other changes (Max, 2026-12-04): handing over the books takes a moment
-export const LEND_UNDO_MS = 30000;
-export const TRASH_UNDO_MS = 10000;
+// every undo stays 30 s (UNDO_MS in utils/notify, Max 2026-12-04); the names stay for the places that read them
+export const BULK_UNDO_MS = UNDO_MS;
+export const LEND_UNDO_MS = UNDO_MS;
+export const TRASH_UNDO_MS = UNDO_MS;
 
 /**
  * read_at for a 'Gelesen am' date (YYYY-MM-DD, local): null for today, an empty or a future date (the server stamps
