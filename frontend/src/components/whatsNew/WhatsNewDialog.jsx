@@ -7,7 +7,8 @@ import ToolDialog from '../modals/ToolDialog';
 import useTabList from '../../hooks/useTabList';
 import { getLanguage, t } from '../../i18n/index.js';
 import { formatDate } from '../../utils/format';
-import { APP_LINK_TARGETS, compareVersions, forAllItems, inlineParts, isTechnicalItem, versionsUpTo } from '../../utils/whatsNew.js';
+import { APP_LINK_TARGETS, beforeItems, compareVersions, forAllItems, isTechnicalItem, versionsUpTo } from '../../utils/whatsNew.js';
+import Inline from './ChangelogInline.jsx';
 import { REPO_URL } from '../system/updateModel';
 import { loadChangelog } from './changelog.js';
 
@@ -25,17 +26,6 @@ const ICONS = [
   [/handy|iphone|phone|ohne server/i, Smartphone]
 ];
 const iconFor = (item) => (ICONS.find(([pattern]) => pattern.test(`${item.title} ${item.text}`)) || [null, BookOpen])[1];
-
-/** A CHANGELOG text with its **bold**, `code` and https links. */
-function Inline({ text }) {
-  // i18n-ignore: the parts are CHANGELOG text, written per language there
-  return inlineParts(text).map((part, i) => {
-    if (part.type === 'bold') return <strong key={i} className="font-semibold text-slate-100">{part.text}</strong> // i18n-ignore: CHANGELOG text
-    if (part.type === 'code') return <code key={i} className="font-mono text-[0.85em] text-brand-200 bg-slate-800/80 rounded px-1">{part.text}</code> // i18n-ignore: CHANGELOG text
-    if (part.type === 'link') return <a key={i} href={part.href} target="_blank" rel="noopener noreferrer" className="text-brand-300 hover:text-brand-200 underline">{part.text}</a> // i18n-ignore: CHANGELOG text
-    return <span key={i}>{part.text}</span> // i18n-ignore: CHANGELOG text
-  });
-}
 
 function ForAllCard({ item, onLink }) {
   const Icon = iconFor(item);
@@ -117,6 +107,7 @@ export default function WhatsNewDialog({ current, since = null, isAdmin = false,
   const entry = useMemo(() => (versions ? versions.find((v) => v.version === picked) || versions[0] : null), [versions, picked]);
   const language = getLanguage();
   const forAll = forAllItems(entry, language);
+  const before = beforeItems(entry, language);
   const fullSections = entry ? entry.sections.filter((s) => s.heading) : [];
   const userSections = fullSections.filter((s) => !s.technical);
   const isNew = (v) => Boolean(since) && compareVersions(v.version, since) > 0;
@@ -209,14 +200,14 @@ export default function WhatsNewDialog({ current, since = null, isAdmin = false,
               ) : (
                 <>
                   <p className="text-xs text-slate-400">{t('Die ganze Version, wie sie in der CHANGELOG steht (Englisch).')}</p>
-                  {entry.before.length > 0 && (
+                  {before.items.length > 0 && (
                     <section className="rounded-2xl border border-amber-500/40 bg-amber-500/[0.08] p-3.5 space-y-1.5">
                       <h4 className="flex items-center gap-2 text-sm font-bold text-amber-300">
                         <TriangleExclamationPoint className="w-4 h-4" aria-hidden="true" />
                         {t('Vor dem Update')}
                       </h4>
-                      <ul className="space-y-1.5 list-disc pl-5 marker:text-amber-500/60" lang="en">
-                        {entry.before.map((item, i) => <li key={i} className="text-[13px] leading-relaxed text-amber-100"><Inline text={item} /></li>)}
+                      <ul className="space-y-1.5 list-disc pl-5 marker:text-amber-500/60" lang={before.english ? 'en' : undefined}>
+                        {before.items.map((item, i) => <li key={i} className="text-[13px] leading-relaxed text-amber-100"><Inline text={item} /></li>)}
                       </ul>
                     </section>
                   )}

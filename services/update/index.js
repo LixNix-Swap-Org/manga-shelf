@@ -281,8 +281,9 @@ const refreshReleases = () => listReleases({ force: true });
 function adminNotesUpTo(releases, version) {
     return releases
         .filter((r) => compareVersions(r.version, pkg.version) > 0 && compareVersions(r.version, version) <= 0)
-        .map((r) => ({ version: r.version, url: r.html_url, text: github.adminNotes(r.body) }))
-        .filter((n) => n.text)
+        .map((r) => ({ version: r.version, url: r.html_url, text: github.adminNotes(r.body), texts: github.localizedAdminNotes(r.body) }))
+        .filter((n) => n.text || Object.keys(n.texts).length)
+        .map(({ texts, ...n }) => (Object.keys(texts).length ? { ...n, texts } : n))
         .sort((a, b) => compareVersions(a.version, b.version));
 }
 

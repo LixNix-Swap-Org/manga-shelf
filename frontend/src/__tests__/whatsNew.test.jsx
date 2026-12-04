@@ -6,7 +6,7 @@ import path from 'node:path';
 import { render, screen, fireEvent, waitFor, renderHook, act } from '@testing-library/react';
 import { fakeResponse } from './fakeResponse';
 import {
-  APP_LINK_TARGETS, CHANGELOG_SINCE_MAJOR, changelogSince, compareVersions, fallbackItem, forAllItems, inlineParts, migrationNumbers, parseChangelog, parseForAllItem,
+  APP_LINK_TARGETS, beforeItems, CHANGELOG_SINCE_MAJOR, changelogSince, compareVersions, fallbackItem, forAllItems, inlineParts, forLanguage, listItems, migrationNumbers, parseChangelog, parseForAllItem,
   updateSummary, versionsSince, versionsUpTo, withoutCodeNotes
 } from '../utils/whatsNew.js';
 import useWhatsNew from '../hooks/useWhatsNew';
@@ -35,6 +35,9 @@ const SAMPLE = [
   '',
   '### Before updating',
   '- **Database migration 62** runs at the first start.',
+  '',
+  '### Before updating (de)',
+  '- **Datenbank-Migration 62** läuft beim ersten Start.',
   '',
   '### Shelves',
   '- **Invitations:** a shelf manager invites people (`POST /api/shelves/:id/invites`). Accepting adds them.',
@@ -73,6 +76,7 @@ describe('utils/whatsNew: the CHANGELOG per version', () => {
       { title: '', text: 'Ohne Titel, über zwei Zeilen.', link: null }
     ]);
     expect(first.before).toEqual(['**Database migration 62** runs at the first start.']);
+    expect(first.beforeIn).toEqual({ de: ['**Datenbank-Migration 62** läuft beim ersten Start.'] });
     expect(first.sections.map((s) => [s.heading, s.technical, s.items.length])).toEqual([['Shelves', false, 2], ['Maintenance', true, 1]]);
   });
 
@@ -83,6 +87,19 @@ describe('utils/whatsNew: the CHANGELOG per version', () => {
     expect(english.items).toEqual([{ title: 'Invitations', text: 'a shelf manager invites people. Accepting adds them.', link: null }]);
     expect(forAllItems(versions[1], 'de').items).toEqual([{ title: '"Mein Manga-Jahr"', text: 'your year, with (Cloudflare 100 MB) kept.', link: null }]);
     expect(forAllItems(null)).toEqual({ items: [], english: false });
+  });
+
+  it('shows the notes before updating in the UI language when written for it, else the English ones', () => {
+    expect(beforeItems(versions[0], 'de')).toEqual({ items: ['**Datenbank-Migration 62** läuft beim ersten Start.'], english: false });
+    expect(beforeItems(versions[0], 'en')).toEqual({ items: ['**Database migration 62** runs at the first start.'], english: false });
+    expect(beforeItems(versions[0], 'fr')).toEqual({ items: ['**Database migration 62** runs at the first start.'], english: true });
+    expect(beforeItems(versions[2], 'de')).toEqual({ items: ['**Database migrations 40 to 58** run.'], english: true });
+    expect(beforeItems(null)).toEqual({ items: [], english: false });
+    expect(forLanguage({ pt: 'a', 'zh-Hans': 'b' }, 'pt-BR')).toBe('a');
+    expect(forLanguage({ 'zh-Hans': 'b' }, 'zh-Hans')).toBe('b');
+    expect(forLanguage({ de: 'c' }, 'fr')).toBeUndefined();
+    expect(forLanguage({}, 'constructor')).toBeUndefined();
+    expect(listItems('- **a**\n  b\n\nloose\n* c')).toEqual(['**a** b', 'loose', 'c']);
   });
 
   it('compares versions and picks the ones since a seen version, never a newer section than the app', () => {
@@ -138,6 +155,12 @@ describe('CHANGELOG.md as the app reads it', () => {
         expect(item.title, entry.version).toBeTruthy();
         expect(item.text, `${entry.version} ${item.title}`).not.toMatch(/`|\/api\//);
       }
+    }
+  });
+
+  it('every version from 4.0.0 on with notes before updating has them in German too', () => {
+    for (const entry of versions) {
+      if (entry.before.length) expect(entry.beforeIn.de?.length, entry.version).toBeGreaterThan(0);
     }
   });
 
@@ -274,6 +297,8 @@ describe('WhatsNewDialog', () => {
     render(<WhatsNewDialog current="4.3.0" isAdmin onClose={vi.fn()} onLink={vi.fn()} />);
     fireEvent.click(await screen.findByRole('tab', { name: 'Für Admins' }));
     expect(screen.getByText('Vor dem Update')).toBeTruthy();
+    expect(screen.getByText(/läuft beim ersten Start/)).toBeTruthy();
+    expect(screen.queryByText(/runs at the first start/)).toBeNull();
     expect(screen.getAllByText('TECHNIK').length).toBeGreaterThan(0);
     expect(screen.getByRole('link', { name: /Release mit Downloads auf GitHub/ }).getAttribute('href')).toMatch(/\/releases\/tag\/v4\.3\.0$/);
   });

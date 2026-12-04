@@ -11,6 +11,8 @@ const WANTED = 10;
 const MAX_BODY_CHARS = 64 * 1024;
 const ASSET_NAME = /^[A-Za-z0-9][A-Za-z0-9 ._+()-]{0,199}$/;
 const ADMIN_NOTES_HEADING = /^###\s+Before updating\s*$/im;
+// the same notes in another UI language: `### Before updating (de)`; servers before 4.4.0 only read the English block
+const LOCALIZED_NOTES_HEADING = /^###\s+Before updating\s+\(([a-z]{2,3}(?:-[A-Za-z0-9]{2,4})?)\)\s*$/gm;
 const CACHE_FORMAT = 1;
 const RETRY_MS = 5 * 60 * 1000;
 
@@ -88,16 +90,33 @@ function normalizeCached(r) {
 
 const byVersionDesc = (a, b) => compareVersions(b.version, a.version);
 
-/** The `### Before updating` block of a release text, or null. */
-function adminNotes(body) {
-    if (typeof body !== 'string') return null;
-    const m = ADMIN_NOTES_HEADING.exec(body);
-    if (!m) return null;
-    const rest = body.slice(m.index + m[0].length);
+/** The text after a heading match up to the next heading, or null when empty. */
+function blockAfter(body, match) {
+    const rest = body.slice(match.index + match[0].length);
     const end = rest.search(/^#{1,3}\s/m);
     const text = (end < 0 ? rest : rest.slice(0, end)).trim();
     return text || null;
 }
+
+/** The `### Before updating` block of a release text, or null. */
+function adminNotes(body) {
+    if (typeof body !== 'string') return null;
+    const m = ADMIN_NOTES_HEADING.exec(body);
+    return m ? blockAfter(body, m) : null;
+}
+
+/** The `### Before updating (xx)` blocks of a release text as { xx: text } (empty when there are none). */
+function localizedAdminNotes(body) {
+    const out = {};
+    if (typeof body !== 'string') return out;
+    for (const m of body.matchAll(LOCALIZED_NOTES_HEADING)) {
+        const text = blockAfter(body, m);
+        if (text && !Object.prototype.hasOwnProperty.call(out, m[1])) out[m[1]] = text;
+    }
+    return out;
+}
+
+const hasAdminNotes = (body) => adminNotes(body) !== null || Object.keys(localizedAdminNotes(body)).length > 0;
 
 /** Adds signed / installable / reason / has_admin_notes for this server (`current`, `assetName`), and rollback: true for `rollbackTarget`. */
 function decorate(release, { current, assetName, rollbackTarget = null }) {
@@ -109,7 +128,7 @@ function decorate(release, { current, assetName, rollbackTarget = null }) {
     else if (order === null || order < 0) reason = 'older';
     else if (!signed) reason = 'unsigned';
     else if (!assetName || !names.has(assetName)) reason = 'no_asset';
-    const out = { ...release, signed, installable: reason === null, reason, has_admin_notes: adminNotes(release.body) !== null };
+    const out = { ...release, signed, installable: reason === null, reason, has_admin_notes: hasAdminNotes(release.body) };
     if (rollbackTarget && release.version === rollbackTarget) out.rollback = true;
     return out;
 }
@@ -182,4 +201,4 @@ function resetCache() {
     memory = null;
 }
 
-module.exports = { normalizeRelease, decorate, adminNotes, listReleases, fetchRelease, cachedLatest, resetCache, rateLimitUntil };
+module.exports = { normalizeRelease, decorate, adminNotes, localizedAdminNotes, listReleases, fetchRelease, cachedLatest, resetCache, rateLimitUntil };
