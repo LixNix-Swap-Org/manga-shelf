@@ -201,6 +201,8 @@
   },
   "Am meisten gelesen": "Le plus lu",
   "An dich ausgeliehen": "Prêtés à toi",
+  "An wen?": "À qui ?",
+  "An {name} verleihen": "Prêter à {name}",
   "Andere Ausgabe vorhanden ({language})": "Tu as déjà une autre édition ({language})",
   "Andere Ausgaben derselben Reihe (Sprache, Format, Sonderausgabe) verknüpfen und zwischen ihnen wechseln.": "Relier d’autres éditions de la même série (langue, format, édition spéciale) et passer de l’une à l’autre.",
   "Andere Benutzer als dich selbst kann nur ein Admin eintragen (ignoriert)": "Seul un admin peut saisir d'autres utilisateurs que toi (ignoré)",
@@ -214,6 +216,7 @@
   "Andere haben diesen Titel auf ihrer Liste. Entferne ihn von deiner Liste; für alle löschen kann ihn nur ein Admin.": "D’autres personnes ont ce titre dans leur liste. Retire-le de ta liste ; seul un admin peut le supprimer pour tous.",
   "Andere sehen dann, was du schaust, planst und gesehen hast. Ausgeschaltet sieht das niemand außer dir, auch Admins nicht; deine Noten zählen trotzdem ohne Namen im Schnitt mit.": "Les autres voient alors ce que tu regardes, prévois et as vu. Désactivé, personne d’autre que toi ne le voit, pas même les admins ; tes notes comptent quand même dans la moyenne, sans ton nom.",
   "Andere wählen": "En choisir une autre",
+  "Andere …": "Autre …",
   "Anderen Anime suchen…": "Chercher un autre anime…",
   "Anderen Eintrag wählen": "Choisir une autre entrée",
   "Anderer Eintrag": "Autre entrée",
@@ -1739,6 +1742,7 @@
     "many": "Aucun de tes {n} tomes à venir ne correspond à la recherche, au statut ou à l'éditeur.",
     "other": "Aucun de tes {n} tomes à venir ne correspond à la recherche, au statut ou à l'éditeur."
   },
+  "Keiner der ausgewählten Bände hat ein freies Exemplar von dir.": "Aucun des tomes sélectionnés n’a d’exemplaire libre à toi.",
   "Keiner der {count} fehlenden Bände passt zu Suche oder Verlag.": "Aucun des {count} tomes manquants ne correspond à la recherche ou à l'éditeur.",
   "Klicke auf das Häkchen für Schnell-Status oder auf die Karte für {details}": "Clique sur la coche pour un statut rapide ou sur la carte pour {details}",
   "Klicke hier, um dein Backup auszuwählen": "Clique ici pour choisir ta sauvegarde",
@@ -2158,6 +2162,7 @@
   "Nicht verliehen": "Non prêté",
   "Nichts Neues": "Rien de neuf",
   "Nichts gelöscht: die Bildliste eines Sicherungs-Snapshots ist nicht lesbar (Details im Server-Log).": "Rien n'a été supprimé : la liste d'images d'un instantané de sauvegarde est illisible (détails dans le journal du serveur).",
+  "Nichts verliehen: Keiner der Bände hat ein freies Exemplar von dir": "Rien de prêté : aucun des tomes n’a d’exemplaire libre à toi",
   "Nichts wurde verändert.": "Rien n'a été modifié.",
   "Nichts zu importieren": "Rien à importer",
   "Niedrig": "Faible",
@@ -3019,6 +3024,9 @@
   "Verlauf konnte nicht geladen werden": "L'historique n'a pas pu être chargé",
   "Verleihen": "Prêter",
   "Verleihen an": "Prêter à",
+  "Verleihen lässt sich nicht mit anderen Änderungen verbinden": "Le prêt ne peut pas être combiné avec d’autres modifications",
+  "Verleihen rückgängig gemacht": "Prêt annulé",
+  "Verleihen…": "Prêter…",
   "Verliehen": "Prêté",
   "Verliehen & ausgeliehen": "Prêts et emprunts",
   "Verschieben": "Déplacer",
@@ -3280,6 +3288,11 @@
   "Zweiter Speicherort": "Second emplacement",
   "Zählen als Besitz, gehören aber niemandem. Die Korrektur trägt dich als Besitzer ein.": "Comptent comme possédés mais n’appartiennent à personne. La correction t’inscrit comme propriétaire.",
   "Zählt als Wunschreihe, solange noch kein Band vorhanden ist.": "Compte comme série souhaitée tant qu'aucun tome n'est possédé.",
+  "ab heute · Erinnerung nach {n} Tag|ab heute · Erinnerung nach {n} Tagen": {
+    "many": "dès aujourd’hui · rappel après {n} jours",
+    "one": "dès aujourd’hui · rappel après {n} jour",
+    "other": "dès aujourd’hui · rappel après {n} jours"
+  },
   "abgebrochen": "abandonné",
   "abgeschaltet": "désactivé",
   "aktiv": "actif",
@@ -3292,6 +3305,7 @@
   "am Ende": "à la fin",
   "an {name}": "à {name}",
   "an {name} seit {date}": "à {name} depuis le {date}",
+  "an {name} verliehen": "prêté(s) à {name}",
   "anderen": "d'autres",
   "anderer Push-Dienst": "autre service push",
   "auf diesem Server abgeschaltet (UPDATE_DOWNGRADE)": "désactivé sur ce serveur (UPDATE_DOWNGRADE)",
@@ -3431,6 +3445,7 @@
   "offline": "hors ligne",
   "offline geprüft": "vérifié hors ligne",
   "ohne Kaufdatum gespeichert": "enregistré(s) sans date d'achat",
+  "ohne Konto": "sans compte",
   "ohne Preis gespeichert": "enregistré(s) sans prix",
   "ohne Priorität": "sans priorité",
   "ohne Signatur": "sans signature",
@@ -3522,6 +3537,7 @@
   "z.B. One Piece, Chainsaw Man, Frieren...": "p. ex. One Piece, Chainsaw Man, Frieren...",
   "z.B. alex": "p. ex. alex",
   "zugestellt": "livré",
+  "zuletzt": "la dernière fois",
   "zuletzt abgeglichen {time}": "dernier rapprochement {time}",
   "zuletzt abgeglichen {time} · {entries} von AniList nicht in der Liste": "dernier rapprochement {time} · {entries} d'AniList absents de la liste",
   "zuletzt erreicht {time}": "dernière connexion réussie {time}",
@@ -3657,6 +3673,11 @@
     "many": "{n} tomes comme « Manquant »",
     "other": "{n} tomes comme « Manquant »"
   },
+  "{n} Band an {name} verleihen|{n} Bände an {name} verleihen": {
+    "many": "Prêter {n} tomes à {name}",
+    "one": "Prêter {n} tome à {name}",
+    "other": "Prêter {n} tomes à {name}"
+  },
   "{n} Band angelegt|{n} Bände angelegt": {
     "one": "{n} tome créé",
     "many": "{n} tomes créés",
@@ -3672,6 +3693,11 @@
     "many": "{n} tomes sortent aujourd’hui",
     "other": "{n} tomes sortent aujourd’hui"
   },
+  "{n} Band gehört dir nicht oder ist schon verliehen und wird übersprungen.|{n} Bände gehören dir nicht oder sind schon verliehen und werden übersprungen.": {
+    "many": "{n} tomes ne sont pas à toi ou sont déjà prêtés et seront ignorés.",
+    "one": "{n} tome n’est pas à toi ou est déjà prêté et sera ignoré.",
+    "other": "{n} tomes ne sont pas à toi ou sont déjà prêtés et seront ignorés."
+  },
   "{n} Band vorhanden|{n} Bände vorhanden": {
     "one": "{n} tome possédé(s)",
     "many": "{n} tomes possédé(s)",
@@ -3681,6 +3707,11 @@
     "one": "{n} tome sera ajouté ici comme « Manquant ».",
     "many": "{n} tomes seront ajoutés ici comme « Manquant ».",
     "other": "{n} tomes seront ajoutés ici comme « Manquant »."
+  },
+  "{n} Band wurde inzwischen geändert und bleibt, wie er ist.|{n} Bände wurden inzwischen geändert und bleiben, wie sie sind.": {
+    "many": "{n} tomes ont été modifiés entre-temps et restent tels quels.",
+    "one": "{n} tome a été modifié entre-temps et reste tel quel.",
+    "other": "{n} tomes ont été modifiés entre-temps et restent tels quels."
   },
   "{n} Band übernommen|{n} Bände übernommen": {
     "one": "{n} tome copié",
@@ -4030,10 +4061,13 @@
   },
   "{volumes} {done}": "{volumes} {done}",
   "{volumes} {done} ({skipped} nicht im Besitz übersprungen)": "{volumes} {done} ({skipped} non possédés ignorés)",
+  "{volumes} {done} ({skipped} übersprungen)": "{volumes} {done} ({skipped} ignorés)",
   "{volume} (Status {status})": "{volume} (statut {status})",
+  "{volume} an {name} verliehen": "{volume} prêté à {name}",
   "{volume} auswählen": "Sélectionner {volume}",
   "{volume} bearbeiten": "Modifier {volume}",
   "{volume} löschen": "Supprimer {volume}",
+  "{volume} verliehen": "{volume} prêté",
   "{volume} von {title}": "{volume} de {title}",
   "{volume} vorbestellen": "Précommander {volume}",
   "{volume}: In diesem Regal bist du Leser und kannst hier nicht buchen": "{volume} : dans cette étagère, tu es lecteur et ne peux pas l’enregistrer ici",

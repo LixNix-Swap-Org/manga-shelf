@@ -195,6 +195,8 @@
   },
   "Am meisten gelesen": "Most read",
   "An dich ausgeliehen": "Lent to you",
+  "An wen?": "To whom?",
+  "An {name} verleihen": "Lend to {name}",
   "Andere Ausgabe vorhanden ({language})": "Other edition owned ({language})",
   "Andere Ausgaben derselben Reihe (Sprache, Format, Sonderausgabe) verknüpfen und zwischen ihnen wechseln.": "Link other editions of the same series (language, format, special edition) and switch between them.",
   "Andere Benutzer als dich selbst kann nur ein Admin eintragen (ignoriert)": "Only an admin can enter users other than yourself (ignored)",
@@ -208,6 +210,7 @@
   "Andere haben diesen Titel auf ihrer Liste. Entferne ihn von deiner Liste; für alle löschen kann ihn nur ein Admin.": "Others have this title on their list. Remove it from your list; only an admin can delete it for everyone.",
   "Andere sehen dann, was du schaust, planst und gesehen hast. Ausgeschaltet sieht das niemand außer dir, auch Admins nicht; deine Noten zählen trotzdem ohne Namen im Schnitt mit.": "Others then see what you watch, plan and have seen. Turned off, nobody but you sees it, not even admins; your scores still count in the average without your name.",
   "Andere wählen": "Choose another",
+  "Andere …": "Someone else …",
   "Anderen Anime suchen…": "Search for another anime…",
   "Anderen Eintrag wählen": "Choose another entry",
   "Anderer Eintrag": "Other entry",
@@ -1706,6 +1709,7 @@
     "one": "Your {n} upcoming volume does not match the search, status or publisher.",
     "other": "None of your {n} upcoming volumes matches the search, status or publisher."
   },
+  "Keiner der ausgewählten Bände hat ein freies Exemplar von dir.": "None of the selected volumes has a free copy of yours.",
   "Keiner der {count} fehlenden Bände passt zu Suche oder Verlag.": "None of the {count} missing volumes matches the search or publisher.",
   "Klicke auf das Häkchen für Schnell-Status oder auf die Karte für {details}": "Click the check mark for a quick status or the card for {details}",
   "Klicke hier, um dein Backup auszuwählen": "Click here to choose your backup",
@@ -2120,6 +2124,7 @@
   "Nicht verliehen": "Not lent",
   "Nichts Neues": "Nothing new",
   "Nichts gelöscht: die Bildliste eines Sicherungs-Snapshots ist nicht lesbar (Details im Server-Log).": "Nothing deleted: the image list of a backup snapshot cannot be read (details in the server log).",
+  "Nichts verliehen: Keiner der Bände hat ein freies Exemplar von dir": "Nothing lent: none of the volumes has a free copy of yours",
   "Nichts wurde verändert.": "Nothing was changed.",
   "Nichts zu importieren": "Nothing to import",
   "Niedrig": "Low",
@@ -2971,6 +2976,9 @@
   "Verlauf konnte nicht geladen werden": "History could not be loaded",
   "Verleihen": "Lend",
   "Verleihen an": "Lend to",
+  "Verleihen lässt sich nicht mit anderen Änderungen verbinden": "Lending cannot be combined with other changes",
+  "Verleihen rückgängig gemacht": "Lending undone",
+  "Verleihen…": "Lend…",
   "Verliehen": "Lent out",
   "Verliehen & ausgeliehen": "Lent & borrowed",
   "Verschieben": "Move",
@@ -3228,6 +3236,10 @@
   "Zweiter Speicherort": "Second location",
   "Zählen als Besitz, gehören aber niemandem. Die Korrektur trägt dich als Besitzer ein.": "Count as owned but belong to nobody. The fix enters you as the owner.",
   "Zählt als Wunschreihe, solange noch kein Band vorhanden ist.": "Counts as a wishlist series as long as no volume is owned yet.",
+  "ab heute · Erinnerung nach {n} Tag|ab heute · Erinnerung nach {n} Tagen": {
+    "one": "from today · reminder after {n} day",
+    "other": "from today · reminder after {n} days"
+  },
   "abgebrochen": "dropped",
   "abgeschaltet": "switched off",
   "aktiv": "active",
@@ -3240,6 +3252,7 @@
   "am Ende": "at the end",
   "an {name}": "to {name}",
   "an {name} seit {date}": "to {name} since {date}",
+  "an {name} verliehen": "lent to {name}",
   "anderen": "others",
   "anderer Push-Dienst": "other push service",
   "auf diesem Server abgeschaltet (UPDATE_DOWNGRADE)": "turned off on this server (UPDATE_DOWNGRADE)",
@@ -3374,6 +3387,7 @@
   "offline": "offline",
   "offline geprüft": "checked offline",
   "ohne Kaufdatum gespeichert": "saved without a purchase date",
+  "ohne Konto": "no account",
   "ohne Preis gespeichert": "saved without a price",
   "ohne Priorität": "no priority",
   "ohne Signatur": "no signature",
@@ -3461,6 +3475,7 @@
   "z.B. One Piece, Chainsaw Man, Frieren...": "e.g. One Piece, Chainsaw Man, Frieren...",
   "z.B. alex": "e.g. alex",
   "zugestellt": "delivered",
+  "zuletzt": "last time",
   "zuletzt abgeglichen {time}": "last synced {time}",
   "zuletzt abgeglichen {time} · {entries} von AniList nicht in der Liste": "last synced {time} · {entries} from AniList not in the list",
   "zuletzt erreicht {time}": "last reached {time}",
@@ -3592,6 +3607,10 @@
     "one": "{n} volume as “Missing”",
     "other": "{n} volumes as “Missing”"
   },
+  "{n} Band an {name} verleihen|{n} Bände an {name} verleihen": {
+    "one": "Lend {n} volume to {name}",
+    "other": "Lend {n} volumes to {name}"
+  },
   "{n} Band angelegt|{n} Bände angelegt": {
     "one": "{n} volume created",
     "other": "{n} volumes created"
@@ -3604,6 +3623,10 @@
     "one": "{n} volume out today",
     "other": "{n} volumes out today"
   },
+  "{n} Band gehört dir nicht oder ist schon verliehen und wird übersprungen.|{n} Bände gehören dir nicht oder sind schon verliehen und werden übersprungen.": {
+    "one": "{n} volume is not yours or is already lent out and will be skipped.",
+    "other": "{n} volumes are not yours or are already lent out and will be skipped."
+  },
   "{n} Band vorhanden|{n} Bände vorhanden": {
     "one": "{n} volume owned",
     "other": "{n} volumes owned"
@@ -3611,6 +3634,10 @@
   "{n} Band wird hier als „Fehlt“ angelegt.|{n} Bände werden hier als „Fehlt“ angelegt.": {
     "one": "{n} volume will be added here as “Missing”.",
     "other": "{n} volumes will be added here as “Missing”."
+  },
+  "{n} Band wurde inzwischen geändert und bleibt, wie er ist.|{n} Bände wurden inzwischen geändert und bleiben, wie sie sind.": {
+    "one": "{n} volume was changed in the meantime and stays as it is.",
+    "other": "{n} volumes were changed in the meantime and stay as they are."
   },
   "{n} Band übernommen|{n} Bände übernommen": {
     "one": "{n} volume copied",
@@ -3904,10 +3931,13 @@
   },
   "{volumes} {done}": "{volumes} {done}",
   "{volumes} {done} ({skipped} nicht im Besitz übersprungen)": "{volumes} {done} ({skipped} not owned, skipped)",
+  "{volumes} {done} ({skipped} übersprungen)": "{volumes} {done} ({skipped} skipped)",
   "{volume} (Status {status})": "{volume} (status {status})",
+  "{volume} an {name} verliehen": "{volume} lent to {name}",
   "{volume} auswählen": "Select {volume}",
   "{volume} bearbeiten": "Edit {volume}",
   "{volume} löschen": "Delete {volume}",
+  "{volume} verliehen": "{volume} lent out",
   "{volume} von {title}": "{volume} of {title}",
   "{volume} vorbestellen": "Pre-order {volume}",
   "{volume}: In diesem Regal bist du Leser und kannst hier nicht buchen": "{volume}: in this shelf you are a reader and cannot book here",

@@ -201,6 +201,8 @@
   },
   "Am meisten gelesen": "Lo más leído",
   "An dich ausgeliehen": "Prestados a ti",
+  "An wen?": "¿A quién?",
+  "An {name} verleihen": "Prestar a {name}",
   "Andere Ausgabe vorhanden ({language})": "Ya tienes otra edición ({language})",
   "Andere Ausgaben derselben Reihe (Sprache, Format, Sonderausgabe) verknüpfen und zwischen ihnen wechseln.": "Vincular otras ediciones de la misma serie (idioma, formato, edición especial) y cambiar entre ellas.",
   "Andere Benutzer als dich selbst kann nur ein Admin eintragen (ignoriert)": "Solo un administrador puede indicar usuarios distintos de ti (se ignora)",
@@ -214,6 +216,7 @@
   "Andere haben diesen Titel auf ihrer Liste. Entferne ihn von deiner Liste; für alle löschen kann ihn nur ein Admin.": "Otras personas tienen este título en su lista. Quítalo de tu lista; solo un administrador puede eliminarlo para todos.",
   "Andere sehen dann, was du schaust, planst und gesehen hast. Ausgeschaltet sieht das niemand außer dir, auch Admins nicht; deine Noten zählen trotzdem ohne Namen im Schnitt mit.": "Los demás verán lo que ves, planeas y has visto. Desactivado, nadie más que tú lo ve, ni siquiera los administradores; tus notas siguen contando en la media sin tu nombre.",
   "Andere wählen": "Elegir otra",
+  "Andere …": "Otra …",
   "Anderen Anime suchen…": "Buscar otro anime…",
   "Anderen Eintrag wählen": "Elegir otra entrada",
   "Anderer Eintrag": "Otra entrada",
@@ -1739,6 +1742,7 @@
     "many": "Ninguno de tus {n} tomos próximos coincide con la búsqueda, el estado ni la editorial.",
     "other": "Ninguno de tus {n} tomos próximos coincide con la búsqueda, el estado ni la editorial."
   },
+  "Keiner der ausgewählten Bände hat ein freies Exemplar von dir.": "Ninguno de los tomos seleccionados tiene un ejemplar libre tuyo.",
   "Keiner der {count} fehlenden Bände passt zu Suche oder Verlag.": "Ninguno de los {count} tomos que faltan coincide con la búsqueda o la editorial.",
   "Klicke auf das Häkchen für Schnell-Status oder auf die Karte für {details}": "Haz clic en la marca para un estado rápido o en la tarjeta para {details}",
   "Klicke hier, um dein Backup auszuwählen": "Haz clic aquí para elegir tu copia de seguridad",
@@ -2158,6 +2162,7 @@
   "Nicht verliehen": "No prestado",
   "Nichts Neues": "Nada nuevo",
   "Nichts gelöscht: die Bildliste eines Sicherungs-Snapshots ist nicht lesbar (Details im Server-Log).": "No se eliminó nada: no se puede leer la lista de imágenes de una instantánea de copia de seguridad (detalles en el registro del servidor).",
+  "Nichts verliehen: Keiner der Bände hat ein freies Exemplar von dir": "No se ha prestado nada: ninguno de los tomos tiene un ejemplar libre tuyo",
   "Nichts wurde verändert.": "No se ha cambiado nada.",
   "Nichts zu importieren": "Nada que importar",
   "Niedrig": "Baja",
@@ -3019,6 +3024,9 @@
   "Verlauf konnte nicht geladen werden": "No se pudo cargar el historial",
   "Verleihen": "Prestar",
   "Verleihen an": "Prestar a",
+  "Verleihen lässt sich nicht mit anderen Änderungen verbinden": "El préstamo no se puede combinar con otros cambios",
+  "Verleihen rückgängig gemacht": "Préstamo deshecho",
+  "Verleihen…": "Prestar…",
   "Verliehen": "Prestado",
   "Verliehen & ausgeliehen": "Prestados y recibidos",
   "Verschieben": "Mover",
@@ -3280,6 +3288,11 @@
   "Zweiter Speicherort": "Segunda ubicación",
   "Zählen als Besitz, gehören aber niemandem. Die Korrektur trägt dich als Besitzer ein.": "Cuentan como «Lo tengo», pero no son de nadie. La corrección te añade como propietario.",
   "Zählt als Wunschreihe, solange noch kein Band vorhanden ist.": "Cuenta como serie deseada mientras no haya ningún tomo.",
+  "ab heute · Erinnerung nach {n} Tag|ab heute · Erinnerung nach {n} Tagen": {
+    "many": "desde hoy · aviso tras {n} días",
+    "one": "desde hoy · aviso tras {n} día",
+    "other": "desde hoy · aviso tras {n} días"
+  },
   "abgebrochen": "cancelado",
   "abgeschaltet": "desactivado",
   "aktiv": "activo",
@@ -3292,6 +3305,7 @@
   "am Ende": "al final",
   "an {name}": "a {name}",
   "an {name} seit {date}": "a {name} desde el {date}",
+  "an {name} verliehen": "prestados a {name}",
   "anderen": "otros",
   "anderer Push-Dienst": "otro servicio push",
   "auf diesem Server abgeschaltet (UPDATE_DOWNGRADE)": "desactivado en este servidor (UPDATE_DOWNGRADE)",
@@ -3431,6 +3445,7 @@
   "offline": "sin conexión",
   "offline geprüft": "comprobado sin conexión",
   "ohne Kaufdatum gespeichert": "guardado sin fecha de compra",
+  "ohne Konto": "sin cuenta",
   "ohne Preis gespeichert": "guardado sin precio",
   "ohne Priorität": "sin prioridad",
   "ohne Signatur": "sin firma",
@@ -3522,6 +3537,7 @@
   "z.B. One Piece, Chainsaw Man, Frieren...": "p. ej. One Piece, Chainsaw Man, Frieren...",
   "z.B. alex": "p. ej. alex",
   "zugestellt": "entregada",
+  "zuletzt": "la última vez",
   "zuletzt abgeglichen {time}": "última comparación {time}",
   "zuletzt abgeglichen {time} · {entries} von AniList nicht in der Liste": "última comparación {time} · {entries} de AniList no están en la lista",
   "zuletzt erreicht {time}": "última conexión {time}",
@@ -3657,6 +3673,11 @@
     "many": "{n} tomos como «Falta»",
     "other": "{n} tomos como «Falta»"
   },
+  "{n} Band an {name} verleihen|{n} Bände an {name} verleihen": {
+    "many": "Prestar {n} tomos a {name}",
+    "one": "Prestar {n} tomo a {name}",
+    "other": "Prestar {n} tomos a {name}"
+  },
   "{n} Band angelegt|{n} Bände angelegt": {
     "one": "{n} tomo creado",
     "many": "{n} tomos creados",
@@ -3672,6 +3693,11 @@
     "many": "{n} tomos salen hoy",
     "other": "{n} tomos salen hoy"
   },
+  "{n} Band gehört dir nicht oder ist schon verliehen und wird übersprungen.|{n} Bände gehören dir nicht oder sind schon verliehen und werden übersprungen.": {
+    "many": "{n} tomos no son tuyos o ya están prestados y se omitirán.",
+    "one": "{n} tomo no es tuyo o ya está prestado y se omitirá.",
+    "other": "{n} tomos no son tuyos o ya están prestados y se omitirán."
+  },
   "{n} Band vorhanden|{n} Bände vorhanden": {
     "one": "{n} tomo en tu colección",
     "many": "{n} tomos en tu colección",
@@ -3681,6 +3707,11 @@
     "one": "Se añadirá {n} tomo aquí como «Falta».",
     "many": "Se añadirán {n} tomos aquí como «Falta».",
     "other": "Se añadirán {n} tomos aquí como «Falta»."
+  },
+  "{n} Band wurde inzwischen geändert und bleibt, wie er ist.|{n} Bände wurden inzwischen geändert und bleiben, wie sie sind.": {
+    "many": "{n} tomos han cambiado entretanto y se quedan como están.",
+    "one": "{n} tomo ha cambiado entretanto y se queda como está.",
+    "other": "{n} tomos han cambiado entretanto y se quedan como están."
   },
   "{n} Band übernommen|{n} Bände übernommen": {
     "one": "{n} tomo copiado",
@@ -4030,10 +4061,13 @@
   },
   "{volumes} {done}": "{volumes} {done}",
   "{volumes} {done} ({skipped} nicht im Besitz übersprungen)": "{volumes} {done} ({skipped} que no tienes, omitidos)",
+  "{volumes} {done} ({skipped} übersprungen)": "{volumes} {done} ({skipped} omitidos)",
   "{volume} (Status {status})": "{volume} (estado {status})",
+  "{volume} an {name} verliehen": "{volume} prestado a {name}",
   "{volume} auswählen": "Seleccionar {volume}",
   "{volume} bearbeiten": "Editar {volume}",
   "{volume} löschen": "Eliminar {volume}",
+  "{volume} verliehen": "{volume} prestado",
   "{volume} von {title}": "{volume} de {title}",
   "{volume} vorbestellen": "Reservar {volume}",
   "{volume}: In diesem Regal bist du Leser und kannst hier nicht buchen": "{volume}: en esta estantería eres lector y no puedes registrarlo aquí",

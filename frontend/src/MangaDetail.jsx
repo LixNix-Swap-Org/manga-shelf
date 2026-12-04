@@ -25,8 +25,10 @@ import { MAIN_ID, SkipLink, useDocumentTitle, usePageHeading } from './component
 import useMangaData from './hooks/useMangaData';
 import useVolumeFilters from './hooks/useVolumeFilters';
 import useMpGaps from './hooks/useMpGaps';
-import useVolumeActions from './hooks/useVolumeActions';
+import useVolumeActions, { LEND_UNDO_MS } from './hooks/useVolumeActions';
 import useVolumeSelection from './hooks/useVolumeSelection';
+import useLendRecent from './hooks/useLendRecent';
+import useAccountDefaults from './hooks/useAccountDefaults';
 import useVolumeGallery from './hooks/useVolumeGallery';
 import useShelfLayout from './hooks/useShelfLayout';
 import useDetailKeyboard from './hooks/useDetailKeyboard';
@@ -35,7 +37,7 @@ import { apiFetch, readJson, TIMEOUTS } from './utils/api';
 import { readCache, cacheOwner, LIST_KEY } from './utils/dataCache';
 import { OUTBOX_SYNCED_EVENT } from './utils/outbox';
 import { useDetailScroll, findDuplicateEntries, backLinkTarget } from './components/detail/detailPage';
-import { inferVolumeType, normalizePubName, getSeriesProgress, getVolumeProgressCounts, buildDisplayVolumeItems, hasUserRead, groupGapRuns, gapVolumeNumber } from './utils/volumeHelpers';
+import { inferVolumeType, normalizePubName, getSeriesProgress, getVolumeProgressCounts, buildDisplayVolumeItems, hasUserRead, groupGapRuns, gapVolumeNumber, getVolumeDisplayTitle } from './utils/volumeHelpers';
 import { t } from './i18n/index.js';
 import { notify, notifyResponseError } from './utils/notify';
 import { useShelfAccess } from './hooks/useShelfViewer';
@@ -273,16 +275,44 @@ export default function MangaDetail({ user, onUnauthorized }) {
     onAddRange: (range) => setShowBatchModal(range)
   };
 
-  // quick lending from the owner pill (U8): the user's own copy to a shelf member or another person, or back again
-  const lendProps = canEdit && !isOffline && user?.id ? {
+  // quick lending from the owner pill (U8): the user's own copy to a shelf member or another person, or back again;
+  // "An <last person> verleihen" on top (useLendRecent), and a lending can be undone for LEND_UNDO_MS
+  const lendEnabled = canEdit && !isOffline && Boolean(user?.id);
+  const lendRecent = useLendRecent(user, { enabled: lendEnabled });
+  const { defaults: accountDefaults } = useAccountDefaults({ enabled: lendEnabled });
+  const putLending = (vol, copy, lent) => apiFetch(`/api/volumes/${vol.id}/copies/${copy.id}`, { method: 'PUT', body: { lent } });
+  const lendProps = lendEnabled ? {
     userId: user.id,
     people: readers,
-    onLend: async (vol, copy, lent) => {
+    recent: lendRecent,
+    reminderDays: accountDefaults?.lentReminderDays || null,
+    onLend: async (vol, copy, lent, name) => {
       try {
-        const res = await apiFetch(`/api/volumes/${vol.id}/copies/${copy.id}`, { method: 'PUT', body: { lent } });
+        const res = await putLending(vol, copy, lent);
         if (!res.ok) { await notifyResponseError(res, t('Fehler beim Speichern')); return; }
-        notify.success(lent ? t('Verliehen') : t('Zurückbekommen'));
         fetchManga();
+        if (!lent) {
+          notify.success(t('Zurückbekommen'));
+          return;
+        }
+        lendRecent.refresh();
+        const volume = getVolumeDisplayTitle(vol);
+        notify.success(name ? t('{volume} an {name} verliehen', { volume, name }) : t('{volume} verliehen', { volume }), {
+          duration: LEND_UNDO_MS,
+          action: {
+            label: t('Rückgängig'),
+            onClick: async () => {
+              try {
+                const back = await putLending(vol, copy, null);
+                if (!back.ok) { await notifyResponseError(back, t('Fehler beim Speichern')); return; }
+                notify.info(t('Verleihen rückgängig gemacht'));
+                fetchManga();
+              } catch (err) {
+                notify.error(err);
+              }
+            }
+          }
+        });
       } catch (err) {
         notify.error(err);
       }
@@ -828,6 +858,7 @@ export default function MangaDetail({ user, onUnauthorized }) {
               selectedVolumes={volumes.filter((v) => selection.selected.has(v.id))}
               currency={editionCurrency(manga)}
               readerId={canToggleOthers && selectedReaderId !== 'ALL' ? selectedReaderId : user?.id}
+              lendRecent={lendEnabled ? lendRecent : null}
             />
           )}
 

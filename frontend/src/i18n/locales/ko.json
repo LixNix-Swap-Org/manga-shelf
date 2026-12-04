@@ -189,6 +189,8 @@
   },
   "Am meisten gelesen": "가장 많이 읽은 작품",
   "An dich ausgeliehen": "내가 빌린 책",
+  "An wen?": "누구에게?",
+  "An {name} verleihen": "{name}에게 빌려주기",
   "Andere Ausgabe vorhanden ({language})": "다른 판을 보유하고 있어요 ({language})",
   "Andere Ausgaben derselben Reihe (Sprache, Format, Sonderausgabe) verknüpfen und zwischen ihnen wechseln.": "같은 시리즈의 다른 판본(언어, 판형, 특별판)을 연결하고 전환합니다.",
   "Andere Benutzer als dich selbst kann nur ein Admin eintragen (ignoriert)": "본인 외의 사용자는 관리자만 입력할 수 있어요 (무시됨)",
@@ -202,6 +204,7 @@
   "Andere haben diesen Titel auf ihrer Liste. Entferne ihn von deiner Liste; für alle löschen kann ihn nur ein Admin.": "다른 사람이 이 작품을 목록에 두고 있습니다. 내 목록에서 제거하세요. 모두에게서 삭제는 관리자만 할 수 있습니다.",
   "Andere sehen dann, was du schaust, planst und gesehen hast. Ausgeschaltet sieht das niemand außer dir, auch Admins nicht; deine Noten zählen trotzdem ohne Namen im Schnitt mit.": "켜면 다른 사람이 보고 있는 작품, 계획, 본 작품을 볼 수 있습니다. 끄면 관리자를 포함해 나 외에는 아무도 볼 수 없으며, 점수는 이름 없이 평균에 계속 반영됩니다.",
   "Andere wählen": "다른 항목 선택",
+  "Andere …": "다른 사람 …",
   "Anderen Anime suchen…": "다른 애니메이션 검색…",
   "Anderen Eintrag wählen": "다른 항목 선택",
   "Anderer Eintrag": "다른 항목",
@@ -1673,6 +1676,7 @@
   "Keiner deiner {n} anstehenden Bände passt zu Suche, Status oder Verlag.|Keiner deiner {n} anstehenden Bände passt zu Suche, Status oder Verlag.": {
     "other": "예정된 {n}권 중 검색, 상태, 출판사에 맞는 권이 없어요."
   },
+  "Keiner der ausgewählten Bände hat ein freies Exemplar von dir.": "선택한 권 중 빌려줄 수 있는 내 책이 없어요.",
   "Keiner der {count} fehlenden Bände passt zu Suche oder Verlag.": "미보유 {count}권 중 검색어나 출판사에 맞는 권이 없어요.",
   "Klicke auf das Häkchen für Schnell-Status oder auf die Karte für {details}": "체크 표시를 누르면 빠른 상태 변경, 카드를 누르면 {details}",
   "Klicke hier, um dein Backup auszuwählen": "여기를 클릭해 백업을 선택해 주세요",
@@ -2082,6 +2086,7 @@
   "Nicht verliehen": "빌려주지 않음",
   "Nichts Neues": "새로운 내용이 없어요",
   "Nichts gelöscht: die Bildliste eines Sicherungs-Snapshots ist nicht lesbar (Details im Server-Log).": "아무것도 삭제하지 않았어요: 백업 스냅샷의 이미지 목록을 읽을 수 없어요 (자세한 내용은 서버 로그 참고).",
+  "Nichts verliehen: Keiner der Bände hat ein freies Exemplar von dir": "빌려준 책이 없어요: 빌려줄 수 있는 내 책이 있는 권이 없어요",
   "Nichts wurde verändert.": "아무것도 변경되지 않았어요.",
   "Nichts zu importieren": "가져올 항목이 없어요",
   "Niedrig": "낮음",
@@ -2923,6 +2928,9 @@
   "Verlauf konnte nicht geladen werden": "기록을 불러오지 못했습니다",
   "Verleihen": "빌려주기",
   "Verleihen an": "빌려줄 사람",
+  "Verleihen lässt sich nicht mit anderen Änderungen verbinden": "빌려주기는 다른 변경과 함께 할 수 없어요",
+  "Verleihen rückgängig gemacht": "빌려주기를 취소했어요",
+  "Verleihen…": "빌려주기…",
   "Verliehen": "대여 중",
   "Verliehen & ausgeliehen": "빌려준 책과 빌린 책",
   "Verschieben": "이동",
@@ -3176,6 +3184,9 @@
   "Zweiter Speicherort": "두 번째 저장 위치",
   "Zählen als Besitz, gehören aber niemandem. Die Korrektur trägt dich als Besitzer ein.": "보유로 집계되지만 누구의 것도 아니에요. 수정하면 본인이 보유자로 등록돼요.",
   "Zählt als Wunschreihe, solange noch kein Band vorhanden ist.": "아직 보유한 권이 없는 동안은 위시 시리즈로 집계돼요.",
+  "ab heute · Erinnerung nach {n} Tag|ab heute · Erinnerung nach {n} Tagen": {
+    "other": "오늘부터 · {n}일 후 알림"
+  },
   "abgebrochen": "중단",
   "abgeschaltet": "꺼짐",
   "aktiv": "활성",
@@ -3188,6 +3199,7 @@
   "am Ende": "맨 끝",
   "an {name}": "{name}에게",
   "an {name} seit {date}": "{date}부터 {name}에게",
+  "an {name} verliehen": "{name}에게 빌려줌",
   "anderen": "다른 사람",
   "anderer Push-Dienst": "기타 푸시 서비스",
   "auf diesem Server abgeschaltet (UPDATE_DOWNGRADE)": "이 서버에서는 꺼져 있음 (UPDATE_DOWNGRADE)",
@@ -3317,6 +3329,7 @@
   "offline": "오프라인",
   "offline geprüft": "오프라인 확인됨",
   "ohne Kaufdatum gespeichert": "구매일 없이 저장됨",
+  "ohne Konto": "계정 없음",
   "ohne Preis gespeichert": "가격 없이 저장됨",
   "ohne Priorität": "우선순위 없음",
   "ohne Signatur": "서명 없음",
@@ -3400,6 +3413,7 @@
   "z.B. One Piece, Chainsaw Man, Frieren...": "예: One Piece, Chainsaw Man, Frieren...",
   "z.B. alex": "예: alex",
   "zugestellt": "전달됨",
+  "zuletzt": "지난번",
   "zuletzt abgeglichen {time}": "마지막 대조 {time}",
   "zuletzt abgeglichen {time} · {entries} von AniList nicht in der Liste": "마지막 대조 {time} · AniList의 {entries}개가 목록에 없음",
   "zuletzt erreicht {time}": "마지막 연결 {time}",
@@ -3527,6 +3541,9 @@
   "{n} Band als „Fehlt“|{n} Bände als „Fehlt“": {
     "other": "{n}권 „없음“으로"
   },
+  "{n} Band an {name} verleihen|{n} Bände an {name} verleihen": {
+    "other": "{n}권을 {name}에게 빌려주기"
+  },
   "{n} Band angelegt|{n} Bände angelegt": {
     "other": "{n}권 생성됨"
   },
@@ -3536,11 +3553,17 @@
   "{n} Band erscheint heute|{n} Bände erscheinen heute": {
     "other": "오늘 {n}권 발매"
   },
+  "{n} Band gehört dir nicht oder ist schon verliehen und wird übersprungen.|{n} Bände gehören dir nicht oder sind schon verliehen und werden übersprungen.": {
+    "other": "{n}권은 내 것이 아니거나 이미 빌려줘서 건너뛰어요."
+  },
   "{n} Band vorhanden|{n} Bände vorhanden": {
     "other": "{n}권 보유"
   },
   "{n} Band wird hier als „Fehlt“ angelegt.|{n} Bände werden hier als „Fehlt“ angelegt.": {
     "other": "{n}권을 여기에 “미보유”로 추가해요."
+  },
+  "{n} Band wurde inzwischen geändert und bleibt, wie er ist.|{n} Bände wurden inzwischen geändert und bleiben, wie sie sind.": {
+    "other": "{n}권은 그사이 바뀌어서 그대로 둬요."
   },
   "{n} Band übernommen|{n} Bände übernommen": {
     "other": "{n}권 가져옴"
@@ -3778,10 +3801,13 @@
   },
   "{volumes} {done}": "{volumes} {done}",
   "{volumes} {done} ({skipped} nicht im Besitz übersprungen)": "{volumes} {done} (미보유 {skipped}건 건너뜀)",
+  "{volumes} {done} ({skipped} übersprungen)": "{volumes} {done} ({skipped}건 건너뜀)",
   "{volume} (Status {status})": "{volume} (상태 {status})",
+  "{volume} an {name} verliehen": "{volume}을(를) {name}에게 빌려줬어요",
   "{volume} auswählen": "{volume} 선택",
   "{volume} bearbeiten": "{volume} 편집",
   "{volume} löschen": "{volume} 삭제",
+  "{volume} verliehen": "{volume}을(를) 빌려줬어요",
   "{volume} von {title}": "{title} {volume}",
   "{volume} vorbestellen": "{volume} 예약 구매",
   "{volume}: In diesem Regal bist du Leser und kannst hier nicht buchen": "{volume}: 이 책장에서는 독자라서 여기서 등록할 수 없어요",

@@ -201,6 +201,8 @@
   },
   "Am meisten gelesen": "Il più letto",
   "An dich ausgeliehen": "Prestati a te",
+  "An wen?": "A chi?",
+  "An {name} verleihen": "Presta a {name}",
   "Andere Ausgabe vorhanden ({language})": "Hai già un’altra edizione ({language})",
   "Andere Ausgaben derselben Reihe (Sprache, Format, Sonderausgabe) verknüpfen und zwischen ihnen wechseln.": "Collega altre edizioni della stessa serie (lingua, formato, edizione speciale) e passa dall’una all’altra.",
   "Andere Benutzer als dich selbst kann nur ein Admin eintragen (ignoriert)": "Solo un amministratore può indicare utenti diversi da te (ignorato)",
@@ -214,6 +216,7 @@
   "Andere haben diesen Titel auf ihrer Liste. Entferne ihn von deiner Liste; für alle löschen kann ihn nur ein Admin.": "Altre persone hanno questo titolo nella loro lista. Rimuovilo dalla tua lista; solo un admin può eliminarlo per tutti.",
   "Andere sehen dann, was du schaust, planst und gesehen hast. Ausgeschaltet sieht das niemand außer dir, auch Admins nicht; deine Noten zählen trotzdem ohne Namen im Schnitt mit.": "Gli altri vedono cosa guardi, pianifichi e hai visto. Se disattivato nessuno tranne te lo vede, nemmeno gli admin; i tuoi voti contano comunque nella media senza il tuo nome.",
   "Andere wählen": "Scegline un’altra",
+  "Andere …": "Altra …",
   "Anderen Anime suchen…": "Cerca un altro anime…",
   "Anderen Eintrag wählen": "Scegli un’altra voce",
   "Anderer Eintrag": "Altra voce",
@@ -1739,6 +1742,7 @@
     "many": "Nessuno dei tuoi {n} volumi in programma corrisponde a ricerca, stato o editore.",
     "other": "Nessuno dei tuoi {n} volumi in programma corrisponde a ricerca, stato o editore."
   },
+  "Keiner der ausgewählten Bände hat ein freies Exemplar von dir.": "Nessuno dei volumi selezionati ha una tua copia libera.",
   "Keiner der {count} fehlenden Bände passt zu Suche oder Verlag.": "Nessuno dei {count} volumi mancanti corrisponde alla ricerca o all’editore.",
   "Klicke auf das Häkchen für Schnell-Status oder auf die Karte für {details}": "Clicca sulla spunta per lo stato rapido o sulla scheda per {details}",
   "Klicke hier, um dein Backup auszuwählen": "Clicca qui per scegliere il tuo backup",
@@ -2158,6 +2162,7 @@
   "Nicht verliehen": "Non prestato",
   "Nichts Neues": "Niente di nuovo",
   "Nichts gelöscht: die Bildliste eines Sicherungs-Snapshots ist nicht lesbar (Details im Server-Log).": "Nulla eliminato: l’elenco delle immagini di uno snapshot di backup non è leggibile (dettagli nel log del server).",
+  "Nichts verliehen: Keiner der Bände hat ein freies Exemplar von dir": "Niente prestato: nessuno dei volumi ha una tua copia libera",
   "Nichts wurde verändert.": "Non è stato modificato nulla.",
   "Nichts zu importieren": "Niente da importare",
   "Niedrig": "Bassa",
@@ -3019,6 +3024,9 @@
   "Verlauf konnte nicht geladen werden": "Impossibile caricare la cronologia",
   "Verleihen": "Presta",
   "Verleihen an": "Presta a",
+  "Verleihen lässt sich nicht mit anderen Änderungen verbinden": "Il prestito non si può combinare con altre modifiche",
+  "Verleihen rückgängig gemacht": "Prestito annullato",
+  "Verleihen…": "Presta…",
   "Verliehen": "Prestato",
   "Verliehen & ausgeliehen": "Prestiti dati e ricevuti",
   "Verschieben": "Sposta",
@@ -3280,6 +3288,11 @@
   "Zweiter Speicherort": "Seconda posizione",
   "Zählen als Besitz, gehören aber niemandem. Die Korrektur trägt dich als Besitzer ein.": "Contano come posseduti ma non appartengono a nessuno. La correzione ti inserisce come proprietario.",
   "Zählt als Wunschreihe, solange noch kein Band vorhanden ist.": "Conta come serie desiderata finché non c’è ancora nessun volume.",
+  "ab heute · Erinnerung nach {n} Tag|ab heute · Erinnerung nach {n} Tagen": {
+    "many": "da oggi · promemoria dopo {n} giorni",
+    "one": "da oggi · promemoria dopo {n} giorno",
+    "other": "da oggi · promemoria dopo {n} giorni"
+  },
   "abgebrochen": "abbandonata",
   "abgeschaltet": "disattivato",
   "aktiv": "attiva",
@@ -3292,6 +3305,7 @@
   "am Ende": "alla fine",
   "an {name}": "a {name}",
   "an {name} seit {date}": "a {name} dal {date}",
+  "an {name} verliehen": "– prestati a {name}",
   "anderen": "altri",
   "anderer Push-Dienst": "altro servizio push",
   "auf diesem Server abgeschaltet (UPDATE_DOWNGRADE)": "disattivato su questo server (UPDATE_DOWNGRADE)",
@@ -3431,6 +3445,7 @@
   "offline": "offline",
   "offline geprüft": "verificato offline",
   "ohne Kaufdatum gespeichert": "– data di acquisto rimossa",
+  "ohne Konto": "senza account",
   "ohne Preis gespeichert": "– prezzo rimosso",
   "ohne Priorität": "senza priorità",
   "ohne Signatur": "senza firma",
@@ -3522,6 +3537,7 @@
   "z.B. One Piece, Chainsaw Man, Frieren...": "ad es. One Piece, Chainsaw Man, Frieren...",
   "z.B. alex": "ad es. alex",
   "zugestellt": "consegnata",
+  "zuletzt": "l’ultima volta",
   "zuletzt abgeglichen {time}": "ultimo confronto {time}",
   "zuletzt abgeglichen {time} · {entries} von AniList nicht in der Liste": "ultimo confronto {time} · {entries} da AniList non presenti nella lista",
   "zuletzt erreicht {time}": "ultimo contatto {time}",
@@ -3657,6 +3673,11 @@
     "many": "{n} volumi come «Mancante»",
     "other": "{n} volumi come «Mancante»"
   },
+  "{n} Band an {name} verleihen|{n} Bände an {name} verleihen": {
+    "many": "Presta {n} volumi a {name}",
+    "one": "Presta {n} volume a {name}",
+    "other": "Presta {n} volumi a {name}"
+  },
   "{n} Band angelegt|{n} Bände angelegt": {
     "one": "{n} volume creato",
     "many": "{n} volumi creati",
@@ -3672,6 +3693,11 @@
     "many": "{n} volumi escono oggi",
     "other": "{n} volumi escono oggi"
   },
+  "{n} Band gehört dir nicht oder ist schon verliehen und wird übersprungen.|{n} Bände gehören dir nicht oder sind schon verliehen und werden übersprungen.": {
+    "many": "{n} volumi non sono tuoi o sono già in prestito e verranno saltati.",
+    "one": "{n} volume non è tuo o è già in prestito e verrà saltato.",
+    "other": "{n} volumi non sono tuoi o sono già in prestito e verranno saltati."
+  },
   "{n} Band vorhanden|{n} Bände vorhanden": {
     "one": "{n} volume posseduti",
     "many": "{n} volumi posseduti",
@@ -3681,6 +3707,11 @@
     "one": "{n} volume verrà aggiunto qui come “Mancante”.",
     "many": "{n} volumi verranno aggiunti qui come “Mancante”.",
     "other": "{n} volumi verranno aggiunti qui come “Mancante”."
+  },
+  "{n} Band wurde inzwischen geändert und bleibt, wie er ist.|{n} Bände wurden inzwischen geändert und bleiben, wie sie sind.": {
+    "many": "{n} volumi sono stati modificati nel frattempo e restano come sono.",
+    "one": "{n} volume è stato modificato nel frattempo e resta com’è.",
+    "other": "{n} volumi sono stati modificati nel frattempo e restano come sono."
   },
   "{n} Band übernommen|{n} Bände übernommen": {
     "one": "{n} volume copiato",
@@ -4030,10 +4061,13 @@
   },
   "{volumes} {done}": "{volumes} {done}",
   "{volumes} {done} ({skipped} nicht im Besitz übersprungen)": "{volumes} {done} (saltati perché non posseduti: {skipped})",
+  "{volumes} {done} ({skipped} übersprungen)": "{volumes} {done} (saltati: {skipped})",
   "{volume} (Status {status})": "{volume} (stato {status})",
+  "{volume} an {name} verliehen": "{volume} prestato a {name}",
   "{volume} auswählen": "Seleziona {volume}",
   "{volume} bearbeiten": "Modifica {volume}",
   "{volume} löschen": "Elimina {volume}",
+  "{volume} verliehen": "{volume} prestato",
   "{volume} von {title}": "{volume} di {title}",
   "{volume} vorbestellen": "Preordina {volume}",
   "{volume}: In diesem Regal bist du Leser und kannst hier nicht buchen": "{volume}: in questo scaffale sei lettore e non puoi registrarlo qui",

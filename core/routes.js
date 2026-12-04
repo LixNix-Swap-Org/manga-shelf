@@ -87,6 +87,7 @@ const routes = [
     { method: 'PUT', path: '/volumes/:id/copies/:copyId', role: 'editor', handler: copies.updateCopy },
     { method: 'DELETE', path: '/volumes/:id/copies/:copyId', role: 'editor', handler: copies.removeCopy },
     { method: 'GET', path: '/copies/lent', role: 'auth', handler: copies.lentCopies },
+    { method: 'GET', path: '/lend/recent', role: 'auth', handler: copies.recentBorrowers },
     { method: 'POST', path: '/volumes/:id/read', role: 'editor', handler: reads.toggleRead },
     { method: 'POST', path: '/volumes/batch-read', role: 'editor', handler: reads.batchRead },
     { method: 'GET', path: '/volumes/lookup', role: 'editor', limit: 'lookup', handler: mangaPassion.volumeLookup },

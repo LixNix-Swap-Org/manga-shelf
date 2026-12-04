@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { BookCheck, BookX, Calendar, Check, CircleCheck, Coins, ListChecks, Tag, Trash, X } from 'lucide-react';
+import { BookCheck, BookX, Calendar, Check, CircleCheck, Coins, Handshake, ListChecks, Tag, Trash, X } from 'lucide-react';
+import { lendChoices, lendEntries } from './OwnerBadges';
 import { currencySymbol, formatCount, formatNumber } from '../../utils/format';
 import { localDateString } from '../../hooks/useVolumeActions';
 import { t, tn } from '../../i18n/index.js';
@@ -55,7 +56,7 @@ export const bulkDeleteConfirmText = (count) => t('{count} wirklich löschen? De
 // handleBulkEdit shows it as given. `readerId` is the reader whose "Gelesen" state changes (the selected reader when allowed).
 export default function BulkActionBar({
   count, visibleCount, allVisibleSelected, onSelectAllVisible, onClear, onClose, onApply, busy = false, userId, readerId, currency = 'EUR',
-  people = [], user = null, selectedVolumes = [],
+  people = [], user = null, selectedVolumes = [], lendRecent = null,
   confirmDelete = (text) => askConfirm(text, { confirmLabel: t('Löschen') }),
   confirmStatus = (text) => askConfirm(text, { title: t('Status ändern'), confirmLabel: t('Trotzdem speichern') })
 }) {
@@ -78,6 +79,19 @@ export default function BulkActionBar({
   const selectedOwner = ownerMembers.find((p) => p.id === Number(ownerTargetId)) || ownerMembers.find((p) => p.id === defaultOwnerTarget) || null;
   const disabled = busy || count === 0;
   const reader = readerId ?? userId;
+  // "Verleihen…": the user's own free copy of each selected volume to one person (POST /api/volumes/bulk { lend }); the
+  // person lent to last is picked already (useLendRecent), the others follow as in the owner menu
+  const { entries: lendTargets, quick: lastLend } = lendRecent
+    ? lendEntries({ userId, people, recent: lendRecent })
+    : { entries: [], quick: null };
+  const [lendKey, setLendKey] = useState(null);
+  const [lendOther, setLendOther] = useState('');
+  const lendable = selectedVolumes.filter((v) => lendChoices(v, userId)?.free).length;
+  const lendSkipped = Math.max(0, count - lendable);
+  const pickedKey = lendKey ?? lastLend?.key ?? lendTargets[0]?.key ?? 'other';
+  const pickedLend = pickedKey === 'other'
+    ? (lendOther.trim() ? { name: lendOther.trim(), lent: { name: lendOther.trim() } } : null)
+    : lendTargets.find((e) => e.key === pickedKey) || null;
 
   const apply = async (change, text) => {
     const ok = await onApply(change, text);
@@ -111,6 +125,17 @@ export default function BulkActionBar({
     const loss = bulkStatusLossText(status, selectedVolumes);
     if (loss && !(await confirmStatus(loss))) return;
     apply({ set: { status } }, t('auf „{status}“ gesetzt', { status: statusLabel(status) }));
+  };
+  const submitLend = async (e) => {
+    e.preventDefault();
+    if (!pickedLend || lendable === 0) return;
+    const ok = await onApply({ lend: pickedLend.lent }, t('an {name} verliehen', { name: pickedLend.name }));
+    if (ok) {
+      setPanel(null);
+      setLendKey(null);
+      setLendOther('');
+      lendRecent?.refresh?.();
+    }
   };
   const remove = async () => {
     if (await confirmDelete(bulkDeleteConfirmText(count))) apply({ delete: true }, t('gelöscht'));
@@ -161,6 +186,11 @@ export default function BulkActionBar({
         >
           <Check className="w-3.5 h-3.5" aria-hidden="true" /> {t('Als vorhanden (mir)')}
         </button>
+        {lendRecent && (
+          <button type="button" id="btn-bulk-lend" disabled={disabled} aria-expanded={panel === 'lend'} onClick={() => togglePanel('lend')} className={panelButton('lend')}>
+            <Handshake className="w-3.5 h-3.5 text-violet-300" aria-hidden="true" /> {t('Verleihen…')}
+          </button>
+        )}
         {canBulkOwners && (
           <button type="button" disabled={disabled} aria-expanded={panel === 'owners'} onClick={() => togglePanel('owners')} className={panelButton('owners')}>
             <Check className="w-3.5 h-3.5" aria-hidden="true" /> {t('Besitzer')}
@@ -213,6 +243,67 @@ export default function BulkActionBar({
             <option value="remove">{t('Entfernen')}</option>
           </select>
           <button type="submit" disabled={disabled} className="btn-primary text-xs py-2 px-3 disabled:opacity-40">{t('Übernehmen')}</button>
+        </form>
+      )}
+      {panel === 'lend' && lendRecent && (
+        <form className="flex flex-wrap items-center gap-2" onSubmit={submitLend} data-bulk-lend>
+          <span id="bulk-lend-label" className="text-xs text-slate-400">{t('An wen?')}</span>
+          <div role="group" aria-labelledby="bulk-lend-label" className="flex flex-wrap items-center gap-2">
+            {lendTargets.map((entry) => {
+              const on = pickedKey === entry.key;
+              return (
+                <button
+                  key={entry.key}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => setLendKey(entry.key)}
+                  className={`min-h-[40px] sm:min-h-[36px] px-3 rounded-full border text-sm sm:text-xs inline-flex items-center gap-1.5 transition-colors ${
+                    on ? 'border-violet-500/60 bg-violet-500/20 text-violet-50 font-semibold' : 'border-slate-700 bg-slate-950/70 text-slate-200 hover:bg-slate-800'}`}
+                >
+                  {on && <Check className="w-3.5 h-3.5" aria-hidden="true" />}
+                  {entry.name}
+                  {entry.tag === 'last' && <span className="text-[11px] font-normal text-violet-300">{t('zuletzt')}</span>}
+                </button>
+              );
+            })}
+            <button
+              type="button"
+              aria-pressed={pickedKey === 'other'}
+              onClick={() => setLendKey('other')}
+              className={`min-h-[40px] sm:min-h-[36px] px-3 rounded-full border text-sm sm:text-xs transition-colors ${
+                pickedKey === 'other' ? 'border-violet-500/60 bg-violet-500/20 text-violet-50 font-semibold' : 'border-slate-700 bg-slate-950/70 text-slate-300 hover:bg-slate-800'}`}
+            >
+              {t('Andere …')}
+            </button>
+            {pickedKey === 'other' && (
+              <input
+                type="text"
+                autoFocus
+                maxLength={64}
+                aria-label={t('Name')}
+                placeholder={t('Name')}
+                value={lendOther}
+                onChange={(e) => setLendOther(e.target.value)}
+                className="input-field text-base sm:text-xs py-2 w-40"
+              />
+            )}
+          </div>
+          {lendSkipped > 0 && (
+            <p className="w-full text-xs text-slate-400" data-bulk-lend-skipped>
+              {lendable === 0
+                ? t('Keiner der ausgewählten Bände hat ein freies Exemplar von dir.')
+                : tn('{n} Band gehört dir nicht oder ist schon verliehen und wird übersprungen.', '{n} Bände gehören dir nicht oder sind schon verliehen und werden übersprungen.', lendSkipped)}
+            </p>
+          )}
+          <button
+            type="submit"
+            disabled={disabled || lendable === 0 || !pickedLend}
+            className="min-h-[40px] px-4 rounded-xl border border-violet-500/60 bg-violet-700 hover:bg-violet-800 text-white text-sm sm:text-xs font-bold disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            {pickedLend && lendable > 0
+              ? tn('{n} Band an {name} verleihen', '{n} Bände an {name} verleihen', lendable, { name: pickedLend.name })
+              : t('Verleihen')}
+          </button>
         </form>
       )}
       {panel === 'status' && (
