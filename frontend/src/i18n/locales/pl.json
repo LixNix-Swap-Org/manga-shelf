@@ -809,6 +809,12 @@
   "Den Abgleich gibt es nur für deutsche Ausgaben.": "Porównanie jest dostępne tylko dla wydań niemieckich.",
   "Den Anmeldelink öffnen, Zugriff bestätigen und den angezeigten Token kopieren.": "Otwórz link logowania, potwierdź dostęp i skopiuj wyświetlony token.",
   "Den Link zeigt die Web-Version unter „Mit App verbinden“ (unten auf der Startseite) als QR-Code und zum Kopieren.": "Link pokazuje wersja webowa w „Połącz z aplikacją” (na dole strony głównej) jako kod QR i do skopiowania.",
+  "Den Online-Treffer zeigen|Alle {n} Online-Treffer zeigen": {
+    "one": "Pokaż {n} wynik online",
+    "few": "Pokaż wszystkie {n} wyniki online",
+    "many": "Pokaż wszystkie {n} wyników online",
+    "other": "Pokaż wszystkie {n} wyniku online"
+  },
   "Den Schlüssel auf die Books API einschränken, kopieren und unten einfügen.": "Ogranicz klucz do Books API, skopiuj go i wklej poniżej.",
   "Den Treffer in der Sammlung zeigen|Alle {n} Treffer in der Sammlung zeigen": {
     "one": "Pokaż {n} wynik w kolekcji",
@@ -1745,6 +1751,7 @@
   "Keine Treffer für diese Filter": "Brak wyników dla tych filtrów",
   "Keine Treffer gefunden": "Nie znaleziono wyników",
   "Keine Treffer gefunden.": "Nie znaleziono wyników.",
+  "Keine Treffer in deiner Sammlung.": "Brak wyników w twojej kolekcji.",
   "Keine Treffer – Enter durchsucht weiter die Sammlung.": "Brak wyników – Enter nadal przeszukuje kolekcję.",
   "Keine Treffer. Ein Eintrag lässt sich auch unter „Manuell“ anlegen.": "Brak wyników. Wpis można też utworzyć w „Ręcznie”.",
   "Keine Verbindung zum Server.": "Brak połączenia z serwerem.",
@@ -2305,10 +2312,12 @@
     "one": "Bez {n} tomu w innej walucie.",
     "other": "Bez {n} tomu w innej walucie."
   },
+  "Online": "Online",
   "Online & abgeglichen": "Online i zsynchronizowane",
   "Online mitsuchen": "Szukaj też online",
   "Online nach „{q}“ suchen": "Szukaj „{q}” online",
   "Online nichts gefunden zu „{q}“": "Nic nie znaleziono online dla „{q}”",
+  "Online · Tippen legt an": "Online · dotknij, aby dodać",
   "Online-Quellen gerade nicht erreichbar": "Źródła online są chwilowo niedostępne",
   "Online-Suche läuft…": "Trwa wyszukiwanie online…",
   "Online-Treffer zu „{q}“": "Wyniki online dla „{q}”",

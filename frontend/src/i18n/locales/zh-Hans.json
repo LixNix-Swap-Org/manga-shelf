@@ -746,6 +746,9 @@
   "Den Abgleich gibt es nur für deutsche Ausgaben.": "比对仅适用于德语版。",
   "Den Anmeldelink öffnen, Zugriff bestätigen und den angezeigten Token kopieren.": "打开登录链接，批准访问，然后复制显示的令牌。",
   "Den Link zeigt die Web-Version unter „Mit App verbinden“ (unten auf der Startseite) als QR-Code und zum Kopieren.": "网页版会在“连接应用”（首页底部）中以二维码形式显示该链接，也可复制。",
+  "Den Online-Treffer zeigen|Alle {n} Online-Treffer zeigen": {
+    "other": "显示全部 {n} 个在线结果"
+  },
   "Den Schlüssel auf die Books API einschränken, kopieren und unten einfügen.": "将密钥限制为仅可用于 Books API，复制后粘贴到下方。",
   "Den Treffer in der Sammlung zeigen|Alle {n} Treffer in der Sammlung zeigen": {
     "other": "在收藏中显示全部 {n} 个结果"
@@ -1649,6 +1652,7 @@
   "Keine Treffer für diese Filter": "没有符合这些筛选条件的结果",
   "Keine Treffer gefunden": "未找到结果",
   "Keine Treffer gefunden.": "未找到结果。",
+  "Keine Treffer in deiner Sammlung.": "你的收藏中没有匹配项。",
   "Keine Treffer – Enter durchsucht weiter die Sammlung.": "没有结果 – 按 Enter 仍会搜索收藏。",
   "Keine Treffer. Ein Eintrag lässt sich auch unter „Manuell“ anlegen.": "没有结果。也可以在“手动”下创建条目。",
   "Keine Verbindung zum Server.": "无法连接到服务器。",
@@ -2188,10 +2192,12 @@
   "Ohne {n} Band in anderer Währung.|Ohne {n} Bände in anderer Währung.": {
     "other": "不含其他货币的 {n} 卷。"
   },
+  "Online": "在线",
   "Online & abgeglichen": "在线且已比对",
   "Online mitsuchen": "同时在线搜索",
   "Online nach „{q}“ suchen": "在线搜索“{q}”",
   "Online nichts gefunden zu „{q}“": "在线未找到“{q}”的相关结果",
+  "Online · Tippen legt an": "在线 · 点按即可添加",
   "Online-Quellen gerade nicht erreichbar": "在线来源当前无法访问",
   "Online-Suche läuft…": "在线搜索中…",
   "Online-Treffer zu „{q}“": "“{q}”的在线结果",

@@ -59,6 +59,7 @@ const AddMangaModal = lazy(() => import('./components/modals/AddMangaModal'));
 const CsvExchangeModal = lazy(() => import('./components/dashboard/CsvExchangeModal'));
 const AnimeRadarView = lazy(() => import('./components/dashboard/AnimeRadarView'));
 const OnlineResults = lazy(() => import('./components/dashboard/OnlineResults'));
+const QuickOnlineHits = lazy(() => import('./components/dashboard/OnlineResults').then((m) => ({ default: m.QuickOnlineHits })));
 const ConfirmDialog = lazy(() => import('./components/modals/ConfirmDialog'));
 
 // i18n
@@ -385,6 +386,31 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- fetchAnime is stable; one load per page
   }, [activeMainView, shelfQuery, user, isOfflineMode, anime.loaded, anime.loading]);
   const showOnline = lookupAvailable && (onlineQuery !== '' || (onlinePending && searchScope.scope === 'online'));
+  // the quick access below the header search shows the online hits too (on phones it covers the list below)
+  const typedQuery = search.trim();
+  const quickOnline = useMemo(() => {
+    if (!lookupAvailable || typedQuery.length < ONLINE_MIN_CHARS) return null;
+    return {
+      render: showOnline ? ({ close }) => (
+        <Suspense fallback={null}>
+          <QuickOnlineHits
+            query={onlineQuery}
+            seq={onlineSeq}
+            mangas={mangas}
+            canEdit={canEdit}
+            onAdd={openPrefilled}
+            onOpenSeries={(id) => navigate(`/manga/${id}`)}
+            onChosen={close}
+            onShowAll={() => setTimeout(() => document.getElementById('online-results')?.scrollIntoView?.({ block: 'start' }), 0)}
+            pending={onlinePending}
+            typed={typedQuery}
+          />
+        </Suspense>
+      ) : null,
+      // the globe is off: one online search for what is typed, the hits then come into the panel
+      onSearchOnline: !showOnline && !onlinePending ? () => submitOnline(typedQuery) : null
+    };
+  }, [lookupAvailable, typedQuery, showOnline, onlineQuery, onlineSeq, mangas, canEdit, openPrefilled, navigate, onlinePending, submitOnline]);
   const searchExtras = useMemo(() => {
     if (!shelfQuery) return null;
     return {
@@ -523,6 +549,7 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
         search={search}
         searchInputRef={searchInputRef}
         searchScope={searchScope}
+        quickOnline={quickOnline}
         setMobileMenuOpen={setMobileMenuOpen}
         setSearch={setSearch}
         setView={setView}

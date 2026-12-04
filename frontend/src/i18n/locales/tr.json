@@ -767,6 +767,10 @@
   "Den Abgleich gibt es nur für deutsche Ausgaben.": "Eşleştirme yalnızca Almanca baskılar için vardır.",
   "Den Anmeldelink öffnen, Zugriff bestätigen und den angezeigten Token kopieren.": "Oturum açma bağlantısını aç, erişimi onayla ve gösterilen belirteci kopyala.",
   "Den Link zeigt die Web-Version unter „Mit App verbinden“ (unten auf der Startseite) als QR-Code und zum Kopieren.": "Bağlantıyı web sürümü, ana sayfanın altındaki “Uygulamaya bağlan” bölümünde QR kod olarak ve kopyalamak için gösterir.",
+  "Den Online-Treffer zeigen|Alle {n} Online-Treffer zeigen": {
+    "one": "Çevrimiçi sonucu göster",
+    "other": "{n} çevrimiçi sonucun tümünü göster"
+  },
   "Den Schlüssel auf die Books API einschränken, kopieren und unten einfügen.": "Anahtarı Books API ile sınırla, kopyala ve aşağıya yapıştır.",
   "Den Treffer in der Sammlung zeigen|Alle {n} Treffer in der Sammlung zeigen": {
     "one": "Sonucu koleksiyonda göster",
@@ -1681,6 +1685,7 @@
   "Keine Treffer für diese Filter": "Bu filtreler için sonuç yok",
   "Keine Treffer gefunden": "Sonuç bulunamadı",
   "Keine Treffer gefunden.": "Sonuç bulunamadı.",
+  "Keine Treffer in deiner Sammlung.": "Koleksiyonunda eşleşme yok.",
   "Keine Treffer – Enter durchsucht weiter die Sammlung.": "Sonuç yok – Enter koleksiyonda aramaya devam eder.",
   "Keine Treffer. Ein Eintrag lässt sich auch unter „Manuell“ anlegen.": "Sonuç yok. Bir kayıt “Elle” altından da oluşturulabilir.",
   "Keine Verbindung zum Server.": "Sunucuyla bağlantı yok.",
@@ -2227,10 +2232,12 @@
     "one": "Başka para birimindeki {n} cilt hariç.",
     "other": "Başka para birimindeki {n} cilt hariç."
   },
+  "Online": "Çevrimiçi",
   "Online & abgeglichen": "Çevrimiçi ve eşleştirildi",
   "Online mitsuchen": "Çevrimiçi de ara",
   "Online nach „{q}“ suchen": "“{q}” için çevrimiçi ara",
   "Online nichts gefunden zu „{q}“": "“{q}” için çevrimiçi sonuç bulunamadı",
+  "Online · Tippen legt an": "Çevrimiçi · eklemek için dokun",
   "Online-Quellen gerade nicht erreichbar": "Çevrimiçi kaynaklara şu an ulaşılamıyor",
   "Online-Suche läuft…": "Çevrimiçi aranıyor…",
   "Online-Treffer zu „{q}“": "“{q}” için çevrimiçi sonuçlar",

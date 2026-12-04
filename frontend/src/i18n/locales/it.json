@@ -788,6 +788,11 @@
   "Den Abgleich gibt es nur für deutsche Ausgaben.": "Il confronto è disponibile solo per le edizioni tedesche.",
   "Den Anmeldelink öffnen, Zugriff bestätigen und den angezeigten Token kopieren.": "Apri il link di accesso, conferma l’accesso e copia il token mostrato.",
   "Den Link zeigt die Web-Version unter „Mit App verbinden“ (unten auf der Startseite) als QR-Code und zum Kopieren.": "Il link è mostrato dalla versione web in “Collega all’app” (in fondo alla pagina iniziale) come codice QR e da copiare.",
+  "Den Online-Treffer zeigen|Alle {n} Online-Treffer zeigen": {
+    "one": "Mostra il risultato online",
+    "many": "Mostra tutti i {n} risultati online",
+    "other": "Mostra tutti i {n} risultati online"
+  },
   "Den Schlüssel auf die Books API einschränken, kopieren und unten einfügen.": "Limita la chiave alla Books API, copiala e incollala qui sotto.",
   "Den Treffer in der Sammlung zeigen|Alle {n} Treffer in der Sammlung zeigen": {
     "one": "Mostra il risultato nella collezione",
@@ -1713,6 +1718,7 @@
   "Keine Treffer für diese Filter": "Nessun risultato per questi filtri",
   "Keine Treffer gefunden": "Nessun risultato trovato",
   "Keine Treffer gefunden.": "Nessun risultato trovato.",
+  "Keine Treffer in deiner Sammlung.": "Nessun risultato nella tua collezione.",
   "Keine Treffer – Enter durchsucht weiter die Sammlung.": "Nessun risultato – Invio continua a cercare nella collezione.",
   "Keine Treffer. Ein Eintrag lässt sich auch unter „Manuell“ anlegen.": "Nessun risultato. Si può creare una voce anche in “Manuale”.",
   "Keine Verbindung zum Server.": "Nessuna connessione al server.",
@@ -2266,10 +2272,12 @@
     "one": "Escluso {n} volume in un’altra valuta.",
     "other": "Esclusi {n} volumi in un’altra valuta."
   },
+  "Online": "Online",
   "Online & abgeglichen": "Online e confrontato",
   "Online mitsuchen": "Cerca anche online",
   "Online nach „{q}“ suchen": "Cerca “{q}” online",
   "Online nichts gefunden zu „{q}“": "Nessun risultato online per “{q}”",
+  "Online · Tippen legt an": "Online · tocca per aggiungere",
   "Online-Quellen gerade nicht erreichbar": "Fonti online al momento non raggiungibili",
   "Online-Suche läuft…": "Ricerca online in corso…",
   "Online-Treffer zu „{q}“": "Risultati online per “{q}”",
