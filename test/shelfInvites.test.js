@@ -118,6 +118,37 @@ test('declining, taking back and deleting the shelf remove the invitation', asyn
     assert.equal((await invitesOf(ben)).some((i) => i.shelf_id === shelf), false, 'the invitation goes with the shelf');
 });
 
+test('an invitation counts only while its sender is still a Verwalter of the shelf', async () => {
+    const shelf = await newShelf(anna, 'Abgesetzt');
+    // ben joins as a second Verwalter and invites gast
+    await anna('POST', `/shelves/${shelf}/members`, { username: 'ben', role: 'owner' });
+    const forBen = (await invitesOf(ben)).find((i) => i.shelf_id === shelf);
+    assert.equal((await ben('POST', `/shelves/invites/${forBen.id}/accept`)).status, 200);
+    assert.equal((await ben('POST', `/shelves/${shelf}/members`, { username: 'gast', role: 'viewer' })).status, 201);
+    const planted = (await invitesOf(gast)).find((i) => i.shelf_id === shelf);
+    assert.ok(planted);
+
+    // anna makes ben an editor: his invitation is void, nobody sees it and it cannot be accepted
+    assert.equal((await anna('PUT', `/shelves/${shelf}/members/${ids.ben}`, { role: 'editor' })).status, 200);
+    assert.equal((await invitesOf(gast)).some((i) => i.shelf_id === shelf), false, 'not offered to gast any more');
+    assert.deepEqual((await anna('GET', `/shelves/${shelf}`)).body.invites, [], 'not listed for the Verwalter');
+    assert.equal((await gast('POST', `/shelves/invites/${planted.id}/accept`)).status, 404);
+    assert.equal((await shelfIds(gast)).includes(shelf), false);
+
+    // anna can invite gast herself; that invitation counts
+    assert.equal((await anna('POST', `/shelves/${shelf}/members`, { username: 'gast', role: 'viewer' })).status, 201, 'the void one is no conflict');
+    assert.equal((await invitesOf(gast)).filter((i) => i.shelf_id === shelf).length, 1);
+    assert.equal((await anna('DELETE', `/shelves/invites/${(await invitesOf(gast)).find((i) => i.shelf_id === shelf).id}`)).status, 200);
+
+    // a Verwalter taken out of the shelf: what he sent before goes with him
+    assert.equal((await anna('PUT', `/shelves/${shelf}/members/${ids.ben}`, { role: 'owner' })).status, 200);
+    assert.equal((await ben('POST', `/shelves/${shelf}/members`, { username: 'gast', role: 'viewer' })).status, 201);
+    const second = (await invitesOf(gast)).find((i) => i.shelf_id === shelf);
+    assert.equal((await anna('DELETE', `/shelves/${shelf}/members/${ids.ben}`)).status, 200);
+    assert.equal((await gast('POST', `/shelves/invites/${second.id}/accept`)).status, 404);
+    assert.equal((await shelfIds(gast)).includes(shelf), false);
+});
+
 // ----- view link
 
 const pageUrl = (token, q) => `${ctx.base}/shelves/shared?token=${encodeURIComponent(token)}${q ? `&q=${encodeURIComponent(q)}` : ''}`;
