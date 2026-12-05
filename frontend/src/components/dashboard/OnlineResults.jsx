@@ -217,7 +217,7 @@ function HitCard({ hit, match, canEdit, onAdd }) {
             {canAdd && (
               <button
                 type="button"
-                onClick={() => onAdd({ form: hitToForm(hit, editionDefaults()), volume: null })}
+                onClick={() => onAdd({ form: hitToForm(hit, editionDefaults()), volume: null, hit })}
                 className="hit-44 btn-primary text-xs py-1.5 px-3 inline-flex items-center gap-1.5"
               >
                 <Plus className="w-3.5 h-3.5" aria-hidden="true" /> {t('Anlegen')}<span className="sr-only">: {hit.title}</span>
@@ -282,7 +282,7 @@ export function QuickOnlineHits({ query, seq = 0, mangas = [], canEdit = false, 
             const owned = match?.kind === 'owned';
             const act = owned
               ? () => { onChosen?.(); onOpenSeries?.(match.manga.id); }
-              : (canEdit ? () => { onChosen?.(); onAdd({ form: hitToForm(hit, editionDefaults()), volume: null }); } : null);
+              : (canEdit ? () => { onChosen?.(); onAdd({ form: hitToForm(hit, editionDefaults()), volume: null, hit }); } : null);
             const meta = [hit.publisher || hit.author, hit.total_volumes ? formatCount(hit.total_volumes, 'Band', 'Bände') : (hit.status ? mangaStatusLabel(hit.status) : null)]
               .filter(Boolean).join(' · ');
             const mp = hit.source === 'manga_passion';

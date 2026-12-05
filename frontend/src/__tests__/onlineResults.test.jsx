@@ -163,7 +163,8 @@ describe('OnlineResults', () => {
         language: 'de', region: 'DE', currency: 'EUR', title: 'Frieren', alt_title: 'Sousou no Frieren', author: 'Kanehito Yamada',
         publisher: 'Egmont', status: 'Laufend', total_volumes: '', format: 'print', tags: '', cover_image: MP_HIT.cover_image, manga_passion_id: 7, work_key: null
       },
-      volume: null
+      volume: null,
+      hit: expect.objectContaining({ title: 'Frieren' })
     });
     fireEvent.click(screen.getByRole('button', { name: `Anlegen: ${AL_HIT.title}` }));
     expect(onAdd.mock.calls[1][0].form).toMatchObject({ title: AL_HIT.title, total_volumes: '13', manga_passion_id: null, work_key: 'anilist:1' });
