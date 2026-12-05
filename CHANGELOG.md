@@ -13,11 +13,11 @@
 
 ### Before updating
 - **Database migrations 64 to 66** run at the first start, after the usual backup: 64 adds shelf invitations and shelf view links, 65 adds `lend_recent` (whom each account lent to last) and fills it from the lendings there are, 66 adds `mp_volume_watch` for the daily check for new volumes. 4.3.1 cannot open the migrated database; going back restores that backup.
-- **The first daily check for new volumes** (from one hour after the backup hour) adds the new and announced volumes of every series that is still collected, often many at once (129 on a real collection of 163 series). Set series nobody buys any more to "Nicht mehr gesammelt" or "Pausiert" before updating.
+- **The first daily check for new volumes** (from one hour after the backup hour) adds the new and announced volumes of every series that is still collected, often many at once (43 volumes in 19 series on a real collection of 163 series). Set series nobody buys any more to "Nicht mehr gesammelt" or "Pausiert" before updating.
 
 ### Before updating (de)
 - **Datenbank-Migrationen 64 bis 66** laufen beim ersten Start, nach dem üblichen Backup: 64 legt Regal-Einladungen und Ansichtslinks an, 65 legt `lend_recent` an (an wen jedes Konto zuletzt verliehen hat) und füllt es aus den bestehenden Ausleihen, 66 legt `mp_volume_watch` für die tägliche Prüfung auf neue Bände an. 4.3.1 kann die migrierte Datenbank nicht öffnen; zurück geht es über dieses Backup.
-- **Die erste tägliche Prüfung auf neue Bände** (ab einer Stunde nach der Backup-Stunde) legt bei allen Reihen, die noch gesammelt werden, neue und angekündigte Bände an, oft viele auf einmal (129 bei einer echten Sammlung mit 163 Reihen). Reihen, die niemand mehr kauft, vor dem Update auf „Nicht mehr gesammelt“ oder „Pausiert“ stellen.
+- **Die erste tägliche Prüfung auf neue Bände** (ab einer Stunde nach der Backup-Stunde) legt bei allen Reihen, die noch gesammelt werden, neue und angekündigte Bände an, oft viele auf einmal (43 Bände in 19 Reihen bei einer echten Sammlung mit 163 Reihen). Reihen, die niemand mehr kauft, vor dem Update auf „Nicht mehr gesammelt“ oder „Pausiert“ stellen.
 
 ### Shelves
 - **Shelf invitations:** "Einladen" in the shelves dialog no longer adds a person at once; they get an invitation with the role (Leser, Bearbeiter, Verwalter) and what it means, on the start page and at the top of the shelves dialog, and join with "Annehmen" or drop it with "Ablehnen". Until then they see nothing of the shelf and the members see nothing of theirs. A Verwalter sees open invitations in the member list and can withdraw them. Existing members stay as they are.
