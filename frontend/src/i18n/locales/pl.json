@@ -230,6 +230,8 @@
   "Am meisten gelesen": "Najczęściej czytane",
   "An": "Wł.",
   "An dich ausgeliehen": "Pożyczone tobie",
+  "An wen?": "Komu?",
+  "An {name} verleihen": "Pożycz osobie {name}",
   "Andere Ausgabe vorhanden ({language})": "Masz już inne wydanie ({language})",
   "Andere Ausgaben derselben Reihe (Sprache, Format, Sonderausgabe) verknüpfen und zwischen ihnen wechseln.": "Połącz inne wydania tej samej serii (język, format, wydanie specjalne) i przełączaj się między nimi.",
   "Andere Benutzer als dich selbst kann nur ein Admin eintragen (ignoriert)": "Użytkowników innych niż ty sam może wpisać tylko administrator (pominięto)",
@@ -243,6 +245,7 @@
   "Andere haben diesen Titel auf ihrer Liste. Entferne ihn von deiner Liste; für alle löschen kann ihn nur ein Admin.": "Inne osoby mają ten tytuł na swojej liście. Usuń go ze swojej listy; tylko administrator może usunąć go dla wszystkich.",
   "Andere sehen dann, was du schaust, planst und gesehen hast. Ausgeschaltet sieht das niemand außer dir, auch Admins nicht; deine Noten zählen trotzdem ohne Namen im Schnitt mit.": "Inni widzą wtedy, co oglądasz, planujesz i obejrzałeś. Po wyłączeniu nikt poza tobą tego nie widzi, nawet administratorzy; twoje oceny nadal liczą się do średniej bez twojego imienia.",
   "Andere wählen": "Wybierz inne",
+  "Andere …": "Inna …",
   "Anderen Anime suchen…": "Szukaj innego anime…",
   "Anderen Eintrag wählen": "Wybierz inny wpis",
   "Anderer Eintrag": "Inny wpis",
@@ -1818,6 +1821,7 @@
     "many": "Żaden z twoich {n} nadchodzących tomów nie pasuje do wyszukiwania, statusu ani wydawcy.",
     "other": "Żaden z twoich {n} nadchodzących tomów nie pasuje do wyszukiwania, statusu ani wydawcy."
   },
+  "Keiner der ausgewählten Bände hat ein freies Exemplar von dir.": "Żaden z wybranych tomów nie ma Twojego wolnego egzemplarza.",
   "Keiner der {count} fehlenden Bände passt zu Suche oder Verlag.": "Żaden z {count} brakujących tomów nie pasuje do wyszukiwania ani wydawcy.",
   "Klicke auf das Häkchen für Schnell-Status oder auf die Karte für {details}": "Kliknij znacznik dla szybkiego statusu lub kartę dla: {details}",
   "Klicke hier, um dein Backup auszuwählen": "Kliknij tutaj, aby wybrać kopię zapasową",
@@ -2241,6 +2245,7 @@
   "Nicht verliehen": "Niepożyczone",
   "Nichts Neues": "Nic nowego",
   "Nichts gelöscht: die Bildliste eines Sicherungs-Snapshots ist nicht lesbar (Details im Server-Log).": "Nic nie usunięto: nie można odczytać listy obrazów migawki kopii zapasowej (szczegóły w logu serwera).",
+  "Nichts verliehen: Keiner der Bände hat ein freies Exemplar von dir": "Nic nie pożyczono: żaden z tomów nie ma Twojego wolnego egzemplarza",
   "Nichts wurde verändert.": "Nic nie zostało zmienione.",
   "Nichts zu importieren": "Nic do zaimportowania",
   "Niedrig": "Niski",
@@ -3115,6 +3120,9 @@
   "Verlauf konnte nicht geladen werden": "Nie udało się wczytać historii",
   "Verleihen": "Wypożycz",
   "Verleihen an": "Wypożycz osobie",
+  "Verleihen lässt sich nicht mit anderen Änderungen verbinden": "Pożyczania nie można łączyć z innymi zmianami",
+  "Verleihen rückgängig gemacht": "Cofnięto pożyczenie",
+  "Verleihen…": "Pożycz…",
   "Verliehen": "Pożyczone",
   "Verliehen & ausgeliehen": "Pożyczone i wypożyczone",
   "Verschieben": "Przenieś",
@@ -3383,6 +3391,12 @@
   "Zweiter Speicherort": "Druga lokalizacja",
   "Zählen als Besitz, gehören aber niemandem. Die Korrektur trägt dich als Besitzer ein.": "Liczą się jako posiadane, ale nie należą do nikogo. Korekta wpisze cię jako właściciela.",
   "Zählt als Wunschreihe, solange noch kein Band vorhanden ist.": "Liczy się jako seria z listy życzeń, dopóki nie ma żadnego tomu.",
+  "ab heute · Erinnerung nach {n} Tag|ab heute · Erinnerung nach {n} Tagen": {
+    "few": "od dziś · przypomnienie po {n} dniach",
+    "many": "od dziś · przypomnienie po {n} dniach",
+    "one": "od dziś · przypomnienie po {n} dniu",
+    "other": "od dziś · przypomnienie po {n} dnia"
+  },
   "abgebrochen": "przerwane",
   "abgeschaltet": "wyłączone",
   "aktiv": "aktywne",
@@ -3396,6 +3410,7 @@
   "am Ende": "na końcu",
   "an {name}": "dla: {name}",
   "an {name} seit {date}": "dla: {name} od {date}",
+  "an {name} verliehen": "pożyczono osobie {name}",
   "anderen": "innych",
   "anderer Push-Dienst": "inna usługa push",
   "auf diesem Server abgeschaltet (UPDATE_DOWNGRADE)": "wyłączone na tym serwerze (UPDATE_DOWNGRADE)",
@@ -3540,6 +3555,7 @@
   "offline": "offline",
   "offline geprüft": "sprawdzone offline",
   "ohne Kaufdatum gespeichert": "zapisano bez daty zakupu",
+  "ohne Konto": "bez konta",
   "ohne Preis gespeichert": "zapisano bez ceny",
   "ohne Priorität": "bez priorytetu",
   "ohne Signatur": "bez podpisu",
@@ -3635,6 +3651,7 @@
   "z.B. One Piece, Chainsaw Man, Frieren...": "np. One Piece, Chainsaw Man, Frieren...",
   "z.B. alex": "np. alex",
   "zugestellt": "dostarczono",
+  "zuletzt": "ostatnio",
   "zuletzt abgeglichen {time}": "ostatnia synchronizacja {time}",
   "zuletzt abgeglichen {time} · {entries} von AniList nicht in der Liste": "ostatnia synchronizacja {time} · {entries} z AniList nie ma na liście",
   "zuletzt erreicht {time}": "ostatnio dostępny {time}",
@@ -3776,6 +3793,12 @@
     "many": "{n} tomów jako „Brak”",
     "other": "{n} tomu jako „Brak”"
   },
+  "{n} Band an {name} verleihen|{n} Bände an {name} verleihen": {
+    "few": "Pożycz {n} tomy osobie {name}",
+    "many": "Pożycz {n} tomów osobie {name}",
+    "one": "Pożycz {n} tom osobie {name}",
+    "other": "Pożycz {n} tomu osobie {name}"
+  },
   "{n} Band angelegt|{n} Bände angelegt": {
     "one": "Utworzono {n} tom",
     "few": "Utworzono {n} tomy",
@@ -3794,6 +3817,12 @@
     "many": "Dziś wychodzi {n} tomów",
     "other": "Dziś wychodzi {n} tomu"
   },
+  "{n} Band gehört dir nicht oder ist schon verliehen und wird übersprungen.|{n} Bände gehören dir nicht oder sind schon verliehen und werden übersprungen.": {
+    "few": "{n} tomy nie są Twoje lub są już pożyczone i zostaną pominięte.",
+    "many": "{n} tomów nie jest Twoich lub jest już pożyczonych i zostanie pominiętych.",
+    "one": "{n} tom nie jest Twój lub jest już pożyczony i zostanie pominięty.",
+    "other": "{n} tomu nie jest Twoje lub jest już pożyczone i zostanie pominięte."
+  },
   "{n} Band vorhanden|{n} Bände vorhanden": {
     "one": "{n} tom w kolekcji",
     "few": "{n} tomy w kolekcji",
@@ -3805,6 +3834,12 @@
     "few": "{n} tomy zostaną tu dodane jako „Brakuje”.",
     "many": "{n} tomów zostanie tu dodanych jako „Brakuje”.",
     "other": "{n} tomu zostanie tu dodane jako „Brakuje”."
+  },
+  "{n} Band wurde inzwischen geändert und bleibt, wie er ist.|{n} Bände wurden inzwischen geändert und bleiben, wie sie sind.": {
+    "few": "{n} tomy zostały w międzyczasie zmienione i pozostają bez zmian.",
+    "many": "{n} tomów zostało w międzyczasie zmienionych i pozostaje bez zmian.",
+    "one": "{n} tom został w międzyczasie zmieniony i pozostaje bez zmian.",
+    "other": "{n} tomu zostało w międzyczasie zmienione i pozostaje bez zmian."
   },
   "{n} Band übernommen|{n} Bände übernommen": {
     "one": "Przeniesiono {n} tom",
@@ -4017,11 +4052,11 @@
     "other": "{n} tygodnia"
   },
   "{n} abgeschlossen": "{n} ukończonych",
-  "{n} ausgewählter Band ist im Besitz: Sein Exemplar wird entfernt, mit Besitzer, Kaufpreis, Kaufdatum, Zustand und Ausleihe. Direkt danach lässt sich das 10 Sekunden lang rückgängig machen.|{n} ausgewählte Bände sind im Besitz: Ihre Exemplare werden entfernt, mit Besitzern, Kaufpreisen, Kaufdaten, Zustand und Ausleihen. Direkt danach lässt sich das 10 Sekunden lang rückgängig machen.": {
-    "one": "{n} wybrany tom jest w posiadaniu: jego egzemplarz zostanie usunięty razem z właścicielem, ceną zakupu, datą zakupu, stanem i wypożyczeniem. Zaraz potem możesz to cofnąć przez 10 sekund.",
-    "few": "{n} wybrane tomy są w posiadaniu: ich egzemplarze zostaną usunięte razem z właścicielami, cenami zakupu, datami zakupu, stanem i wypożyczeniami. Zaraz potem możesz to cofnąć przez 10 sekund.",
-    "many": "{n} wybranych tomów jest w posiadaniu: ich egzemplarze zostaną usunięte razem z właścicielami, cenami zakupu, datami zakupu, stanem i wypożyczeniami. Zaraz potem możesz to cofnąć przez 10 sekund.",
-    "other": "{n} wybranego tomu jest w posiadaniu: ich egzemplarze zostaną usunięte razem z właścicielami, cenami zakupu, datami zakupu, stanem i wypożyczeniami. Zaraz potem możesz to cofnąć przez 10 sekund."
+  "{n} ausgewählter Band ist im Besitz: Sein Exemplar wird entfernt, mit Besitzer, Kaufpreis, Kaufdatum, Zustand und Ausleihe. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.|{n} ausgewählte Bände sind im Besitz: Ihre Exemplare werden entfernt, mit Besitzern, Kaufpreisen, Kaufdaten, Zustand und Ausleihen. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": {
+    "one": "{n} wybrany tom jest w posiadaniu: jego egzemplarz zostanie usunięty razem z właścicielem, ceną zakupu, datą zakupu, stanem i wypożyczeniem. Zaraz potem możesz to cofnąć przez 30 sekund.",
+    "few": "{n} wybrane tomy są w posiadaniu: ich egzemplarze zostaną usunięte razem z właścicielami, cenami zakupu, datami zakupu, stanem i wypożyczeniami. Zaraz potem możesz to cofnąć przez 30 sekund.",
+    "many": "{n} wybranych tomów jest w posiadaniu: ich egzemplarze zostaną usunięte razem z właścicielami, cenami zakupu, datami zakupu, stanem i wypożyczeniami. Zaraz potem możesz to cofnąć przez 30 sekund.",
+    "other": "{n} wybranego tomu jest w posiadaniu: ich egzemplarze zostaną usunięte razem z właścicielami, cenami zakupu, datami zakupu, stanem i wypożyczeniami. Zaraz potem możesz to cofnąć przez 30 sekund."
   },
   "{n} eigene Staffel|{n} eigene Staffeln": {
     "one": "{n} własny sezon",
@@ -4210,10 +4245,13 @@
   },
   "{volumes} {done}": "{volumes} {done}",
   "{volumes} {done} ({skipped} nicht im Besitz übersprungen)": "{volumes} {done} (pominięto nieposiadane: {skipped})",
+  "{volumes} {done} ({skipped} übersprungen)": "{volumes} {done} (pominięto: {skipped})",
   "{volume} (Status {status})": "{volume} (status {status})",
+  "{volume} an {name} verliehen": "{volume} pożyczono osobie {name}",
   "{volume} auswählen": "Wybierz {volume}",
   "{volume} bearbeiten": "Edytuj {volume}",
   "{volume} löschen": "Usuń {volume}",
+  "{volume} verliehen": "{volume} pożyczono",
   "{volume} von {title}": "{volume} z {title}",
   "{volume} vorbestellen": "Zamów w przedsprzedaży: {volume}",
   "{volume}: In diesem Regal bist du Leser und kannst hier nicht buchen": "{volume}: na tej półce jesteś czytelnikiem i nie możesz tu zapisać zakupu",
@@ -4285,8 +4323,8 @@
   "„Von Band“ darf nicht größer als „Bis Band“ sein.": "„Od tomu” nie może być większe niż „Do tomu”.",
   "„Zu erledigen“ in der Sammlung zeigen": "Pokazuj „Do zrobienia” w kolekcji",
   "„{label}“ und „{number}“ stehen beide in der Datei: beide übernommen, „{label}“ unter dieser Bezeichnung": "W pliku są oba: „{label}” i „{number}”: zaimportowano oba, „{label}” pod tą nazwą",
-  "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht ({owned}). Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 10 Sekunden lang rückgängig machen.": "Usunąć „{name}” z tej półki? Oznaczenia posiadania użytkownika {name} na tej półce zostaną usunięte ({owned}). Tomy, których potem nikt nie posiada, będą miały status „Brakuje”. Oznaczenia przeczytania zostają. Zaraz potem można to cofnąć przez 10 sekund.",
-  "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 10 Sekunden lang rückgängig machen.": "Usunąć „{name}” z tej półki? Oznaczenia posiadania użytkownika {name} na tej półce zostaną usunięte. Tomy, których potem nikt nie posiada, będą miały status „Brakuje”. Oznaczenia przeczytania zostają. Zaraz potem można to cofnąć przez 10 sekund.",
+  "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht ({owned}). Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "Usunąć „{name}” z tej półki? Oznaczenia posiadania użytkownika {name} na tej półce zostaną usunięte ({owned}). Tomy, których potem nikt nie posiada, będą miały status „Brakuje”. Oznaczenia przeczytania zostają. Zaraz potem można to cofnąć przez 30 sekund.",
+  "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "Usunąć „{name}” z tej półki? Oznaczenia posiadania użytkownika {name} na tej półce zostaną usunięte. Tomy, których potem nikt nie posiada, będą miały status „Brakuje”. Oznaczenia przeczytania zostają. Zaraz potem można to cofnąć przez 30 sekund.",
   "„{name}“ aus diesem Regal entfernen? {name} besitzt hier keine Bände; die Lesemarkierungen bleiben erhalten.": "Usunąć „{name}” z tej półki? {name} nie posiada tu żadnych tomów; oznaczenia przeczytania zostają.",
   "„{name}“ entfernt": "Usunięto „{name}”",
   "„{title} {volume}“ als gekauft markiert": "„{title} {volume}” oznaczono jako kupione",
@@ -4301,8 +4339,8 @@
   "„{title}“ ist jetzt in deiner Liste": "„{title}” jest teraz na Twojej liście",
   "„{title}“ ist nicht mehr auf deiner Wunschliste, andere wünschen sie sich noch": "„{title}” nie jest już na twojej liście życzeń; inni nadal tego chcą",
   "„{title}“ ist nicht mehr auf der Wunschliste": "„{title}” nie jest już na liście życzeń",
-  "„{title}“ nach „{shelf}“ verschieben? Wer dieses Regal nicht sieht, verliert seine Besitzmarkierungen an der Reihe: {people}. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 15 Sekunden lang rückgängig machen.": "Przenieść „{title}” do „{shelf}”? Kto nie widzi tej półki, traci swoje oznaczenia posiadania w tej serii: {people}. Tomy, których potem nikt nie posiada, będą miały status „Brakuje”. Oznaczenia przeczytania zostają. Zaraz potem można to cofnąć przez 15 sekund.",
-  "„{title}“ nach „{shelf}“ verschieben? Wer dieses Regal nicht sieht, verliert seine Besitzmarkierungen an der Reihe; Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 15 Sekunden lang rückgängig machen.": "Przenieść „{title}” do „{shelf}”? Kto nie widzi tej półki, traci swoje oznaczenia posiadania w tej serii; tomy, których potem nikt nie posiada, będą miały status „Brakuje”. Oznaczenia przeczytania zostają. Zaraz potem można to cofnąć przez 15 sekund.",
+  "„{title}“ nach „{shelf}“ verschieben? Wer dieses Regal nicht sieht, verliert seine Besitzmarkierungen an der Reihe: {people}. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "Przenieść „{title}” do „{shelf}”? Kto nie widzi tej półki, traci swoje oznaczenia posiadania w tej serii: {people}. Tomy, których potem nikt nie posiada, będą miały status „Brakuje”. Oznaczenia przeczytania zostają. Zaraz potem można to cofnąć przez 30 sekund.",
+  "„{title}“ nach „{shelf}“ verschieben? Wer dieses Regal nicht sieht, verliert seine Besitzmarkierungen an der Reihe; Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "Przenieść „{title}” do „{shelf}”? Kto nie widzi tej półki, traci swoje oznaczenia posiadania w tej serii; tomy, których potem nikt nie posiada, będą miały status „Brakuje”. Oznaczenia przeczytania zostają. Zaraz potem można to cofnąć przez 30 sekund.",
   "„{title}“ nicht mehr im Besitz": "„{title}” nie jest już posiadane",
   "„{title}“ steht schon in deiner Sammlung.": "„{title}” jest już w twojej kolekcji.",
   "„{title}“ wiederhergestellt": "Przywrócono „{title}”",

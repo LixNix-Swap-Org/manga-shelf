@@ -7,7 +7,7 @@ import GapFillModal from '../components/detail/GapFillModal';
 import BatchReadModal, { batchReadUndo } from '../components/detail/BatchReadModal';
 import useVolumeActions from '../hooks/useVolumeActions';
 import useMpGaps from '../hooks/useMpGaps';
-import { notify, notifyResponseError, NOTIFY_EVENT, UNEXPECTED_ERROR, toastText } from '../utils/notify';
+import { notify, notifyResponseError, NOTIFY_EVENT, UNEXPECTED_ERROR, UNDO_MS, toastText } from '../utils/notify';
 import { ApiError } from '../utils/api';
 import { buildMpGapMap } from '../utils/volumeHelpers';
 import { fakeResponse, htmlResponse } from './fakeResponse';
@@ -47,6 +47,16 @@ describe('notify', () => {
     await notifyResponseError(json(409, { error: 'Band 5 gibt es schon' }), 'Fehler beim Speichern');
     await notifyResponseError(htmlResponse(502), 'Fehler beim Speichern');
     expect(toasts.messages('error')).toEqual(['Band 5 gibt es schon', 'Fehler beim Speichern (HTTP 502)']);
+  });
+
+  it('every undo toast stays 30 s; other actions and plain toasts keep their own time', () => {
+    const onClick = () => {};
+    notify.success('Band 1 gelesen', { action: { label: 'Rückgängig', onClick } });
+    notify.info('Ohne Beschriftung', { action: { onClick } });
+    notify.success('In einer anderen Reihe', { action: { label: 'Reihe öffnen', onClick } });
+    notify.success('Gespeichert');
+    expect(UNDO_MS).toBe(30000);
+    expect(toasts.list.map((toast) => toast.duration)).toEqual([UNDO_MS, UNDO_MS, 5000, 5000]);
   });
 
   it('fires a window event for the browser suites', () => {

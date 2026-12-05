@@ -212,6 +212,8 @@
   "Am meisten gelesen": "Meest gelezen",
   "An": "Aan",
   "An dich ausgeliehen": "Aan jou uitgeleend",
+  "An wen?": "Aan wie?",
+  "An {name} verleihen": "Uitlenen aan {name}",
   "Andere Ausgabe vorhanden ({language})": "Andere editie in bezit ({language})",
   "Andere Ausgaben derselben Reihe (Sprache, Format, Sonderausgabe) verknüpfen und zwischen ihnen wechseln.": "Andere edities van dezelfde reeks (taal, formaat, speciale editie) koppelen en ertussen wisselen.",
   "Andere Benutzer als dich selbst kann nur ein Admin eintragen (ignoriert)": "Alleen een beheerder kan andere gebruikers dan jezelf invullen (genegeerd)",
@@ -225,6 +227,7 @@
   "Andere haben diesen Titel auf ihrer Liste. Entferne ihn von deiner Liste; für alle löschen kann ihn nur ein Admin.": "Anderen hebben deze titel op hun lijst. Verwijder hem van je eigen lijst; alleen een beheerder kan hem voor iedereen verwijderen.",
   "Andere sehen dann, was du schaust, planst und gesehen hast. Ausgeschaltet sieht das niemand außer dir, auch Admins nicht; deine Noten zählen trotzdem ohne Namen im Schnitt mit.": "Anderen zien dan wat je kijkt, plant en hebt gezien. Uitgeschakeld ziet niemand behalve jij het, ook admins niet; je cijfers tellen zonder je naam mee in het gemiddelde.",
   "Andere wählen": "Andere kiezen",
+  "Andere …": "Iemand anders …",
   "Anderen Anime suchen…": "Zoek een andere anime…",
   "Anderen Eintrag wählen": "Ander item kiezen",
   "Anderer Eintrag": "Ander item",
@@ -1744,6 +1747,7 @@
     "one": "Je aankomende deel ({n}) past niet bij de zoekopdracht, status of uitgever.",
     "other": "Geen van je {n} aankomende delen past bij de zoekopdracht, status of uitgever."
   },
+  "Keiner der ausgewählten Bände hat ein freies Exemplar von dir.": "Geen van de geselecteerde delen heeft een vrij exemplaar van jou.",
   "Keiner der {count} fehlenden Bände passt zu Suche oder Verlag.": "Geen van de {count} ontbrekende delen past bij de zoekopdracht of uitgever.",
   "Klicke auf das Häkchen für Schnell-Status oder auf die Karte für {details}": "Klik op het vinkje voor een snelle status of op de kaart voor {details}",
   "Klicke hier, um dein Backup auszuwählen": "Klik hier om je back-up te kiezen",
@@ -2157,6 +2161,7 @@
   "Nicht verliehen": "Niet uitgeleend",
   "Nichts Neues": "Niets nieuws",
   "Nichts gelöscht: die Bildliste eines Sicherungs-Snapshots ist nicht lesbar (Details im Server-Log).": "Niets verwijderd: de afbeeldingenlijst van een back-upsnapshot is niet leesbaar (details in het serverlog).",
+  "Nichts verliehen: Keiner der Bände hat ein freies Exemplar von dir": "Niets uitgeleend: geen van de delen heeft een vrij exemplaar van jou",
   "Nichts wurde verändert.": "Er is niets gewijzigd.",
   "Nichts zu importieren": "Niets te importeren",
   "Niedrig": "Laag",
@@ -3011,6 +3016,9 @@
   "Verlauf konnte nicht geladen werden": "Geschiedenis kon niet worden geladen",
   "Verleihen": "Uitlenen",
   "Verleihen an": "Uitlenen aan",
+  "Verleihen lässt sich nicht mit anderen Änderungen verbinden": "Uitlenen kan niet met andere wijzigingen worden gecombineerd",
+  "Verleihen rückgängig gemacht": "Uitlenen ongedaan gemaakt",
+  "Verleihen…": "Uitlenen…",
   "Verliehen": "Uitgeleend",
   "Verliehen & ausgeliehen": "Uitgeleend en geleend",
   "Verschieben": "Verplaatsen",
@@ -3271,6 +3279,10 @@
   "Zweiter Speicherort": "Tweede locatie",
   "Zählen als Besitz, gehören aber niemandem. Die Korrektur trägt dich als Besitzer ein.": "Tellen als bezit, maar zijn van niemand. De correctie zet jou als eigenaar.",
   "Zählt als Wunschreihe, solange noch kein Band vorhanden ist.": "Telt als wensreeks zolang er nog geen deel in bezit is.",
+  "ab heute · Erinnerung nach {n} Tag|ab heute · Erinnerung nach {n} Tagen": {
+    "one": "vanaf vandaag · herinnering na {n} dag",
+    "other": "vanaf vandaag · herinnering na {n} dagen"
+  },
   "abgebrochen": "stopgezet",
   "abgeschaltet": "uitgeschakeld",
   "aktiv": "actief",
@@ -3284,6 +3296,7 @@
   "am Ende": "aan het einde",
   "an {name}": "aan {name}",
   "an {name} seit {date}": "aan {name} sinds {date}",
+  "an {name} verliehen": "uitgeleend aan {name}",
   "anderen": "anderen",
   "anderer Push-Dienst": "andere pushdienst",
   "auf diesem Server abgeschaltet (UPDATE_DOWNGRADE)": "uitgeschakeld op deze server (UPDATE_DOWNGRADE)",
@@ -3418,6 +3431,7 @@
   "offline": "offline",
   "offline geprüft": "offline gecontroleerd",
   "ohne Kaufdatum gespeichert": "zonder aankoopdatum opgeslagen",
+  "ohne Konto": "zonder account",
   "ohne Preis gespeichert": "zonder prijs opgeslagen",
   "ohne Priorität": "zonder prioriteit",
   "ohne Signatur": "zonder handtekening",
@@ -3505,6 +3519,7 @@
   "z.B. One Piece, Chainsaw Man, Frieren...": "bijv. One Piece, Chainsaw Man, Frieren...",
   "z.B. alex": "bijv. alex",
   "zugestellt": "afgeleverd",
+  "zuletzt": "laatst",
   "zuletzt abgeglichen {time}": "laatst gesynchroniseerd {time}",
   "zuletzt abgeglichen {time} · {entries} von AniList nicht in der Liste": "laatst gesynchroniseerd {time} · {entries} van AniList niet in de lijst",
   "zuletzt erreicht {time}": "laatst bereikt {time}",
@@ -3638,6 +3653,10 @@
     "one": "{n} deel als „Ontbreekt”",
     "other": "{n} delen als „Ontbreekt”"
   },
+  "{n} Band an {name} verleihen|{n} Bände an {name} verleihen": {
+    "one": "{n} deel uitlenen aan {name}",
+    "other": "{n} delen uitlenen aan {name}"
+  },
   "{n} Band angelegt|{n} Bände angelegt": {
     "one": "{n} deel aangemaakt",
     "other": "{n} delen aangemaakt"
@@ -3650,6 +3669,10 @@
     "one": "{n} deel verschijnt vandaag",
     "other": "{n} delen verschijnen vandaag"
   },
+  "{n} Band gehört dir nicht oder ist schon verliehen und wird übersprungen.|{n} Bände gehören dir nicht oder sind schon verliehen und werden übersprungen.": {
+    "one": "{n} deel is niet van jou of al uitgeleend en wordt overgeslagen.",
+    "other": "{n} delen zijn niet van jou of al uitgeleend en worden overgeslagen."
+  },
   "{n} Band vorhanden|{n} Bände vorhanden": {
     "one": "{n} deel in bezit",
     "other": "{n} delen in bezit"
@@ -3657,6 +3680,10 @@
   "{n} Band wird hier als „Fehlt“ angelegt.|{n} Bände werden hier als „Fehlt“ angelegt.": {
     "one": "{n} deel wordt hier als “Ontbreekt” toegevoegd.",
     "other": "{n} delen worden hier als “Ontbreekt” toegevoegd."
+  },
+  "{n} Band wurde inzwischen geändert und bleibt, wie er ist.|{n} Bände wurden inzwischen geändert und bleiben, wie sie sind.": {
+    "one": "{n} deel is intussen gewijzigd en blijft zoals het is.",
+    "other": "{n} delen zijn intussen gewijzigd en blijven zoals ze zijn."
   },
   "{n} Band übernommen|{n} Bände übernommen": {
     "one": "{n} deel overgenomen",
@@ -3799,9 +3826,9 @@
     "other": "{n} weken"
   },
   "{n} abgeschlossen": "{n} afgerond",
-  "{n} ausgewählter Band ist im Besitz: Sein Exemplar wird entfernt, mit Besitzer, Kaufpreis, Kaufdatum, Zustand und Ausleihe. Direkt danach lässt sich das 10 Sekunden lang rückgängig machen.|{n} ausgewählte Bände sind im Besitz: Ihre Exemplare werden entfernt, mit Besitzern, Kaufpreisen, Kaufdaten, Zustand und Ausleihen. Direkt danach lässt sich das 10 Sekunden lang rückgängig machen.": {
-    "one": "{n} geselecteerd deel is in bezit: het exemplaar wordt verwijderd, met eigenaar, aankoopprijs, aankoopdatum, staat en uitlening. Direct daarna kun je dit 10 seconden lang ongedaan maken.",
-    "other": "{n} geselecteerde delen zijn in bezit: hun exemplaren worden verwijderd, met eigenaars, aankoopprijzen, aankoopdata, staat en uitleningen. Direct daarna kun je dit 10 seconden lang ongedaan maken."
+  "{n} ausgewählter Band ist im Besitz: Sein Exemplar wird entfernt, mit Besitzer, Kaufpreis, Kaufdatum, Zustand und Ausleihe. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.|{n} ausgewählte Bände sind im Besitz: Ihre Exemplare werden entfernt, mit Besitzern, Kaufpreisen, Kaufdaten, Zustand und Ausleihen. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": {
+    "one": "{n} geselecteerd deel is in bezit: het exemplaar wordt verwijderd, met eigenaar, aankoopprijs, aankoopdatum, staat en uitlening. Direct daarna kun je dit 30 seconden lang ongedaan maken.",
+    "other": "{n} geselecteerde delen zijn in bezit: hun exemplaren worden verwijderd, met eigenaars, aankoopprijzen, aankoopdata, staat en uitleningen. Direct daarna kun je dit 30 seconden lang ongedaan maken."
   },
   "{n} eigene Staffel|{n} eigene Staffeln": {
     "one": "{n} eigen seizoen",
@@ -3950,10 +3977,13 @@
   },
   "{volumes} {done}": "{volumes} {done}",
   "{volumes} {done} ({skipped} nicht im Besitz übersprungen)": "{volumes} {done} ({skipped} niet in bezit, overgeslagen)",
+  "{volumes} {done} ({skipped} übersprungen)": "{volumes} {done} ({skipped} overgeslagen)",
   "{volume} (Status {status})": "{volume} (status {status})",
+  "{volume} an {name} verliehen": "{volume} uitgeleend aan {name}",
   "{volume} auswählen": "{volume} selecteren",
   "{volume} bearbeiten": "{volume} bewerken",
   "{volume} löschen": "{volume} verwijderen",
+  "{volume} verliehen": "{volume} uitgeleend",
   "{volume} von {title}": "{volume} van {title}",
   "{volume} vorbestellen": "{volume} voorbestellen",
   "{volume}: In diesem Regal bist du Leser und kannst hier nicht buchen": "{volume}: op deze plank ben je lezer en kun je hier niet boeken",
@@ -4019,8 +4049,8 @@
   "„Von Band“ darf nicht größer als „Bis Band“ sein.": "“Vanaf deel” mag niet groter zijn dan “Tot deel”.",
   "„Zu erledigen“ in der Sammlung zeigen": "‘Te doen’ in de collectie tonen",
   "„{label}“ und „{number}“ stehen beide in der Datei: beide übernommen, „{label}“ unter dieser Bezeichnung": "“{label}” en “{number}” staan allebei in het bestand: beide overgenomen, “{label}” onder deze naam",
-  "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht ({owned}). Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 10 Sekunden lang rückgängig machen.": "“{name}” van deze plank verwijderen? De bezitsmarkeringen van {name} op deze plank worden verwijderd ({owned}). Delen die daarna niemand meer bezit, gelden als “Ontbreekt”. De leesmarkeringen blijven bewaard. Direct daarna kun je het 10 seconden lang ongedaan maken.",
-  "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 10 Sekunden lang rückgängig machen.": "“{name}” van deze plank verwijderen? De bezitsmarkeringen van {name} op deze plank worden verwijderd. Delen die daarna niemand meer bezit, gelden als “Ontbreekt”. De leesmarkeringen blijven bewaard. Direct daarna kun je het 10 seconden lang ongedaan maken.",
+  "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht ({owned}). Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "“{name}” van deze plank verwijderen? De bezitsmarkeringen van {name} op deze plank worden verwijderd ({owned}). Delen die daarna niemand meer bezit, gelden als “Ontbreekt”. De leesmarkeringen blijven bewaard. Direct daarna kun je het 30 seconden lang ongedaan maken.",
+  "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "“{name}” van deze plank verwijderen? De bezitsmarkeringen van {name} op deze plank worden verwijderd. Delen die daarna niemand meer bezit, gelden als “Ontbreekt”. De leesmarkeringen blijven bewaard. Direct daarna kun je het 30 seconden lang ongedaan maken.",
   "„{name}“ aus diesem Regal entfernen? {name} besitzt hier keine Bände; die Lesemarkierungen bleiben erhalten.": "“{name}” van deze plank verwijderen? {name} bezit hier geen delen; de leesmarkeringen blijven bewaard.",
   "„{name}“ entfernt": "“{name}” verwijderd",
   "„{title} {volume}“ als gekauft markiert": "“{title} {volume}” als gekocht gemarkeerd",
@@ -4035,8 +4065,8 @@
   "„{title}“ ist jetzt in deiner Liste": "“{title}” staat nu in je lijst",
   "„{title}“ ist nicht mehr auf deiner Wunschliste, andere wünschen sie sich noch": "„{title}” staat niet meer op jouw verlanglijst; anderen wensen het nog",
   "„{title}“ ist nicht mehr auf der Wunschliste": "“{title}” staat niet meer op de verlanglijst",
-  "„{title}“ nach „{shelf}“ verschieben? Wer dieses Regal nicht sieht, verliert seine Besitzmarkierungen an der Reihe: {people}. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 15 Sekunden lang rückgängig machen.": "“{title}” naar “{shelf}” verplaatsen? Wie die plank niet ziet, verliest zijn bezitsmarkeringen bij de reeks: {people}. Delen die daarna niemand meer bezit, gelden als “Ontbreekt”. Leesmarkeringen blijven bewaard. Direct daarna kun je het 15 seconden lang ongedaan maken.",
-  "„{title}“ nach „{shelf}“ verschieben? Wer dieses Regal nicht sieht, verliert seine Besitzmarkierungen an der Reihe; Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 15 Sekunden lang rückgängig machen.": "“{title}” naar “{shelf}” verplaatsen? Wie die plank niet ziet, verliest zijn bezitsmarkeringen bij de reeks; delen die daarna niemand meer bezit, gelden als “Ontbreekt”. Leesmarkeringen blijven bewaard. Direct daarna kun je het 15 seconden lang ongedaan maken.",
+  "„{title}“ nach „{shelf}“ verschieben? Wer dieses Regal nicht sieht, verliert seine Besitzmarkierungen an der Reihe: {people}. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "“{title}” naar “{shelf}” verplaatsen? Wie die plank niet ziet, verliest zijn bezitsmarkeringen bij de reeks: {people}. Delen die daarna niemand meer bezit, gelden als “Ontbreekt”. Leesmarkeringen blijven bewaard. Direct daarna kun je het 30 seconden lang ongedaan maken.",
+  "„{title}“ nach „{shelf}“ verschieben? Wer dieses Regal nicht sieht, verliert seine Besitzmarkierungen an der Reihe; Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "“{title}” naar “{shelf}” verplaatsen? Wie die plank niet ziet, verliest zijn bezitsmarkeringen bij de reeks; delen die daarna niemand meer bezit, gelden als “Ontbreekt”. Leesmarkeringen blijven bewaard. Direct daarna kun je het 30 seconden lang ongedaan maken.",
   "„{title}“ nicht mehr im Besitz": "“{title}” niet meer in bezit",
   "„{title}“ steht schon in deiner Sammlung.": "‘{title}’ staat al in je verzameling.",
   "„{title}“ wiederhergestellt": "“{title}” hersteld",

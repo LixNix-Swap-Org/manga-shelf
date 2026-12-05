@@ -4,7 +4,7 @@ import { loadMangaDetail, updateCachedManga, syncOfflineCopy } from '../utils/of
 import { prefillTotalVolumes } from '../utils/scanHelpers';
 import { readApiError, UPLOAD_CANCELLED, notifyTrashed } from './useVolumeActions';
 import { apiFetch, errorFromResponse, isAbortError, readJson, TIMEOUTS } from '../utils/api';
-import { notify, notifyResponseError } from '../utils/notify';
+import { notify, notifyResponseError, UNDO_MS } from '../utils/notify';
 import {
   readCache, writeCache, touchCache, dropCache, revalidateHeaders, cacheOwner, detailKey, LIST_KEY
 } from '../utils/dataCache';
@@ -17,7 +17,7 @@ import { formatCount } from '../utils/format';
 import { invalidateShelves } from '../utils/shelfScope';
 import { rememberRecentSeries } from '../utils/recentSeries';
 
-const MOVE_UNDO_MS = 15000;
+const MOVE_UNDO_MS = UNDO_MS;
 
 // i18n
 export const MANGA_STATUSES = ['Laufend', 'Abgeschlossen', 'Pausiert', 'Abgebrochen', 'Geplant'];
@@ -140,12 +140,12 @@ export async function loadShelfMovePreview(mangaId, shelfId) {
 /** The question before a move; `affected` as from loadShelfMovePreview (null: generic text). */
 export function shelfMoveConfirmText({ title, shelf, affected }) {
   if (!Array.isArray(affected)) {
-    return t('„{title}“ nach „{shelf}“ verschieben? Wer dieses Regal nicht sieht, verliert seine Besitzmarkierungen an der Reihe; Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 15 Sekunden lang rückgängig machen.', { title, shelf });
+    return t('„{title}“ nach „{shelf}“ verschieben? Wer dieses Regal nicht sieht, verliert seine Besitzmarkierungen an der Reihe; Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.', { title, shelf });
   }
   const people = affected
     .map((a) => t('{name} ({owned} im Besitz)', { name: a.username, owned: formatCount(a.owned, 'Band', 'Bände') }))
     .join(', ');
-  return t('„{title}“ nach „{shelf}“ verschieben? Wer dieses Regal nicht sieht, verliert seine Besitzmarkierungen an der Reihe: {people}. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 15 Sekunden lang rückgängig machen.', { title, shelf, people });
+  return t('„{title}“ nach „{shelf}“ verschieben? Wer dieses Regal nicht sieht, verliert seine Besitzmarkierungen an der Reihe: {people}. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.', { title, shelf, people });
 }
 
 /** "Genres nachladen": only for a German series linked to Manga Passion that has no tags yet (MP knows only German editions). */

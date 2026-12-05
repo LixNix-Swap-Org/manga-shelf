@@ -1,7 +1,7 @@
 import { useState, useRef } from 'react';
 import { hasUserRead, getVolumeDisplayTitle, FOR_ME, ownerBody } from '../utils/volumeHelpers';
 import { apiFetch, errorFromResponse, readJson, sessionEndAnnounced, isAbortError } from '../utils/api';
-import { notify, notifyResponseError } from '../utils/notify';
+import { notify, notifyResponseError, UNDO_MS } from '../utils/notify';
 import { formatCount, formatDate } from '../utils/format';
 import { prepareImageForUpload } from '../utils/imageResize';
 import { submitChange, applyChangeToCaches } from '../utils/outbox';
@@ -53,8 +53,10 @@ export const previousReadAt = (data) => (typeof data?.previous_read_at === 'stri
   ? data.previous_read_at
   : null);
 
-export const BULK_UNDO_MS = 10000;
-export const TRASH_UNDO_MS = 10000;
+// every undo stays 30 s (UNDO_MS in utils/notify, Max 2026-12-04); the names stay for the places that read them
+export const BULK_UNDO_MS = UNDO_MS;
+export const LEND_UNDO_MS = UNDO_MS;
+export const TRASH_UNDO_MS = UNDO_MS;
 
 /**
  * read_at for a 'Gelesen am' date (YYYY-MM-DD, local): null for today, an empty or a future date (the server stamps
@@ -397,7 +399,7 @@ export default function useVolumeActions({
   const bulkRef = useRef(false);
 
   /** Puts back what a bulk edit changed: the server keeps the old values under `undo_token`, one request sends it back. */
-  const revertBulk = async (token) => {
+  const revertBulk = async (token, { lend = false } = {}) => {
     try {
       const res = await apiFetch('/api/volumes/bulk', { method: 'POST', body: { revert: token } });
       if (!res.ok && res.status !== 409) {
@@ -409,6 +411,9 @@ export default function useVolumeActions({
         const gone = Array.isArray(data.not_found) ? data.not_found.length : 0;
         if (conflicts.length) {
           notify.error(t('{volumes} nicht wiederhergestellt werden: {error}', { volumes: formatCount(conflicts.length, 'Band konnte', 'Bände konnten'), error: serverText(conflicts[0]) }));
+        } else if (gone && lend) {
+          // a bulk lending: that copy was given back, lent anew or removed meanwhile, and stays as it is now
+          notify.info(tn('{n} Band wurde inzwischen geändert und bleibt, wie er ist.', '{n} Bände wurden inzwischen geändert und bleiben, wie sie sind.', gone));
         } else if (gone) {
           notify.info(tn('{volumes} inzwischen gelöscht und bleibt unverändert.', '{volumes} inzwischen gelöscht und bleiben unverändert.', gone, {
             volumes: formatCount(gone, 'Band wurde', 'Bände wurden')
@@ -422,8 +427,9 @@ export default function useVolumeActions({
   };
 
   /**
-   * One request for many volumes (POST /api/volumes/bulk): `change` is { set } | { owners } | { read } | { delete: true }.
-   * One refetch afterwards and a 10 s "Rückgängig" toast that sends the undo token back. Resolves to true on success.
+   * One request for many volumes (POST /api/volumes/bulk): `change` is { set } | { owners } | { read } | { delete: true }
+   * | { lend }. One refetch afterwards and a "Rückgängig" toast that sends the undo token back (10 s, a lending 30 s).
+   * Resolves to true on success.
    */
   const handleBulkEdit = async (ids, change, doneText) => {
     if (!canEdit || !ids?.length || bulkRef.current) return false;
@@ -439,12 +445,30 @@ export default function useVolumeActions({
       if (!change.read || change.set || change.owners) releaseRemindersChanged();
       await fetchManga();
       const token = typeof data.undo_token === 'string' && data.undo_token ? data.undo_token : null;
+      // doneText ('als gelesen markiert' …) comes from the caller already translated (BulkActionBar runs t())
+      const done = doneText;
+      if (change.lend) {
+        // `updated` counts the lent volumes; the others had no free copy of the user's own (lend_skipped)
+        const lentCount = data.updated ?? 0;
+        const lendSkipped = data.lend_skipped?.length || 0;
+        if (lentCount === 0) {
+          notify.info(t('Nichts verliehen: Keiner der Bände hat ein freies Exemplar von dir'));
+          return true;
+        }
+        const volumes = formatCount(lentCount, 'Band', 'Bände');
+        const text = lendSkipped
+          ? t('{volumes} {done} ({skipped} übersprungen)', { volumes, done, skipped: formatCount(lendSkipped, 'Band', 'Bände') })
+          : t('{volumes} {done}', { volumes, done });
+        notify.success(text, token ? {
+          duration: LEND_UNDO_MS,
+          action: { label: t('Rückgängig'), onClick: () => revertBulk(token, { lend: true }) }
+        } : undefined);
+        return true;
+      }
       const skippedCount = data.read_skipped?.length || 0;
       // `updated` counts every matched volume; a pure read change did nothing to the skipped ones
       const readOnly = change.read && !change.set && !change.owners;
       const changed = Math.max(0, (data.updated ?? ids.length) - (readOnly ? skippedCount : 0));
-      // doneText ('als gelesen markiert' …) comes from the caller already translated (BulkActionBar runs t())
-      const done = doneText;
       const volumes = formatCount(changed, 'Band', 'Bände');
       const text = skippedCount
         ? t('{volumes} {done} ({skipped} nicht im Besitz übersprungen)', { volumes, done, skipped: formatCount(skippedCount, 'Band', 'Bände') })

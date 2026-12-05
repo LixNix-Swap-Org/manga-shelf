@@ -3,14 +3,14 @@ import { Library, Mail, Pencil, Trash2 } from 'lucide-react';
 import ToolDialog from './ToolDialog';
 import ConfirmDialog from './ConfirmDialog';
 import api, { isLocalMode } from '../../utils/api';
-import { notify } from '../../utils/notify';
+import { notify, UNDO_MS } from '../../utils/notify';
 import { formatCount } from '../../utils/format';
 import { invalidateShelves } from '../../utils/shelfScope';
 import { acceptShelfInvite, declineShelfInvite, inviteRoleText, loadShelfInvites, SHELF_INVITES_EVENT } from '../../utils/shelfInvites';
 import ShelfSharePanel from './ShelfSharePanel';
 import { t } from '../../i18n/index.js';
 
-const SHELF_UNDO_MS = 10000;
+const SHELF_UNDO_MS = UNDO_MS;
 
 const ROLES = ['owner', 'editor', 'viewer'];
 const ROLE_LABEL = {
@@ -42,8 +42,8 @@ export function memberRemovalText(member, { self = false } = {}) {
   }
   const name = member?.username || '';
   if (none) return t('„{name}“ aus diesem Regal entfernen? {name} besitzt hier keine Bände; die Lesemarkierungen bleiben erhalten.', { name });
-  if (known) return t('„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht ({owned}). Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 10 Sekunden lang rückgängig machen.', { name, owned });
-  return t('„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 10 Sekunden lang rückgängig machen.', { name });
+  if (known) return t('„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht ({owned}). Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.', { name, owned });
+  return t('„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.', { name });
 }
 
 /**

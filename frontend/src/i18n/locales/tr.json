@@ -212,6 +212,8 @@
   "Am meisten gelesen": "En çok okunan",
   "An": "Açık",
   "An dich ausgeliehen": "Sana ödünç verilenler",
+  "An wen?": "Kime?",
+  "An {name} verleihen": "{name} kişisine ödünç ver",
   "Andere Ausgabe vorhanden ({language})": "Başka bir baskıya sahipsin ({language})",
   "Andere Ausgaben derselben Reihe (Sprache, Format, Sonderausgabe) verknüpfen und zwischen ihnen wechseln.": "Aynı serinin diğer baskılarını (dil, format, özel baskı) bağla ve aralarında geçiş yap.",
   "Andere Benutzer als dich selbst kann nur ein Admin eintragen (ignoriert)": "Kendin dışındaki kullanıcıları yalnızca bir yönetici ekleyebilir (yok sayıldı)",
@@ -225,6 +227,7 @@
   "Andere haben diesen Titel auf ihrer Liste. Entferne ihn von deiner Liste; für alle löschen kann ihn nur ein Admin.": "Başkalarının listesinde bu başlık var. Kendi listenden kaldır; herkes için yalnızca bir yönetici silebilir.",
   "Andere sehen dann, was du schaust, planst und gesehen hast. Ausgeschaltet sieht das niemand außer dir, auch Admins nicht; deine Noten zählen trotzdem ohne Namen im Schnitt mit.": "Diğerleri izlediğini, planladığını ve izlediklerini görür. Kapalıyken senden başka kimse, yöneticiler bile göremez; puanların yine adın olmadan ortalamaya katılır.",
   "Andere wählen": "Başkasını seç",
+  "Andere …": "Başka biri …",
   "Anderen Anime suchen…": "Başka bir anime ara…",
   "Anderen Eintrag wählen": "Başka bir kayıt seç",
   "Anderer Eintrag": "Başka kayıt",
@@ -1744,6 +1747,7 @@
     "one": "Yaklaşan {n} cildin hiçbiri arama, durum veya yayıncıyla eşleşmiyor.",
     "other": "Yaklaşan {n} cildin hiçbiri arama, durum veya yayıncıyla eşleşmiyor."
   },
+  "Keiner der ausgewählten Bände hat ein freies Exemplar von dir.": "Seçili ciltlerin hiçbirinde senin boşta bir kopyan yok.",
   "Keiner der {count} fehlenden Bände passt zu Suche oder Verlag.": "{count} eksik cildin hiçbiri arama veya yayıncıyla eşleşmiyor.",
   "Klicke auf das Häkchen für Schnell-Status oder auf die Karte für {details}": "Hızlı durum için onay işaretine, {details} için karta tıkla",
   "Klicke hier, um dein Backup auszuwählen": "Yedeğini seçmek için buraya tıkla",
@@ -2157,6 +2161,7 @@
   "Nicht verliehen": "Ödünç verilmedi",
   "Nichts Neues": "Yeni bir şey yok",
   "Nichts gelöscht: die Bildliste eines Sicherungs-Snapshots ist nicht lesbar (Details im Server-Log).": "Hiçbir şey silinmedi: bir yedek anlık görüntüsünün görsel listesi okunamıyor (ayrıntılar sunucu günlüğünde).",
+  "Nichts verliehen: Keiner der Bände hat ein freies Exemplar von dir": "Hiçbir şey ödünç verilmedi: ciltlerin hiçbirinde senin boşta bir kopyan yok",
   "Nichts wurde verändert.": "Hiçbir şey değiştirilmedi.",
   "Nichts zu importieren": "İçe aktarılacak bir şey yok",
   "Niedrig": "Düşük",
@@ -3011,6 +3016,9 @@
   "Verlauf konnte nicht geladen werden": "Geçmiş yüklenemedi",
   "Verleihen": "Ödünç ver",
   "Verleihen an": "Ödünç ver:",
+  "Verleihen lässt sich nicht mit anderen Änderungen verbinden": "Ödünç verme diğer değişikliklerle birleştirilemez",
+  "Verleihen rückgängig gemacht": "Ödünç verme geri alındı",
+  "Verleihen…": "Ödünç ver…",
   "Verliehen": "Ödünç verildi",
   "Verliehen & ausgeliehen": "Ödünç verilen ve alınan",
   "Verschieben": "Taşı",
@@ -3271,6 +3279,10 @@
   "Zweiter Speicherort": "İkinci konum",
   "Zählen als Besitz, gehören aber niemandem. Die Korrektur trägt dich als Besitzer ein.": "Sahip olunan olarak sayılıyor ama kimseye ait değil. Düzeltme seni sahip olarak ekler.",
   "Zählt als Wunschreihe, solange noch kein Band vorhanden ist.": "Henüz hiç cilt yokken istek serisi sayılır.",
+  "ab heute · Erinnerung nach {n} Tag|ab heute · Erinnerung nach {n} Tagen": {
+    "one": "bugünden itibaren · {n} gün sonra hatırlatma",
+    "other": "bugünden itibaren · {n} gün sonra hatırlatma"
+  },
   "abgebrochen": "bırakıldı",
   "abgeschaltet": "kapatıldı",
   "aktiv": "aktif",
@@ -3284,6 +3296,7 @@
   "am Ende": "sonda",
   "an {name}": "{name} kişisine",
   "an {name} seit {date}": "{date} tarihinden beri {name} kişisinde",
+  "an {name} verliehen": "{name} kişisine ödünç verildi",
   "anderen": "diğerleri",
   "anderer Push-Dienst": "başka push hizmeti",
   "auf diesem Server abgeschaltet (UPDATE_DOWNGRADE)": "bu sunucuda kapalı (UPDATE_DOWNGRADE)",
@@ -3418,6 +3431,7 @@
   "offline": "çevrimdışı",
   "offline geprüft": "çevrimdışı kontrol edildi",
   "ohne Kaufdatum gespeichert": "satın alma tarihi olmadan kaydedildi",
+  "ohne Konto": "hesapsız",
   "ohne Preis gespeichert": "fiyat olmadan kaydedildi",
   "ohne Priorität": "öncelik yok",
   "ohne Signatur": "imzasız",
@@ -3505,6 +3519,7 @@
   "z.B. One Piece, Chainsaw Man, Frieren...": "örn. One Piece, Chainsaw Man, Frieren...",
   "z.B. alex": "örn. alex",
   "zugestellt": "iletildi",
+  "zuletzt": "son kez",
   "zuletzt abgeglichen {time}": "son eşleştirme {time}",
   "zuletzt abgeglichen {time} · {entries} von AniList nicht in der Liste": "son eşleştirme {time} · AniList'ten {entries} listede yok",
   "zuletzt erreicht {time}": "son erişim {time}",
@@ -3638,6 +3653,10 @@
     "one": "{n} cilt „Eksik“ olarak",
     "other": "{n} cilt „Eksik“ olarak"
   },
+  "{n} Band an {name} verleihen|{n} Bände an {name} verleihen": {
+    "one": "{n} cildi {name} kişisine ödünç ver",
+    "other": "{n} cildi {name} kişisine ödünç ver"
+  },
   "{n} Band angelegt|{n} Bände angelegt": {
     "one": "{n} cilt oluşturuldu",
     "other": "{n} cilt oluşturuldu"
@@ -3650,6 +3669,10 @@
     "one": "Bugün {n} cilt çıkıyor",
     "other": "Bugün {n} cilt çıkıyor"
   },
+  "{n} Band gehört dir nicht oder ist schon verliehen und wird übersprungen.|{n} Bände gehören dir nicht oder sind schon verliehen und werden übersprungen.": {
+    "one": "{n} cilt senin değil ya da zaten ödünç verilmiş, atlanacak.",
+    "other": "{n} cilt senin değil ya da zaten ödünç verilmiş, atlanacak."
+  },
   "{n} Band vorhanden|{n} Bände vorhanden": {
     "one": "{n} cilt mevcut",
     "other": "{n} cilt mevcut"
@@ -3657,6 +3680,10 @@
   "{n} Band wird hier als „Fehlt“ angelegt.|{n} Bände werden hier als „Fehlt“ angelegt.": {
     "one": "{n} cilt buraya “Eksik” olarak eklenecek.",
     "other": "{n} cilt buraya “Eksik” olarak eklenecek."
+  },
+  "{n} Band wurde inzwischen geändert und bleibt, wie er ist.|{n} Bände wurden inzwischen geändert und bleiben, wie sie sind.": {
+    "one": "{n} cilt bu arada değişti ve olduğu gibi kalıyor.",
+    "other": "{n} cilt bu arada değişti ve olduğu gibi kalıyor."
   },
   "{n} Band übernommen|{n} Bände übernommen": {
     "one": "{n} cilt aktarıldı",
@@ -3799,9 +3826,9 @@
     "other": "{n} hafta"
   },
   "{n} abgeschlossen": "{n} tamamlandı",
-  "{n} ausgewählter Band ist im Besitz: Sein Exemplar wird entfernt, mit Besitzer, Kaufpreis, Kaufdatum, Zustand und Ausleihe. Direkt danach lässt sich das 10 Sekunden lang rückgängig machen.|{n} ausgewählte Bände sind im Besitz: Ihre Exemplare werden entfernt, mit Besitzern, Kaufpreisen, Kaufdaten, Zustand und Ausleihen. Direkt danach lässt sich das 10 Sekunden lang rückgängig machen.": {
-    "one": "Seçilen {n} cilt sahiplikte: kopyası sahibi, satın alma fiyatı, satın alma tarihi, durumu ve ödünç bilgisiyle birlikte kaldırılır. Hemen ardından 10 saniye boyunca geri alabilirsin.",
-    "other": "Seçilen {n} cilt sahiplikte: kopyaları sahipleri, satın alma fiyatları, satın alma tarihleri, durumu ve ödünç bilgileriyle birlikte kaldırılır. Hemen ardından 10 saniye boyunca geri alabilirsin."
+  "{n} ausgewählter Band ist im Besitz: Sein Exemplar wird entfernt, mit Besitzer, Kaufpreis, Kaufdatum, Zustand und Ausleihe. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.|{n} ausgewählte Bände sind im Besitz: Ihre Exemplare werden entfernt, mit Besitzern, Kaufpreisen, Kaufdaten, Zustand und Ausleihen. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": {
+    "one": "Seçilen {n} cilt sahiplikte: kopyası sahibi, satın alma fiyatı, satın alma tarihi, durumu ve ödünç bilgisiyle birlikte kaldırılır. Hemen ardından 30 saniye boyunca geri alabilirsin.",
+    "other": "Seçilen {n} cilt sahiplikte: kopyaları sahipleri, satın alma fiyatları, satın alma tarihleri, durumu ve ödünç bilgileriyle birlikte kaldırılır. Hemen ardından 30 saniye boyunca geri alabilirsin."
   },
   "{n} eigene Staffel|{n} eigene Staffeln": {
     "one": "{n} özel sezon",
@@ -3950,10 +3977,13 @@
   },
   "{volumes} {done}": "{volumes} {done}",
   "{volumes} {done} ({skipped} nicht im Besitz übersprungen)": "{volumes} {done} ({skipped} sahip olunmayan atlandı)",
+  "{volumes} {done} ({skipped} übersprungen)": "{volumes} {done} ({skipped} atlandı)",
   "{volume} (Status {status})": "{volume} (durum {status})",
+  "{volume} an {name} verliehen": "{volume}, {name} kişisine ödünç verildi",
   "{volume} auswählen": "{volume} seç",
   "{volume} bearbeiten": "{volume} düzenle",
   "{volume} löschen": "{volume} sil",
+  "{volume} verliehen": "{volume} ödünç verildi",
   "{volume} von {title}": "{title} serisinin {volume}",
   "{volume} vorbestellen": "{volume} ön sipariş ver",
   "{volume}: In diesem Regal bist du Leser und kannst hier nicht buchen": "{volume}: bu rafta okuyucusun ve burada kayıt yapamazsın",
@@ -4019,8 +4049,8 @@
   "„Von Band“ darf nicht größer als „Bis Band“ sein.": "“Şu ciltten” değeri “Şu cilde kadar” değerinden büyük olamaz.",
   "„Zu erledigen“ in der Sammlung zeigen": "Koleksiyonda “Yapılacaklar”ı göster",
   "„{label}“ und „{number}“ stehen beide in der Datei: beide übernommen, „{label}“ unter dieser Bezeichnung": "Dosyada hem “{label}” hem “{number}” var: ikisi de alındı, “{label}” bu adla",
-  "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht ({owned}). Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 10 Sekunden lang rückgängig machen.": "“{name}” bu raftan kaldırılsın mı? {name} kullanıcısının bu raftaki sahiplik işaretleri silinecek ({owned}). Bundan sonra kimsenin sahip olmadığı ciltler “Eksik” sayılır. Okuma işaretleri korunur. Hemen ardından 10 saniye boyunca geri alınabilir.",
-  "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 10 Sekunden lang rückgängig machen.": "“{name}” bu raftan kaldırılsın mı? {name} kullanıcısının bu raftaki sahiplik işaretleri silinecek. Bundan sonra kimsenin sahip olmadığı ciltler “Eksik” sayılır. Okuma işaretleri korunur. Hemen ardından 10 saniye boyunca geri alınabilir.",
+  "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht ({owned}). Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "“{name}” bu raftan kaldırılsın mı? {name} kullanıcısının bu raftaki sahiplik işaretleri silinecek ({owned}). Bundan sonra kimsenin sahip olmadığı ciltler “Eksik” sayılır. Okuma işaretleri korunur. Hemen ardından 30 saniye boyunca geri alınabilir.",
+  "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "“{name}” bu raftan kaldırılsın mı? {name} kullanıcısının bu raftaki sahiplik işaretleri silinecek. Bundan sonra kimsenin sahip olmadığı ciltler “Eksik” sayılır. Okuma işaretleri korunur. Hemen ardından 30 saniye boyunca geri alınabilir.",
   "„{name}“ aus diesem Regal entfernen? {name} besitzt hier keine Bände; die Lesemarkierungen bleiben erhalten.": "“{name}” bu raftan kaldırılsın mı? {name} bu rafta hiçbir cilde sahip değil; okuma işaretleri korunur.",
   "„{name}“ entfernt": "“{name}” kaldırıldı",
   "„{title} {volume}“ als gekauft markiert": "“{title} {volume}” satın alındı olarak işaretlendi",
@@ -4035,8 +4065,8 @@
   "„{title}“ ist jetzt in deiner Liste": "“{title}” artık listende",
   "„{title}“ ist nicht mehr auf deiner Wunschliste, andere wünschen sie sich noch": "„{title}“ artık istek listende değil; başkaları hâlâ istiyor",
   "„{title}“ ist nicht mehr auf der Wunschliste": "“{title}” artık istek listesinde değil",
-  "„{title}“ nach „{shelf}“ verschieben? Wer dieses Regal nicht sieht, verliert seine Besitzmarkierungen an der Reihe: {people}. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 15 Sekunden lang rückgängig machen.": "“{title}”, “{shelf}” rafına taşınsın mı? O rafı görmeyenler, serideki sahiplik işaretlerini kaybeder: {people}. Bundan sonra kimsenin sahip olmadığı ciltler “Eksik” sayılır. Okuma işaretleri korunur. Hemen ardından 15 saniye boyunca geri alınabilir.",
-  "„{title}“ nach „{shelf}“ verschieben? Wer dieses Regal nicht sieht, verliert seine Besitzmarkierungen an der Reihe; Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 15 Sekunden lang rückgängig machen.": "“{title}”, “{shelf}” rafına taşınsın mı? O rafı görmeyenler, serideki sahiplik işaretlerini kaybeder; bundan sonra kimsenin sahip olmadığı ciltler “Eksik” sayılır. Okuma işaretleri korunur. Hemen ardından 15 saniye boyunca geri alınabilir.",
+  "„{title}“ nach „{shelf}“ verschieben? Wer dieses Regal nicht sieht, verliert seine Besitzmarkierungen an der Reihe: {people}. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "“{title}”, “{shelf}” rafına taşınsın mı? O rafı görmeyenler, serideki sahiplik işaretlerini kaybeder: {people}. Bundan sonra kimsenin sahip olmadığı ciltler “Eksik” sayılır. Okuma işaretleri korunur. Hemen ardından 30 saniye boyunca geri alınabilir.",
+  "„{title}“ nach „{shelf}“ verschieben? Wer dieses Regal nicht sieht, verliert seine Besitzmarkierungen an der Reihe; Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "“{title}”, “{shelf}” rafına taşınsın mı? O rafı görmeyenler, serideki sahiplik işaretlerini kaybeder; bundan sonra kimsenin sahip olmadığı ciltler “Eksik” sayılır. Okuma işaretleri korunur. Hemen ardından 30 saniye boyunca geri alınabilir.",
   "„{title}“ nicht mehr im Besitz": "“{title}” artık sahip olunmuyor",
   "„{title}“ steht schon in deiner Sammlung.": "“{title}” zaten koleksiyonunda.",
   "„{title}“ wiederhergestellt": "“{title}” geri yüklendi",

@@ -7,6 +7,7 @@ const { isBlank, parsePrice, parseDate, parseCondition } = require('../lib/valid
 const { zonedToday } = require('../radar');
 const { copiesByVolume, hasCopy, addExtraCopy } = require('../lib/copies');
 const { touchVolumes } = require('../lib/volumeChanges');
+const lendRecent = require('../lib/lendRecent');
 
 const MAX_NAME = 64;
 const isoDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -84,6 +85,8 @@ function updateCopy(ctx, { params, body }) {
                 .run(set.purchase_date, volumeId);
         }
         touchVolumes(ctx, volumeId);
+        // the caller's "last person" for the owner menu (a giving back changes nothing there)
+        if (set.lent_to_user_id || set.lent_to_name) lendRecent.rememberLending(ctx, ctx.user.id, set);
     }
     const copies = copiesByVolume(ctx.db, 'c.volume_id = ?', [volumeId]).get(volumeId) || [];
     return { body: { success: true, copy: copies.find(c => c.id === copy.id) || null, copies } };
@@ -185,4 +188,9 @@ function lentCopies(ctx, { query } = {}) {
     return { body: { lent_out: lentOut, borrowed } };
 }
 
-module.exports = { updateCopy, addCopy, removeCopy, lentCopies, readLending, MAX_COPIES_PER_PERSON };
+// GET /lend/recent: whom the caller lent to last, newest first (core/lib/lendRecent.js)
+function recentBorrowers(ctx) {
+    return lendRecent.list(ctx);
+}
+
+module.exports = { updateCopy, addCopy, removeCopy, lentCopies, recentBorrowers, readLending, MAX_COPIES_PER_PERSON };

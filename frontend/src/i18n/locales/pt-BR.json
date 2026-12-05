@@ -221,6 +221,8 @@
   "Am meisten gelesen": "Mais lido",
   "An": "Ativado",
   "An dich ausgeliehen": "Emprestados a você",
+  "An wen?": "Para quem?",
+  "An {name} verleihen": "Emprestar para {name}",
   "Andere Ausgabe vorhanden ({language})": "Você já tem outra edição ({language})",
   "Andere Ausgaben derselben Reihe (Sprache, Format, Sonderausgabe) verknüpfen und zwischen ihnen wechseln.": "Vincular outras edições da mesma série (idioma, formato, edição especial) e alternar entre elas.",
   "Andere Benutzer als dich selbst kann nur ein Admin eintragen (ignoriert)": "Somente um administrador pode registrar outros usuários além de você (ignorado)",
@@ -234,6 +236,7 @@
   "Andere haben diesen Titel auf ihrer Liste. Entferne ihn von deiner Liste; für alle löschen kann ihn nur ein Admin.": "Outras pessoas têm este título na lista. Remova-o da sua lista; só um admin pode excluí-lo para todos.",
   "Andere sehen dann, was du schaust, planst und gesehen hast. Ausgeschaltet sieht das niemand außer dir, auch Admins nicht; deine Noten zählen trotzdem ohne Namen im Schnitt mit.": "Os outros veem o que você assiste, planeja e já viu. Desligado, ninguém além de você vê isso, nem os admins; suas notas continuam contando na média sem seu nome.",
   "Andere wählen": "Escolher outra",
+  "Andere …": "Outra …",
   "Anderen Anime suchen…": "Buscar outro anime…",
   "Anderen Eintrag wählen": "Escolher outro item",
   "Anderer Eintrag": "Outro item",
@@ -1781,6 +1784,7 @@
     "many": "Nenhum dos seus {n} volumes pendentes corresponde à busca, ao status ou à editora.",
     "other": "Nenhum dos seus {n} volumes pendentes corresponde à busca, ao status ou à editora."
   },
+  "Keiner der ausgewählten Bände hat ein freies Exemplar von dir.": "Nenhum dos volumes selecionados tem um exemplar livre seu.",
   "Keiner der {count} fehlenden Bände passt zu Suche oder Verlag.": "Nenhum dos {count} volumes faltando corresponde à busca ou à editora.",
   "Klicke auf das Häkchen für Schnell-Status oder auf die Karte für {details}": "Clique no check para o status rápido ou no cartão para {details}",
   "Klicke hier, um dein Backup auszuwählen": "Clique aqui para escolher seu backup",
@@ -2199,6 +2203,7 @@
   "Nicht verliehen": "Não emprestado",
   "Nichts Neues": "Nada de novo",
   "Nichts gelöscht: die Bildliste eines Sicherungs-Snapshots ist nicht lesbar (Details im Server-Log).": "Nada foi excluído: a lista de imagens de um snapshot de backup não pode ser lida (detalhes no log do servidor).",
+  "Nichts verliehen: Keiner der Bände hat ein freies Exemplar von dir": "Nada emprestado: nenhum dos volumes tem um exemplar livre seu",
   "Nichts wurde verändert.": "Nada foi alterado.",
   "Nichts zu importieren": "Nada para importar",
   "Niedrig": "Baixa",
@@ -3063,6 +3068,9 @@
   "Verlauf konnte nicht geladen werden": "Não foi possível carregar o histórico",
   "Verleihen": "Emprestar",
   "Verleihen an": "Emprestar para",
+  "Verleihen lässt sich nicht mit anderen Änderungen verbinden": "O empréstimo não pode ser combinado com outras alterações",
+  "Verleihen rückgängig gemacht": "Empréstimo desfeito",
+  "Verleihen…": "Emprestar…",
   "Verliehen": "Emprestado",
   "Verliehen & ausgeliehen": "Emprestados e recebidos",
   "Verschieben": "Mover",
@@ -3327,6 +3335,11 @@
   "Zweiter Speicherort": "Segundo local",
   "Zählen als Besitz, gehören aber niemandem. Die Korrektur trägt dich als Besitzer ein.": "Contam como possuídos, mas não pertencem a ninguém. A correção coloca você como dono.",
   "Zählt als Wunschreihe, solange noch kein Band vorhanden ist.": "Conta como série desejada enquanto ainda não houver volume possuído.",
+  "ab heute · Erinnerung nach {n} Tag|ab heute · Erinnerung nach {n} Tagen": {
+    "many": "a partir de hoje · lembrete após {n} dias",
+    "one": "a partir de hoje · lembrete após {n} dia",
+    "other": "a partir de hoje · lembrete após {n} dias"
+  },
   "abgebrochen": "cancelado",
   "abgeschaltet": "desativado",
   "aktiv": "ativo",
@@ -3340,6 +3353,7 @@
   "am Ende": "no final",
   "an {name}": "a {name}",
   "an {name} seit {date}": "a {name} desde {date}",
+  "an {name} verliehen": "Emprestados para {name}",
   "anderen": "outros",
   "anderer Push-Dienst": "outro serviço push",
   "auf diesem Server abgeschaltet (UPDATE_DOWNGRADE)": "desativado neste servidor (UPDATE_DOWNGRADE)",
@@ -3479,6 +3493,7 @@
   "offline": "offline",
   "offline geprüft": "verificado offline",
   "ohne Kaufdatum gespeichert": "Salvos sem data de compra",
+  "ohne Konto": "sem conta",
   "ohne Preis gespeichert": "Salvos sem preço",
   "ohne Priorität": "sem prioridade",
   "ohne Signatur": "sem assinatura",
@@ -3570,6 +3585,7 @@
   "z.B. One Piece, Chainsaw Man, Frieren...": "p. ex. One Piece, Chainsaw Man, Frieren...",
   "z.B. alex": "p. ex. alex",
   "zugestellt": "entregue",
+  "zuletzt": "da última vez",
   "zuletzt abgeglichen {time}": "última sincronização {time}",
   "zuletzt abgeglichen {time} · {entries} von AniList nicht in der Liste": "última sincronização {time} · AniList: {entries} fora da lista",
   "zuletzt erreicht {time}": "último acesso {time}",
@@ -3707,6 +3723,11 @@
     "many": "{n} volumes como “Falta”",
     "other": "{n} volumes como “Falta”"
   },
+  "{n} Band an {name} verleihen|{n} Bände an {name} verleihen": {
+    "many": "Emprestar {n} volumes para {name}",
+    "one": "Emprestar {n} volume para {name}",
+    "other": "Emprestar {n} volumes para {name}"
+  },
   "{n} Band angelegt|{n} Bände angelegt": {
     "one": "{n} volume criado",
     "many": "{n} volumes criados",
@@ -3722,6 +3743,11 @@
     "many": "{n} volumes saem hoje",
     "other": "{n} volumes saem hoje"
   },
+  "{n} Band gehört dir nicht oder ist schon verliehen und wird übersprungen.|{n} Bände gehören dir nicht oder sind schon verliehen und werden übersprungen.": {
+    "many": "{n} volumes não são seus ou já estão emprestados e serão ignorados.",
+    "one": "{n} volume não é seu ou já está emprestado e será ignorado.",
+    "other": "{n} volumes não são seus ou já estão emprestados e serão ignorados."
+  },
   "{n} Band vorhanden|{n} Bände vorhanden": {
     "one": "{n} volume na coleção",
     "many": "{n} volumes na coleção",
@@ -3731,6 +3757,11 @@
     "one": "{n} volume será adicionado aqui como “Faltando”.",
     "many": "{n} volumes serão adicionados aqui como “Faltando”.",
     "other": "{n} volumes serão adicionados aqui como “Faltando”."
+  },
+  "{n} Band wurde inzwischen geändert und bleibt, wie er ist.|{n} Bände wurden inzwischen geändert und bleiben, wie sie sind.": {
+    "many": "{n} volumes foram alterados nesse meio-tempo e ficam como estão.",
+    "one": "{n} volume foi alterado nesse meio-tempo e fica como está.",
+    "other": "{n} volumes foram alterados nesse meio-tempo e ficam como estão."
   },
   "{n} Band übernommen|{n} Bände übernommen": {
     "one": "{n} volume copiado",
@@ -3908,10 +3939,10 @@
     "other": "{n} semanas"
   },
   "{n} abgeschlossen": "{n} concluídos",
-  "{n} ausgewählter Band ist im Besitz: Sein Exemplar wird entfernt, mit Besitzer, Kaufpreis, Kaufdatum, Zustand und Ausleihe. Direkt danach lässt sich das 10 Sekunden lang rückgängig machen.|{n} ausgewählte Bände sind im Besitz: Ihre Exemplare werden entfernt, mit Besitzern, Kaufpreisen, Kaufdaten, Zustand und Ausleihen. Direkt danach lässt sich das 10 Sekunden lang rückgängig machen.": {
-    "one": "{n} volume selecionado está na coleção: o exemplar é removido, com dono, preço de compra, data de compra, estado e empréstimo. Logo depois você pode desfazer por 10 segundos.",
-    "many": "{n} volumes selecionados estão na coleção: os exemplares são removidos, com donos, preços de compra, datas de compra, estado e empréstimos. Logo depois você pode desfazer por 10 segundos.",
-    "other": "{n} volumes selecionados estão na coleção: os exemplares são removidos, com donos, preços de compra, datas de compra, estado e empréstimos. Logo depois você pode desfazer por 10 segundos."
+  "{n} ausgewählter Band ist im Besitz: Sein Exemplar wird entfernt, mit Besitzer, Kaufpreis, Kaufdatum, Zustand und Ausleihe. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.|{n} ausgewählte Bände sind im Besitz: Ihre Exemplare werden entfernt, mit Besitzern, Kaufpreisen, Kaufdaten, Zustand und Ausleihen. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": {
+    "one": "{n} volume selecionado está na coleção: o exemplar é removido, com dono, preço de compra, data de compra, estado e empréstimo. Logo depois você pode desfazer por 30 segundos.",
+    "many": "{n} volumes selecionados estão na coleção: os exemplares são removidos, com donos, preços de compra, datas de compra, estado e empréstimos. Logo depois você pode desfazer por 30 segundos.",
+    "other": "{n} volumes selecionados estão na coleção: os exemplares são removidos, com donos, preços de compra, datas de compra, estado e empréstimos. Logo depois você pode desfazer por 30 segundos."
   },
   "{n} eigene Staffel|{n} eigene Staffeln": {
     "one": "{n} temporada própria",
@@ -4080,10 +4111,13 @@
   },
   "{volumes} {done}": "{done}: {volumes}",
   "{volumes} {done} ({skipped} nicht im Besitz übersprungen)": "{done}: {volumes} (ignorados por não serem possuídos: {skipped})",
+  "{volumes} {done} ({skipped} übersprungen)": "{done}: {volumes} ({skipped} ignorados)",
   "{volume} (Status {status})": "{volume} (status {status})",
+  "{volume} an {name} verliehen": "{volume} emprestado para {name}",
   "{volume} auswählen": "Selecionar {volume}",
   "{volume} bearbeiten": "Editar {volume}",
   "{volume} löschen": "Excluir {volume}",
+  "{volume} verliehen": "{volume} emprestado",
   "{volume} von {title}": "{volume} de {title}",
   "{volume} vorbestellen": "Pré-encomendar {volume}",
   "{volume}: In diesem Regal bist du Leser und kannst hier nicht buchen": "{volume}: nesta estante você é leitor e não pode registrar aqui",
@@ -4152,8 +4186,8 @@
   "„Von Band“ darf nicht größer als „Bis Band“ sein.": "“Do volume” não pode ser maior que “Até o volume”.",
   "„Zu erledigen“ in der Sammlung zeigen": "Mostrar “A fazer” na coleção",
   "„{label}“ und „{number}“ stehen beide in der Datei: beide übernommen, „{label}“ unter dieser Bezeichnung": "“{label}” e “{number}” aparecem no arquivo: ambos importados, “{label}” sob este nome",
-  "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht ({owned}). Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 10 Sekunden lang rückgängig machen.": "Remover “{name}” desta estante? As marcações de posse de {name} nesta estante serão apagadas ({owned}). Volumes que ninguém mais possuir depois ficam como “Faltando”. As marcações de leitura são mantidas. Logo depois dá para desfazer por 10 segundos.",
-  "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 10 Sekunden lang rückgängig machen.": "Remover “{name}” desta estante? As marcações de posse de {name} nesta estante serão apagadas. Volumes que ninguém mais possuir depois ficam como “Faltando”. As marcações de leitura são mantidas. Logo depois dá para desfazer por 10 segundos.",
+  "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht ({owned}). Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "Remover “{name}” desta estante? As marcações de posse de {name} nesta estante serão apagadas ({owned}). Volumes que ninguém mais possuir depois ficam como “Faltando”. As marcações de leitura são mantidas. Logo depois dá para desfazer por 30 segundos.",
+  "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "Remover “{name}” desta estante? As marcações de posse de {name} nesta estante serão apagadas. Volumes que ninguém mais possuir depois ficam como “Faltando”. As marcações de leitura são mantidas. Logo depois dá para desfazer por 30 segundos.",
   "„{name}“ aus diesem Regal entfernen? {name} besitzt hier keine Bände; die Lesemarkierungen bleiben erhalten.": "Remover “{name}” desta estante? {name} não possui volumes aqui; as marcações de leitura são mantidas.",
   "„{name}“ entfernt": "“{name}” removido",
   "„{title} {volume}“ als gekauft markiert": "“{title} {volume}” marcado como comprado",
@@ -4168,8 +4202,8 @@
   "„{title}“ ist jetzt in deiner Liste": "“{title}” agora está na sua lista",
   "„{title}“ ist nicht mehr auf deiner Wunschliste, andere wünschen sie sich noch": "“{title}” saiu da sua lista de desejos; outras pessoas ainda querem",
   "„{title}“ ist nicht mehr auf der Wunschliste": "“{title}” não está mais na lista de desejos",
-  "„{title}“ nach „{shelf}“ verschieben? Wer dieses Regal nicht sieht, verliert seine Besitzmarkierungen an der Reihe: {people}. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 15 Sekunden lang rückgängig machen.": "Mover “{title}” para “{shelf}”? Quem não vê essa estante perde suas marcações de posse da série: {people}. Volumes que ninguém mais possuir depois ficam como “Faltando”. As marcações de leitura são mantidas. Logo depois dá para desfazer por 15 segundos.",
-  "„{title}“ nach „{shelf}“ verschieben? Wer dieses Regal nicht sieht, verliert seine Besitzmarkierungen an der Reihe; Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 15 Sekunden lang rückgängig machen.": "Mover “{title}” para “{shelf}”? Quem não vê essa estante perde suas marcações de posse da série; volumes que ninguém mais possuir depois ficam como “Faltando”. As marcações de leitura são mantidas. Logo depois dá para desfazer por 15 segundos.",
+  "„{title}“ nach „{shelf}“ verschieben? Wer dieses Regal nicht sieht, verliert seine Besitzmarkierungen an der Reihe: {people}. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "Mover “{title}” para “{shelf}”? Quem não vê essa estante perde suas marcações de posse da série: {people}. Volumes que ninguém mais possuir depois ficam como “Faltando”. As marcações de leitura são mantidas. Logo depois dá para desfazer por 30 segundos.",
+  "„{title}“ nach „{shelf}“ verschieben? Wer dieses Regal nicht sieht, verliert seine Besitzmarkierungen an der Reihe; Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "Mover “{title}” para “{shelf}”? Quem não vê essa estante perde suas marcações de posse da série; volumes que ninguém mais possuir depois ficam como “Faltando”. As marcações de leitura são mantidas. Logo depois dá para desfazer por 30 segundos.",
   "„{title}“ nicht mehr im Besitz": "Você não possui mais “{title}”",
   "„{title}“ steht schon in deiner Sammlung.": "“{title}” já está na sua coleção.",
   "„{title}“ wiederhergestellt": "“{title}” restaurado",

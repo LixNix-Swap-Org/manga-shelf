@@ -1631,6 +1631,50 @@ function migrationList(log = silentLog) {
                     );
                 `);
             }
+        },
+        {
+            version: 65,
+            name: 'add_lend_recent',
+            up: (d) => {
+                // whom an account lent to last (core/lib/lendRecent.js): an account or a person without one, newest
+                // `used_at` first, a few per account. The owner menu of a volume offers "An <last person> verleihen" from
+                // it, and lists the last names without an account. Only the account itself reads its rows.
+                d.exec(`
+                    CREATE TABLE IF NOT EXISTS lend_recent (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                        borrower_user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+                        borrower_name TEXT,
+                        used_at TEXT NOT NULL,
+                        CHECK ((borrower_user_id IS NULL) <> (borrower_name IS NULL))
+                    );
+                    CREATE UNIQUE INDEX IF NOT EXISTS ux_lend_recent_account ON lend_recent (user_id, borrower_user_id) WHERE borrower_user_id IS NOT NULL;
+                    CREATE UNIQUE INDEX IF NOT EXISTS ux_lend_recent_name ON lend_recent (user_id, lower(borrower_name)) WHERE borrower_name IS NOT NULL;
+                `);
+                // start from the lendings there are: each owner's borrowers, the latest lending first (lent_at is a day,
+                // the copy id breaks ties), so the button knows a name right after the update
+                const rows = d.prepare(`
+                    SELECT owner_user_id AS user_id, lent_to_user_id, lent_to_name, lent_at, id
+                    FROM volume_copies
+                    WHERE owner_user_id IS NOT NULL AND (lent_to_user_id IS NOT NULL OR lent_to_name IS NOT NULL)
+                      AND (lent_to_user_id IS NULL OR lent_to_user_id <> owner_user_id)
+                    ORDER BY owner_user_id, lent_at DESC, id DESC
+                `).all();
+                const seen = new Map();
+                const insert = d.prepare('INSERT OR IGNORE INTO lend_recent (user_id, borrower_user_id, borrower_name, used_at) VALUES (?, ?, ?, ?)');
+                for (const r of rows) {
+                    const keys = seen.get(r.user_id) || new Set();
+                    seen.set(r.user_id, keys);
+                    const name = r.lent_to_user_id ? null : String(r.lent_to_name || '').trim();
+                    if (!r.lent_to_user_id && !name) continue;
+                    const key = r.lent_to_user_id ? `u${r.lent_to_user_id}` : `n${name.toLowerCase()}`;
+                    if (keys.has(key) || keys.size >= 8) continue;
+                    keys.add(key);
+                    // older lendings get an older stamp, so the order of the list stays the order of the lendings
+                    const day = /^\d{4}-\d{2}-\d{2}$/.test(r.lent_at || '') ? r.lent_at : '1970-01-01';
+                    insert.run(r.user_id, r.lent_to_user_id || null, name, `${day}T00:00:00.${String(999 - keys.size).padStart(3, '0')}Z`);
+                }
+            }
         }
     ];
 }
