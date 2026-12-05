@@ -44,8 +44,8 @@ export const bulkStatusLossText = (status, volumes) => {
     && (Array.isArray(v.copies) ? v.copies : []).some((c) => c.owner_user_id != null || filled(c.price) || filled(c.purchase_date) || filled(c.condition) || filled(c.lent_to)));
   if (losing.length === 0) return null;
   return tn(
-    '{n} ausgewählter Band ist im Besitz: Sein Exemplar wird entfernt, mit Besitzer, Kaufpreis, Kaufdatum, Zustand und Ausleihe. Direkt danach lässt sich das 10 Sekunden lang rückgängig machen.',
-    '{n} ausgewählte Bände sind im Besitz: Ihre Exemplare werden entfernt, mit Besitzern, Kaufpreisen, Kaufdaten, Zustand und Ausleihen. Direkt danach lässt sich das 10 Sekunden lang rückgängig machen.',
+    '{n} ausgewählter Band ist im Besitz: Sein Exemplar wird entfernt, mit Besitzer, Kaufpreis, Kaufdatum, Zustand und Ausleihe. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.',
+    '{n} ausgewählte Bände sind im Besitz: Ihre Exemplare werden entfernt, mit Besitzern, Kaufpreisen, Kaufdaten, Zustand und Ausleihen. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.',
     losing.length
   );
 };

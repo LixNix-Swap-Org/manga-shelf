@@ -93,7 +93,7 @@ describe('BulkActionBar', () => {
     const missing = { id: 3, status: 'Fehlt', copies: [] };
     expect(bulkStatusLossText('Vorhanden', [owned])).toBeNull();
     expect(bulkStatusLossText('Fehlt', [placeholder, missing])).toBeNull();
-    expect(bulkStatusLossText('Fehlt', [owned, placeholder, missing])).toBe('1 ausgewählter Band ist im Besitz: Sein Exemplar wird entfernt, mit Besitzer, Kaufpreis, Kaufdatum, Zustand und Ausleihe. Direkt danach lässt sich das 10 Sekunden lang rückgängig machen.');
+    expect(bulkStatusLossText('Fehlt', [owned, placeholder, missing])).toBe('1 ausgewählter Band ist im Besitz: Sein Exemplar wird entfernt, mit Besitzer, Kaufpreis, Kaufdatum, Zustand und Ausleihe. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.');
     expect(bulkStatusLossText('Fehlt', [owned, { ...owned, id: 4 }])).toMatch(/^2 ausgewählte Bände sind im Besitz/);
 
     const confirmStatus = vi.fn().mockResolvedValueOnce(false).mockResolvedValueOnce(true);

@@ -3671,8 +3671,8 @@
     "other": "{n} 周"
   },
   "{n} abgeschlossen": "{n} 部完结",
-  "{n} ausgewählter Band ist im Besitz: Sein Exemplar wird entfernt, mit Besitzer, Kaufpreis, Kaufdatum, Zustand und Ausleihe. Direkt danach lässt sich das 10 Sekunden lang rückgängig machen.|{n} ausgewählte Bände sind im Besitz: Ihre Exemplare werden entfernt, mit Besitzern, Kaufpreisen, Kaufdaten, Zustand und Ausleihen. Direkt danach lässt sich das 10 Sekunden lang rückgängig machen.": {
-    "other": "所选的 {n} 册在收藏中：其副本将连同拥有者、购买价格、购买日期、品相和借出信息一起删除。之后 10 秒内可以撤销。"
+  "{n} ausgewählter Band ist im Besitz: Sein Exemplar wird entfernt, mit Besitzer, Kaufpreis, Kaufdatum, Zustand und Ausleihe. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.|{n} ausgewählte Bände sind im Besitz: Ihre Exemplare werden entfernt, mit Besitzern, Kaufpreisen, Kaufdaten, Zustand und Ausleihen. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": {
+    "other": "所选的 {n} 册在收藏中：其副本将连同拥有者、购买价格、购买日期、品相和借出信息一起删除。之后 30 秒内可以撤销。"
   },
   "{n} eigene Staffel|{n} eigene Staffeln": {
     "other": "{n} 个自定义季"
@@ -3870,8 +3870,8 @@
   "„Von Band“ darf nicht größer als „Bis Band“ sein.": "“起始卷”不能大于“结束卷”。",
   "„Zu erledigen“ in der Sammlung zeigen": "在收藏中显示“待办”",
   "„{label}“ und „{number}“ stehen beide in der Datei: beide übernommen, „{label}“ unter dieser Bezeichnung": "文件中同时有“{label}”和“{number}”：两者都已导入，“{label}”使用该名称",
-  "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht ({owned}). Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 10 Sekunden lang rückgängig machen.": "要将“{name}”从此书架移除吗？{name} 在此书架中的拥有标记将被删除（{owned}）。之后无人拥有的卷会算作“缺失”。已读标记会保留。完成后 10 秒内可以撤销。",
-  "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 10 Sekunden lang rückgängig machen.": "要将“{name}”从此书架移除吗？{name} 在此书架中的拥有标记将被删除。之后无人拥有的卷会算作“缺失”。已读标记会保留。完成后 10 秒内可以撤销。",
+  "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht ({owned}). Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "要将“{name}”从此书架移除吗？{name} 在此书架中的拥有标记将被删除（{owned}）。之后无人拥有的卷会算作“缺失”。已读标记会保留。完成后 30 秒内可以撤销。",
+  "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "要将“{name}”从此书架移除吗？{name} 在此书架中的拥有标记将被删除。之后无人拥有的卷会算作“缺失”。已读标记会保留。完成后 30 秒内可以撤销。",
   "„{name}“ aus diesem Regal entfernen? {name} besitzt hier keine Bände; die Lesemarkierungen bleiben erhalten.": "要将“{name}”从此书架移除吗？{name} 在此书架中没有拥有的卷；已读标记会保留。",
   "„{name}“ entfernt": "已移除“{name}”",
   "„{title} {volume}“ als gekauft markiert": "已将“{title} {volume}”标记为已购",
@@ -3886,8 +3886,8 @@
   "„{title}“ ist jetzt in deiner Liste": "「{title}」已加入你的列表",
   "„{title}“ ist nicht mehr auf deiner Wunschliste, andere wünschen sie sich noch": "“{title}”已从你的心愿单移除，其他人仍想要",
   "„{title}“ ist nicht mehr auf der Wunschliste": "“{title}”已不在愿望清单中",
-  "„{title}“ nach „{shelf}“ verschieben? Wer dieses Regal nicht sieht, verliert seine Besitzmarkierungen an der Reihe: {people}. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 15 Sekunden lang rückgängig machen.": "要将“{title}”移到“{shelf}”吗？看不到该书架的人会失去他们在此系列上的拥有标记：{people}。之后无人拥有的卷会算作“缺失”。已读标记会保留。完成后 15 秒内可以撤销。",
-  "„{title}“ nach „{shelf}“ verschieben? Wer dieses Regal nicht sieht, verliert seine Besitzmarkierungen an der Reihe; Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 15 Sekunden lang rückgängig machen.": "要将“{title}”移到“{shelf}”吗？看不到该书架的人会失去他们在此系列上的拥有标记；之后无人拥有的卷会算作“缺失”。已读标记会保留。完成后 15 秒内可以撤销。",
+  "„{title}“ nach „{shelf}“ verschieben? Wer dieses Regal nicht sieht, verliert seine Besitzmarkierungen an der Reihe: {people}. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "要将“{title}”移到“{shelf}”吗？看不到该书架的人会失去他们在此系列上的拥有标记：{people}。之后无人拥有的卷会算作“缺失”。已读标记会保留。完成后 30 秒内可以撤销。",
+  "„{title}“ nach „{shelf}“ verschieben? Wer dieses Regal nicht sieht, verliert seine Besitzmarkierungen an der Reihe; Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "要将“{title}”移到“{shelf}”吗？看不到该书架的人会失去他们在此系列上的拥有标记；之后无人拥有的卷会算作“缺失”。已读标记会保留。完成后 30 秒内可以撤销。",
   "„{title}“ nicht mehr im Besitz": "不再拥有“{title}”",
   "„{title}“ steht schon in deiner Sammlung.": "“{title}”已在你的收藏中。",
   "„{title}“ wiederhergestellt": "已恢复“{title}”",
