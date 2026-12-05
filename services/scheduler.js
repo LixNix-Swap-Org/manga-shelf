@@ -628,6 +628,12 @@ function runNewVolumesIfDue(now = new Date(), schedule = backupSchedule(), { sho
         const stop = () => shouldStop() || lifecycle.isShuttingDown();
         const report = await lifecycle.trackJob('Neue Bände', newVolumes.importNewVolumes(createCtx(), { now, shouldStop: stop, pauseMs }));
         if (!report.stopped) db.prepare('INSERT OR REPLACE INTO app_settings (key, value) VALUES (?, ?)').run(NEW_VOLUMES_DAY_KEY, local.date);
+        if (report.released && report.released.length) {
+            const byTitle = new Map();
+            for (const v of report.released) byTitle.set(v.title, [...(byTitle.get(v.title) || []), v.volume_number]);
+            const list = [...byTitle].map(([title, numbers]) => `${title} (${numbers.join(', ')})`).join('; ');
+            log.info(`[Erschienen] ${report.released.length} angekündigte Bände stehen jetzt auf „Fehlt“: ${list}`);
+        }
         if (report.added) {
             const list = report.series.map(s => `${s.title} (${s.numbers.join(', ')})`).join('; ');
             log.info(`[Manga Passion] ${report.added} neue Bände angelegt: ${list}`);

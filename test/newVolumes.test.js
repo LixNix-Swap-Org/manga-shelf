@@ -201,3 +201,54 @@ test('scheduler: the check runs once a day from one hour after the backup hour, 
     await next;
     assert.equal(calls, 2);
 });
+
+const addDated = (mangaId, n, status, releaseDate) =>
+    db.prepare('INSERT INTO volumes (manga_id, volume_number, status, type, release_date) VALUES (?, ?, ?, ?, ?)').run(mangaId, String(n), status, 'volume', releaseDate);
+const statusOf = (id) => Object.fromEntries(db.prepare("SELECT volume_number AS n, status FROM volumes WHERE manga_id = ? ORDER BY CAST(volume_number AS INTEGER)").all(id).map(v => [v.n, v.status]));
+
+test('release day: announced volumes become "Fehlt" once their day has come, pre-orders and later ones stay', async () => {
+    // no edition and a foreign language: the series is never asked about, the switch needs no Manga Passion answer
+    const id = createManga({ title: 'Erscheinungstag', language: 'en' });
+    addDated(id, 1, 'Erscheint bald', '2026-12-03');
+    addDated(id, 2, 'Erscheint bald', '2026-12-04');
+    addDated(id, 3, 'Erscheint bald', '2026-12-05');
+    addDated(id, 4, 'Erscheint bald', '2026-11');
+    addDated(id, 5, 'Erscheint bald', '2026-12');
+    addDated(id, 6, 'Erscheint bald', '2025');
+    addDated(id, 7, 'Erscheint bald', null);
+    addDated(id, 8, 'Vorbestellt', '2026-12-01');
+    addDated(id, 9, 'Bestellt', '2026-12-01');
+    addDated(id, 10, 'Erscheint bald', 'bald');
+    const report = await run();
+    assert.deepEqual(statusOf(id), {
+        1: 'Fehlt', 2: 'Fehlt', 3: 'Erscheint bald', 4: 'Fehlt', 5: 'Erscheint bald', 6: 'Fehlt', 7: 'Erscheint bald',
+        8: 'Vorbestellt', 9: 'Bestellt', 10: 'Erscheint bald'
+    });
+    assert.deepEqual(report.released.filter(v => v.manga_id === id).map(v => v.volume_number), ['1', '2', '4', '6']);
+    assert.ok(report.released.every(v => v.title));
+    // a second run the same day changes nothing more
+    const again = await run();
+    assert.equal(again.released.filter(v => v.manga_id === id).length, 0);
+});
+
+test('release day follows the app time zone: 23:30 UTC on Dec 4 is already Dec 5 in Berlin', async () => {
+    const id = createManga({ title: 'Zeitzone', language: 'en' });
+    addDated(id, 1, 'Erscheint bald', '2026-12-05');
+    await run(new Date('2026-12-04T23:30:00Z'));
+    assert.equal(statusOf(id)['1'], 'Fehlt');
+    const id2 = createManga({ title: 'Zeitzone 2', language: 'en' });
+    addDated(id2, 1, 'Erscheint bald', '2026-12-06');
+    await run(new Date('2026-12-05T22:59:00Z'));
+    assert.equal(statusOf(id2)['1'], 'Erscheint bald');
+});
+
+test('release day: an announced volume the daily check added becomes "Fehlt" on a later day', async () => {
+    const edition = seedEdition([ov(1, '2024-01-10'), ov(2, '2026-12-20')]);
+    const id = createManga({ edition });
+    addVolume(id, 1);
+    await run();
+    assert.deepEqual(volumesOf(id), ['1:Vorhanden', '2:Erscheint bald']);
+    const later = await run(new Date('2026-12-21T09:00:00Z'));
+    assert.deepEqual(volumesOf(id), ['1:Vorhanden', '2:Fehlt']);
+    assert.deepEqual(later.released.filter(v => v.manga_id === id).map(v => v.volume_number), ['2']);
+});

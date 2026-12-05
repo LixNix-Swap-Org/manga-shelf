@@ -8,6 +8,7 @@ const gapsLib = require('./gaps');
 const catalogWrite = require('../lib/catalogWrite');
 const { inferVolumeType, volumeNumberOf } = require('../lib/volumeType');
 const { isMpLanguage, MP_LANGUAGE } = require('../lib/language');
+const { zonedToday, monthKeyOf } = require('../radar');
 
 const log = (ctx) => ctx.log.child('manga-passion');
 
@@ -116,6 +117,41 @@ function raiseTotal(ctx, row, highest, editionTotal) {
     () => ctx.db.prepare('UPDATE mangas SET total_volumes = ? WHERE id = ? AND total_volumes = ?').run(total, row.id, stored), { source: true });
 }
 
+/** "YYYY-MM-DD" of a local-midnight Date (zonedToday). */
+const dayKeyOf = (d) => `${monthKeyOf(d)}-${String(d.getDate()).padStart(2, '0')}`;
+
+/** Whether a release date has come by `today` (YYYY-MM-DD): a day from that day on, a month or a year once it is over. */
+function releaseHasCome(date, today) {
+  const value = String(date || '').trim();
+  if (/^\d{4}-\d{2}-\d{2}/.test(value)) return value.slice(0, 10) <= today;
+  if (/^\d{4}-\d{2}$/.test(value)) return value < today.slice(0, 7);
+  if (/^\d{4}$/.test(value)) return value < today.slice(0, 4);
+  return false;
+}
+
+/**
+ * Announced volumes ("Erscheint bald") whose release day has come are missing from then on: they become "Fehlt", so
+ * they reach the shopping list and "Zu erledigen" like any gap. The day is the app's time zone (APP_TIMEZONE). Pre-ordered
+ * and ordered volumes keep their status (they have the "Schon angekommen?" reminder). Needs no Manga Passion answer.
+ * Returns the volumes it changed: [{ id, manga_id, title, volume_number }].
+ */
+function releaseDueVolumes(ctx, now = ctx.now()) {
+  const today = dayKeyOf(zonedToday(now, ctx.config ? ctx.config.appTimeZone : undefined));
+  const due = ctx.db.prepare(`
+    SELECT v.id, v.manga_id, v.volume_number, v.release_date, m.title
+    FROM volumes v JOIN mangas m ON m.id = v.manga_id
+    WHERE v.status = 'Erscheint bald' AND v.release_date IS NOT NULL AND TRIM(v.release_date) <> ''
+    ORDER BY m.title, v.number_sort, v.id
+  `).all().filter((v) => releaseHasCome(v.release_date, today));
+  if (!due.length) return [];
+  const update = ctx.db.prepare("UPDATE volumes SET status = 'Fehlt' WHERE id = ? AND status = 'Erscheint bald'");
+  const changed = [];
+  ctx.db.transaction(() => {
+    for (const v of due) if (update.run(v.id).changes) changed.push({ id: v.id, manga_id: v.manga_id, title: v.title, volume_number: v.volume_number });
+  });
+  return changed;
+}
+
 /** One series: { added, linked, asked, skipped }. Throws only on unexpected errors. */
 async function checkSeries(ctx, row, { now, signal }) {
   const result = { added: 0, linked: false, asked: false, numbers: [] };
@@ -160,14 +196,15 @@ async function checkSeries(ctx, row, { now, signal }) {
 }
 
 /**
- * Checks every watched series once. opts: { now, shouldStop, pauseMs, signal }. Resolves with
- * { checked, added, linked, failed, stopped, series: [{ id, title, numbers }] }.
+ * First turns announced volumes whose day has come into "Fehlt" (releaseDueVolumes), then checks every watched series
+ * once. opts: { now, shouldStop, pauseMs, signal }. Resolves with
+ * { released: [{ id, manga_id, title, volume_number }], checked, added, linked, failed, stopped, series: [{ id, title, numbers }] }.
  */
 async function importNewVolumes(ctx, opts = {}) {
   const now = opts.now || ctx.now();
   const shouldStop = opts.shouldStop || (() => false);
   const pauseMs = opts.pauseMs ?? PAUSE_MS;
-  const report = { checked: 0, added: 0, linked: 0, failed: 0, stopped: false, series: [] };
+  const report = { released: releaseDueVolumes(ctx, now), checked: 0, added: 0, linked: 0, failed: 0, stopped: false, series: [] };
   const rows = watchedSeries(ctx);
   for (const row of rows) {
     if (shouldStop()) {
@@ -191,4 +228,4 @@ async function importNewVolumes(ctx, opts = {}) {
   return report;
 }
 
-module.exports = { importNewVolumes, checkSeries, knownThrough, watchedSeries, MAX_NEW_PER_RUN, LINK_RETRY_MS };
+module.exports = { importNewVolumes, releaseDueVolumes, releaseHasCome, checkSeries, knownThrough, watchedSeries, MAX_NEW_PER_RUN, LINK_RETRY_MS };
