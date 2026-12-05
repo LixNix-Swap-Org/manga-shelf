@@ -1703,6 +1703,21 @@ function migrationList(log = silentLog) {
                 const cols = new Set(d.prepare('PRAGMA table_info(users)').all().map(c => c.name));
                 if (!cols.has('show_new_volumes')) d.exec('ALTER TABLE users ADD COLUMN show_new_volumes INTEGER NOT NULL DEFAULT 1;');
             }
+        },
+        {
+            version: 68,
+            name: 'push_seasons_and_admin',
+            up: (d) => {
+                // two more things a browser reminder reports (services/push.js): `seasons` new seasons of anime the account
+                // watched (core/anime/newSeasons.js; `seasons_seen` = the last logged check it was told about, NULL = not
+                // looked yet: what was logged before counts as known) and `admin` problems with the backups and a new
+                // app version, for admin accounts only (services/adminNotices.js; `admin_version` = the version it was told of)
+                const cols = new Set(d.prepare('PRAGMA table_info(push_subscriptions)').all().map(c => c.name));
+                if (!cols.has('seasons')) d.exec("ALTER TABLE push_subscriptions ADD COLUMN seasons INTEGER NOT NULL DEFAULT 1 CHECK (seasons IN (0, 1))");
+                if (!cols.has('admin')) d.exec("ALTER TABLE push_subscriptions ADD COLUMN admin INTEGER NOT NULL DEFAULT 1 CHECK (admin IN (0, 1))");
+                if (!cols.has('seasons_seen')) d.exec('ALTER TABLE push_subscriptions ADD COLUMN seasons_seen INTEGER');
+                if (!cols.has('admin_version')) d.exec('ALTER TABLE push_subscriptions ADD COLUMN admin_version TEXT');
+            }
         }
     ];
 }

@@ -34,7 +34,7 @@ function readSubscription(body) {
 
 /**
  * The browser's choices sent along: `hour` (0–23), `mode` (day, eve, week), `weekend` (same, late, off) and
- * `volumes`/`episodes`/`loans`/`announced`/`preorders` (booleans).
+ * `volumes`/`episodes`/`loans`/`announced`/`preorders`/`seasons`/`admin` (booleans).
  * Only the given ones, as column values; a field left out keeps the stored value.
  */
 function readPrefs(body) {
@@ -72,7 +72,7 @@ router.get('/push/key', requireEditor, (req, res) => {
 
 // on: stores the subscription for the caller (a browser that was subscribed for another account moves over); `hour`
 // (0–23, local server time, default 9), `mode` (day, eve, week), `weekend` (same, late, off; default same) and
-// `volumes`/`episodes`/`loans`/`announced`/`preorders` (default on) set when and about what it wants a reminder; a field
+// `volumes`/`episodes`/`loans`/`announced`/`preorders`/`seasons`/`admin` (default on; `admin` only reaches admins) set when and about what it wants a reminder; a field
 // left out keeps the stored value
 router.put('/push/subscriptions', requireEditor, (req, res) => {
     const sub = readSubscription(req.body);
@@ -87,7 +87,9 @@ router.put('/push/subscriptions', requireEditor, (req, res) => {
         ON CONFLICT(endpoint) DO UPDATE SET user_id = excluded.user_id, p256dh = excluded.p256dh, auth = excluded.auth,
             texts = excluded.texts${given.map((c) => `, ${c} = excluded.${c}`).join('')},
             last_day = CASE WHEN push_subscriptions.user_id = excluded.user_id THEN push_subscriptions.last_day END,
-            announced_from = CASE WHEN push_subscriptions.user_id = excluded.user_id THEN push_subscriptions.announced_from END
+            announced_from = CASE WHEN push_subscriptions.user_id = excluded.user_id THEN push_subscriptions.announced_from END,
+            seasons_seen = CASE WHEN push_subscriptions.user_id = excluded.user_id THEN push_subscriptions.seasons_seen END,
+            admin_version = CASE WHEN push_subscriptions.user_id = excluded.user_id THEN push_subscriptions.admin_version END
     `).run(req.user.id, sub.endpoint, sub.p256dh, sub.auth, texts, ...given.map((c) => prefs[c]));
     // a browser switched on (or moved to a later hour) after today's run finished still gets today's reminder
     db.prepare('DELETE FROM app_settings WHERE key = ?').run(push.DAY_KEY);

@@ -32,7 +32,10 @@ const KIND_LABELS = {
   episodes: 'Neue Anime-Folgen',
   loans: 'Überfällige Ausleihen',
   announced: 'Neu angekündigte Bände',
-  preorders: 'Vorbestellung überfällig'
+  preorders: 'Vorbestellung überfällig',
+  seasons: 'Neue Anime-Staffeln',
+  // admins only (backup problems, a new version)
+  admin: 'Hinweise für Admins'
 };
 // i18n
 const WEEKEND_LABELS = {
@@ -47,10 +50,11 @@ const HOURS = Array.from({ length: 24 }, (_, h) => h);
  * Settings → Allgemein in a browser: the Web Push switch of the reminders (off by default, per browser). Greyed out with
  * the reason where the browser cannot do it. While on: "Wann" (release day, the day before, Mondays for the week),
  * "Uhrzeit" (server time zone), "Wochenende" (like weekdays, not before 11:00, none), what it reports (new volumes, new
- * episodes, overdue lendings, newly announced volumes, overdue pre-orders; at least one) and
+ * episodes, overdue lendings, newly announced volumes, overdue pre-orders, new anime seasons and, for admins, backup
+ * problems and a new version; at least one) and
  * "Test senden" to check the way to this browser.
  */
-export default function WebPushSwitch({ env = globalThis }) {
+export default function WebPushSwitch({ env = globalThis, isAdmin = false }) {
   const ids = useId();
   const [support] = useState(() => webPushSupport(env));
   const [enabled, setEnabled] = useState(support === 'ok' ? null : false);
@@ -120,7 +124,9 @@ export default function WebPushSwitch({ env = globalThis }) {
   };
 
   const reason = support === 'insecure' ? WEB_PUSH_TEXTS.insecure : support === 'unsupported' ? WEB_PUSH_TEXTS.unsupported : null;
-  const kindsOn = Object.keys(KIND_LABELS).filter((k) => prefs[k]);
+  // "Hinweise für Admins" only where the account can get them
+  const kinds = Object.entries(KIND_LABELS).filter(([kind]) => kind !== 'admin' || isAdmin);
+  const kindsOn = kinds.filter(([k]) => prefs[k]).map(([k]) => k);
   return (
     <div data-testid="web-push">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -192,7 +198,7 @@ export default function WebPushSwitch({ env = globalThis }) {
           <fieldset className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-300">
             <legend className="sr-only">{t(WEB_PUSH_TEXTS.what)}</legend>
             <span aria-hidden="true">{t(WEB_PUSH_TEXTS.what)}</span>
-            {Object.entries(KIND_LABELS).map(([kind, label]) => (
+            {kinds.map(([kind, label]) => (
               <label key={kind} className="flex items-center gap-2 min-h-9 cursor-pointer">
                 <input
                   type="checkbox"

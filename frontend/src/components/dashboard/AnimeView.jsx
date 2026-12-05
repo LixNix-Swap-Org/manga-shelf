@@ -1,6 +1,8 @@
 import { lazy, Suspense, useCallback, useMemo, useState, useEffect } from 'react';
 import { ClipboardPaste, History, KeyRound, Plus, RefreshCw, Search, Tv, X } from 'lucide-react';
 import AnimeCard from './AnimeCard';
+import NewSeasonsNotice from './NewSeasonsNotice';
+import { isLocalMode } from '../../utils/api';
 import { formatCount, formatRelative } from '../../utils/format';
 import { WATCH_BUILD, useWatchUnmatched } from '../../app/watch/watchState';
 import {
@@ -112,7 +114,7 @@ function SourceHints({ sources, listSync, onOpenAccount }) {
  */
 export default function AnimeView({
   list, loaded, loading, error, fromCache, cacheAt, sources, listSync, canEdit, user, onAdd, onPasteLink, onOpen, onPlusOne, onStatusChange, onRetry,
-  onOpenAccount, onRefresh, watchLast, onSearchAnime
+  onOpenAccount, onRefresh, watchLast, onSearchAnime, onAddEntry, onOpenId
 }) {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState(ANIME_FILTERS[0]);
@@ -208,6 +210,8 @@ export default function AnimeView({
           )}
         </div>
       </div>
+
+      <NewSeasonsNotice enabled={!offline && Boolean(user) && !isLocalMode()} canEdit={canEdit && !fromCache} onAdd={onAddEntry} onOpenId={onOpenId} />
 
       {(showKinds || languages.length > 0) && (
         <div className="flex flex-wrap items-center gap-2 mb-2">

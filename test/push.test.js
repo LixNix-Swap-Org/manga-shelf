@@ -132,7 +132,7 @@ test('routes: key, subscribe, status, test message, unsubscribe; guests and fore
     const rows = db.prepare('SELECT * FROM push_subscriptions WHERE endpoint = ?').all(b.json.endpoint);
     assert.equal(rows.length, 1);
     assert.deepEqual(JSON.parse(rows[0].texts), { title: 'New today', volume: 'Vol. {num}' });
-    const prefs = { hour: 9, mode: 'day', weekend: 'same', volumes: true, episodes: true, loans: true, announced: true, preorders: true };
+    const prefs = { hour: 9, mode: 'day', weekend: 'same', volumes: true, episodes: true, loans: true, announced: true, preorders: true, seasons: true, admin: true };
     assert.deepEqual((await admin('POST', '/push/subscriptions/status', { endpoint: b.json.endpoint })).body, { subscribed: true, ...prefs });
     // the hour: set with the PUT, kept by a PUT without it, checked
     assert.equal((await admin('PUT', '/push/subscriptions', { ...b.json, hour: 24 })).status, 400);
@@ -656,4 +656,76 @@ test('weekend "keine Erinnerungen": Monday names Saturday and Sunday, the evenin
     got = await runAt(mon);
     assert.equal(got[0].body, 'Wochenendreihe – Band 3');
     db.exec('DELETE FROM push_subscriptions');
+});
+
+test('new anime seasons and the admin notices: a browser\'s first look only learns, a new season comes once, backups each day, a new version once, editors none', async () => {
+    db.exec('DELETE FROM push_subscriptions');
+    const tz = 'Europe/Berlin';
+    const { createCtx } = require('../db');
+    const newSeasons = require('../core/anime/newSeasons');
+    const me = db.prepare("SELECT id FROM users WHERE username = 'admin'").get().id;
+    const sequel = (id, title, status = 'NOT_YET_RELEASED') => ({ relation: 'SEQUEL', kind: 'ANIME', anilist_id: id, mal_id: null, title, format: 'TV', status, season_year: 2027, cover_url: null });
+    const base = db.prepare("INSERT INTO animes (title, anilist_id, relations) VALUES ('Staffelbasis', 990001, '[]')").run().lastInsertRowid;
+    db.prepare("INSERT INTO anime_progress (anime_id, user_id, status) VALUES (?, ?, 'Gesehen')").run(base, me);
+    const sysCtx = createCtx();
+    db.prepare("DELETE FROM app_settings WHERE key LIKE 'anime_%seasons%' OR key = 'anime_sequels_known'").run();
+    newSeasons.checkNewSeasons(sysCtx, new Date());
+
+    let notices = { backup: [], update: null };
+    let sent = [];
+    const fetchImpl = async (url, init) => { sent.push(init.body); return new Response(null, { status: 201 }); };
+    const b = browser('https://fcm.googleapis.com/fcm/send/seasons-admin');
+    const runAt = async (d) => {
+        sent = [];
+        db.prepare('DELETE FROM app_settings WHERE key = ?').run(push.DAY_KEY);
+        await push.runPushRemindersIfDue({ db, createCtx, now: new Date(`${d}T10:30:00Z`), timeZone: tz, fetchImpl, adminNotices: () => notices });
+        return sent.map((body) => JSON.parse(decrypt(b, body)));
+    };
+    assert.equal((await admin('PUT', '/push/subscriptions', { ...b.json, volumes: false, episodes: false, loans: false, announced: false, preorders: false })).status, 200);
+    const status = (await admin('POST', '/push/subscriptions/status', { endpoint: b.json.endpoint })).body;
+    assert.equal(status.seasons, true);
+    assert.equal(status.admin, true);
+
+    // a season logged before the browser first looked was there before it
+    db.prepare('UPDATE animes SET relations = ? WHERE id = ?').run(JSON.stringify([sequel(990002, 'Staffelbasis 2')]), base);
+    assert.ok(newSeasons.checkNewSeasons(sysCtx, new Date(Date.now() - 60000)));
+    assert.deepEqual(await runAt('2031-03-03'), []);
+    const seen = db.prepare('SELECT seasons_seen FROM push_subscriptions').get().seasons_seen;
+    assert.ok(seen > 0);
+
+    db.prepare('UPDATE animes SET relations = ? WHERE id = ?').run(JSON.stringify([sequel(990002, 'Staffelbasis 2'), sequel(990003, null)]), base);
+    assert.ok(newSeasons.checkNewSeasons(sysCtx, new Date()));
+    let got = await runAt('2031-03-04');
+    assert.equal(got.length, 1);
+    assert.equal(got[0].title, 'Neue Staffel');
+    assert.equal(got[0].body, 'Neue Staffel von Staffelbasis');
+    assert.equal(got[0].url, '/?view=anime');
+    assert.deepEqual(await runAt('2031-03-05'), [], 'once');
+
+    // admins: backup problems each day while they last, a new version once per version
+    notices = { backup: [{ kind: 'daily_missing', at: '2031-03-01T03:00:00.000Z' }, { kind: 'disk_low', free_bytes: 1, needed_bytes: 2 }], update: { latest: '9.9.0', url: null } };
+    got = await runAt('2031-03-06');
+    assert.deepEqual(got.map((m) => m.title), ['Problem mit den Backups', 'Neue Version verfügbar']);
+    assert.equal(got[0].body, 'Seit 5 Tagen kein geprüftes Backup\nWenig Speicherplatz für Backups');
+    assert.equal(got[1].body, 'Manga Shelf 9.9.0 ist da');
+    assert.equal(got[1].tag, 'update-9.9.0');
+    got = await runAt('2031-03-07');
+    assert.deepEqual(got.map((m) => m.title), ['Problem mit den Backups'], 'the version only once');
+    notices = { backup: [], update: { latest: '9.9.0', url: null } };
+    assert.deepEqual(await runAt('2031-03-08'), []);
+    // switched off: nothing; an editor's browser never gets them
+    assert.equal((await admin('PUT', '/push/subscriptions', { ...b.json, admin: false })).status, 200);
+    notices = { backup: [{ kind: 'daily_failed', at: null, detail: 'x' }], update: { latest: '9.9.1', url: null } };
+    assert.deepEqual(await runAt('2031-03-09'), []);
+    db.prepare("UPDATE push_subscriptions SET admin = 1").run();
+    db.prepare("UPDATE users SET role = 'editor' WHERE id = ?").run(me);
+    try {
+        assert.deepEqual(await runAt('2031-03-10'), []);
+    } finally {
+        db.prepare("UPDATE users SET role = 'admin' WHERE id = ?").run(me);
+    }
+    assert.deepEqual((await runAt('2031-03-11')).map((m) => m.body), ['Das letzte tägliche Backup hat den Test nicht bestanden', 'Manga Shelf 9.9.1 ist da']);
+    db.exec('DELETE FROM push_subscriptions');
+    db.prepare('DELETE FROM anime_progress WHERE anime_id = ?').run(base);
+    db.prepare('DELETE FROM animes WHERE id = ?').run(base);
 });
