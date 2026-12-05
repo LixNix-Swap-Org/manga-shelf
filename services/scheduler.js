@@ -639,7 +639,7 @@ function runNewVolumesIfDue(now = new Date(), schedule = backupSchedule(), { sho
             log.info(`[Manga Passion] ${report.added} neue Bände angelegt: ${list}`);
         }
         if (report.linked) log.info(`[Manga Passion] ${report.linked} Reihen mit ihrer Edition verknüpft`);
-        log.debug(`[Manga Passion] Neue Bände: ${report.checked} Reihen geprüft, ${report.failed} Fehler`);
+        log.debug(`[Manga Passion] Neue Bände: ${report.checked} Reihen geprüft, ${report.behind || 0} mit offener Lücke übersprungen, ${report.failed} Fehler`);
         return report;
     })().finally(() => { newVolumesRun = null; });
     return newVolumesRun;

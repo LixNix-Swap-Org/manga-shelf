@@ -67,9 +67,17 @@ function sqliteDate(value) {
  * was created: what came out before that was the user's own choice and stays a gap, what came later is new.
  */
 function knownThrough(row, officialRegular, highestUser) {
-  if (row.through_number !== null && row.through_number !== undefined && Number(row.watch_edition) === Number(row.manga_passion_id)) {
-    return Math.max(Number(row.through_number), highestUser);
-  }
+  if (hasSavedState(row)) return Math.max(Number(row.through_number), highestUser);
+  return Math.max(highestUser, releasedAtCreation(row, officialRegular));
+}
+
+/** Whether the check already took over volumes of the series' current edition (else it is the first look). */
+function hasSavedState(row) {
+  return row.through_number !== null && row.through_number !== undefined && Number(row.watch_edition) === Number(row.manga_passion_id);
+}
+
+/** The highest regular volume that was already out when the series was created (0 when none or the date is unreadable). */
+function releasedAtCreation(row, officialRegular) {
   const created = sqliteDate(row.created_at);
   let releasedThen = 0;
   if (created) {
@@ -77,7 +85,17 @@ function knownThrough(row, officialRegular, highestUser) {
       if (ov.release_date && isOfficialReleased(ov.release_date, created) && ov.num > releasedThen) releasedThen = ov.num;
     }
   }
-  return Math.max(highestUser, releasedThen);
+  return releasedThen;
+}
+
+/**
+ * Behind: on the first look, volumes that were out when the series was created are missing above the user's highest
+ * regular volume (no row at all, not even "Fehlt"). Such a series gets nothing new: a volume 13 on the shopping list
+ * while 4 to 12 are an open gap makes no sense, so the user decides about the gap first (gap banner, "Alle auf
+ * Einkaufsliste"). Once those volumes are rows, the next run takes over the newer ones.
+ */
+function behindAtFirstLook(row, officialRegular, highestUser) {
+  return !hasSavedState(row) && releasedAtCreation(row, officialRegular) > highestUser;
 }
 
 function saveWatch(ctx, mangaId, fields) {
@@ -152,7 +170,7 @@ function releaseDueVolumes(ctx, now = ctx.now()) {
   return changed;
 }
 
-/** One series: { added, linked, asked, skipped }. Throws only on unexpected errors. */
+/** One series: { added, linked, asked, behind, numbers }. Throws only on unexpected errors. */
 async function checkSeries(ctx, row, { now, signal }) {
   const result = { added: 0, linked: false, asked: false, numbers: [] };
   let editionId = toEditionId(row.manga_passion_id);
@@ -174,6 +192,11 @@ async function checkSeries(ctx, row, { now, signal }) {
   if (!manga || !isMpLanguage(manga.language)) return result;
   const official = regularOfficialVolumes(details.volumes);
   const highestUser = highestUserVolume(ctx, manga);
+  // a series the user is behind on stays as it is, with no saved state, so every run looks again
+  if (behindAtFirstLook(row, official, highestUser)) {
+    result.behind = true;
+    return result;
+  }
   const through = knownThrough(row, official, highestUser);
 
   // dated entries only: "not announced yet" placeholders (no date) wait until Manga Passion gives them one
@@ -198,13 +221,13 @@ async function checkSeries(ctx, row, { now, signal }) {
 /**
  * First turns announced volumes whose day has come into "Fehlt" (releaseDueVolumes), then checks every watched series
  * once. opts: { now, shouldStop, pauseMs, signal }. Resolves with
- * { released: [{ id, manga_id, title, volume_number }], checked, added, linked, failed, stopped, series: [{ id, title, numbers }] }.
+ * { released: [{ id, manga_id, title, volume_number }], checked, added, linked, behind, failed, stopped, series: [{ id, title, numbers }] }.
  */
 async function importNewVolumes(ctx, opts = {}) {
   const now = opts.now || ctx.now();
   const shouldStop = opts.shouldStop || (() => false);
   const pauseMs = opts.pauseMs ?? PAUSE_MS;
-  const report = { released: releaseDueVolumes(ctx, now), checked: 0, added: 0, linked: 0, failed: 0, stopped: false, series: [] };
+  const report = { released: releaseDueVolumes(ctx, now), checked: 0, added: 0, linked: 0, behind: 0, failed: 0, stopped: false, series: [] };
   const rows = watchedSeries(ctx);
   for (const row of rows) {
     if (shouldStop()) {
@@ -215,6 +238,7 @@ async function importNewVolumes(ctx, opts = {}) {
       const r = await checkSeries(ctx, row, { now, signal: opts.signal });
       report.checked++;
       if (r.linked) report.linked++;
+      if (r.behind) report.behind++;
       if (r.added) {
         report.added += r.added;
         report.series.push({ id: row.id, title: row.title, numbers: r.numbers });
@@ -228,4 +252,4 @@ async function importNewVolumes(ctx, opts = {}) {
   return report;
 }
 
-module.exports = { importNewVolumes, releaseDueVolumes, releaseHasCome, checkSeries, knownThrough, watchedSeries, MAX_NEW_PER_RUN, LINK_RETRY_MS };
+module.exports = { importNewVolumes, releaseDueVolumes, releaseHasCome, checkSeries, knownThrough, behindAtFirstLook, watchedSeries, MAX_NEW_PER_RUN, LINK_RETRY_MS };

@@ -50,7 +50,7 @@ const volumesOf = (id) => db.prepare("SELECT volume_number AS n, status FROM vol
 const watchOf = (id) => db.prepare('SELECT * FROM mp_volume_watch WHERE manga_id = ?').get(id);
 const run = (now = NOW) => importNewVolumes(createCtx(), { now, pauseMs: 0 });
 
-test('first look: volumes out before the series was created stay gaps, later and announced ones are added', async () => {
+test('first look: volumes out before the series was created stay as they are, later and announced ones are added', async () => {
     const edition = seedEdition([
         ov(1, '2024-01-10'), ov(2, '2024-05-10'), ov(3, '2025-01-10'), ov(4, '2025-03-10'),
         ov(5, '2025-09-10'), ov(6, '2027-02-10'), ov(7, null)
@@ -58,8 +58,10 @@ test('first look: volumes out before the series was created stay gaps, later and
     const id = createManga({ edition, total: 5 });
     addVolume(id, 1);
     addVolume(id, 2);
+    addVolume(id, 3, 'Fehlt');
+    addVolume(id, 4, 'Fehlt');
     const report = await run();
-    assert.deepEqual(volumesOf(id), ['1:Vorhanden', '2:Vorhanden', '5:Fehlt', '6:Erscheint bald']);
+    assert.deepEqual(volumesOf(id), ['1:Vorhanden', '2:Vorhanden', '3:Fehlt', '4:Fehlt', '5:Fehlt', '6:Erscheint bald']);
     assert.deepEqual(report.series.find(s => s.id === id).numbers, [5, 6]);
     assert.equal(watchOf(id).through_number, 6);
     assert.equal(watchOf(id).edition_id, edition);
@@ -104,13 +106,34 @@ test('another edition starts over with a first look', async () => {
     const second = seedEdition([ov(1, '2024-01-10'), ov(2, '2026-01-10'), ov(3, '2026-11-10')]);
     const id = createManga({ edition: first, createdAt: '2026-06-01 00:00:00' });
     addVolume(id, 1);
+    addVolume(id, 2, 'Fehlt');
     await run();
-    assert.deepEqual(volumesOf(id), ['1:Vorhanden']);
+    assert.deepEqual(volumesOf(id), ['1:Vorhanden', '2:Fehlt']);
     assert.equal(watchOf(id).through_number, 2);
     db.prepare('UPDATE mangas SET manga_passion_id = ? WHERE id = ?').run(second, id);
     await run(new Date('2026-12-05T10:00:00Z'));
-    assert.deepEqual(volumesOf(id), ['1:Vorhanden', '3:Fehlt']);
+    assert.deepEqual(volumesOf(id), ['1:Vorhanden', '2:Fehlt', '3:Fehlt']);
     assert.equal(watchOf(id).edition_id, second);
+});
+
+test('behind: a series with an open gap from before it was created gets nothing new until the gap is filled', async () => {
+    const edition = seedEdition([
+        ov(1, '2024-01-10'), ov(2, '2024-05-10'), ov(3, '2025-01-10'), ov(4, '2025-09-10'), ov(5, '2027-02-10')
+    ]);
+    const id = createManga({ edition, createdAt: '2025-06-01 12:00:00' });
+    addVolume(id, 1);
+    const report = await run();
+    // 2 and 3 were out when the series was created and are no rows: 4 on the shopping list would skip them
+    assert.deepEqual(volumesOf(id), ['1:Vorhanden']);
+    assert.ok(report.behind >= 1);
+    assert.equal(report.series.find(s => s.id === id), undefined);
+    assert.equal(watchOf(id), undefined, 'no saved state: every run looks again');
+    // the user takes the gap over ("Alle auf Einkaufsliste"): from now on the newer volumes come by themselves
+    addVolume(id, 2, 'Fehlt');
+    addVolume(id, 3, 'Fehlt');
+    await run();
+    assert.deepEqual(volumesOf(id), ['1:Vorhanden', '2:Fehlt', '3:Fehlt', '4:Fehlt', '5:Erscheint bald']);
+    assert.equal(watchOf(id).through_number, 5);
 });
 
 test('paused, dropped, foreign-language, webtoon and empty series are left alone', async () => {
