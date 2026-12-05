@@ -169,3 +169,27 @@ describe('phone panel position', () => {
     root.style.removeProperty('--sticky-header-h');
   });
 });
+
+describe('quick access panel with online search', () => {
+  const sections = [];
+  it('globe on: the online section follows and the empty text only speaks of the collection', () => {
+    render(<QuickAccessPanel sections={sections} activeIndex={-1} onChoose={() => {}} onHover={() => {}} onClose={() => {}} narrow
+      online={{ section: <section aria-label="online-hits">Treffer</section>, query: 'Baki', onSearchOnline: null }} />);
+    expect(screen.getByText('Keine Treffer in deiner Sammlung.')).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'online-hits' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Online nach „Baki“ suchen' })).toBeNull();
+  });
+
+  it('globe off: a button searches online once for the query', () => {
+    const onSearchOnline = vi.fn();
+    render(<QuickAccessPanel sections={sections} activeIndex={-1} onChoose={() => {}} onHover={() => {}} onClose={() => {}} narrow
+      online={{ section: null, query: 'Baki', onSearchOnline }} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Online nach „Baki“ suchen' }));
+    expect(onSearchOnline).toHaveBeenCalledTimes(1);
+  });
+
+  it('without online lookup the old hint stays', () => {
+    render(<QuickAccessPanel sections={sections} activeIndex={-1} onChoose={() => {}} onHover={() => {}} onClose={() => {}} narrow />);
+    expect(screen.getByText('Keine Treffer – Enter durchsucht weiter die Sammlung.')).toBeTruthy();
+  });
+});

@@ -609,6 +609,42 @@ function runAnimeRefreshIfDue(now = new Date(), schedule = backupSchedule(), { s
     return animeRun;
 }
 
+const NEW_VOLUMES_DAY_KEY = 'mp_new_volumes_day';
+let newVolumesRun = null;
+
+/**
+ * New volumes of the series being collected (core/mangaPassion/newVolumes.js): once a day, one hour after the backup
+ * hour (before the push reminders, so a volume added in the morning is announced the same day). A run cut short by a
+ * shutdown is repeated at the next check. Resolves with the report, or null when it was not due.
+ */
+function runNewVolumesIfDue(now = new Date(), schedule = backupSchedule(), { shouldStop = () => false, pauseMs } = {}) {
+    if (newVolumesRun) return newVolumesRun;
+    const local = localParts(now, schedule.timeZone);
+    const done = db.prepare('SELECT value FROM app_settings WHERE key = ?').get(NEW_VOLUMES_DAY_KEY);
+    if (local.hour < Math.min(23, schedule.hour + 1) || (done && done.value === local.date)) return Promise.resolve(null);
+    newVolumesRun = (async () => {
+        const newVolumes = require('../core/mangaPassion/newVolumes');
+        const { createCtx } = require('../db');
+        const stop = () => shouldStop() || lifecycle.isShuttingDown();
+        const report = await lifecycle.trackJob('Neue Bände', newVolumes.importNewVolumes(createCtx(), { now, shouldStop: stop, pauseMs }));
+        if (!report.stopped) db.prepare('INSERT OR REPLACE INTO app_settings (key, value) VALUES (?, ?)').run(NEW_VOLUMES_DAY_KEY, local.date);
+        if (report.released && report.released.length) {
+            const byTitle = new Map();
+            for (const v of report.released) byTitle.set(v.title, [...(byTitle.get(v.title) || []), v.volume_number]);
+            const list = [...byTitle].map(([title, numbers]) => `${title} (${numbers.join(', ')})`).join('; ');
+            log.info(`[Erschienen] ${report.released.length} angekündigte Bände stehen jetzt auf „Fehlt“: ${list}`);
+        }
+        if (report.added) {
+            const list = report.series.map(s => `${s.title} (${s.numbers.join(', ')})`).join('; ');
+            log.info(`[Manga Passion] ${report.added} neue Bände angelegt: ${list}`);
+        }
+        if (report.linked) log.info(`[Manga Passion] ${report.linked} Reihen mit ihrer Edition verknüpft`);
+        log.debug(`[Manga Passion] Neue Bände: ${report.checked} Reihen geprüft, ${report.behind || 0} mit offener Lücke übersprungen, ${report.failed} Fehler`);
+        return report;
+    })().finally(() => { newVolumesRun = null; });
+    return newVolumesRun;
+}
+
 let listSyncRun = null;
 
 /**
@@ -678,6 +714,11 @@ function initScheduler() {
             }
         }
         try {
+            await runNewVolumesIfDue(new Date(), backupSchedule(), { shouldStop: () => stopped });
+        } catch (e) {
+            log.warn('[Manga Passion] Prüfung auf neue Bände fehlgeschlagen:', e);
+        }
+        try {
             await runAnimeRefreshIfDue(new Date(), backupSchedule(), { shouldStop: () => stopped });
         } catch (e) {
             log.warn('[Anime] Aktualisierung fehlgeschlagen:', e);
@@ -730,6 +771,7 @@ module.exports = {
     needsDailyBackup,
     runDailyBackupIfDue,
     runAnimeRefreshIfDue,
+    runNewVolumesIfDue,
     runAnimeListSyncIfDue,
     purgeTrashIfDue,
     runDatabaseMaintenanceIfDue,

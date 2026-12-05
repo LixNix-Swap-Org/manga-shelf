@@ -2,7 +2,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, act, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import OnlineResults, { clearOnlineAnswers } from '../components/dashboard/OnlineResults';
+import OnlineResults, { clearOnlineAnswers, QuickOnlineHits, QUICK_ONLINE_LIMIT } from '../components/dashboard/OnlineResults';
 import MangaCollectionGrid from '../components/dashboard/MangaCollectionGrid';
 import { matchHit, provisionalHits, retryAfterSeconds, visibleHits } from '../utils/onlineMatch';
 import { alsoOnLabels, hitToForm, lookupSourceLabels, releasedSoFar } from '../utils/lookupPrefill';
@@ -163,7 +163,8 @@ describe('OnlineResults', () => {
         language: 'de', region: 'DE', currency: 'EUR', title: 'Frieren', alt_title: 'Sousou no Frieren', author: 'Kanehito Yamada',
         publisher: 'Egmont', status: 'Laufend', total_volumes: '', format: 'print', tags: '', cover_image: MP_HIT.cover_image, manga_passion_id: 7, work_key: null
       },
-      volume: null
+      volume: null,
+      hit: expect.objectContaining({ title: 'Frieren' })
     });
     fireEvent.click(screen.getByRole('button', { name: `Anlegen: ${AL_HIT.title}` }));
     expect(onAdd.mock.calls[1][0].form).toMatchObject({ title: AL_HIT.title, total_volumes: '13', manga_passion_id: null, work_key: 'anilist:1' });
@@ -586,5 +587,61 @@ describe('MangaCollectionGrid search extras', () => {
     rerender(<MemoryRouter><MangaCollectionGrid {...base} /></MemoryRouter>);
     expect(screen.getByRole('heading', { name: 'Keine Treffer gefunden' })).toBeTruthy();
     expect(screen.getAllByRole('button').map((b) => b.textContent.trim())).toEqual(['Filter & Suche zurücksetzen']);
+  });
+});
+
+describe('QuickOnlineHits (online hits inside the quick access panel)', () => {
+  const renderQuick = (props = {}) => render(
+    <QuickOnlineHits query="frieren" mangas={[]} canEdit onAdd={vi.fn()} onOpenSeries={vi.fn()} onShowAll={vi.fn()} onChosen={vi.fn()} {...props} />
+  );
+
+  it('lists at most QUICK_ONLINE_LIMIT hits with their source; tapping one opens the prefilled form', async () => {
+    const hits = [MP_HIT, ...Array.from({ length: 6 }, (_, i) => ({ id: `al_${i}`, source: 'anilist', title: `Titel ${i}` }))];
+    stubLookup(answer(200, hits));
+    const onAdd = vi.fn();
+    const onChosen = vi.fn();
+    renderQuick({ onAdd, onChosen });
+    expect(screen.getByRole('status').textContent).toBe('Online-Suche läuft…');
+    const section = await screen.findByRole('region', { name: 'Online · Tippen legt an' });
+    const items = await within(section).findAllByRole('listitem');
+    expect(items).toHaveLength(QUICK_ONLINE_LIMIT);
+    expect(within(items[0]).getByText('Manga Passion')).toBeTruthy();
+    expect(within(items[1]).getByText('AniList')).toBeTruthy();
+    fireEvent.click(within(items[0]).getByRole('button'));
+    expect(onChosen).toHaveBeenCalledTimes(1);
+    expect(onAdd).toHaveBeenCalledTimes(1);
+    expect(onAdd.mock.calls[0][0].form.title).toBe('Frieren');
+    expect(onAdd.mock.calls[0][0].volume).toBeNull();
+    expect(calls).toEqual(['/api/lookup/manga?q=frieren']);
+  });
+
+  it('a hit already in the collection opens its series; "show all" names every hit', async () => {
+    stubLookup(answer(200, [MP_HIT, AL_HIT]));
+    const onOpenSeries = vi.fn();
+    const onShowAll = vi.fn();
+    const onAdd = vi.fn();
+    renderQuick({ mangas: [{ id: 3, title: 'Frieren', manga_passion_id: 7, language: 'de' }], onOpenSeries, onShowAll, onAdd });
+    const items = await screen.findAllByRole('listitem');
+    expect(within(items[0]).getByText('In der Sammlung')).toBeTruthy();
+    fireEvent.click(within(items[0]).getByRole('button'));
+    expect(onOpenSeries).toHaveBeenCalledWith(3);
+    expect(onAdd).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Alle 2 Online-Treffer zeigen' }));
+    expect(onShowAll).toHaveBeenCalledTimes(1);
+  });
+
+  it('readers see the hits without add buttons; nothing found is said in the section', async () => {
+    stubLookup(answer(200, [AL_HIT]));
+    const first = renderQuick({ canEdit: false });
+    const section = await screen.findByRole('region', { name: 'Online' });
+    await within(section).findByText(AL_HIT.title);
+    expect(within(section).queryAllByRole('button').map((b) => b.id)).toEqual(['btn-quick-access-online-all']);
+    first.unmount();
+
+    clearOnlineAnswers();
+    stubLookup(answer(200, []));
+    renderQuick();
+    expect(await screen.findByText('Online nichts gefunden zu „frieren“')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Online-Treffer zeigen/ })).toBeNull();
   });
 });

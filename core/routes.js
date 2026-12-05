@@ -26,6 +26,8 @@ const trash = require('./handlers/trash');
 const publishers = require('./handlers/publishers');
 const cleanup = require('./handlers/cleanup');
 const shelves = require('./handlers/shelves');
+const sharedShelf = require('./handlers/sharedShelf');
+const newVolumesNotice = require('./handlers/newVolumesNotice');
 const copy = require('./handlers/copy');
 const { guidesHandler } = require('./sources/guides');
 const { listVolumeSearch } = require('./snapshot');
@@ -63,6 +65,12 @@ const routes = [
     { method: 'POST', path: '/shelves', role: 'editor', handler: shelves.create },
     // admins: shelves they are no member of (name, Verwalter, counts; no content)
     { method: 'GET', path: '/shelves/others', role: 'admin', handler: shelves.others },
+    // invitations into a shelf (migration 64): the invited person accepts or declines, a Verwalter can take one back
+    { method: 'GET', path: '/shelves/invites', role: 'auth', handler: shelves.myInvites },
+    { method: 'POST', path: '/shelves/invites/:id/accept', role: 'auth', handler: shelves.acceptInvite },
+    { method: 'DELETE', path: '/shelves/invites/:id', role: 'auth', handler: shelves.dropInvite },
+    // people without an account: the shelf's view link (POST /shelves/:id/share-link in routes/system.js) is the credential
+    { method: 'GET', path: '/shelves/shared', role: 'public', handler: sharedShelf.sharedShelf },
     { method: 'GET', path: '/shelves/:id', role: 'auth', handler: shelves.detail },
     { method: 'PUT', path: '/shelves/:id', role: 'editor', handler: shelves.update },
     { method: 'DELETE', path: '/shelves/:id', role: 'editor', handler: shelves.remove },
@@ -87,6 +95,7 @@ const routes = [
     { method: 'PUT', path: '/volumes/:id/copies/:copyId', role: 'editor', handler: copies.updateCopy },
     { method: 'DELETE', path: '/volumes/:id/copies/:copyId', role: 'editor', handler: copies.removeCopy },
     { method: 'GET', path: '/copies/lent', role: 'auth', handler: copies.lentCopies },
+    { method: 'GET', path: '/lend/recent', role: 'auth', handler: copies.recentBorrowers },
     { method: 'POST', path: '/volumes/:id/read', role: 'editor', handler: reads.toggleRead },
     { method: 'POST', path: '/volumes/batch-read', role: 'editor', handler: reads.batchRead },
     { method: 'GET', path: '/volumes/lookup', role: 'editor', limit: 'lookup', handler: mangaPassion.volumeLookup },
@@ -111,6 +120,9 @@ const routes = [
 
     { method: 'GET', path: '/shopping-list', role: 'auth', conditional: true, handler: shopping.shoppingList },
     { method: 'GET', path: '/release-radar', role: 'auth', conditional: true, handler: radar.releaseRadar },
+    // the start page notice about volumes the daily check added or switched to "Fehlt" (core/mangaPassion/newVolumes.js)
+    { method: 'GET', path: '/new-volumes/notice', role: 'auth', handler: newVolumesNotice.notice },
+    { method: 'POST', path: '/new-volumes/notice/seen', role: 'auth', handler: newVolumesNotice.markSeen },
     { method: 'GET', path: '/dashboard-summary', role: 'auth', conditional: true, handler: radar.dashboardSummary },
     { method: 'GET', path: '/todo', role: 'auth', handler: todoHandler.todo },
     { method: 'GET', path: '/activity', role: 'auth', handler: activityHandler.activity },

@@ -27,7 +27,9 @@ beforeEach(() => {
     'GET /api/shelves/others': () => fakeResponse(200, { shelves: [] }),
     'GET /api/users/directory': () => fakeResponse(200, { users: [{ id: 1, username: 'admin' }, { id: 2, username: 'erika' }, { id: 3, username: 'ben' }] }),
     'GET /api/shelves/1': () => fakeResponse(200, { ...HOME, members: [member(1, 'admin', 'owner'), member(2, 'erika', 'editor', { owned: 3, read: 5 })] }),
-    'GET /api/shelves/2': () => fakeResponse(200, { ...SHARED, members: [member(3, 'ben', 'owner'), member(1, 'admin', 'editor', { owned: 1, read: 0 })] })
+    'GET /api/shelves/2': () => fakeResponse(200, { ...SHARED, members: [member(3, 'ben', 'owner'), member(1, 'admin', 'editor', { owned: 1, read: 0 })] }),
+    'GET /api/shelves/invites': () => fakeResponse(200, { invites: [] }),
+    'GET /api/shelves/1/share-link': () => fakeResponse(200, { active: false, path: null, url: null })
   };
   fetchMock = vi.fn(async (url, init = {}) => {
     const key = `${init.method || 'GET'} ${url}`;
@@ -55,7 +57,7 @@ const openShelf = async (name) => {
 describe('memberRemovalText', () => {
   it('names the owned volumes that go, says reading marks stay, and stays general without counts', () => {
     expect(memberRemovalText(member(2, 'erika', 'editor', { owned: 3, read: 1 })))
-      .toBe('„erika“ aus diesem Regal entfernen? Die Besitzmarkierungen von erika in diesem Regal werden gelöscht (3 Bände). Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 10 Sekunden lang rückgängig machen.');
+      .toBe('„erika“ aus diesem Regal entfernen? Die Besitzmarkierungen von erika in diesem Regal werden gelöscht (3 Bände). Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.');
     expect(memberRemovalText({ user_id: 2, username: 'erika', role: 'editor' }))
       .toMatch(/^„erika“ aus diesem Regal entfernen\? Die Besitzmarkierungen von erika in diesem Regal werden gelöscht\. .*Die Lesemarkierungen bleiben erhalten\./);
     expect(memberRemovalText(member(2, 'erika', 'viewer'))).toBe('„erika“ aus diesem Regal entfernen? erika besitzt hier keine Bände; die Lesemarkierungen bleiben erhalten.');
@@ -258,5 +260,78 @@ describe('ShelvesModal: other shelves for admins', () => {
     await screen.findByRole('button', { name: /Familie/ });
     expect(calls('GET').some(([url]) => url === '/api/shelves/others')).toBe(false);
     expect(screen.queryByRole('region', { name: 'Andere Regale' })).toBeNull();
+  });
+});
+
+describe('ShelvesModal: invitations and the view link', () => {
+  it('a Verwalter invites instead of adding; the open invitation shows with "Zurückziehen"', async () => {
+    const invite = { id: 7, user_id: 3, username: 'ben', role: 'viewer', invited_by: 'admin' };
+    routes['POST /api/shelves/1/members'] = () => fakeResponse(201, { invited: 'ben', members: [member(1, 'admin', 'owner'), member(2, 'erika', 'editor')], invites: [invite] });
+    routes['DELETE /api/shelves/invites/7'] = () => fakeResponse(200, { success: true });
+    renderModal();
+    await openShelf('Familie');
+    expect(screen.getByText(/sieht das Regal erst, wenn sie annimmt/)).toBeTruthy();
+    fireEvent.change(screen.getByPlaceholderText('Benutzername'), { target: { value: 'ben' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Einladen' }));
+    await waitFor(() => expect(toasts.messages('success')).toContain('Einladung an ben verschickt'));
+    expect(calls('POST')).toContainEqual(['/api/shelves/1/members', { username: 'ben', role: 'viewer' }]);
+    expect(screen.getByText(/Eingeladen als Leser, wartet auf Antwort/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'ben: Einladung zurückziehen' }));
+    await waitFor(() => expect(screen.queryByText(/wartet auf Antwort/)).toBeNull());
+    expect(calls('DELETE')).toContainEqual(['/api/shelves/invites/7', undefined]);
+    expect(toasts.messages('success')).toContain('Einladung an ben zurückgezogen');
+  });
+
+  it('the own invitations come first with "Annehmen" and "Ablehnen"', async () => {
+    const onChanged = vi.fn();
+    const invites = [
+      { id: 4, shelf_id: 9, shelf_name: 'Leihregal', color: '#a78bfa', role: 'editor', invited_by: 'lena', series_count: 7 },
+      { id: 5, shelf_id: 10, shelf_name: 'Keller', color: '#22c55e', role: 'viewer', invited_by: null, series_count: 1 }
+    ];
+    routes['GET /api/shelves/invites'] = () => fakeResponse(200, { invites: [...invites] });
+    routes['POST /api/shelves/invites/4/accept'] = () => {
+      invites.shift();
+      return fakeResponse(200, { success: true, shelf: { id: 9 } });
+    };
+    routes['DELETE /api/shelves/invites/5'] = () => {
+      invites.pop();
+      return fakeResponse(200, { success: true });
+    };
+    renderModal({ onChanged });
+    const section = await screen.findByRole('region', { name: 'Einladungen (2)' });
+    expect(within(section).getByText(/von lena · als Bearbeiter · 7 Reihen/)).toBeTruthy();
+    expect(within(section).getByText(/Als Bearbeiter: du kannst die 7 Reihen dieses Regals ändern/)).toBeTruthy();
+    expect(within(section).getByText(/als Leser · 1 Reihe/)).toBeTruthy();
+    fireEvent.click(within(section).getAllByRole('button', { name: 'Annehmen' })[0]);
+    await waitFor(() => expect(toasts.messages('success')).toContain('Du bist jetzt im Regal „Leihregal“.'));
+    expect(onChanged).toHaveBeenCalled();
+    fireEvent.click(await screen.findByRole('button', { name: 'Ablehnen' }));
+    await waitFor(() => expect(screen.queryByRole('region', { name: /Einladungen/ })).toBeNull());
+    expect(calls('DELETE')).toContainEqual(['/api/shelves/invites/5', undefined]);
+  });
+
+  it('a Verwalter makes, copies and stops the view link', async () => {
+    const link = { active: true, path: '/api/shelves/shared?token=abc', url: 'http://localhost/api/shelves/shared?token=abc', last_used_at: null };
+    routes['POST /api/shelves/1/share-link'] = () => fakeResponse(200, link);
+    routes['DELETE /api/shelves/1/share-link'] = () => fakeResponse(200, { success: true, removed: 1 });
+    renderModal();
+    await openShelf('Familie');
+    const panel = await screen.findByRole('region', { name: 'Zum Ansehen teilen' });
+    expect(within(panel).getByText(/Über den Link lässt sich nichts ändern/)).toBeTruthy();
+    fireEvent.click(await within(panel).findByRole('button', { name: 'Link erzeugen' }));
+    const field = await within(panel).findByLabelText('Ansichtslink');
+    expect(field.value).toMatch(/\/api\/shelves\/shared\?token=abc$/);
+    expect(toasts.messages('success')).toContain('Ansichtslink für „Familie“ erzeugt');
+    fireEvent.click(within(panel).getByRole('button', { name: 'Teilen beenden' }));
+    await within(panel).findByRole('button', { name: 'Link erzeugen' });
+    expect(calls('DELETE')).toContainEqual(['/api/shelves/1/share-link', undefined]);
+  });
+
+  it('a member without the Verwalter role sees neither the form nor the view link', async () => {
+    renderModal();
+    await openShelf('Bens Regal');
+    expect(screen.queryByRole('button', { name: 'Einladen' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Zum Ansehen teilen' })).toBeNull();
+    expect(fetchMock.mock.calls.some(([url]) => url.includes('/share-link'))).toBe(false);
   });
 });

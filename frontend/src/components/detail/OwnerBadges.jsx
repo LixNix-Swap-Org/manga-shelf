@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, Handshake, Undo2, Users } from 'lucide-react';
-import { t } from '../../i18n/index.js';
+import { t, tn } from '../../i18n/index.js';
 import { formatNumber } from '../../utils/format';
 import useDialogA11y from '../../hooks/useDialogA11y';
 import { useIsNarrow } from '../common/BottomNav';
 
 const OWNER_COLORS = ['#38bdf8', '#f472b6', '#a3e635', '#fb923c', '#c084fc', '#2dd4bf', '#facc15', '#f87171'];
 const READ_ONLY_ROLES = ['visitor', 'guest'];
+// users.lent_reminder_days when the account defaults are not known yet
+const DEFAULT_REMINDER_DAYS = 90;
 
 /** Fixed colour per user, so badges and filters show the same person alike. */
 export function ownerColor(userId) {
@@ -32,6 +34,37 @@ export function copiesPerOwner(vol) {
     counts.set(id, (counts.get(id) || 0) + 1);
   }
   return counts;
+}
+
+/**
+ * The people "Verleihen an" lists, in this order: the person the user lent to last ("zuletzt"), the last names without an
+ * account ("ohne Konto", useLendRecent), then the other people of the shelf. Each entry is { key, name, lent, tag } with
+ * `lent` the body PUT /api/volumes/:id/copies/:copyId takes ({ user_id } or { name }). `quick` is the first entry when it
+ * is the last person (the button "An … verleihen" at the top of the menu), else null.
+ */
+export function lendEntries({ userId, people = [], recent = null }) {
+  const nameOf = (p) => p.display_name || p.username || p.name;
+  const others = (people || []).filter((p) => String(p.user_id ?? p.id) !== String(userId));
+  const entries = [];
+  const seen = new Set();
+  const push = (key, name, lent, tag = null) => {
+    if (!name || seen.has(key)) return;
+    seen.add(key);
+    entries.push({ key, name, lent, tag });
+  };
+  const last = recent?.last || null;
+  let quick = null;
+  if (last && last.user_id !== null && last.user_id !== undefined && String(last.user_id) !== String(userId)) {
+    const person = others.find((p) => String(p.user_id ?? p.id) === String(last.user_id));
+    push(`u${last.user_id}`, person ? nameOf(person) : last.name, { user_id: Number(last.user_id) }, 'last');
+    quick = entries[0];
+  } else if (last && (last.user_id === null || last.user_id === undefined) && last.name) {
+    push(`n${last.name.toLowerCase()}`, last.name, { name: last.name }, 'last');
+    quick = entries[0];
+  }
+  for (const name of recent?.names || []) push(`n${name.toLowerCase()}`, name, { name }, 'noAccount');
+  for (const p of others) push(`u${p.user_id ?? p.id}`, nameOf(p), { user_id: Number(p.user_id ?? p.id) });
+  return { entries, quick };
 }
 
 /**
@@ -88,7 +121,7 @@ const samePos = (a, b) => a.left === b.left && a.top === b.top && a.bottom === b
  * the popover at the pill, placed by its real height and following the page while it scrolls. Focus goes to the first
  * entry; Escape brings it back to the pill.
  */
-function OwnerMenu({ vol, anchorRef, onClose, label, members, owners, canToggle, onToggleOwner, lending, lendTargets, onLend }) {
+function OwnerMenu({ vol, anchorRef, onClose, label, members, owners, canToggle, onToggleOwner, lending, lendTargets, quick, reminderDays, onLend }) {
   const sheet = useIsNarrow();
   const [otherName, setOtherName] = useState(null);
   const [pos, setPos] = useState({ left: EDGE, top: EDGE });
@@ -155,8 +188,26 @@ function OwnerMenu({ vol, anchorRef, onClose, label, members, owners, canToggle,
 
   const body = (
     <>
+      {quick && lending?.free && (
+        <button
+          type="button"
+          data-autofocus={autofocus()}
+          data-quick-lend
+          onClick={(e) => { e.stopPropagation(); onLend(lending.free, quick.lent, quick.name); }}
+          className={`w-full flex items-center gap-2.5 rounded-xl border border-violet-500/50 bg-violet-500/20 text-left text-violet-50 hover:bg-violet-500/30 transition-colors ${
+            sheet ? 'min-h-[60px] px-3.5 py-2.5 mb-2' : 'px-2.5 py-2 mb-1.5'}`}
+        >
+          <Handshake className={`${sheet ? 'w-5 h-5' : 'w-4 h-4'} text-violet-300 shrink-0`} aria-hidden="true" />
+          <span className="flex flex-col min-w-0">
+            <span className={`truncate font-bold ${sheet ? 'text-[15px]' : 'text-[12.5px]'}`}>{t('An {name} verleihen', { name: quick.name })}</span>
+            <span className={`leading-snug text-violet-300 ${sheet ? 'text-xs' : 'text-[10.5px]'}`}>
+              {tn('ab heute · Erinnerung nach {n} Tag', 'ab heute · Erinnerung nach {n} Tagen', reminderDays)}
+            </span>
+          </span>
+        </button>
+      )}
       {canToggle && (<>
-      <p className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">{t('Besitzer')}</p>
+      <p className={`px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400 ${quick && lending?.free ? 'pt-1.5 border-t border-slate-800' : ''}`}>{t('Besitzer')}</p>
       <div className={`space-y-0.5 ${listLimit('max-h-52 overflow-y-auto custom-scrollbar')}`}>
         {members.map((m) => {
           const uid = m.user_id ?? m.id;
@@ -193,7 +244,7 @@ function OwnerMenu({ vol, anchorRef, onClose, label, members, owners, canToggle,
       </div>
       </>)}
       {lending && (
-        <div data-lend-menu className={canToggle ? 'mt-1 pt-1 border-t border-slate-800' : ''}>
+        <div data-lend-menu className={canToggle || (quick && lending.free) ? 'mt-1 pt-1 border-t border-slate-800' : ''}>
           {lending.lent.map((copy) => (
             <button
               key={`back-${copy.id}`}
@@ -210,22 +261,21 @@ function OwnerMenu({ vol, anchorRef, onClose, label, members, owners, canToggle,
             <>
               <p className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">{t('Verleihen an')}</p>
               <div className={`space-y-0.5 ${listLimit('max-h-40 overflow-y-auto custom-scrollbar')}`}>
-                {lendTargets.map((p) => {
-                  const uid = p.user_id ?? p.id;
-                  const name = p.display_name || p.username || p.name;
-                  return (
-                    <button
-                      key={`lend-${uid}`}
-                      type="button"
-                      data-autofocus={autofocus()}
-                      onClick={(e) => { e.stopPropagation(); onLend(lending.free, { user_id: Number(uid) }); }}
-                      className={`w-full flex items-center gap-2 px-2 ${rowSize} rounded-lg text-left text-slate-200 hover:bg-slate-800 transition-colors`}
-                    >
-                      <Handshake className="w-3.5 h-3.5 text-violet-300 shrink-0" aria-hidden="true" />
-                      <span className="truncate">{name}</span>
-                    </button>
-                  );
-                })}
+                {lendTargets.map((entry) => (
+                  <button
+                    key={`lend-${entry.key}`}
+                    type="button"
+                    data-autofocus={autofocus()}
+                    onClick={(e) => { e.stopPropagation(); onLend(lending.free, entry.lent, entry.name); }}
+                    className={`w-full flex items-center gap-2 px-2 ${rowSize} rounded-lg text-left text-slate-200 hover:bg-slate-800 transition-colors`}
+                  >
+                    <Handshake className="w-3.5 h-3.5 text-violet-300 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{entry.name}</span>
+                    {entry.tag && (
+                      <span className="ml-auto shrink-0 text-[10px] text-slate-400">{entry.tag === 'last' ? t('zuletzt') : t('ohne Konto')}</span>
+                    )}
+                  </button>
+                ))}
               </div>
               {otherName === null ? (
                 <button
@@ -243,7 +293,7 @@ function OwnerMenu({ vol, anchorRef, onClose, label, members, owners, canToggle,
                     e.preventDefault();
                     e.stopPropagation();
                     const name = otherName.trim();
-                    if (name) onLend(lending.free, { name });
+                    if (name) onLend(lending.free, { name }, name);
                   }}
                 >
                   <input
@@ -337,8 +387,10 @@ function OwnerMenu({ vol, anchorRef, onClose, label, members, owners, canToggle,
  * Owners of a volume: the people icon and one coloured circle with initials per owner, in an amber pill like the
  * "Besitz" side of the reader/owner chip. A small number on a circle says that person has more than one copy.
  * Nothing with only one person on the shelf. With `onToggleOwner` (admins) the pill opens the owners list; with `lend`
- * ({ userId, people, onLend }) it also offers to lend the user's own copy to a shelf member or another person, or to
- * take a lent copy back (PUT /api/volumes/:id/copies/:copyId { lent }); the full form stays in "Band bearbeiten".
+ * ({ userId, people, onLend, recent, reminderDays }) it also offers to lend the user's own copy to a shelf member or
+ * another person, or to take a lent copy back (PUT /api/volumes/:id/copies/:copyId { lent }); `recent` (useLendRecent)
+ * puts "An <last person> verleihen" at the top and the last names without an account into the list, `onLend(vol, copy,
+ * lent, name)` gets the name for its toast. The full form stays in "Band bearbeiten".
  */
 export default function OwnerBadges({ vol, multiUser, people = null, onToggleOwner = null, lend = null }) {
   const [open, setOpen] = useState(false);
@@ -350,13 +402,13 @@ export default function OwnerBadges({ vol, multiUser, people = null, onToggleOwn
     : [];
   const canToggle = Boolean(onToggleOwner) && members.length > 1;
   const lending = lend?.onLend ? lendChoices(vol, lend.userId) : null;
-  const lendTargets = lending?.free
-    ? (lend.people || []).filter((p) => String(p.user_id ?? p.id) !== String(lend.userId))
-    : [];
+  const { entries: lendTargets, quick } = lending?.free
+    ? lendEntries({ userId: lend.userId, people: lend.people, recent: lend.recent })
+    : { entries: [], quick: null };
   const interactive = multiUser && owners.length > 0 && (canToggle || Boolean(lending));
-  const doLend = (copy, lent) => {
+  const doLend = (copy, lent, name) => {
     setOpen(false);
-    lend.onLend(vol, copy, lent);
+    lend.onLend(vol, copy, lent, name);
   };
 
   if (!multiUser || owners.length === 0) return null;
@@ -422,6 +474,8 @@ export default function OwnerBadges({ vol, multiUser, people = null, onToggleOwn
           onToggleOwner={onToggleOwner}
           lending={lending}
           lendTargets={lendTargets}
+          quick={quick}
+          reminderDays={lend?.reminderDays || DEFAULT_REMINDER_DAYS}
           onLend={doLend}
         />
       )}

@@ -4,7 +4,7 @@
 import crunchyroll from '../../../../core/watch/crunchyroll.js';
 import crunchyrollFlow from '../../../../core/watch/crunchyrollFlow.js';
 import api, { isLocalMode } from '../../utils/api';
-import { notify } from '../../utils/notify';
+import { notify, UNDO_MS } from '../../utils/notify';
 import { formatCount } from '../../utils/format';
 import { t } from '../../i18n/index.js';
 import { getActiveServerId } from '../serverStore';
@@ -21,7 +21,7 @@ const FOREGROUND_SLACK_MS = 60000;
 const POST_TIMEOUT_MS = 30000;
 const THROTTLE_FALLBACK_S = 30;
 const SKIP_LIMIT = 200;
-const ADDED_TOAST_MS = 15000;
+const ADDED_TOAST_MS = UNDO_MS;
 
 // i18n
 export const SYNC_TEXTS = {

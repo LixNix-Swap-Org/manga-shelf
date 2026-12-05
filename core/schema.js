@@ -1601,6 +1601,108 @@ function migrationList(log = silentLog) {
                 d.exec('ALTER TABLE users ADD COLUMN whats_new_seen TEXT;');
                 d.prepare('UPDATE users SET whats_new_seen = ?').run('4.2.0');
             }
+        },
+        {
+            version: 64,
+            name: 'add_shelf_invites',
+            up: (d) => {
+                // shelf_invites: a Verwalter no longer puts an account into a shelf unasked; the person accepts first
+                // (core/handlers/shelves.js). One open invitation per shelf and account; accepting makes it a membership.
+                // shelf_share_links: one read-only link per shelf for people without an account (GET /shelves/shared?token=…),
+                // stored as the token's hash plus the token sealed with the server secret so a Verwalter can show it again.
+                d.exec(`
+                    CREATE TABLE IF NOT EXISTS shelf_invites (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        shelf_id INTEGER NOT NULL REFERENCES shelves(id) ON DELETE CASCADE,
+                        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                        role TEXT NOT NULL CHECK (role IN ('owner', 'editor', 'viewer')),
+                        invited_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+                        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                        UNIQUE (shelf_id, user_id)
+                    );
+                    CREATE INDEX IF NOT EXISTS idx_shelf_invites_user ON shelf_invites (user_id);
+                    CREATE TABLE IF NOT EXISTS shelf_share_links (
+                        shelf_id INTEGER PRIMARY KEY REFERENCES shelves(id) ON DELETE CASCADE,
+                        token_hash TEXT NOT NULL UNIQUE,
+                        sealed TEXT,
+                        created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+                        created_at TEXT NOT NULL,
+                        last_used_at INTEGER
+                    );
+                `);
+            }
+        },
+        {
+            version: 65,
+            name: 'add_lend_recent',
+            up: (d) => {
+                // whom an account lent to last (core/lib/lendRecent.js): an account or a person without one, newest
+                // `used_at` first, a few per account. The owner menu of a volume offers "An <last person> verleihen" from
+                // it, and lists the last names without an account. Only the account itself reads its rows.
+                d.exec(`
+                    CREATE TABLE IF NOT EXISTS lend_recent (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                        borrower_user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+                        borrower_name TEXT,
+                        used_at TEXT NOT NULL,
+                        CHECK ((borrower_user_id IS NULL) <> (borrower_name IS NULL))
+                    );
+                    CREATE UNIQUE INDEX IF NOT EXISTS ux_lend_recent_account ON lend_recent (user_id, borrower_user_id) WHERE borrower_user_id IS NOT NULL;
+                    CREATE UNIQUE INDEX IF NOT EXISTS ux_lend_recent_name ON lend_recent (user_id, lower(borrower_name)) WHERE borrower_name IS NOT NULL;
+                `);
+                // start from the lendings there are: each owner's borrowers, the latest lending first (lent_at is a day,
+                // the copy id breaks ties), so the button knows a name right after the update
+                const rows = d.prepare(`
+                    SELECT owner_user_id AS user_id, lent_to_user_id, lent_to_name, lent_at, id
+                    FROM volume_copies
+                    WHERE owner_user_id IS NOT NULL AND (lent_to_user_id IS NOT NULL OR lent_to_name IS NOT NULL)
+                      AND (lent_to_user_id IS NULL OR lent_to_user_id <> owner_user_id)
+                    ORDER BY owner_user_id, lent_at DESC, id DESC
+                `).all();
+                const seen = new Map();
+                const insert = d.prepare('INSERT OR IGNORE INTO lend_recent (user_id, borrower_user_id, borrower_name, used_at) VALUES (?, ?, ?, ?)');
+                for (const r of rows) {
+                    const keys = seen.get(r.user_id) || new Set();
+                    seen.set(r.user_id, keys);
+                    const name = r.lent_to_user_id ? null : String(r.lent_to_name || '').trim();
+                    if (!r.lent_to_user_id && !name) continue;
+                    const key = r.lent_to_user_id ? `u${r.lent_to_user_id}` : `n${name.toLowerCase()}`;
+                    if (keys.has(key) || keys.size >= 8) continue;
+                    keys.add(key);
+                    // older lendings get an older stamp, so the order of the list stays the order of the lendings
+                    const day = /^\d{4}-\d{2}-\d{2}$/.test(r.lent_at || '') ? r.lent_at : '1970-01-01';
+                    insert.run(r.user_id, r.lent_to_user_id || null, name, `${day}T00:00:00.${String(999 - keys.size).padStart(3, '0')}Z`);
+                }
+            }
+        },
+        {
+            version: 66,
+            name: 'add_mp_volume_watch',
+            up: (d) => {
+                // the daily check for new volumes (core/mangaPassion/newVolumes.js), one row per series: the edition it
+                // looked at, the highest regular volume number already taken over (`through_number`; a volume someone
+                // deleted is not added again), and when it last tried to find an edition for a series without one
+                d.exec(`
+                    CREATE TABLE IF NOT EXISTS mp_volume_watch (
+                        manga_id INTEGER PRIMARY KEY REFERENCES mangas(id) ON DELETE CASCADE,
+                        edition_id INTEGER,
+                        through_number REAL,
+                        checked_at TEXT,
+                        link_checked_at TEXT
+                    );
+                `);
+            }
+        },
+        {
+            version: 67,
+            name: 'add_show_new_volumes',
+            up: (d) => {
+                // whether the start page shows the notice about volumes the daily check added (core/handlers/newVolumesNotice.js);
+                // 1 = shown (each person decides, like show_todo)
+                const cols = new Set(d.prepare('PRAGMA table_info(users)').all().map(c => c.name));
+                if (!cols.has('show_new_volumes')) d.exec('ALTER TABLE users ADD COLUMN show_new_volumes INTEGER NOT NULL DEFAULT 1;');
+            }
         }
     ];
 }

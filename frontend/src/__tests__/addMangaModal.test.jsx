@@ -348,6 +348,15 @@ describe('AddMangaModal: closing', () => {
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
   });
 
+  it('an online search hit opens at "Edition & Regal", like an applied Auto-Fill result', async () => {
+    const hit = { source: 'manga_passion', title: 'Baki The Grappler', publisher: 'Manga Cult', status: 'Laufend' };
+    renderModal({ prefill: { form: { title: 'Baki The Grappler', publisher: 'Manga Cult' }, volume: null, hit } });
+    await waitFor(() => expect(document.querySelector('[data-step="2"]').hidden).toBe(false));
+    expect(document.querySelector('[data-step="1"]').hidden).toBe(true);
+    expect(screen.queryByText('Ohne Vorlage weiter')).toBeNull();
+    expect(titleInput().value).toBe('Baki The Grappler');
+  });
+
   it('a prefill alone (scan) is not input: closing does not ask', async () => {
     render(<ConfirmHost />);
     const { onClose } = renderModal({ prefill: scanPrefill() });

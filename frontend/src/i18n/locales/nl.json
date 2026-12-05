@@ -68,6 +68,7 @@
   "Abgleich gibt es nur für Crunchyroll": "Controle bestaat alleen voor Crunchyroll",
   "Abgleichen": "Vergelijken",
   "Abhängigkeiten installieren:": "Installeer de afhankelijkheden:",
+  "Ablehnen": "Weigeren",
   "Abmelden": "Uitloggen",
   "Abmelden fehlgeschlagen": "Afmelden mislukt",
   "Abmelden wird beim nächsten Verbindungsaufbau abgeschlossen. Bis dahin bleibt die Sitzung auf dem Server gültig.": "Uitloggen wordt afgerond zodra er weer verbinding is. Tot die tijd blijft de sessie op de server geldig.",
@@ -171,10 +172,25 @@
   "Allgemein": "Algemeen",
   "Alltag": "Dagelijks leven",
   "Als Administrator holt die App das komplette Backup mit Covern; als anderer Benutzer die Offline-Kopie (Reihen, Bände, dein Besitz und Lesestatus; Cover werden nachgeladen). Die Sammlung auf diesem Gerät wird dabei ersetzt.": "Als beheerder haalt de app de volledige back-up met covers op; als andere gebruiker de offlinekopie (reeksen, delen, jouw bezit en leesstatus; covers worden nageladen). De collectie op dit apparaat wordt daarbij vervangen.",
+  "Als Bearbeiter: du kannst Reihen in dieses noch leere Regal legen. Die Mitglieder sehen dann deinen Lesestand bei seinen Reihen.": "Als bewerker: je kunt series op deze nog lege plank zetten. De leden zien dan je leesstatus bij de series ervan.",
+  "Als Bearbeiter: du kannst die Reihe dieses Regals ändern. Die Mitglieder sehen dann deinen Lesestand bei dieser Reihe.|Als Bearbeiter: du kannst die {n} Reihen dieses Regals ändern. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": {
+    "one": "Als redacteur: je kunt de reeks op deze plank wijzigen. De leden zien dan jouw leesvoortgang daarbij.",
+    "other": "Als redacteur: je kunt de {n} reeksen op deze plank wijzigen. De leden zien dan jouw leesvoortgang daarbij."
+  },
   "Als Cover": "Als cover",
   "Als Cover festlegen": "Instellen als cover",
   "Als Gast immer auf reinen Lesezugriff beschränkt.": "Gasten hebben altijd alleen leesrechten.",
   "Als Hauptcover festlegen": "Instellen als hoofdcover",
+  "Als Leser: du siehst die Reihe dieses Regals. Die Mitglieder sehen dann deinen Lesestand bei dieser Reihe.|Als Leser: du siehst die {n} Reihen dieses Regals. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": {
+    "one": "Als lezer: je ziet de reeks op deze plank. De leden zien dan jouw leesvoortgang daarbij.",
+    "other": "Als lezer: je ziet de {n} reeksen op deze plank. De leden zien dan jouw leesvoortgang daarbij."
+  },
+  "Als Leser: du siehst die Reihen dieses Regals, sobald es welche hat. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": "Als lezer: je ziet de series van deze plank zodra die er zijn. De leden zien dan je leesstatus bij deze series.",
+  "Als Verwalter: du kannst Reihen in dieses noch leere Regal legen und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei seinen Reihen.": "Als beheerder: je kunt series op deze nog lege plank zetten en mensen uitnodigen. De leden zien dan je leesstatus bij de series ervan.",
+  "Als Verwalter: du kannst die Reihe ändern und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei dieser Reihe.|Als Verwalter: du kannst die {n} Reihen ändern und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": {
+    "one": "Als beheerder: je kunt de reeks wijzigen en mensen uitnodigen. De leden zien dan jouw leesvoortgang daarbij.",
+    "other": "Als beheerder: je kunt de {n} reeksen wijzigen en mensen uitnodigen. De leden zien dan jouw leesvoortgang daarbij."
+  },
   "Als gekauft markieren und ins Regal stellen": "Markeren als gekocht en op de plank zetten",
   "Als gelesen markieren": "Markeren als gelezen",
   "Als komplett gesehen markieren": "Markeren als helemaal gezien",
@@ -194,7 +210,10 @@
     "other": "In de afgelopen {n} dagen is er niets gebeurd."
   },
   "Am meisten gelesen": "Meest gelezen",
+  "An": "Aan",
   "An dich ausgeliehen": "Aan jou uitgeleend",
+  "An wen?": "Aan wie?",
+  "An {name} verleihen": "Uitlenen aan {name}",
   "Andere Ausgabe vorhanden ({language})": "Andere editie in bezit ({language})",
   "Andere Ausgaben derselben Reihe (Sprache, Format, Sonderausgabe) verknüpfen und zwischen ihnen wechseln.": "Andere edities van dezelfde reeks (taal, formaat, speciale editie) koppelen en ertussen wisselen.",
   "Andere Benutzer als dich selbst kann nur ein Admin eintragen (ignoriert)": "Alleen een beheerder kan andere gebruikers dan jezelf invullen (genegeerd)",
@@ -208,6 +227,7 @@
   "Andere haben diesen Titel auf ihrer Liste. Entferne ihn von deiner Liste; für alle löschen kann ihn nur ein Admin.": "Anderen hebben deze titel op hun lijst. Verwijder hem van je eigen lijst; alleen een beheerder kan hem voor iedereen verwijderen.",
   "Andere sehen dann, was du schaust, planst und gesehen hast. Ausgeschaltet sieht das niemand außer dir, auch Admins nicht; deine Noten zählen trotzdem ohne Namen im Schnitt mit.": "Anderen zien dan wat je kijkt, plant en hebt gezien. Uitgeschakeld ziet niemand behalve jij het, ook admins niet; je cijfers tellen zonder je naam mee in het gemiddelde.",
   "Andere wählen": "Andere kiezen",
+  "Andere …": "Iemand anders …",
   "Anderen Anime suchen…": "Zoek een andere anime…",
   "Anderen Eintrag wählen": "Ander item kiezen",
   "Anderer Eintrag": "Ander item",
@@ -222,6 +242,7 @@
   "Anfrage „Viewer { name }“ mit dem Token; bei Erfolg wird dein AniList-Name angezeigt.": "Vraagt “Viewer { name }” op met het token; bij succes wordt je AniList-naam getoond.",
   "Anführungszeichen ab Zeile {line} nicht geschlossen": "Aanhalingstekens vanaf regel {line} niet gesloten",
   "Angekündigt": "Aangekondigd",
+  "Angekündigt ({n})": "Aangekondigd ({n})",
   "Angemeldet": "Ingelogd",
   "Angemeldet als {username} bei {host}.": "Ingelogd als {username} bij {host}.",
   "Angemeldet als:": "Ingelogd als:",
@@ -272,12 +293,17 @@
   "Anmeldung mit deinem Crunchyroll-Passwort – die Anmeldung über Google oder Apple funktioniert in der eingebetteten Anmeldung meist nicht.": "Inloggen met je Crunchyroll-wachtwoord – inloggen via Google of Apple werkt in de ingebedde login meestal niet.",
   "Anmeldung nicht abgeschlossen – bitte erneut verbinden": "Inloggen niet afgerond – maak opnieuw verbinding",
   "Anmeldung nicht möglich: {urls} ist unverschlüsselt und nicht im Heimnetz. Bearbeiten und https:// verwenden.": "Inloggen niet mogelijk: {urls} is onversleuteld en niet in het thuisnetwerk. Bewerken en https:// gebruiken.",
+  "Annehmen": "Accepteren",
   "Anonym": "Anoniem",
   "Ansehen": "Bekijken",
   "Ansicht": "Weergave",
   "Ansicht auf diesem Gerät": "Weergave op dit apparaat",
   "Ansicht zurücksetzen": "Weergave herstellen",
   "Ansicht:": "Weergave:",
+  "Ansichtslink": "Weergavelink",
+  "Ansichtslink für „{name}“ erzeugt": "Weergavelink voor ‘{name}’ aangemaakt",
+  "Ansichtslink konnte nicht geladen werden": "Weergavelink kon niet worden geladen",
+  "Ansichtslink konnte nicht geändert werden": "Weergavelink kon niet worden gewijzigd",
   "Anteil jedes Verlags am Wert aller vorhandenen Bände": "Aandeel van elke uitgever in de waarde van alle aanwezige delen",
   "Anteil:": "Aandeel:",
   "Anthologie": "Anthologie",
@@ -324,12 +350,17 @@
   "Aufklappen": "Uitklappen",
   "Aufräumen fehlgeschlagen": "Opruimen mislukt",
   "Aufräumen ist gesperrt: die Bildliste eines Sicherungs-Snapshots ist nicht lesbar.": "Opruimen is geblokkeerd: de afbeeldingenlijst van een back-upsnapshot is niet leesbaar.",
+  "Aus": "Uit",
   "Aus CSV importieren": "Importeren uit CSV",
   "Aus deinen Regalen": "Uit je planken",
   "Aus deinen Regalen verliehen": "Uitgeleend uit je planken",
   "Aus deinen Reihen": "Uit je reeksen",
   "Aus dem Sendeplatz geschätzt": "Geschat op basis van het uitzendschema",
   "Aus der App": "Uit de app",
+  "Aus {n} Reihe, von der du Bände hast.|Aus {n} Reihen, von denen du Bände hast.": {
+    "one": "Uit {n} reeks waarvan je delen hebt.",
+    "other": "Uit {n} reeksen waarvan je delen hebt."
+  },
   "Ausblenden": "Verbergen",
   "Ausgabe": "Editie",
   "Ausgabe anlegen": "Editie aanmaken",
@@ -436,6 +467,10 @@
   "Band {gapNumber}": "Deel {gapNumber}",
   "Band {gapNumber} erfassen": "Deel {gapNumber} registreren",
   "Band {gapNumber}: Fehlt (Lücke) – erfassen": "Deel {gapNumber}: ontbreekt (hiaat) – registreren",
+  "Band {numbers}|Bände {numbers}": {
+    "one": "Deel {numbers}",
+    "other": "Delen {numbers}"
+  },
   "Band {number}": "Deel {number}",
   "Band {number} ({title}) übernommen – bitte prüfen und hinzufügen.": "Deel {number} ({title}) overgenomen – controleer en voeg toe.",
   "Band {number} als „{status}“ erfasst": "Deel {number} geregistreerd als “{status}”",
@@ -767,6 +802,10 @@
   "Den Abgleich gibt es nur für deutsche Ausgaben.": "De vergelijking bestaat alleen voor Duitse edities.",
   "Den Anmeldelink öffnen, Zugriff bestätigen und den angezeigten Token kopieren.": "Open de inloglink, bevestig de toegang en kopieer het getoonde token.",
   "Den Link zeigt die Web-Version unter „Mit App verbinden“ (unten auf der Startseite) als QR-Code und zum Kopieren.": "De link wordt door de webversie getoond onder “Met app verbinden” (onderaan de startpagina) als QR-code en om te kopiëren.",
+  "Den Online-Treffer zeigen|Alle {n} Online-Treffer zeigen": {
+    "one": "Het online resultaat tonen",
+    "other": "Alle {n} online resultaten tonen"
+  },
   "Den Schlüssel auf die Books API einschränken, kopieren und unten einfügen.": "Beperk de sleutel tot de Books API, kopieer hem en plak hem hieronder.",
   "Den Treffer in der Sammlung zeigen|Alle {n} Treffer in der Sammlung zeigen": {
     "one": "Het resultaat in de collectie tonen",
@@ -812,6 +851,7 @@
   "Der Server hat nicht rechtzeitig geantwortet. Die Wiederherstellung kann trotzdem durchlaufen: kurz warten, Seite neu laden und den Stand prüfen.": "De server heeft niet op tijd gereageerd. Het herstel kan toch worden afgerond: wacht even, laad de pagina opnieuw en controleer de stand.",
   "Der Server hat nicht rechtzeitig geantwortet; der Auftrag kann trotzdem durchgelaufen sein. Der aktuelle Stand wurde neu geladen.": "De server heeft niet op tijd gereageerd; de taak kan toch zijn afgerond. De actuele stand is opnieuw geladen.",
   "Der Server kennt den Crunchyroll-Abgleich noch nicht.": "De server kent de Crunchyroll-synchronisatie nog niet.",
+  "Der Server legt neue und angekündigte Bände deiner Reihen einmal am Tag von selbst an. Ausgeschaltet kommt dazu kein Hinweis mehr auf der Startseite; die Bände stehen trotzdem in Radar und Einkaufsliste.": "Eén keer per dag voegt de server zelf nieuwe en aangekondigde delen van je reeksen toe. Uitgeschakeld toont de startpagina daar geen melding meer over; de delen staan wel nog in de radar en op de kooplijst.",
   "Der Server startet danach automatisch neu.": "De server start daarna automatisch opnieuw op.",
   "Der Server startet danach neu. Die Panel-Konsole zeigt dabei einen Absturz mit Exit 75 – das ist beabsichtigt; bleibt der Server stehen, im Panel starten.": "De server start daarna opnieuw op. De Panel-console toont dan een crash met Exit 75 – dat is de bedoeling; blijft de server stilstaan, start hem dan in het Panel.",
   "Der Server wird gerade aktualisiert. Bitte in ein paar Minuten erneut versuchen.": "De server wordt op dit moment bijgewerkt. Probeer het over een paar minuten opnieuw.",
@@ -881,6 +921,7 @@
   "Die Metadatensuche hat zu lange gedauert. Bitte erneut versuchen.": "Het zoeken naar metadata duurde te lang. Probeer het opnieuw.",
   "Die Neuigkeiten konnten nicht geladen werden.": "Het nieuws kon niet worden geladen.",
   "Die Offline-Kopie des Servers ersetzt die Sammlung auf diesem Gerät.": "De offlinekopie van de server vervangt de collectie op dit apparaat.",
+  "Die Person bekommt eine Einladung und sieht das Regal erst, wenn sie annimmt. Erst danach seht ihr gegenseitig euren Lesestand bei Reihen dieses Regals.": "De persoon krijgt een uitnodiging en ziet de plank pas na het accepteren. Pas daarna zien jullie elkaars leesvoortgang bij de reeksen op deze plank.",
   "Die Prüfung ist abgelaufen oder unbekannt. Bitte das Backup erneut auswählen und prüfen.": "De controle is verlopen of onbekend. Kies de back-up opnieuw en controleer hem.",
   "Die Prüfung ist abgelaufen. Bitte das Update erneut vorbereiten.": "De controle is verlopen. Bereid de update opnieuw voor.",
   "Die Prüfung ist abgelaufen. Bitte die Version erneut herunterladen und prüfen.": "De controle is verlopen. Download de versie opnieuw en controleer hem.",
@@ -1007,6 +1048,7 @@
   "Drucken": "Afdrukken",
   "Du": "Jij",
   "Du bist der einzige Verwalter dieses Regals. Gib zuerst jemand anderem die Rolle „{role}“, bevor du deine Rolle änderst oder das Regal verlässt.": "Je bent de enige beheerder van deze plank. Geef eerst iemand anders de rol ‘{role}’ voordat je je rol wijzigt of de plank verlaat.",
+  "Du bist jetzt im Regal „{name}“.": "Je zit nu in de plank ‘{name}’.",
   "Du bist schon bei Folge {episodes_watched} – nur den Link für „Weiter“ merken?": "Je bent al bij aflevering {episodes_watched} – alleen de link voor “Verder” onthouden?",
   "Du bist schon bei Folge {episodes_watched}, Folge {number} ändert nichts.": "Je bent al bij aflevering {episodes_watched}, aflevering {number} verandert niets.",
   "Du hast das Regal verlassen.": "Je hebt de plank verlaten.",
@@ -1050,6 +1092,10 @@
   "Ein Tag hat 1 bis {max} Zeichen": "Een tag heeft 1 tot {max} tekens",
   "Ein Tippfehler oder eine Schreibweise, die zusammengeführt werden sollte?": "Een typfout of een schrijfwijze die moet worden samengevoegd?",
   "Ein verliehener Band erscheint unter „Zu erledigen“, wenn er so lange weg ist. Gilt nur für dich.": "Een uitgeleend deel verschijnt onder ‘Te doen’ als het zo lang weg is. Geldt alleen voor jou.",
+  "Eine Einladung zu einem Regal|{n} Einladungen zu Regalen": {
+    "one": "Eén uitnodiging voor een plank",
+    "other": "{n} uitnodigingen voor planken"
+  },
   "Eine Folge mehr": "Eén aflevering meer",
   "Eine Folge mehr gesehen": "Eén aflevering meer gezien",
   "Eine Folge weniger": "Eén aflevering minder",
@@ -1059,6 +1105,7 @@
   "Eine TMDB-ID lässt sich nicht mit einer AniList- oder MAL-ID kombinieren": "Een TMDB-ID kan niet worden gecombineerd met een AniList- of MAL-ID",
   "Eine Zelle ist zu lang (maximal {max} Zeichen)": "Een cel is te lang (maximaal {max} tekens)",
   "Eine frühere Wiederherstellung wurde nicht sauber abgeschlossen. Die vorherige Datenbank liegt als {path}. Von Hand: Server stoppen, manga.db.bak nach manga.db kopieren (oder löschen, wenn die aktuelle Datenbank stimmt) und neu starten. Oder auf dem Server \"node scripts/admin.js rollback-aufraeumen\" ausführen (Docker: \"docker exec -it -u node manga-shelf node scripts/admin.js rollback-aufraeumen\", in der Server-Konsole \"rollback-aufraeumen\"): es prüft die aktuelle Datenbank und löscht die Kopie erst nach Bestätigung.": "Een eerder herstel is niet netjes afgerond. De vorige database staat als {path}. Handmatig: stop de server, kopieer manga.db.bak naar manga.db (of verwijder het als de huidige database klopt) en start opnieuw. Of voer op de server \"node scripts/admin.js rollback-aufraeumen\" uit (Docker: \"docker exec -it -u node manga-shelf node scripts/admin.js rollback-aufraeumen\", in de serverconsole \"rollback-aufraeumen\"): dat controleert de huidige database en verwijdert de kopie pas na bevestiging.",
+  "Eingeladen als {role}, wartet auf Antwort": "Uitgenodigd als {role}, wacht op antwoord",
   "Eingeschränkt": "Beperkt",
   "Einkauf": "Kopen",
   "Einkauf – Einkaufsliste": "Kopen – kooplijst",
@@ -1073,6 +1120,14 @@
   "Einkaufsliste wird geladen...": "Kooplijst wordt geladen...",
   "Einkaufsliste – Manga Shelf ({date})": "Kooplijst – Manga Shelf ({date})",
   "Einkaufsliste – Manga Shelf ({date}), gefiltert": "Kooplijst – Manga Shelf ({date}), gefilterd",
+  "Einladen": "Uitnodigen",
+  "Einladung abgelehnt": "Uitnodiging geweigerd",
+  "Einladung an {name} verschickt": "Uitnodiging naar {name} verstuurd",
+  "Einladung an {name} zurückgezogen": "Uitnodiging aan {name} ingetrokken",
+  "Einladung in das Regal „{shelf}“": "Uitnodiging voor de plank ‘{shelf}’",
+  "Einladung nicht gefunden": "Uitnodiging niet gevonden",
+  "Einladung zurückziehen": "Uitnodiging intrekken",
+  "Einladungen ({n})": "Uitnodigingen ({n})",
   "Einmal mit ALLOW_NEWER_SCHEMA=1 starten ({os}):": "Start één keer met ALLOW_NEWER_SCHEMA=1 ({os}):",
   "Einmal pro Woche (montags)": "Eén keer per week (maandag)",
   "Einrichtungscode": "Installatiecode",
@@ -1136,6 +1191,7 @@
   "Erscheinungstermine als Kalender abonnieren": "Verschijningsdata als agenda-abonnement",
   "Erscheinungstermine und neue Folgen im eigenen Kalender. Dieselben Adressen findest du auch im Radar und im Anime-Kalender.": "Verschijningsdata en nieuwe afleveringen in je eigen agenda. Dezelfde adressen vind je in de Radar en in de anime-agenda.",
   "Erscheinungstermine, Bände und Preise werden abgeglichen": "Verschijningsdata, delen en prijzen worden vergeleken",
+  "Erschienen ({n})": "Verschenen ({n})",
   "Erschienen am {date}": "Verschenen op {date}",
   "Erschienen?": "Verschenen?",
   "Erschienene Bände": "Verschenen delen",
@@ -1476,6 +1532,7 @@
   "Hier erscheinen vorbestellte und bestellte Bände, Bände mit dem Status {status} sowie fehlende Bände mit einem Erscheinungstermin ab diesem Monat. Wechsle zum Reiter {tab}, um Neuerscheinungen mit 1 Klick vorzubestellen!": "Hier verschijnen voorbestelde en bestelde delen, delen met de status {status} en ontbrekende delen met een verschijningsdatum vanaf deze maand. Ga naar het tabblad {tab} om nieuwe uitgaven met één klik vooraf te bestellen!",
   "Hier klicken oder Fotos auswählen": "Klik hier of kies foto's",
   "Hier sind noch keine Reihen eingetragen. Ein Editor kann welche anlegen.": "Hier zijn nog geen reeksen ingevoerd. Een redacteur kan er aanmaken.",
+  "Hinweis auf neue Bände anzeigen": "Melding over nieuwe delen tonen",
   "Hinweis nicht mehr anzeigen": "Melding niet meer tonen",
   "Hinweis schließen": "Melding sluiten",
   "Hinweis, wenn eine neue Folge erscheint": "Melding bij een nieuwe aflevering",
@@ -1681,6 +1738,7 @@
   "Keine Treffer für diese Filter": "Geen resultaten voor deze filters",
   "Keine Treffer gefunden": "Geen resultaten gevonden",
   "Keine Treffer gefunden.": "Geen resultaten gevonden.",
+  "Keine Treffer in deiner Sammlung.": "Geen resultaten in je collectie.",
   "Keine Treffer – Enter durchsucht weiter die Sammlung.": "Geen resultaten – Enter zoekt nog steeds in de collectie.",
   "Keine Treffer. Ein Eintrag lässt sich auch unter „Manuell“ anlegen.": "Geen resultaten. Een item kan ook onder “Handmatig” worden aangemaakt.",
   "Keine Verbindung zum Server.": "Geen verbinding met de server.",
@@ -1706,6 +1764,7 @@
     "one": "Je aankomende deel ({n}) past niet bij de zoekopdracht, status of uitgever.",
     "other": "Geen van je {n} aankomende delen past bij de zoekopdracht, status of uitgever."
   },
+  "Keiner der ausgewählten Bände hat ein freies Exemplar von dir.": "Geen van de geselecteerde delen heeft een vrij exemplaar van jou.",
   "Keiner der {count} fehlenden Bände passt zu Suche oder Verlag.": "Geen van de {count} ontbrekende delen past bij de zoekopdracht of uitgever.",
   "Klicke auf das Häkchen für Schnell-Status oder auf die Karte für {details}": "Klik op het vinkje voor een snelle status of op de kaart voor {details}",
   "Klicke hier, um dein Backup auszuwählen": "Klik hier om je back-up te kiezen",
@@ -1964,7 +2023,6 @@
   "Mit welchem Manga-Shelf-Server sich die App verbindet": "Met welke Manga Shelf-server de app verbinding maakt",
   "Mit {command} gestartet: README": "Gestart met {command}: README",
   "Mitglied entfernen": "Lid verwijderen",
-  "Mitglied hinzugefügt": "Lid toegevoegd",
   "Mitglied nicht gefunden": "Lid niet gevonden",
   "Mitglieder": "Leden",
   "Mitglieder deiner Regale": "Leden van je planken",
@@ -2037,6 +2095,7 @@
   "Neu angefangen": "Nieuw begonnen",
   "Neu angekündigt": "Nieuw aangekondigd",
   "Neu angekündigte Bände": "Nieuw aangekondigde delen",
+  "Neu dazugekommen": "Nieuw toegevoegd",
   "Neu erzeugen": "Opnieuw aanmaken",
   "Neu in der Liste: {title}": "Toegevoegd aan de lijst: {title}",
   "Neu in {version}": "Nieuw in versie {version}",
@@ -2120,6 +2179,7 @@
   "Nicht verliehen": "Niet uitgeleend",
   "Nichts Neues": "Niets nieuws",
   "Nichts gelöscht: die Bildliste eines Sicherungs-Snapshots ist nicht lesbar (Details im Server-Log).": "Niets verwijderd: de afbeeldingenlijst van een back-upsnapshot is niet leesbaar (details in het serverlog).",
+  "Nichts verliehen: Keiner der Bände hat ein freies Exemplar von dir": "Niets uitgeleend: geen van de delen heeft een vrij exemplaar van jou",
   "Nichts wurde verändert.": "Er is niets gewijzigd.",
   "Nichts zu importieren": "Niets te importeren",
   "Niedrig": "Laag",
@@ -2170,6 +2230,7 @@
   "Nur diese Person": "Alleen deze persoon",
   "Nur du": "Alleen jij",
   "Nur ein Administrator kann eine Sammlung auf den Server übertragen. Für ein anderes Konto „Zusammenführen“ verwenden.": "Alleen een beheerder kan een collectie naar de server overdragen. Gebruik voor een ander account “Samenvoegen”.",
+  "Nur ein Verwalter des Regals kann den Ansichtslink ändern": "Alleen een beheerder van de plank kan de weergavelink wijzigen",
   "Nur ein Verwalter des Regals „{name}“ kann neue Konten dort aufnehmen": "Alleen een beheerder van de plank “{name}” kan daar nieuwe accounts aan toevoegen",
   "Nur ich": "Alleen ik",
   "Nur meine Anime": "Alleen mijn anime",
@@ -2227,10 +2288,12 @@
     "one": "Zonder {n} deel in een andere valuta.",
     "other": "Zonder {n} delen in een andere valuta."
   },
+  "Online": "Online",
   "Online & abgeglichen": "Online en gesynchroniseerd",
   "Online mitsuchen": "Ook online zoeken",
   "Online nach „{q}“ suchen": "Online zoeken naar “{q}”",
   "Online nichts gefunden zu „{q}“": "Online niets gevonden voor “{q}”",
+  "Online · Tippen legt an": "Online · tik om toe te voegen",
   "Online-Quellen gerade nicht erreichbar": "Online bronnen momenteel niet bereikbaar",
   "Online-Suche läuft…": "Bezig met online zoeken…",
   "Online-Treffer zu „{q}“": "Online resultaten voor “{q}”",
@@ -2331,6 +2394,7 @@
   "Regal nicht gefunden": "Plank niet gevonden",
   "Regal und Person: {label}": "Plank en persoon: {label}",
   "Regal verlassen": "Plank verlaten",
+  "Regal „{name}“ wird nicht mehr geteilt": "Plank ‘{name}’ wordt niet meer gedeeld",
   "Regal „{name}“ wirklich löschen? Was von diesem Regal noch im Papierkorb liegt, wird dabei endgültig gelöscht.": "Plank “{name}” echt verwijderen? Wat van deze plank nog in de prullenbak ligt, wordt daarbij definitief verwijderd.",
   "Regal-Größe": "Plankgrootte",
   "Regal-Layout": "Plankindeling",
@@ -2714,6 +2778,7 @@
   "Tastatur-Navigation im Regal": "Toetsenbordnavigatie in de plank",
   "Tasten:": "Toetsen:",
   "Teilen": "Delen",
+  "Teilen beenden": "Niet meer delen",
   "Teilen-Link konnte nicht geladen werden": "Deellink kon niet worden geladen",
   "Teilen-Link konnte nicht geändert werden": "Deellink kon niet worden gewijzigd",
   "Termin konnte nicht übernommen werden": "Datum kon niet worden overgenomen",
@@ -2803,6 +2868,7 @@
   "Ungültige Adresse": "Ongeldig adres",
   "Ungültige Anfrage": "Ongeldig verzoek",
   "Ungültige Angabe zu „Zu erledigen“ (true oder false)": "Ongeldige waarde voor ‘Te doen’ (true of false)",
+  "Ungültige Angabe zum Hinweis „Neue Bände“ (true oder false)": "Ongeldige waarde voor de melding over nieuwe delen (true of false)",
   "Ungültige Angabe zum Teilen der Anime-Liste (true oder false)": "Ongeldige waarde voor het delen van de animelijst (true of false)",
   "Ungültige Angabe zum Verleihen": "Ongeldige uitleengegevens",
   "Ungültige AniList-ID": "Ongeldige AniList-ID",
@@ -2862,6 +2928,7 @@
   "Ungültiger Dateiname: {text}": "Ongeldige bestandsnaam: {text}",
   "Ungültiger Eintrag Nr. {number}": "Ongeldig item nr. {number}",
   "Ungültiger Eintrag in volume_numbers (Text oder Zahl, 1 bis {max_length} Zeichen)": "Ongeldig item in volume_numbers (tekst of getal, 1 tot {max_length} tekens)",
+  "Ungültiger Lauf": "Ongeldige run",
   "Ungültiger Lesezeitpunkt (erwartet: JJJJ-MM-TT HH:MM:SS, UTC)": "Ongeldig leestijdstip (verwacht: JJJJ-MM-DD UU:MM:SS, UTC)",
   "Ungültiger Name": "Ongeldige naam",
   "Ungültiger Preis": "Ongeldige prijs",
@@ -2971,6 +3038,9 @@
   "Verlauf konnte nicht geladen werden": "Geschiedenis kon niet worden geladen",
   "Verleihen": "Uitlenen",
   "Verleihen an": "Uitlenen aan",
+  "Verleihen lässt sich nicht mit anderen Änderungen verbinden": "Uitlenen kan niet met andere wijzigingen worden gecombineerd",
+  "Verleihen rückgängig gemacht": "Uitlenen ongedaan gemaakt",
+  "Verleihen…": "Uitlenen…",
   "Verliehen": "Uitgeleend",
   "Verliehen & ausgeliehen": "Uitgeleend en geleend",
   "Verschieben": "Verplaatsen",
@@ -2991,6 +3061,7 @@
   "Vollständiger Wert": "Volledige waarde",
   "Vom Manga ({publisher}) übernehmen": "Overnemen van de manga ({publisher})",
   "Vom Server holen": "Van de server halen",
+  "Vom täglichen Abgleich mit Manga Passion": "Uit de dagelijkse controle met Manga Passion",
   "Von Band": "Vanaf deel",
   "Von deiner Liste entfernt": "Van je lijst verwijderd",
   "Von deiner Wunschliste genommen": "Van je verlanglijst gehaald",
@@ -3084,6 +3155,7 @@
   "Wem die Bände gehören. „Noch für niemanden“: Wer den Band zuerst als „Im Besitz“ abhakt, bekommt ihn.": "Van wie de delen zijn. ‘Nog voor niemand’: wie een deel als eerste als ‘In bezit’ aanvinkt, krijgt het.",
   "Weniger anzeigen": "Minder tonen",
   "Weniger zeigen": "Minder tonen",
+  "Wer den Link hat, sieht die Reihen und Bände dieses Regals ohne Konto. Nicht sichtbar: Preise, Notizen, wer was besitzt oder gelesen hat, Verleihungen und Wunschlisten. Über den Link lässt sich nichts ändern.": "Wie de link heeft, ziet de reeksen en delen van deze plank zonder account. Niet zichtbaar: prijzen, notities, wie wat bezit of gelezen heeft, uitleningen en verlanglijsten. Via de link kan niets worden gewijzigd.",
   "Wer liest?": "Wie leest?",
   "Wer sieht was": "Wie ziet wat",
   "Werden beim Scannen im Laden nicht erkannt.": "Worden bij het scannen in de winkel niet herkend.",
@@ -3188,6 +3260,7 @@
   "Zuletzt geändert von {name} am {date}": "Laatst gewijzigd door {name} op {date}",
   "Zuletzt geöffnet": "Onlangs geopend",
   "Zuletzt hinzugefügt": "Laatst toegevoegd",
+  "Zum Ansehen teilen": "Delen om te bekijken",
   "Zum Inhalt springen": "Naar de inhoud springen",
   "Zum Nachschauen": "Nog in te halen",
   "Zum aktuellen Monat": "Naar de huidige maand",
@@ -3216,6 +3289,7 @@
   "Zurücksetzen": "Resetten",
   "Zurücksetzen auf v{to} fehlgeschlagen ({at}); v{from} läuft weiter.": "Terugdraaien naar v{to} mislukt ({at}); v{from} blijft draaien.",
   "Zurücksetzen auf v{version} nicht ausgeführt": "Terugdraaien naar v{version} niet uitgevoerd",
+  "Zurückziehen": "Intrekken",
   "Zusammenfassung": "Samenvatting",
   "Zusammenführen": "Samenvoegen",
   "Zusammenführen fehlgeschlagen": "Samenvoegen mislukt",
@@ -3228,6 +3302,11 @@
   "Zweiter Speicherort": "Tweede locatie",
   "Zählen als Besitz, gehören aber niemandem. Die Korrektur trägt dich als Besitzer ein.": "Tellen als bezit, maar zijn van niemand. De correctie zet jou als eigenaar.",
   "Zählt als Wunschreihe, solange noch kein Band vorhanden ist.": "Telt als wensreeks zolang er nog geen deel in bezit is.",
+  "ab heute · Erinnerung nach {n} Tag|ab heute · Erinnerung nach {n} Tagen": {
+    "one": "vanaf vandaag · herinnering na {n} dag",
+    "other": "vanaf vandaag · herinnering na {n} dagen"
+  },
+  "ab {date}": "vanaf {date}",
   "abgebrochen": "stopgezet",
   "abgeschaltet": "uitgeschakeld",
   "aktiv": "actief",
@@ -3237,9 +3316,11 @@
   "als gelesen markiert": "als gelezen gemarkeerd",
   "als ungelesen markiert": "als ongelezen gemarkeerd",
   "als vorhanden (mir) markiert": "als in bezit (mij) gemarkeerd",
+  "als {role}": "als {role}",
   "am Ende": "aan het einde",
   "an {name}": "aan {name}",
   "an {name} seit {date}": "aan {name} sinds {date}",
+  "an {name} verliehen": "uitgeleend aan {name}",
   "anderen": "anderen",
   "anderer Push-Dienst": "andere pushdienst",
   "auf diesem Server abgeschaltet (UPDATE_DOWNGRADE)": "uitgeschakeld op deze server (UPDATE_DOWNGRADE)",
@@ -3374,6 +3455,7 @@
   "offline": "offline",
   "offline geprüft": "offline gecontroleerd",
   "ohne Kaufdatum gespeichert": "zonder aankoopdatum opgeslagen",
+  "ohne Konto": "zonder account",
   "ohne Preis gespeichert": "zonder prijs opgeslagen",
   "ohne Priorität": "zonder prioriteit",
   "ohne Signatur": "zonder handtekening",
@@ -3461,6 +3543,7 @@
   "z.B. One Piece, Chainsaw Man, Frieren...": "bijv. One Piece, Chainsaw Man, Frieren...",
   "z.B. alex": "bijv. alex",
   "zugestellt": "afgeleverd",
+  "zuletzt": "laatst",
   "zuletzt abgeglichen {time}": "laatst gesynchroniseerd {time}",
   "zuletzt abgeglichen {time} · {entries} von AniList nicht in der Liste": "laatst gesynchroniseerd {time} · {entries} van AniList niet in de lijst",
   "zuletzt erreicht {time}": "laatst bereikt {time}",
@@ -3569,7 +3652,9 @@
   "{name} ist bereits bestellt – Status nicht geändert.": "{name} is al besteld – status niet gewijzigd.",
   "{name} ist bereits im Regal – Status nicht geändert.": "{name} staat al op de plank – status niet gewijzigd.",
   "{name} ist kein Mitglied mehr.": "{name} is geen lid meer.",
+  "{name} ist schon eingeladen": "{name} is al uitgenodigd",
   "{name} liest": "{name} leest",
+  "{name} lädt dich in das Regal „{shelf}“ ein": "{name} nodigt je uit voor de plank ‘{shelf}’",
   "{name} passt zu mehreren Reihen ({candidates})": "{name} past bij meerdere reeksen ({candidates})",
   "{name} wurde zur vorhandenen Reihe hinzugefügt.": "{name} is toegevoegd aan de bestaande reeks.",
   "{name} · Exemplar {n}": "{name} · exemplaar {n}",
@@ -3592,6 +3677,10 @@
     "one": "{n} deel als „Ontbreekt”",
     "other": "{n} delen als „Ontbreekt”"
   },
+  "{n} Band an {name} verleihen|{n} Bände an {name} verleihen": {
+    "one": "{n} deel uitlenen aan {name}",
+    "other": "{n} delen uitlenen aan {name}"
+  },
   "{n} Band angelegt|{n} Bände angelegt": {
     "one": "{n} deel aangemaakt",
     "other": "{n} delen aangemaakt"
@@ -3604,6 +3693,14 @@
     "one": "{n} deel verschijnt vandaag",
     "other": "{n} delen verschijnen vandaag"
   },
+  "{n} Band gehört dir nicht oder ist schon verliehen und wird übersprungen.|{n} Bände gehören dir nicht oder sind schon verliehen und werden übersprungen.": {
+    "one": "{n} deel is niet van jou of al uitgeleend en wordt overgeslagen.",
+    "other": "{n} delen zijn niet van jou of al uitgeleend en worden overgeslagen."
+  },
+  "{n} Band ist erschienen und steht jetzt auf der Einkaufsliste: {titles}|{n} Bände sind erschienen und stehen jetzt auf der Einkaufsliste: {titles}": {
+    "one": "{n} deel is verschenen en staat nu op de kooplijst: {titles}",
+    "other": "{n} delen zijn verschenen en staan nu op de kooplijst: {titles}"
+  },
   "{n} Band vorhanden|{n} Bände vorhanden": {
     "one": "{n} deel in bezit",
     "other": "{n} delen in bezit"
@@ -3611,6 +3708,10 @@
   "{n} Band wird hier als „Fehlt“ angelegt.|{n} Bände werden hier als „Fehlt“ angelegt.": {
     "one": "{n} deel wordt hier als “Ontbreekt” toegevoegd.",
     "other": "{n} delen worden hier als “Ontbreekt” toegevoegd."
+  },
+  "{n} Band wurde inzwischen geändert und bleibt, wie er ist.|{n} Bände wurden inzwischen geändert und bleiben, wie sie sind.": {
+    "one": "{n} deel is intussen gewijzigd en blijft zoals het is.",
+    "other": "{n} delen zijn intussen gewijzigd en blijven zoals ze zijn."
   },
   "{n} Band übernommen|{n} Bände übernommen": {
     "one": "{n} deel overgenomen",
@@ -3753,9 +3854,9 @@
     "other": "{n} weken"
   },
   "{n} abgeschlossen": "{n} afgerond",
-  "{n} ausgewählter Band ist im Besitz: Sein Exemplar wird entfernt, mit Besitzer, Kaufpreis, Kaufdatum, Zustand und Ausleihe. Direkt danach lässt sich das 10 Sekunden lang rückgängig machen.|{n} ausgewählte Bände sind im Besitz: Ihre Exemplare werden entfernt, mit Besitzern, Kaufpreisen, Kaufdaten, Zustand und Ausleihen. Direkt danach lässt sich das 10 Sekunden lang rückgängig machen.": {
-    "one": "{n} geselecteerd deel is in bezit: het exemplaar wordt verwijderd, met eigenaar, aankoopprijs, aankoopdatum, staat en uitlening. Direct daarna kun je dit 10 seconden lang ongedaan maken.",
-    "other": "{n} geselecteerde delen zijn in bezit: hun exemplaren worden verwijderd, met eigenaars, aankoopprijzen, aankoopdata, staat en uitleningen. Direct daarna kun je dit 10 seconden lang ongedaan maken."
+  "{n} ausgewählter Band ist im Besitz: Sein Exemplar wird entfernt, mit Besitzer, Kaufpreis, Kaufdatum, Zustand und Ausleihe. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.|{n} ausgewählte Bände sind im Besitz: Ihre Exemplare werden entfernt, mit Besitzern, Kaufpreisen, Kaufdaten, Zustand und Ausleihen. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": {
+    "one": "{n} geselecteerd deel is in bezit: het exemplaar wordt verwijderd, met eigenaar, aankoopprijs, aankoopdatum, staat en uitlening. Direct daarna kun je dit 30 seconden lang ongedaan maken.",
+    "other": "{n} geselecteerde delen zijn in bezit: hun exemplaren worden verwijderd, met eigenaars, aankoopprijzen, aankoopdata, staat en uitleningen. Direct daarna kun je dit 30 seconden lang ongedaan maken."
   },
   "{n} eigene Staffel|{n} eigene Staffeln": {
     "one": "{n} eigen seizoen",
@@ -3769,9 +3870,25 @@
     "one": "{n} verzonden",
     "other": "{n} verzonden"
   },
+  "{n} ist angekündigt und steht im Radar.|{n} sind angekündigt und stehen im Radar.": {
+    "one": "{n} is aangekondigd en staat in de radar.",
+    "other": "{n} zijn aangekondigd en staan in de radar."
+  },
+  "{n} ist schon erschienen und steht auf der Einkaufsliste.|{n} sind schon erschienen und stehen auf der Einkaufsliste.": {
+    "one": "{n} is al verschenen en staat op de kooplijst.",
+    "other": "{n} zijn al verschenen en staan op de kooplijst."
+  },
   "{n} neue Folge heute|{n} neue Folgen heute": {
     "one": "{n} nieuwe aflevering vandaag",
     "other": "{n} nieuwe afleveringen vandaag"
+  },
+  "{n} neuer Band ist angekündigt: {titles}|{n} neue Bände sind angekündigt: {titles}": {
+    "one": "{n} nieuw deel is aangekondigd: {titles}",
+    "other": "{n} nieuwe delen zijn aangekondigd: {titles}"
+  },
+  "{n} neuer Band ist von selbst dazugekommen|{n} neue Bände sind von selbst dazugekommen": {
+    "one": "{n} nieuw deel is automatisch toegevoegd",
+    "other": "{n} nieuwe delen zijn automatisch toegevoegd"
   },
   "{n} online gefunden|{n} online gefunden": {
     "one": "{n} online gevonden",
@@ -3904,10 +4021,13 @@
   },
   "{volumes} {done}": "{volumes} {done}",
   "{volumes} {done} ({skipped} nicht im Besitz übersprungen)": "{volumes} {done} ({skipped} niet in bezit, overgeslagen)",
+  "{volumes} {done} ({skipped} übersprungen)": "{volumes} {done} ({skipped} overgeslagen)",
   "{volume} (Status {status})": "{volume} (status {status})",
+  "{volume} an {name} verliehen": "{volume} uitgeleend aan {name}",
   "{volume} auswählen": "{volume} selecteren",
   "{volume} bearbeiten": "{volume} bewerken",
   "{volume} löschen": "{volume} verwijderen",
+  "{volume} verliehen": "{volume} uitgeleend",
   "{volume} von {title}": "{volume} van {title}",
   "{volume} vorbestellen": "{volume} voorbestellen",
   "{volume}: In diesem Regal bist du Leser und kannst hier nicht buchen": "{volume}: op deze plank ben je lezer en kun je hier niet boeken",
@@ -3973,8 +4093,8 @@
   "„Von Band“ darf nicht größer als „Bis Band“ sein.": "“Vanaf deel” mag niet groter zijn dan “Tot deel”.",
   "„Zu erledigen“ in der Sammlung zeigen": "‘Te doen’ in de collectie tonen",
   "„{label}“ und „{number}“ stehen beide in der Datei: beide übernommen, „{label}“ unter dieser Bezeichnung": "“{label}” en “{number}” staan allebei in het bestand: beide overgenomen, “{label}” onder deze naam",
-  "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht ({owned}). Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 10 Sekunden lang rückgängig machen.": "“{name}” van deze plank verwijderen? De bezitsmarkeringen van {name} op deze plank worden verwijderd ({owned}). Delen die daarna niemand meer bezit, gelden als “Ontbreekt”. De leesmarkeringen blijven bewaard. Direct daarna kun je het 10 seconden lang ongedaan maken.",
-  "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 10 Sekunden lang rückgängig machen.": "“{name}” van deze plank verwijderen? De bezitsmarkeringen van {name} op deze plank worden verwijderd. Delen die daarna niemand meer bezit, gelden als “Ontbreekt”. De leesmarkeringen blijven bewaard. Direct daarna kun je het 10 seconden lang ongedaan maken.",
+  "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht ({owned}). Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "“{name}” van deze plank verwijderen? De bezitsmarkeringen van {name} op deze plank worden verwijderd ({owned}). Delen die daarna niemand meer bezit, gelden als “Ontbreekt”. De leesmarkeringen blijven bewaard. Direct daarna kun je het 30 seconden lang ongedaan maken.",
+  "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "“{name}” van deze plank verwijderen? De bezitsmarkeringen van {name} op deze plank worden verwijderd. Delen die daarna niemand meer bezit, gelden als “Ontbreekt”. De leesmarkeringen blijven bewaard. Direct daarna kun je het 30 seconden lang ongedaan maken.",
   "„{name}“ aus diesem Regal entfernen? {name} besitzt hier keine Bände; die Lesemarkierungen bleiben erhalten.": "“{name}” van deze plank verwijderen? {name} bezit hier geen delen; de leesmarkeringen blijven bewaard.",
   "„{name}“ entfernt": "“{name}” verwijderd",
   "„{title} {volume}“ als gekauft markiert": "“{title} {volume}” als gekocht gemarkeerd",
@@ -3989,8 +4109,8 @@
   "„{title}“ ist jetzt in deiner Liste": "“{title}” staat nu in je lijst",
   "„{title}“ ist nicht mehr auf deiner Wunschliste, andere wünschen sie sich noch": "„{title}” staat niet meer op jouw verlanglijst; anderen wensen het nog",
   "„{title}“ ist nicht mehr auf der Wunschliste": "“{title}” staat niet meer op de verlanglijst",
-  "„{title}“ nach „{shelf}“ verschieben? Wer dieses Regal nicht sieht, verliert seine Besitzmarkierungen an der Reihe: {people}. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 15 Sekunden lang rückgängig machen.": "“{title}” naar “{shelf}” verplaatsen? Wie die plank niet ziet, verliest zijn bezitsmarkeringen bij de reeks: {people}. Delen die daarna niemand meer bezit, gelden als “Ontbreekt”. Leesmarkeringen blijven bewaard. Direct daarna kun je het 15 seconden lang ongedaan maken.",
-  "„{title}“ nach „{shelf}“ verschieben? Wer dieses Regal nicht sieht, verliert seine Besitzmarkierungen an der Reihe; Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 15 Sekunden lang rückgängig machen.": "“{title}” naar “{shelf}” verplaatsen? Wie die plank niet ziet, verliest zijn bezitsmarkeringen bij de reeks; delen die daarna niemand meer bezit, gelden als “Ontbreekt”. Leesmarkeringen blijven bewaard. Direct daarna kun je het 15 seconden lang ongedaan maken.",
+  "„{title}“ nach „{shelf}“ verschieben? Wer dieses Regal nicht sieht, verliert seine Besitzmarkierungen an der Reihe: {people}. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "“{title}” naar “{shelf}” verplaatsen? Wie die plank niet ziet, verliest zijn bezitsmarkeringen bij de reeks: {people}. Delen die daarna niemand meer bezit, gelden als “Ontbreekt”. Leesmarkeringen blijven bewaard. Direct daarna kun je het 30 seconden lang ongedaan maken.",
+  "„{title}“ nach „{shelf}“ verschieben? Wer dieses Regal nicht sieht, verliert seine Besitzmarkierungen an der Reihe; Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "“{title}” naar “{shelf}” verplaatsen? Wie die plank niet ziet, verliest zijn bezitsmarkeringen bij de reeks; delen die daarna niemand meer bezit, gelden als “Ontbreekt”. Leesmarkeringen blijven bewaard. Direct daarna kun je het 30 seconden lang ongedaan maken.",
   "„{title}“ nicht mehr im Besitz": "“{title}” niet meer in bezit",
   "„{title}“ steht schon in deiner Sammlung.": "‘{title}’ staat al in je verzameling.",
   "„{title}“ wiederhergestellt": "“{title}” hersteld",

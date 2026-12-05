@@ -2,7 +2,7 @@
 // undo, statistics, marks for others, account deletion, CSV import, shelf filters, the move preview and mark counts.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { startTestServer } = require('./helpers');
+const { startTestServer, joinShelf } = require('./helpers');
 
 const PW = 'password123';
 let ctx;
@@ -94,7 +94,7 @@ test('account role changes follow into the shelves', async () => {
     db.prepare("UPDATE shelf_members SET role = 'owner' WHERE shelf_id = ? AND user_id = ?").run(home, boss.id);
     const shared = (await boss('POST', '/shelves', { name: 'Boss geteilt' })).body.id;
     const alone = (await boss('POST', '/shelves', { name: 'Boss allein' })).body.id;
-    assert.equal((await boss('POST', `/shelves/${shared}/members`, { user_id: helper.id, role: 'owner' })).status, 201);
+    assert.equal((await joinShelf(boss, helper, shared, { user_id: helper.id, role: 'owner' })).status, 201);
     assert.equal((await admin('PUT', `/users/${boss.id}`, { role: 'editor' })).status, 200);
     assert.equal(await roleIn(boss, home), 'editor');
     assert.equal(await roleIn(boss, shared), 'editor');
@@ -117,7 +117,7 @@ test('account role changes follow into the shelves', async () => {
     assert.deepEqual([refused.status, refused.body.code], [409, 'SHELF_LAST_OWNER']);
     assert.match(refused.body.error, /Sammlung von a3_ed/);
     assert.equal((await admin('GET', '/users')).body.find(u => u.id === ed.id).role, 'editor', 'nothing changed');
-    assert.equal((await ed('POST', `/shelves/${edShelf.id}/members`, { user_id: helper.id, role: 'owner' })).status, 201);
+    assert.equal((await joinShelf(ed, helper, edShelf.id, { user_id: helper.id, role: 'owner' })).status, 201);
     assert.equal((await admin('PUT', `/users/${ed.id}`, { role: 'visitor' })).status, 200);
     assert.deepEqual(db.prepare('SELECT DISTINCT role FROM shelf_members WHERE user_id = ?').all(ed.id).map(r => r.role), ['viewer']);
 });
@@ -154,7 +154,7 @@ test('a volume restore needs editor rights where its series is now, and marks co
     const carl = await account('a4_karl');
     const shelfA = (await ownShelf(anna)).id;
     const shelfB = (await anna('POST', '/shelves', { name: 'Anna B' })).body.id;
-    await anna('POST', `/shelves/${shelfA}/members`, { user_id: carl.id, role: 'editor' });
+    await joinShelf(anna, carl, shelfA, { user_id: carl.id, role: 'editor' });
     const id = await series(anna, 'A4 Wanderreihe', { shelf_id: shelfA });
     const vol = await volume(anna, id, '1');
     const trashId = (await carl('DELETE', `/volumes/${vol}`)).body.trash_id;
@@ -218,7 +218,7 @@ test('a bulk undo writes only where the caller may still edit: not after a remov
     const ben = await account('a5_ben');
     const shelfA = (await ownShelf(anna)).id;
     const shelfB = (await anna('POST', '/shelves', { name: 'A5 Archiv' })).body.id;
-    await anna('POST', `/shelves/${shelfA}/members`, { user_id: ben.id, role: 'editor' });
+    await joinShelf(anna, ben, shelfA, { user_id: ben.id, role: 'editor' });
     const id = await series(anna, 'A5 Reihe', { shelf_id: shelfA });
     const vol = await volume(anna, id, '1');
     const condition = () => db.prepare('SELECT condition FROM volumes WHERE id = ?').get(vol).condition;
@@ -231,7 +231,7 @@ test('a bulk undo writes only where the caller may still edit: not after a remov
     assert.deepEqual([afterRemoval.body.restored, afterRemoval.body.not_found], [[], [vol]]);
     assert.equal(condition(), 'Gut', 'unchanged');
 
-    await anna('POST', `/shelves/${shelfA}/members`, { user_id: ben.id, role: 'editor' });
+    await joinShelf(anna, ben, shelfA, { user_id: ben.id, role: 'editor' });
     const second = (await ben('POST', '/volumes/bulk', { ids: [vol], set: { condition: 'Neu' } })).body.undo_token;
     assert.equal((await anna('PUT', `/mangas/${id}/shelf`, { shelf_id: shelfB })).status, 200);
     const afterMove = await ben('POST', '/volumes/bulk', { revert: second });
@@ -243,7 +243,7 @@ test('a shelf viewer marks own reads in bulk (and undoes that), but changes noth
     const anna = await account('a7_anna');
     const carl = await account('a7_carl');
     const shelf = (await ownShelf(anna)).id;
-    await anna('POST', `/shelves/${shelf}/members`, { user_id: carl.id, role: 'viewer' });
+    await joinShelf(anna, carl, shelf, { user_id: carl.id, role: 'viewer' });
     const id = await series(anna, 'A7 Lesereihe');
     const vol = await volume(anna, id, '1', { status: 'Vorhanden' });
     const read = await carl('POST', '/volumes/bulk', { ids: [vol], read: { read: true } });
@@ -260,7 +260,7 @@ test('a shelf viewer marks own reads in bulk (and undoes that), but changes noth
 test('a volume lookup by a shelf viewer links no edition to the series', async () => {
     const anna = await account('a7_mp_anna');
     const carl = await account('a7_mp_carl');
-    await anna('POST', `/shelves/${(await ownShelf(anna)).id}/members`, { user_id: carl.id, role: 'viewer' });
+    await joinShelf(anna, carl, (await ownShelf(anna)).id, { user_id: carl.id, role: 'viewer' });
     const json = (body, status = 200) => ({ ok: status >= 200 && status < 300, status, headers: new Headers(), json: async () => body, text: async () => JSON.stringify(body) });
     const realFetch = global.fetch;
     const api = (editionId, title) => (u) => {
@@ -335,7 +335,7 @@ test('deleting an account gives its volumes to a member of their shelf, not to t
     const dana = await account('a9_dana');
     const erik = await account('a9_erik');
     const danaShelf = (await ownShelf(dana)).id;
-    await dana('POST', `/shelves/${danaShelf}/members`, { user_id: erik.id, role: 'owner' });
+    await joinShelf(dana, erik, danaShelf, { user_id: erik.id, role: 'owner' });
     const vol = await volume(dana, await series(dana, 'A9 Geteilt'), '1', { status: 'Vorhanden', price: 9 });
     assert.equal((await admin('DELETE', `/users/${dana.id}`)).status, 200);
     assert.deepEqual(ownersOf(vol), [erik.id]);
@@ -347,7 +347,7 @@ test('deleting an account gives its volumes to a member of their shelf, not to t
     const gina = await account('a9_gina');
     const vera = await account('a9_vera', 'visitor', {});
     const fritzShelf = (await ownShelf(fritz)).id;
-    await fritz('POST', `/shelves/${fritzShelf}/members`, { user_id: gina.id, role: 'viewer' });
+    await joinShelf(fritz, gina, fritzShelf, { user_id: gina.id, role: 'viewer' });
     db.prepare("INSERT INTO shelf_members (shelf_id, user_id, role, added_at) VALUES (?, ?, 'owner', '2000-01-01 00:00:00')").run(fritzShelf, vera.id);
     const fritzVol = await volume(fritz, await series(fritz, 'A9 Erbe'), '1', { status: 'Vorhanden' });
     assert.equal((await admin('DELETE', `/users/${fritz.id}`)).status, 200);
@@ -409,7 +409,7 @@ test('the move preview names whose marks a move deletes; the shelf detail counts
     const ben = await account('a12_ben');
     const shelfA = (await ownShelf(anna)).id;
     const shelfB = (await anna('POST', '/shelves', { name: 'A12 Ziel' })).body.id;
-    await anna('POST', `/shelves/${shelfA}/members`, { user_id: ben.id, role: 'editor' });
+    await joinShelf(anna, ben, shelfA, { user_id: ben.id, role: 'editor' });
     const id = await series(anna, 'A12 Umzug', { shelf_id: shelfA });
     const v1 = await volume(anna, id, '1', { status: 'Vorhanden' });
     const v2 = await volume(anna, id, '2');
@@ -445,8 +445,8 @@ test('webtoon chapters: a shelf viewer sets their own, other shelves see 404; le
     const dora = await account('a13_dora');
     const shelf = (await ownShelf(anna)).id;
     const target = (await anna('POST', '/shelves', { name: 'A13 Ziel' })).body.id;
-    await anna('POST', `/shelves/${shelf}/members`, { user_id: carl.id, role: 'viewer' });
-    await anna('POST', `/shelves/${shelf}/members`, { user_id: dora.id, role: 'editor' });
+    await joinShelf(anna, carl, shelf, { user_id: carl.id, role: 'viewer' });
+    await joinShelf(anna, dora, shelf, { user_id: dora.id, role: 'editor' });
     const id = await series(anna, 'A13 Webtoon', { shelf_id: shelf, format: 'webtoon', total_chapters: 200 });
     const other = await series(anna, 'A13 Zweiter Webtoon', { shelf_id: shelf, format: 'webtoon' });
 
@@ -462,7 +462,7 @@ test('webtoon chapters: a shelf viewer sets their own, other shelves see 404; le
 
     assert.equal((await dora('DELETE', `/shelves/${shelf}/members/${dora.id}`)).status, 200);
     assert.deepEqual([chaptersOf(id), chaptersOf(other)], [[[anna.id, 200], [carl.id, 30]], []], 'leaving hides them');
-    await anna('POST', `/shelves/${shelf}/members`, { user_id: dora.id, role: 'editor' });
+    await joinShelf(anna, dora, shelf, { user_id: dora.id, role: 'editor' });
     assert.deepEqual([chaptersOf(id), chaptersOf(other)], [[[anna.id, 200], [carl.id, 30], [dora.id, 12]], [[dora.id, 5]]], 'rejoining shows them again');
 
     const preview = (await anna('GET', `/mangas/${id}/shelf-move?shelf_id=${target}`)).body.affected;

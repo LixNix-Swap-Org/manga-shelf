@@ -32,6 +32,7 @@ import {
 export { sameTitleSeries };
 
 // prefill: { form, volume } from an ISBN scan (utils/scanHelpers.js buildScanPrefill); also creates the scanned volume.
+// With `hit` (an online search hit, OnlineResults.jsx) the dialog opens at step 2 like after Auto-Fill.
 // onSeriesCreated(manga) fires when the series exists but the dialog stays open because the scanned volume failed.
 
 export default function AddMangaModal({ isOpen, onClose, onSuccess, onSeriesCreated, prefill = null, mangas = null, onOpenExisting = null, user = null, people = null }) {
@@ -110,6 +111,13 @@ export default function AddMangaModal({ isOpen, onClose, onSuccess, onSeriesCrea
     setOwnedVolumes(new Set());
     setMissingRest(true);
     setForWhom(FOR_ME);
+    // a hit of the online search is a template like an applied Auto-Fill result: start at "Edition & Regal"
+    if (prefill?.hit) {
+      setUsedTemplate(true);
+      setReleasedHint(releasedSoFar(prefill.hit));
+      stepMovedRef.current = true;
+      setStep(2);
+    }
 
     // Catalogue cover (Open Library): cache it locally; if there is none, drop it instead of saving a dead link.
     // Submit awaits the same promise, so a quick submit never stores the remote URL.

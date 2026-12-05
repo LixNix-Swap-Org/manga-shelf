@@ -1,0 +1,83 @@
+// The start page notice about volumes the daily check added or switched to "Fehlt": large after the first run, one line
+// on later days, a list in two tabs, and closing it per account.
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import NewVolumesNotice from '../components/dashboard/NewVolumesNotice';
+import { volumeRuns } from '../utils/newVolumesNotice';
+import { fakeResponse } from './fakeResponse';
+
+const SERIES = [
+  { manga_id: 7, title: 'Kagurabachi', cover_image: null, volumes: [
+    { id: 70, volume_number: '10', status: 'Erscheint bald', release_date: '2027-01-11' },
+    { id: 71, volume_number: '11', status: 'Erscheint bald', release_date: '2027-03-23' },
+    { id: 72, volume_number: '12', status: 'Erscheint bald', release_date: '2027-06-29' }
+  ] },
+  { manga_id: 8, title: 'Demon Slave', cover_image: null, volumes: [{ id: 80, volume_number: '20', status: 'Fehlt', release_date: '2026-12-04' }] }
+];
+
+let body;
+let fetchMock;
+beforeEach(() => {
+  body = { run_id: 1765000000000, at: '2026-12-05T03:10:00.000Z', large: true, series: SERIES };
+  fetchMock = vi.fn(async (url, init = {}) => {
+    const key = `${init.method || 'GET'} ${url}`;
+    if (key === 'GET /api/new-volumes/notice') return fakeResponse(200, body);
+    if (key === 'POST /api/new-volumes/notice/seen') return fakeResponse(200, { success: true });
+    throw new Error(`unexpected request ${key}`);
+  });
+  vi.stubGlobal('fetch', fetchMock);
+});
+afterEach(() => { vi.unstubAllGlobals(); });
+
+const renderNotice = (props = {}) => render(<MemoryRouter><NewVolumesNotice {...props} /></MemoryRouter>);
+
+describe('NewVolumesNotice', () => {
+  it('large: counts per kind, the list in two tabs, and "Ausblenden" closes it on the server', async () => {
+    const onShowShopping = vi.fn();
+    renderNotice({ onShowShopping });
+    expect(await screen.findByRole('heading', { name: '4 neue Bände sind von selbst dazugekommen' })).toBeTruthy();
+    const text = document.getElementById('new-volumes-notice').textContent;
+    expect(text).toContain('Aus 2 Reihen, von denen du Bände hast.');
+    expect(text).toContain('1 ist schon erschienen und steht auf der Einkaufsliste.');
+    expect(text).toContain('3 sind angekündigt und stehen im Radar.');
+    fireEvent.click(screen.getByRole('button', { name: 'Einkaufsliste' }));
+    expect(onShowShopping).toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ansehen' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog.textContent).toContain('Erschienen (1)');
+    expect(dialog.textContent).toContain('Demon Slave');
+    fireEvent.click(screen.getByRole('tab', { name: 'Angekündigt (3)' }));
+    expect(dialog.textContent).toContain('Kagurabachi');
+    expect(dialog.textContent).toContain('Bände 10–12');
+    expect(dialog.textContent).not.toContain('Demon Slave');
+    fireEvent.click(screen.getAllByRole('button', { name: 'Schließen' })[0]);
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Ausblenden' })[0]);
+    await waitFor(() => expect(document.getElementById('new-volumes-notice')).toBeNull());
+    const seen = fetchMock.mock.calls.find(([url, init]) => url === '/api/new-volumes/notice/seen' && init.method === 'POST');
+    expect(JSON.parse(seen[1].body)).toEqual({ run_id: 1765000000000 });
+  });
+
+  it('small on later days: one line per kind with the titles', async () => {
+    body = { ...body, large: false, series: [SERIES[1]] };
+    renderNotice();
+    expect(await screen.findByText('1 Band ist erschienen und steht jetzt auf der Einkaufsliste: Demon Slave 20')).toBeTruthy();
+    expect(screen.queryByRole('heading')).toBeNull();
+  });
+
+  it('nothing new, or switched off: nothing shown and no request when off', async () => {
+    body = { ...body, series: [] };
+    const { container } = renderNotice();
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    expect(container.textContent).toBe('');
+    fetchMock.mockClear();
+    renderNotice({ enabled: false });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('volume numbers become short runs', () => {
+    expect(volumeRuns(['9', '10', '11', '13', '14', 'Extra'])).toBe('9–11, 13, 14, Extra');
+  });
+});

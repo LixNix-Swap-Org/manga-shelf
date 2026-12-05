@@ -17,6 +17,8 @@ const { moveVolumeToTrash, forgetTrashedVolume } = require('../lib/trash');
 const { addRead, removeRead } = require('../lib/marks');
 const { hasOwner, removeCopy, followVolumeValue, setOwners, extraCopies, restoreExtraCopies, householdCopies, restoreHouseholdCopies } = require('../lib/copies');
 const { parseLanguage } = require('../lib/language');
+const lendRecent = require('../lib/lendRecent');
+const { readLending } = require('./copies');
 const {
     VOLUME_STATUSES, VOLUME_TYPES, BULK_SET_FIELDS, isBlank, parsePrice, parsePages, parseSortAfter, parseYear, parsePriority, isValidDate, parseDate,
     parseWholeNumber, parseIdList, parseBulkSet, parseFlag, isValidReadAt, isImageRef, parseCondition
@@ -663,6 +665,7 @@ function bulk(ctx, { body }) {
     if (body.revert !== undefined) return revertBulk(ctx, body.revert);
     const ids = parseIdList(body.ids, MAX_BULK_IDS);
     if (ids.error) throw badRequest(msg('Ungültige Auswahl (1 bis {max_ids} Band-IDs)', { max_ids: MAX_BULK_IDS }), 'BULK_IDS');
+    if (body.lend !== undefined) return bulkLend(ctx, ids.value, body);
     const set = parseBulkSet(body.set);
     if (set.error) throw badRequest(Object.prototype.hasOwnProperty.call(BULK_FIELD_ERRORS, set.error) ? BULK_FIELD_ERRORS[set.error] : msg('Unbekanntes Feld: {field}', { field: set.error }), 'BULK_FIELD', { field: set.error });
     const owners = parseOwnerOps(ctx, body.owners);
@@ -719,6 +722,49 @@ function bulk(ctx, { body }) {
     if (remove) answer.deleted = true;
     if (readSkipped.length) answer.read_skipped = readSkipped;
     return { body: answer };
+}
+
+// the caller's first own copy of a volume that is not lent (the one the owner menu offers too)
+const FREE_OWN_COPY = `SELECT id FROM volume_copies WHERE volume_id = ? AND owner_user_id = ?
+    AND lent_to_user_id IS NULL AND lent_to_name IS NULL ORDER BY created_at, id LIMIT 1`;
+
+/**
+ * { ids, lend: { user_id } | { name } }: lends the caller's first free own copy of each volume to that person, from today
+ * (readLending: the same rules as PUT /volumes/:id/copies/:copyId). Volumes without such a copy (somebody else's, or the
+ * own one lent already) are left alone and listed in `lend_skipped`; `updated` counts the lent ones. The undo takes back
+ * exactly these lendings, as long as the copy is still lent the same way. Not combined with other changes.
+ */
+function bulkLend(ctx, ids, body) {
+    const others = ['set', 'owners', 'read'].filter((key) => body[key] !== undefined && body[key] !== null);
+    if (others.length || body.delete === true || body.delete === 'true') throw badRequest('Verleihen lässt sich nicht mit anderen Änderungen verbinden');
+    if (!body.lend || typeof body.lend !== 'object' || Array.isArray(body.lend)) throw badRequest('Ungültige Angabe zum Verleihen');
+    const lending = readLending(ctx, body.lend, ctx.user.id);
+    const select = ctx.db.prepare('SELECT v.id, m.shelf_id FROM volumes v JOIN mangas m ON m.id = v.manga_id WHERE v.id = ?');
+    const allowed = new Set(access.accessibleShelfIds(ctx, 'editor'));
+    const selected = ids.map((id) => select.get(id)).filter((v) => v && allowed.has(v.shelf_id));
+    const found = new Set(selected.map((v) => v.id));
+    const missing = ids.filter((id) => !found.has(id));
+    if (selected.length === 0) throw notFound('Band');
+    const freeCopy = ctx.db.prepare(FREE_OWN_COPY);
+    const lend = ctx.db.prepare('UPDATE volume_copies SET lent_to_user_id = ?, lent_to_name = ?, lent_at = ? WHERE id = ?');
+    const previous = [];
+    const skipped = [];
+    ctx.db.transaction(() => {
+        for (const vol of selected) {
+            const copy = freeCopy.get(vol.id, ctx.user.id);
+            if (!copy) {
+                skipped.push(vol.id);
+                continue;
+            }
+            lend.run(lending.lent_to_user_id, lending.lent_to_name, lending.lent_at, copy.id);
+            touchVolumes(ctx, vol.id);
+            previous.push({ id: vol.id, lend_copy: copy.id, lending: { ...lending } });
+        }
+        if (previous.length) lendRecent.rememberLending(ctx, ctx.user.id, lending);
+    });
+    const lentIds = previous.map((p) => p.id);
+    const answer = { success: true, updated: lentIds.length, ids: lentIds, not_found: missing, lend_skipped: skipped };
+    return { body: previous.length ? { ...answer, ...rememberUndo(ctx, previous) } : answer };
 }
 
 /** The stored undo of this caller; a client-made snapshot is refused, an unknown, used or expired token is gone (410). */
@@ -803,6 +849,18 @@ function revertBulk(ctx, token) {
                 const shelfId = allowedShelf(stored.manga_id);
                 if (!shelfId) {
                     missing.push(snap.id);
+                    continue;
+                }
+                // a bulk lending: the copy comes back unless it changed meanwhile (given back, lent anew, gone)
+                if (snap.lend_copy) {
+                    const l = snap.lending || {};
+                    const back = ctx.db.prepare(`UPDATE volume_copies SET lent_to_user_id = NULL, lent_to_name = NULL, lent_at = NULL
+                        WHERE id = ? AND volume_id = ? AND lent_to_user_id IS ? AND lent_to_name IS ? AND lent_at IS ?`)
+                        .run(snap.lend_copy, snap.id, l.lent_to_user_id ?? null, l.lent_to_name ?? null, l.lent_at ?? null).changes;
+                    if (back) {
+                        touchVolumes(ctx, snap.id);
+                        restored.push(snap.id);
+                    } else missing.push(snap.id);
                     continue;
                 }
                 // a deleted volume that is back already (trash restore) stays as it is

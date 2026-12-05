@@ -111,10 +111,10 @@ const PAGE_CSS = `
 `;
 const HEART = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>';
 
-function sharedPage(title, inner) {
+function sharedPage(title, inner, extraCss = '') {
     return `<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow"><title>${html(title)}</title><style>${PAGE_CSS}</style></head>
+<meta name="robots" content="noindex, nofollow"><title>${html(title)}</title><style>${PAGE_CSS}${extraCss}</style></head>
 <body><main>${inner}</main></body></html>`;
 }
 
@@ -156,4 +156,4 @@ ${rows.length ? `<ul>${items}</ul>` : '<p class="empty">Gerade steht nichts auf 
     return { body, headers: PAGE_HEADERS };
 }
 
-module.exports = { wishedSeries, wishedSummary, setOwnWish, sharedWishlist };
+module.exports = { wishedSeries, wishedSummary, setOwnWish, sharedWishlist, sharedPage, PAGE_HEADERS, html, safeCover };

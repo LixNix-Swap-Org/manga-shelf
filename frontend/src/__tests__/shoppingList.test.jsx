@@ -10,7 +10,7 @@ import { runBeforeLogout } from '../appShell';
 import { fakeResponse, htmlResponse } from './fakeResponse';
 import Toaster from '../components/common/Toaster';
 import { recordToasts } from './toastLog';
-import { notify } from '../utils/notify';
+import { notify, UNDO_MS } from '../utils/notify';
 import { outboxRequest } from '../utils/outbox';
 import { patchVolume } from '../utils/volumePatch';
 
@@ -520,12 +520,12 @@ describe('ShoppingListView quick buy', () => {
     expect(screen.getByText(/„Berserk Band 1“ als gekauft markiert/)).toBeTruthy();
     expect(screen.getAllByRole('button', { name: /Gekauft/ })).toHaveLength(1);
     fireEvent.click(screen.getByRole('button', { name: 'Rückgängig' }));
-    await act(async () => { vi.advanceTimersByTime(6000); });
+    await act(async () => { vi.advanceTimersByTime(UNDO_MS + 1000); });
     expect(p.handleQuickBuy).not.toHaveBeenCalled();
     expect(screen.getAllByRole('button', { name: /Gekauft/ })).toHaveLength(2);
 
     fireEvent.click(screen.getAllByRole('button', { name: /Gekauft/ })[1]);
-    await act(async () => { vi.advanceTimersByTime(5000); });
+    await act(async () => { vi.advanceTimersByTime(UNDO_MS); });
     expect(p.handleQuickBuy).toHaveBeenCalledWith(2);
   });
 
@@ -540,7 +540,7 @@ describe('ShoppingListView quick buy', () => {
     expect(screen.getAllByRole('button', { name: 'Rückgängig' })).toHaveLength(3);
     expect(p.handleQuickBuy.mock.calls.map(([id]) => id)).toEqual([1, 2]);
     fireEvent.click(within(screen.getByText(/„Berserk Band 3“ als gekauft markiert/).closest('[data-toast]')).getByRole('button', { name: 'Rückgängig' }));
-    await act(async () => { vi.advanceTimersByTime(6000); });
+    await act(async () => { vi.advanceTimersByTime(UNDO_MS + 1000); });
     expect(p.handleQuickBuy.mock.calls.map(([id]) => id)).toEqual([1, 2, 4, 5]);
   });
 
@@ -552,7 +552,7 @@ describe('ShoppingListView quick buy', () => {
     const toast = screen.getByText(/„Berserk Band 1“ als gekauft markiert/).closest('[data-toast]');
     expect(toast.closest('[role="status"]')).toBeTruthy();
     fireEvent.mouseEnter(toast);
-    await act(async () => { vi.advanceTimersByTime(5000); });
+    await act(async () => { vi.advanceTimersByTime(UNDO_MS); });
     expect(p.handleQuickBuy).toHaveBeenCalledWith(1);
     expect(screen.queryByText(/als gekauft markiert/)).toBeNull();
     expect(screen.queryByRole('button', { name: 'Rückgängig' })).toBeNull();
@@ -574,7 +574,7 @@ describe('ShoppingListView quick buy', () => {
     expect(p.handleQuickBuy).toHaveBeenCalledTimes(1);
     expect(p.handleQuickBuy).toHaveBeenCalledWith(1, { batch: true });
     expect(screen.getByText(/„Berserk Band 2“ als gekauft markiert/)).toBeTruthy();
-    await act(async () => { vi.advanceTimersByTime(5000); });
+    await act(async () => { vi.advanceTimersByTime(UNDO_MS); });
     expect(p.handleQuickBuy).toHaveBeenCalledTimes(2);
     expect(p.handleQuickBuy).toHaveBeenLastCalledWith(2);
   });
@@ -587,7 +587,7 @@ describe('ShoppingListView quick buy', () => {
     fireEvent.click(screen.getAllByRole('button', { name: /Gekauft/ })[0]);
     fireEvent.click(screen.getByRole('button', { name: '1 als gekauft abhaken' }));
     await act(async () => { await Promise.resolve(); });
-    await act(async () => { vi.advanceTimersByTime(6000); });
+    await act(async () => { vi.advanceTimersByTime(UNDO_MS + 1000); });
     expect(p.handleQuickBuy).toHaveBeenCalledTimes(1);
     expect(p.handleQuickBuy).toHaveBeenCalledWith(1, { batch: true });
   });
@@ -599,7 +599,7 @@ describe('ShoppingListView quick buy', () => {
     const p = props({ handleQuickBuy: vi.fn(() => new Promise((resolve) => { finish = resolve; })) });
     renderView(p);
     fireEvent.click(screen.getAllByRole('button', { name: /Gekauft/ })[0]);
-    await act(async () => { vi.advanceTimersByTime(5000); });
+    await act(async () => { vi.advanceTimersByTime(UNDO_MS); });
     expect(p.handleQuickBuy).toHaveBeenCalledWith(1);
     fireEvent.click(screen.getByRole('button', { name: '1 als gekauft abhaken' }));
     await act(async () => { finish('ok'); await Promise.resolve(); });
@@ -622,7 +622,7 @@ describe('ShoppingListView quick buy', () => {
     expect(done).toBe(false);
     await act(async () => { finish('ok'); await logout; });
     expect(done).toBe(true);
-    await act(async () => { vi.advanceTimersByTime(6000); });
+    await act(async () => { vi.advanceTimersByTime(UNDO_MS + 1000); });
     expect(p.handleQuickBuy).toHaveBeenCalledTimes(1);
   });
 
@@ -632,7 +632,7 @@ describe('ShoppingListView quick buy', () => {
     const p = props({ handleQuickBuy: vi.fn(() => new Promise((resolve) => { finish = resolve; })) });
     renderView(p);
     fireEvent.click(screen.getAllByRole('button', { name: /Gekauft/ })[0]);
-    await act(async () => { vi.advanceTimersByTime(5000); });
+    await act(async () => { vi.advanceTimersByTime(UNDO_MS); });
     let done = false;
     let logout;
     act(() => { logout = runBeforeLogout().then(() => { done = true; }); });

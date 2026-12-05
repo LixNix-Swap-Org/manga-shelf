@@ -2,7 +2,7 @@
 // counts as wished while anybody wishes it.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { startTestServer } = require('./helpers');
+const { startTestServer, joinShelf } = require('./helpers');
 
 let ctx;
 let admin;
@@ -90,14 +90,14 @@ test('a wish needs a valid priority and access to the series', async () => {
 
 test('a person who leaves the shelf: their wish no longer shows or counts, and returns with them', async () => {
     const shelf = (await admin('POST', '/shelves', { name: 'Gemeinsam' })).body;
-    assert.ok((await admin('POST', `/shelves/${shelf.id}/members`, { username: 'ed', role: 'editor' })).status < 300);
+    assert.ok((await joinShelf(admin, editor, shelf.id, { username: 'ed', role: 'editor' })).status < 300);
     const { id } = (await admin('POST', '/mangas', { title: 'Nur Ed', shelf_id: shelf.id })).body;
     await editor('PUT', `/mangas/${id}/wish`, { priority: 2 });
     assert.equal((await detailOf(admin, id)).wish_priority, 2);
     assert.equal((await editor('DELETE', `/shelves/${shelf.id}/members/${ids.ed}`)).status, 200);
     let d = await detailOf(admin, id);
     assert.deepEqual([d.wishes, d.wish_priority], [[], null]);
-    assert.ok((await admin('POST', `/shelves/${shelf.id}/members`, { username: 'ed', role: 'editor' })).status < 300);
+    assert.ok((await joinShelf(admin, editor, shelf.id, { username: 'ed', role: 'editor' })).status < 300);
     d = await detailOf(admin, id);
     assert.deepEqual([d.wishes.map((w) => w.username), d.wish_priority], [['ed'], 2]);
 });

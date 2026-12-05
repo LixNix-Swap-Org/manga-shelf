@@ -87,11 +87,36 @@ function membersOf(ctx, id) {
     `).all(id).map(({ owned, read_count: read, chapters, ...member }) => ({ ...member, marks: { owned, read, chapters } }));
 }
 
+// An invitation counts while the account that sent it is still a Verwalter of the shelf (an account that may write, with
+// the owner role there). One from somebody removed from the shelf or demoted since, or from a deleted account, is void:
+// otherwise a Verwalter could leave invitations behind (for a second account of their own, say) that bring them back
+// as Verwalter after the others took them out. Void ones are not listed and cannot be accepted; they go when touched.
+const LIVE_INVITE = `EXISTS (SELECT 1 FROM shelf_members o JOIN users ou ON ou.id = o.user_id
+    WHERE o.shelf_id = i.shelf_id AND o.user_id = i.invited_by AND o.role = 'owner' AND ou.role NOT IN ('visitor', 'guest'))`;
+
+/** Deletes the void invitations (see LIVE_INVITE) of a shelf, or of an account with `byUser`. */
+function dropVoidInvites(ctx, id, { byUser = false } = {}) {
+    ctx.db.prepare(`DELETE FROM shelf_invites WHERE id IN (
+        SELECT i.id FROM shelf_invites i WHERE ${byUser ? 'i.user_id' : 'i.shelf_id'} = ? AND NOT ${LIVE_INVITE})`).run(id);
+}
+
+/** Open invitations of a shelf (for its Verwalter): who, with which role, invited by whom. */
+function invitesOf(ctx, id) {
+    return ctx.db.prepare(`
+        SELECT i.id, i.user_id, u.username, i.role, i.created_at, b.username AS invited_by
+        FROM shelf_invites i
+        JOIN users u ON u.id = i.user_id
+        LEFT JOIN users b ON b.id = i.invited_by
+        WHERE i.shelf_id = ? AND ${LIVE_INVITE}
+        ORDER BY i.created_at, i.id
+    `).all(id);
+}
+
 function detail(ctx, { params }) {
     const id = shelfId(params);
     const role = access.requireShelf(ctx, id, 'viewer');
     const row = ctx.db.prepare('SELECT * FROM shelves WHERE id = ?').get(id);
-    return { body: { ...describe(ctx, row, role), members: membersOf(ctx, id) } };
+    return { body: { ...describe(ctx, row, role), members: membersOf(ctx, id), invites: role === 'owner' ? invitesOf(ctx, id) : [] } };
 }
 
 function create(ctx, { body }) {
@@ -178,11 +203,65 @@ function addMember(ctx, { params, body }) {
     if (ctx.db.prepare('SELECT 1 FROM shelf_members WHERE shelf_id = ? AND user_id = ?').get(id, user.id)) {
         throw conflict('Der Benutzer hat dieses Regal schon', 'SHELF_MEMBER_EXISTS');
     }
-    ctx.db.prepare('INSERT INTO shelf_members (shelf_id, user_id, role) VALUES (?, ?, ?)').run(id, user.id, role);
-    // wishes kept from an earlier membership count again (migration 57)
-    syncUserWishes(ctx.db, user.id, id);
-    supersedeMemberUndos(ctx, id, user.id);
-    return { status: 201, body: { members: membersOf(ctx, id) } };
+    dropVoidInvites(ctx, id);
+    if (ctx.db.prepare('SELECT 1 FROM shelf_invites WHERE shelf_id = ? AND user_id = ?').get(id, user.id)) {
+        throw conflict(msg('{name} ist schon eingeladen', { name: user.username }), 'SHELF_INVITE_EXISTS');
+    }
+    // nobody is put into a shelf unasked (the members would see their reading marks there): the person accepts first
+    ctx.db.prepare('INSERT INTO shelf_invites (shelf_id, user_id, role, invited_by) VALUES (?, ?, ?, ?)').run(id, user.id, role, ctx.user.id);
+    return { status: 201, body: { invited: user.username, members: membersOf(ctx, id), invites: invitesOf(ctx, id) } };
+}
+
+/** The caller's open invitations: shelf, colour, role, who invited and how many series the shelf holds. */
+function myInvites(ctx) {
+    const rows = ctx.db.prepare(`
+        SELECT i.id, i.shelf_id, s.name AS shelf_name, s.color, i.role, i.created_at, b.username AS invited_by,
+               (SELECT count(*) FROM mangas m WHERE m.shelf_id = s.id) AS series_count
+        FROM shelf_invites i
+        JOIN shelves s ON s.id = i.shelf_id
+        LEFT JOIN users b ON b.id = i.invited_by
+        WHERE i.user_id = ? AND ${LIVE_INVITE}
+        ORDER BY i.created_at, i.id
+    `).all(ctx.user.id);
+    // a read-only account joins as a reader whatever the invitation said
+    const capped = access.isReadOnlyAccount(ctx.user.role);
+    return { body: { invites: rows.map(r => (capped ? { ...r, role: 'viewer' } : r)) } };
+}
+
+function inviteFor(ctx, params) {
+    const id = parsePositiveInt(params.id);
+    const row = id && ctx.db.prepare('SELECT * FROM shelf_invites WHERE id = ?').get(id);
+    if (!row) throw notFound('Einladung');
+    return row;
+}
+
+function acceptInvite(ctx, { params }) {
+    const invite = inviteFor(ctx, params);
+    if (invite.user_id !== Number(ctx.user.id)) throw notFound('Einladung');
+    if (!ctx.db.prepare(`SELECT 1 FROM shelf_invites i WHERE i.id = ? AND ${LIVE_INVITE}`).get(invite.id)) {
+        dropVoidInvites(ctx, invite.user_id, { byUser: true });
+        throw notFound('Einladung');
+    }
+    const role = access.isReadOnlyAccount(ctx.user.role) ? 'viewer' : invite.role;
+    ctx.db.transaction(() => {
+        ctx.db.prepare('DELETE FROM shelf_invites WHERE id = ?').run(invite.id);
+        ctx.db.prepare('INSERT OR IGNORE INTO shelf_members (shelf_id, user_id, role) VALUES (?, ?, ?)').run(invite.shelf_id, invite.user_id, role);
+        // wishes kept from an earlier membership count again (migration 57)
+        syncUserWishes(ctx.db, invite.user_id, invite.shelf_id);
+    });
+    supersedeMemberUndos(ctx, invite.shelf_id, invite.user_id);
+    const row = ctx.db.prepare('SELECT * FROM shelves WHERE id = ?').get(invite.shelf_id);
+    return { body: { success: true, shelf: describe(ctx, row, role) } };
+}
+
+/** The invited person declines, or a Verwalter of the shelf takes the invitation back. */
+function dropInvite(ctx, { params }) {
+    const invite = inviteFor(ctx, params);
+    if (invite.user_id !== Number(ctx.user.id)) {
+        if (access.shelfRole(ctx, invite.shelf_id) !== 'owner') throw notFound('Einladung');
+    }
+    ctx.db.prepare('DELETE FROM shelf_invites WHERE id = ?').run(invite.id);
+    return { body: { success: true } };
 }
 
 /**
@@ -464,4 +543,7 @@ function directory(ctx) {
     return { body: { users: access.visibleRows(ctx, users, 'id') } };
 }
 
-module.exports = { directory, others, list, detail, create, update, remove, addMember, setMemberRole, removeMember, movePreview, moveManga, undo };
+module.exports = {
+    directory, others, list, detail, create, update, remove, addMember, setMemberRole, removeMember, movePreview, moveManga, undo,
+    myInvites, acceptInvite, dropInvite
+};

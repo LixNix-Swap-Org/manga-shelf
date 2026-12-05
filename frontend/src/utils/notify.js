@@ -4,6 +4,8 @@ import { t } from '../i18n/index.js';
 /** Fired on window for every toast; the browser suites listen to it instead of to alert(). */
 export const NOTIFY_EVENT = 'mangashelf:notify';
 export const DURATIONS = { info: 5000, success: 5000, error: 8000 };
+// how long a toast with "Rückgängig" stays: the same for every undo in the app (Max, 2026-12-04)
+export const UNDO_MS = 30000;
 // i18n
 export const UNEXPECTED_ERROR = 'Unerwarteter Fehler – bitte erneut versuchen.';
 
@@ -22,13 +24,14 @@ export function toastText(input, fallback) {
 function emit(kind, input, { action = null, fallback, duration } = {}) {
   const text = toastText(input, fallback);
   if (!text) return null;
+  const undo = Boolean(action && typeof action.onClick === 'function' && (!action.label || action.label === t('Rückgängig')));
   const toast = {
     id: nextId++,
     kind,
     message: text.message,
     ref: text.ref,
     action: action && typeof action.onClick === 'function' ? { label: action.label || t('Rückgängig'), onClick: action.onClick } : null,
-    duration: duration ?? DURATIONS[kind]
+    duration: duration ?? (undo ? UNDO_MS : DURATIONS[kind])
   };
   for (const listener of [...listeners]) listener({ type: 'show', toast });
   if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {

@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const pkg = require('../package.json');
-const { db, dataDir, dbPath, uploadsDir, runTransaction, getInstanceId } = require('../db');
+const { db, dataDir, dbPath, uploadsDir, runTransaction, getInstanceId, createCtx } = require('../db');
 const { requireAuth, requireAdmin, signSessionToken, setAuthCookie, bumpSessionVersion, confirmCurrentPassword } = require('../middleware/auth');
 const { createRateLimiter, clientIp } = require('../middleware/rateLimit');
 const { freeBytes, fileSize } = require('../utils/disk');
@@ -16,6 +16,7 @@ const lifecycle = require('../services/lifecycle');
 const { cleanOrphanUploads } = require('../services/uploadCleanup');
 const { appliedSchemaVersion, LATEST_SCHEMA_VERSION } = require('../core/schema');
 const { feedsOf, addFeed, revokeFeedTokens } = require('../core/handlers/radar');
+const access = require('../core/lib/access');
 const backupsRoutes = require('./backups');
 const updater = require('../services/update');
 const { REPOSITORY_URL } = require('../services/update/constants');
@@ -539,6 +540,63 @@ router.delete('/anime/feed-token', requireAuth, revokeFeed('anime'));
 router.get('/wishlist/share-token', requireAuth, showFeed('wishlist'));
 router.post('/wishlist/share-token', requireAuth, mintFeed('wishlist'));
 router.delete('/wishlist/share-token', requireAuth, revokeFeed('wishlist'));
+
+// ----- view link of a shelf (migration 64): one per shelf, made and stopped by its Verwalter. GET /api/shelves/shared is a
+// core handler (core/handlers/sharedShelf.js) that only compares the hash; the token is sealed so the link can be shown again.
+
+const SHARED_SHELF_PATH = '/api/shelves/shared';
+const shelfSharePath = (token) => `${SHARED_SHELF_PATH}?token=${encodeURIComponent(token)}`;
+
+function shareShelfId(req) {
+    const id = Number.parseInt(String(req.params.id || ''), 10);
+    const ctx = createCtx({ user: req.user });
+    // a shelf the caller is not in answers like a missing one; a member without the Verwalter role gets 403
+    if (!Number.isInteger(id) || id < 1 || !access.shelfRole(ctx, id)) throw new HttpError(404, 'Regal nicht gefunden', 'NOT_FOUND');
+    if (access.shelfRole(ctx, id) !== 'owner') throw new HttpError(403, 'Nur ein Verwalter des Regals kann den Ansichtslink ändern', 'FORBIDDEN');
+    return id;
+}
+
+function shelfShareState(req, shelfId) {
+    const row = db.prepare('SELECT sealed, created_at, last_used_at FROM shelf_share_links WHERE shelf_id = ?').get(shelfId);
+    if (!row) return { active: false, path: null, url: null, created_at: null, last_used_at: null, unreadable: false };
+    let token;
+    try { token = openForServer(row.sealed); } catch (e) { token = null; }
+    return {
+        active: true,
+        path: token ? shelfSharePath(token) : null,
+        url: token ? absolute(req, shelfSharePath(token)) : null,
+        created_at: row.created_at || null,
+        last_used_at: row.last_used_at ? new Date(row.last_used_at).toISOString() : null,
+        unreadable: !token
+    };
+}
+
+router.get('/shelves/shared', feedLimiter, (req, res, next) => next());
+
+router.get('/shelves/:id/share-link', requireAuth, (req, res) => {
+    res.json(shelfShareState(req, shareShelfId(req)));
+});
+
+// a new link replaces the old one: the old address stops working at once
+router.post('/shelves/:id/share-link', requireAuth, (req, res) => {
+    const shelfId = shareShelfId(req);
+    const token = crypto.randomBytes(32).toString('base64url');
+    const hash = crypto.createHash('sha256').update(token, 'utf8').digest('hex');
+    runTransaction(() => {
+        db.prepare('DELETE FROM shelf_share_links WHERE shelf_id = ?').run(shelfId);
+        db.prepare('INSERT INTO shelf_share_links (shelf_id, token_hash, sealed, created_by, created_at) VALUES (?, ?, ?, ?, ?)')
+            .run(shelfId, hash, sealForServer(token), req.user.id, new Date().toISOString());
+    });
+    log.info(`[Regal] Ansichtslink für Regal ${shelfId} erstellt durch ${audit(req)}`);
+    res.json(shelfShareState(req, shelfId));
+});
+
+router.delete('/shelves/:id/share-link', requireAuth, (req, res) => {
+    const shelfId = shareShelfId(req);
+    const removed = db.prepare('DELETE FROM shelf_share_links WHERE shelf_id = ?').run(shelfId).changes;
+    if (removed) log.info(`[Regal] Ansichtslink für Regal ${shelfId} beendet durch ${audit(req)}`);
+    res.json({ success: true, removed });
+});
 
 module.exports = router;
 module.exports.checkForUpdate = checkForUpdate;

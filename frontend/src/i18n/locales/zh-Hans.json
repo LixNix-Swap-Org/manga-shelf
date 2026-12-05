@@ -64,6 +64,7 @@
   "Abgleich gibt es nur für Crunchyroll": "只有 Crunchyroll 支持比对",
   "Abgleichen": "比对",
   "Abhängigkeiten installieren:": "安装依赖：",
+  "Ablehnen": "拒绝",
   "Abmelden": "退出登录",
   "Abmelden fehlgeschlagen": "退出登录失败",
   "Abmelden wird beim nächsten Verbindungsaufbau abgeschlossen. Bis dahin bleibt die Sitzung auf dem Server gültig.": "退出登录将在下次连接时完成。在此之前，该会话在服务器上仍然有效。",
@@ -166,10 +167,22 @@
   "Allgemein": "常规",
   "Alltag": "日常",
   "Als Administrator holt die App das komplette Backup mit Covern; als anderer Benutzer die Offline-Kopie (Reihen, Bände, dein Besitz und Lesestatus; Cover werden nachgeladen). Die Sammlung auf diesem Gerät wird dabei ersetzt.": "以管理员身份，应用会获取包含封面的完整备份；以其他用户身份，则获取离线副本（系列、卷、你的拥有和阅读状态；封面稍后补载）。此设备上的收藏将被替换。",
+  "Als Bearbeiter: du kannst Reihen in dieses noch leere Regal legen. Die Mitglieder sehen dann deinen Lesestand bei seinen Reihen.": "作为编辑者：你可以把系列放到这个还空着的书架上。成员随后会看到你在其系列上的阅读进度。",
+  "Als Bearbeiter: du kannst die Reihe dieses Regals ändern. Die Mitglieder sehen dann deinen Lesestand bei dieser Reihe.|Als Bearbeiter: du kannst die {n} Reihen dieses Regals ändern. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": {
+    "other": "作为编辑者：你可以更改这个书架的 {n} 个系列。成员随后会看到你在这些系列中的阅读进度。"
+  },
   "Als Cover": "设为封面",
   "Als Cover festlegen": "设为封面",
   "Als Gast immer auf reinen Lesezugriff beschränkt.": "访客始终仅限只读。",
   "Als Hauptcover festlegen": "设为主封面",
+  "Als Leser: du siehst die Reihe dieses Regals. Die Mitglieder sehen dann deinen Lesestand bei dieser Reihe.|Als Leser: du siehst die {n} Reihen dieses Regals. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": {
+    "other": "作为读者：你可以看到这个书架的 {n} 个系列。成员随后会看到你在这些系列中的阅读进度。"
+  },
+  "Als Leser: du siehst die Reihen dieses Regals, sobald es welche hat. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": "作为读者：书架有系列后你就能看到。成员随后会看到你在这些系列上的阅读进度。",
+  "Als Verwalter: du kannst Reihen in dieses noch leere Regal legen und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei seinen Reihen.": "作为管理者：你可以把系列放到这个还空着的书架上并邀请他人。成员随后会看到你在其系列上的阅读进度。",
+  "Als Verwalter: du kannst die Reihe ändern und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei dieser Reihe.|Als Verwalter: du kannst die {n} Reihen ändern und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": {
+    "other": "作为管理者：你可以更改 {n} 个系列并邀请他人。成员随后会看到你在这些系列中的阅读进度。"
+  },
   "Als gekauft markieren und ins Regal stellen": "标记为已购并放上书架",
   "Als gelesen markieren": "标记为已读",
   "Als komplett gesehen markieren": "标记为已全部看完",
@@ -188,7 +201,10 @@
     "other": "过去 {n} 天没有动态。"
   },
   "Am meisten gelesen": "读得最多",
+  "An": "开",
   "An dich ausgeliehen": "借给你的",
+  "An wen?": "借给谁?",
+  "An {name} verleihen": "借给 {name}",
   "Andere Ausgabe vorhanden ({language})": "已拥有其他版本（{language}）",
   "Andere Ausgaben derselben Reihe (Sprache, Format, Sonderausgabe) verknüpfen und zwischen ihnen wechseln.": "关联同一系列的其他版本（语言、开本、特装版）并在它们之间切换。",
   "Andere Benutzer als dich selbst kann nur ein Admin eintragen (ignoriert)": "只有管理员可以登记你本人以外的用户（已忽略）",
@@ -202,6 +218,7 @@
   "Andere haben diesen Titel auf ihrer Liste. Entferne ihn von deiner Liste; für alle löschen kann ihn nur ein Admin.": "其他人的列表中有这部作品。请从你的列表中移除；只有管理员可以为所有人删除。",
   "Andere sehen dann, was du schaust, planst und gesehen hast. Ausgeschaltet sieht das niemand außer dir, auch Admins nicht; deine Noten zählen trotzdem ohne Namen im Schnitt mit.": "开启后，其他人可以看到你在看、计划看和看过的内容。关闭后，除你以外无人可见，管理员也不行；你的评分仍会不署名地计入平均分。",
   "Andere wählen": "选择其他",
+  "Andere …": "其他 …",
   "Anderen Anime suchen…": "搜索其他动画…",
   "Anderen Eintrag wählen": "选择其他条目",
   "Anderer Eintrag": "其他条目",
@@ -216,6 +233,7 @@
   "Anfrage „Viewer { name }“ mit dem Token; bei Erfolg wird dein AniList-Name angezeigt.": "使用该令牌请求“Viewer { name }”；成功后会显示你的 AniList 名称。",
   "Anführungszeichen ab Zeile {line} nicht geschlossen": "第 {line} 行起的引号未闭合",
   "Angekündigt": "已公布",
+  "Angekündigt ({n})": "已公布（{n}）",
   "Angemeldet": "已登录",
   "Angemeldet als {username} bei {host}.": "已以 {username} 的身份登录 {host}。",
   "Angemeldet als:": "登录身份：",
@@ -266,12 +284,17 @@
   "Anmeldung mit deinem Crunchyroll-Passwort – die Anmeldung über Google oder Apple funktioniert in der eingebetteten Anmeldung meist nicht.": "请使用你的 Crunchyroll 密码登录——通过 Google 或 Apple 登录在内嵌登录中通常无法使用。",
   "Anmeldung nicht abgeschlossen – bitte erneut verbinden": "登录未完成——请重新连接",
   "Anmeldung nicht möglich: {urls} ist unverschlüsselt und nicht im Heimnetz. Bearbeiten und https:// verwenden.": "无法登录：{urls} 未加密且不在家庭网络中。请编辑并改用 https://。",
+  "Annehmen": "接受",
   "Anonym": "匿名",
   "Ansehen": "查看",
   "Ansicht": "视图",
   "Ansicht auf diesem Gerät": "此设备上的视图",
   "Ansicht zurücksetzen": "重置视图",
   "Ansicht:": "视图：",
+  "Ansichtslink": "查看链接",
+  "Ansichtslink für „{name}“ erzeugt": "已为“{name}”创建查看链接",
+  "Ansichtslink konnte nicht geladen werden": "无法加载查看链接",
+  "Ansichtslink konnte nicht geändert werden": "无法更改查看链接",
   "Anteil jedes Verlags am Wert aller vorhandenen Bände": "各出版社在所有已拥有卷总价值中的占比",
   "Anteil:": "占比：",
   "Anthologie": "选集",
@@ -317,12 +340,16 @@
   "Aufklappen": "展开",
   "Aufräumen fehlgeschlagen": "清理失败",
   "Aufräumen ist gesperrt: die Bildliste eines Sicherungs-Snapshots ist nicht lesbar.": "清理已被锁定：无法读取某个备份快照的图片列表。",
+  "Aus": "关",
   "Aus CSV importieren": "从 CSV 导入",
   "Aus deinen Regalen": "来自你的书架",
   "Aus deinen Regalen verliehen": "从你的书架借出的",
   "Aus deinen Reihen": "来自你的系列",
   "Aus dem Sendeplatz geschätzt": "根据播出时段估算",
   "Aus der App": "来自应用",
+  "Aus {n} Reihe, von der du Bände hast.|Aus {n} Reihen, von denen du Bände hast.": {
+    "other": "来自你拥有卷册的 {n} 个系列。"
+  },
   "Ausblenden": "隐藏",
   "Ausgabe": "版本",
   "Ausgabe anlegen": "创建版本",
@@ -424,6 +451,9 @@
   "Band {gapNumber}": "第 {gapNumber} 卷",
   "Band {gapNumber} erfassen": "登记第 {gapNumber} 卷",
   "Band {gapNumber}: Fehlt (Lücke) – erfassen": "第 {gapNumber} 卷：缺失（缺口）——点击登记",
+  "Band {numbers}|Bände {numbers}": {
+    "other": "第 {numbers} 卷"
+  },
   "Band {number}": "第 {number} 卷",
   "Band {number} ({title}) übernommen – bitte prüfen und hinzufügen.": "已填入第 {number} 卷（{title}）——请检查后添加。",
   "Band {number} als „{status}“ erfasst": "第 {number} 卷已登记为“{status}”",
@@ -746,6 +776,9 @@
   "Den Abgleich gibt es nur für deutsche Ausgaben.": "比对仅适用于德语版。",
   "Den Anmeldelink öffnen, Zugriff bestätigen und den angezeigten Token kopieren.": "打开登录链接，批准访问，然后复制显示的令牌。",
   "Den Link zeigt die Web-Version unter „Mit App verbinden“ (unten auf der Startseite) als QR-Code und zum Kopieren.": "网页版会在“连接应用”（首页底部）中以二维码形式显示该链接，也可复制。",
+  "Den Online-Treffer zeigen|Alle {n} Online-Treffer zeigen": {
+    "other": "显示全部 {n} 个在线结果"
+  },
   "Den Schlüssel auf die Books API einschränken, kopieren und unten einfügen.": "将密钥限制为仅可用于 Books API，复制后粘贴到下方。",
   "Den Treffer in der Sammlung zeigen|Alle {n} Treffer in der Sammlung zeigen": {
     "other": "在收藏中显示全部 {n} 个结果"
@@ -790,6 +823,7 @@
   "Der Server hat nicht rechtzeitig geantwortet. Die Wiederherstellung kann trotzdem durchlaufen: kurz warten, Seite neu laden und den Stand prüfen.": "服务器未能及时响应。恢复仍可能完成：请稍等片刻，刷新页面并检查当前状态。",
   "Der Server hat nicht rechtzeitig geantwortet; der Auftrag kann trotzdem durchgelaufen sein. Der aktuelle Stand wurde neu geladen.": "服务器未能及时响应；该任务仍可能已完成。已重新加载当前状态。",
   "Der Server kennt den Crunchyroll-Abgleich noch nicht.": "服务器尚不支持 Crunchyroll 比对。",
+  "Der Server legt neue und angekündigte Bände deiner Reihen einmal am Tag von selbst an. Ausgeschaltet kommt dazu kein Hinweis mehr auf der Startseite; die Bände stehen trotzdem in Radar und Einkaufsliste.": "服务器每天会自动添加你的系列中新出版和已公布的卷。关闭后，首页不再显示相关提醒；这些卷仍在雷达和购物清单中。",
   "Der Server startet danach automatisch neu.": "之后服务器会自动重启。",
   "Der Server startet danach neu. Die Panel-Konsole zeigt dabei einen Absturz mit Exit 75 – das ist beabsichtigt; bleibt der Server stehen, im Panel starten.": "之后服务器会重启。Panel 控制台会显示以 Exit 75 退出的崩溃——这是预期行为；如果服务器一直停着，请在 Panel 中启动它。",
   "Der Server wird gerade aktualisiert. Bitte in ein paar Minuten erneut versuchen.": "服务器正在更新。请几分钟后再试。",
@@ -859,6 +893,7 @@
   "Die Metadatensuche hat zu lange gedauert. Bitte erneut versuchen.": "元数据搜索耗时过长。请重试。",
   "Die Neuigkeiten konnten nicht geladen werden.": "无法加载新功能。",
   "Die Offline-Kopie des Servers ersetzt die Sammlung auf diesem Gerät.": "服务器的离线副本将替换此设备上的收藏。",
+  "Die Person bekommt eine Einladung und sieht das Regal erst, wenn sie annimmt. Erst danach seht ihr gegenseitig euren Lesestand bei Reihen dieses Regals.": "对方会收到邀请，接受后才能看到这个书架。之后你们才能互相看到这个书架中系列的阅读进度。",
   "Die Prüfung ist abgelaufen oder unbekannt. Bitte das Backup erneut auswählen und prüfen.": "检查已过期或未知。请重新选择备份并检查。",
   "Die Prüfung ist abgelaufen. Bitte das Update erneut vorbereiten.": "检查已过期。请重新准备更新。",
   "Die Prüfung ist abgelaufen. Bitte die Version erneut herunterladen und prüfen.": "检查已过期。请重新下载并检查该版本。",
@@ -983,6 +1018,7 @@
   "Drucken": "打印",
   "Du": "你",
   "Du bist der einzige Verwalter dieses Regals. Gib zuerst jemand anderem die Rolle „{role}“, bevor du deine Rolle änderst oder das Regal verlässt.": "你是此书架唯一的管理者。在更改自己的角色或退出书架之前，请先把“{role}”角色交给其他人。",
+  "Du bist jetzt im Regal „{name}“.": "你已加入书架“{name}”。",
   "Du bist schon bei Folge {episodes_watched} – nur den Link für „Weiter“ merken?": "你已经看到第 {episodes_watched} 集——只记下“继续观看”的链接吗？",
   "Du bist schon bei Folge {episodes_watched}, Folge {number} ändert nichts.": "你已经看到第 {episodes_watched} 集，第 {number} 集不会带来任何变化。",
   "Du hast das Regal verlassen.": "你已离开书架。",
@@ -1026,6 +1062,9 @@
   "Ein Tag hat 1 bis {max} Zeichen": "标签长度为 1 到 {max} 个字符",
   "Ein Tippfehler oder eine Schreibweise, die zusammengeführt werden sollte?": "是需要合并的笔误或不同写法吗？",
   "Ein verliehener Band erscheint unter „Zu erledigen“, wenn er so lange weg ist. Gilt nur für dich.": "借出的卷超过这段时间后会出现在“待办”中。仅对你生效。",
+  "Eine Einladung zu einem Regal|{n} Einladungen zu Regalen": {
+    "other": "{n} 个书架邀请"
+  },
   "Eine Folge mehr": "多一集",
   "Eine Folge mehr gesehen": "多看了一集",
   "Eine Folge weniger": "少一集",
@@ -1035,6 +1074,7 @@
   "Eine TMDB-ID lässt sich nicht mit einer AniList- oder MAL-ID kombinieren": "TMDB ID 不能与 AniList 或 MAL 的 ID 组合使用",
   "Eine Zelle ist zu lang (maximal {max} Zeichen)": "某个单元格过长（最多 {max} 个字符）",
   "Eine frühere Wiederherstellung wurde nicht sauber abgeschlossen. Die vorherige Datenbank liegt als {path}. Von Hand: Server stoppen, manga.db.bak nach manga.db kopieren (oder löschen, wenn die aktuelle Datenbank stimmt) und neu starten. Oder auf dem Server \"node scripts/admin.js rollback-aufraeumen\" ausführen (Docker: \"docker exec -it -u node manga-shelf node scripts/admin.js rollback-aufraeumen\", in der Server-Konsole \"rollback-aufraeumen\"): es prüft die aktuelle Datenbank und löscht die Kopie erst nach Bestätigung.": "之前的一次恢复没有顺利完成。先前的数据库保存为 {path}。手动处理：停止服务器，把 manga.db.bak 复制为 manga.db（如果当前数据库没问题则直接删除），然后重新启动。或者在服务器上执行“node scripts/admin.js rollback-aufraeumen”（Docker：“docker exec -it -u node manga-shelf node scripts/admin.js rollback-aufraeumen”，在服务器控制台中输入“rollback-aufraeumen”）：它会检查当前数据库，并在你确认后才删除该副本。",
+  "Eingeladen als {role}, wartet auf Antwort": "已邀请为{role}，等待回复",
   "Eingeschränkt": "受限",
   "Einkauf": "购物",
   "Einkauf – Einkaufsliste": "购物——购物清单",
@@ -1049,6 +1089,14 @@
   "Einkaufsliste wird geladen...": "正在加载购物清单...",
   "Einkaufsliste – Manga Shelf ({date})": "购物清单——Manga Shelf（{date}）",
   "Einkaufsliste – Manga Shelf ({date}), gefiltert": "购物清单——Manga Shelf（{date}），已筛选",
+  "Einladen": "邀请",
+  "Einladung abgelehnt": "已拒绝邀请",
+  "Einladung an {name} verschickt": "已向 {name} 发送邀请",
+  "Einladung an {name} zurückgezogen": "已撤回对 {name} 的邀请",
+  "Einladung in das Regal „{shelf}“": "书架“{shelf}”的邀请",
+  "Einladung nicht gefunden": "未找到邀请",
+  "Einladung zurückziehen": "撤回邀请",
+  "Einladungen ({n})": "邀请（{n}）",
   "Einmal mit ALLOW_NEWER_SCHEMA=1 starten ({os}):": "用 ALLOW_NEWER_SCHEMA=1 启动一次（{os}）：",
   "Einmal pro Woche (montags)": "每周一次（周一）",
   "Einrichtungscode": "设置码",
@@ -1111,6 +1159,7 @@
   "Erscheinungstermine als Kalender abonnieren": "以日历形式订阅发售日期",
   "Erscheinungstermine und neue Folgen im eigenen Kalender. Dieselben Adressen findest du auch im Radar und im Anime-Kalender.": "在自己的日历中查看发售日期和新剧集。雷达和动画日历中也有相同的地址。",
   "Erscheinungstermine, Bände und Preise werden abgeglichen": "正在比对发售日期、卷数和价格",
+  "Erschienen ({n})": "已出版（{n}）",
   "Erschienen am {date}": "{date} 发售",
   "Erschienen?": "已出版？",
   "Erschienene Bände": "已出版卷数",
@@ -1448,6 +1497,7 @@
   "Hier erscheinen vorbestellte und bestellte Bände, Bände mit dem Status {status} sowie fehlende Bände mit einem Erscheinungstermin ab diesem Monat. Wechsle zum Reiter {tab}, um Neuerscheinungen mit 1 Klick vorzubestellen!": "这里会显示已预订和已订购的卷、状态为{status}的卷，以及发售日期在本月及以后的缺失卷。切换到“{tab}”标签页，即可一键预订新刊！",
   "Hier klicken oder Fotos auswählen": "点击此处或选择照片",
   "Hier sind noch keine Reihen eingetragen. Ein Editor kann welche anlegen.": "这里还没有登记任何系列。编辑者可以添加。",
+  "Hinweis auf neue Bände anzeigen": "显示新卷提醒",
   "Hinweis nicht mehr anzeigen": "不再显示此提示",
   "Hinweis schließen": "关闭提示",
   "Hinweis, wenn eine neue Folge erscheint": "新一集播出时通知",
@@ -1649,6 +1699,7 @@
   "Keine Treffer für diese Filter": "没有符合这些筛选条件的结果",
   "Keine Treffer gefunden": "未找到结果",
   "Keine Treffer gefunden.": "未找到结果。",
+  "Keine Treffer in deiner Sammlung.": "你的收藏中没有匹配项。",
   "Keine Treffer – Enter durchsucht weiter die Sammlung.": "没有结果 – 按 Enter 仍会搜索收藏。",
   "Keine Treffer. Ein Eintrag lässt sich auch unter „Manuell“ anlegen.": "没有结果。也可以在“手动”下创建条目。",
   "Keine Verbindung zum Server.": "无法连接到服务器。",
@@ -1673,6 +1724,7 @@
   "Keiner deiner {n} anstehenden Bände passt zu Suche, Status oder Verlag.|Keiner deiner {n} anstehenden Bände passt zu Suche, Status oder Verlag.": {
     "other": "你的 {n} 个即将发售的卷中，没有符合搜索、状态或出版社条件的。"
   },
+  "Keiner der ausgewählten Bände hat ein freies Exemplar von dir.": "所选的卷中没有你可借出的空闲册。",
   "Keiner der {count} fehlenden Bände passt zu Suche oder Verlag.": "{count} 个缺失的卷中，没有符合搜索或出版社条件的。",
   "Klicke auf das Häkchen für Schnell-Status oder auf die Karte für {details}": "点击对勾可快速设置状态，点击卡片可查看{details}",
   "Klicke hier, um dein Backup auszuwählen": "点击此处选择你的备份",
@@ -1927,7 +1979,6 @@
   "Mit welchem Manga-Shelf-Server sich die App verbindet": "应用要连接哪个 Manga Shelf 服务器",
   "Mit {command} gestartet: README": "如果是用 {command} 启动的：README",
   "Mitglied entfernen": "移除成员",
-  "Mitglied hinzugefügt": "已添加成员",
   "Mitglied nicht gefunden": "找不到该成员",
   "Mitglieder": "成员",
   "Mitglieder deiner Regale": "你的书架的成员",
@@ -1999,6 +2050,7 @@
   "Neu angefangen": "新开始",
   "Neu angekündigt": "新公布",
   "Neu angekündigte Bände": "新公布的卷",
+  "Neu dazugekommen": "新增",
   "Neu erzeugen": "重新生成",
   "Neu in der Liste: {title}": "已加入列表：{title}",
   "Neu in {version}": "{version} 新功能",
@@ -2082,6 +2134,7 @@
   "Nicht verliehen": "未借出",
   "Nichts Neues": "没有新内容",
   "Nichts gelöscht: die Bildliste eines Sicherungs-Snapshots ist nicht lesbar (Details im Server-Log).": "未删除任何内容：无法读取某个备份快照的图片列表（详情见服务器日志）。",
+  "Nichts verliehen: Keiner der Bände hat ein freies Exemplar von dir": "未借出:这些卷中没有你可借出的空闲册",
   "Nichts wurde verändert.": "没有任何改动。",
   "Nichts zu importieren": "没有可导入的内容",
   "Niedrig": "低",
@@ -2132,6 +2185,7 @@
   "Nur diese Person": "仅此人",
   "Nur du": "仅自己",
   "Nur ein Administrator kann eine Sammlung auf den Server übertragen. Für ein anderes Konto „Zusammenführen“ verwenden.": "只有管理员可以把收藏传输到服务器。其他账户请使用“合并”。",
+  "Nur ein Verwalter des Regals kann den Ansichtslink ändern": "只有书架管理者才能更改查看链接",
   "Nur ein Verwalter des Regals „{name}“ kann neue Konten dort aufnehmen": "只有书架“{name}”的管理者才能向其中添加新账户",
   "Nur ich": "仅自己",
   "Nur meine Anime": "仅我的动画",
@@ -2188,10 +2242,12 @@
   "Ohne {n} Band in anderer Währung.|Ohne {n} Bände in anderer Währung.": {
     "other": "不含其他货币的 {n} 卷。"
   },
+  "Online": "在线",
   "Online & abgeglichen": "在线且已比对",
   "Online mitsuchen": "同时在线搜索",
   "Online nach „{q}“ suchen": "在线搜索“{q}”",
   "Online nichts gefunden zu „{q}“": "在线未找到“{q}”的相关结果",
+  "Online · Tippen legt an": "在线 · 点按即可添加",
   "Online-Quellen gerade nicht erreichbar": "在线来源当前无法访问",
   "Online-Suche läuft…": "在线搜索中…",
   "Online-Treffer zu „{q}“": "“{q}”的在线结果",
@@ -2290,6 +2346,7 @@
   "Regal nicht gefunden": "找不到书架",
   "Regal und Person: {label}": "书架和人员：{label}",
   "Regal verlassen": "退出书架",
+  "Regal „{name}“ wird nicht mehr geteilt": "书架“{name}”已停止分享",
   "Regal „{name}“ wirklich löschen? Was von diesem Regal noch im Papierkorb liegt, wird dabei endgültig gelöscht.": "确定要删除书架“{name}”吗？此书架中仍在回收站里的内容也会一并被永久删除。",
   "Regal-Größe": "书架大小",
   "Regal-Layout": "书架布局",
@@ -2667,6 +2724,7 @@
   "Tastatur-Navigation im Regal": "书架键盘导航",
   "Tasten:": "按键：",
   "Teilen": "分享",
+  "Teilen beenden": "停止分享",
   "Teilen-Link konnte nicht geladen werden": "无法加载分享链接",
   "Teilen-Link konnte nicht geändert werden": "无法更改分享链接",
   "Termin konnte nicht übernommen werden": "无法采用该日期",
@@ -2756,6 +2814,7 @@
   "Ungültige Adresse": "无效的地址",
   "Ungültige Anfrage": "无效的请求",
   "Ungültige Angabe zu „Zu erledigen“ (true oder false)": "“待办”的值无效（true 或 false）",
+  "Ungültige Angabe zum Hinweis „Neue Bände“ (true oder false)": "新卷提醒的值无效（true 或 false）",
   "Ungültige Angabe zum Teilen der Anime-Liste (true oder false)": "动画列表共享值无效（true 或 false）",
   "Ungültige Angabe zum Verleihen": "借出信息无效",
   "Ungültige AniList-ID": "无效的 AniList ID",
@@ -2815,6 +2874,7 @@
   "Ungültiger Dateiname: {text}": "无效的文件名：{text}",
   "Ungültiger Eintrag Nr. {number}": "第 {number} 个条目无效",
   "Ungültiger Eintrag in volume_numbers (Text oder Zahl, 1 bis {max_length} Zeichen)": "volume_numbers 中有无效条目（文本或数字，1 到 {max_length} 个字符）",
+  "Ungültiger Lauf": "无效的运行",
   "Ungültiger Lesezeitpunkt (erwartet: JJJJ-MM-TT HH:MM:SS, UTC)": "无效的阅读时间（应为：YYYY-MM-DD HH:MM:SS，UTC）",
   "Ungültiger Name": "名字无效",
   "Ungültiger Preis": "价格无效",
@@ -2923,6 +2983,9 @@
   "Verlauf konnte nicht geladen werden": "无法加载历史记录",
   "Verleihen": "借出",
   "Verleihen an": "借给",
+  "Verleihen lässt sich nicht mit anderen Änderungen verbinden": "借出不能与其他更改一起进行",
+  "Verleihen rückgängig gemacht": "已撤销借出",
+  "Verleihen…": "借出…",
   "Verliehen": "已借出",
   "Verliehen & ausgeliehen": "借出与借入",
   "Verschieben": "移动",
@@ -2943,6 +3006,7 @@
   "Vollständiger Wert": "完整价值",
   "Vom Manga ({publisher}) übernehmen": "采用漫画的值（{publisher}）",
   "Vom Server holen": "从服务器获取",
+  "Vom täglichen Abgleich mit Manga Passion": "来自与 Manga Passion 的每日比对",
   "Von Band": "从第几卷",
   "Von deiner Liste entfernt": "已从你的列表中移除",
   "Von deiner Wunschliste genommen": "已从你的心愿单移除",
@@ -3034,6 +3098,7 @@
   "Wem die Bände gehören. „Noch für niemanden“: Wer den Band zuerst als „Im Besitz“ abhakt, bekommt ihn.": "这些卷归谁所有。“暂不归任何人”：第一个将该卷勾选为“已拥有”的人获得它。",
   "Weniger anzeigen": "收起",
   "Weniger zeigen": "收起",
+  "Wer den Link hat, sieht die Reihen und Bände dieses Regals ohne Konto. Nicht sichtbar: Preise, Notizen, wer was besitzt oder gelesen hat, Verleihungen und Wunschlisten. Über den Link lässt sich nichts ändern.": "持有链接的人无需账户即可查看这个书架的系列和各卷。不会显示：价格、备注、谁拥有或读过什么、借出情况和心愿单。通过链接无法更改任何内容。",
   "Wer liest?": "谁在读？",
   "Wer sieht was": "谁能看到什么",
   "Werden beim Scannen im Laden nicht erkannt.": "在店里扫描时无法识别。",
@@ -3136,6 +3201,7 @@
   "Zuletzt geändert von {name} am {date}": "最后由 {name} 于 {date} 修改",
   "Zuletzt geöffnet": "最近打开",
   "Zuletzt hinzugefügt": "最近添加",
+  "Zum Ansehen teilen": "分享以供查看",
   "Zum Inhalt springen": "跳到内容",
   "Zum Nachschauen": "待追",
   "Zum aktuellen Monat": "回到本月",
@@ -3164,6 +3230,7 @@
   "Zurücksetzen": "重置",
   "Zurücksetzen auf v{to} fehlgeschlagen ({at}); v{from} läuft weiter.": "回退到 v{to} 失败（{at}）；v{from} 继续运行。",
   "Zurücksetzen auf v{version} nicht ausgeführt": "未执行回退到 v{version}",
+  "Zurückziehen": "撤回",
   "Zusammenfassung": "概要",
   "Zusammenführen": "合并",
   "Zusammenführen fehlgeschlagen": "合并失败",
@@ -3176,6 +3243,10 @@
   "Zweiter Speicherort": "第二存储位置",
   "Zählen als Besitz, gehören aber niemandem. Die Korrektur trägt dich als Besitzer ein.": "这些卷计为已拥有，但不属于任何人。修正后你将成为拥有者。",
   "Zählt als Wunschreihe, solange noch kein Band vorhanden ist.": "尚未拥有任何一卷时，算作愿望系列。",
+  "ab heute · Erinnerung nach {n} Tag|ab heute · Erinnerung nach {n} Tagen": {
+    "other": "从今天起 · {n} 天后提醒"
+  },
+  "ab {date}": "{date} 起",
   "abgebrochen": "已放弃",
   "abgeschaltet": "已关闭",
   "aktiv": "进行中",
@@ -3185,9 +3256,11 @@
   "als gelesen markiert": "已标记为已读",
   "als ungelesen markiert": "已标记为未读",
   "als vorhanden (mir) markiert": "已标记为已拥有（我）",
+  "als {role}": "身份：{role}",
   "am Ende": "末尾",
   "an {name}": "借给 {name}",
   "an {name} seit {date}": "自 {date} 起借给 {name}",
+  "an {name} verliehen": "已借给 {name}",
   "anderen": "其他人",
   "anderer Push-Dienst": "其他推送服务",
   "auf diesem Server abgeschaltet (UPDATE_DOWNGRADE)": "此服务器上已关闭（UPDATE_DOWNGRADE）",
@@ -3317,6 +3390,7 @@
   "offline": "离线",
   "offline geprüft": "已离线检查",
   "ohne Kaufdatum gespeichert": "已保存，无购买日期",
+  "ohne Konto": "无账户",
   "ohne Preis gespeichert": "已保存，无价格",
   "ohne Priorität": "无优先级",
   "ohne Signatur": "无签名",
@@ -3400,6 +3474,7 @@
   "z.B. One Piece, Chainsaw Man, Frieren...": "例如 ONE PIECE、电锯人、葬送的芙莉莲...",
   "z.B. alex": "例如 alex",
   "zugestellt": "已送达",
+  "zuletzt": "上次",
   "zuletzt abgeglichen {time}": "上次比对：{time}",
   "zuletzt abgeglichen {time} · {entries} von AniList nicht in der Liste": "上次比对：{time} · AniList 中有 {entries} 不在列表中",
   "zuletzt erreicht {time}": "上次可访问：{time}",
@@ -3507,7 +3582,9 @@
   "{name} ist bereits bestellt – Status nicht geändert.": "{name} 已订购——状态未更改。",
   "{name} ist bereits im Regal – Status nicht geändert.": "{name} 已在书架上——状态未更改。",
   "{name} ist kein Mitglied mehr.": "{name} 已不再是成员。",
+  "{name} ist schon eingeladen": "{name} 已被邀请",
   "{name} liest": "{name} 在读",
+  "{name} lädt dich in das Regal „{shelf}“ ein": "{name} 邀请你加入书架“{shelf}”",
   "{name} passt zu mehreren Reihen ({candidates})": "{name} 匹配多个系列（{candidates}）",
   "{name} wurde zur vorhandenen Reihe hinzugefügt.": "{name} 已添加到现有系列。",
   "{name} · Exemplar {n}": "{name} · 第 {n} 本",
@@ -3527,6 +3604,9 @@
   "{n} Band als „Fehlt“|{n} Bände als „Fehlt“": {
     "other": "{n} 卷 记为“缺少”"
   },
+  "{n} Band an {name} verleihen|{n} Bände an {name} verleihen": {
+    "other": "将 {n} 卷借给 {name}"
+  },
   "{n} Band angelegt|{n} Bände angelegt": {
     "other": "已创建 {n} 卷"
   },
@@ -3536,11 +3616,20 @@
   "{n} Band erscheint heute|{n} Bände erscheinen heute": {
     "other": "今天有 {n} 卷发售"
   },
+  "{n} Band gehört dir nicht oder ist schon verliehen und wird übersprungen.|{n} Bände gehören dir nicht oder sind schon verliehen und werden übersprungen.": {
+    "other": "{n} 卷不是你的或已借出,将被跳过。"
+  },
+  "{n} Band ist erschienen und steht jetzt auf der Einkaufsliste: {titles}|{n} Bände sind erschienen und stehen jetzt auf der Einkaufsliste: {titles}": {
+    "other": "{n} 本已出版，现已在购物清单中：{titles}"
+  },
   "{n} Band vorhanden|{n} Bände vorhanden": {
     "other": "{n} 卷 已拥有"
   },
   "{n} Band wird hier als „Fehlt“ angelegt.|{n} Bände werden hier als „Fehlt“ angelegt.": {
     "other": "将在这里以“缺失”添加 {n} 卷。"
+  },
+  "{n} Band wurde inzwischen geändert und bleibt, wie er ist.|{n} Bände wurden inzwischen geändert und bleiben, wie sie sind.": {
+    "other": "{n} 卷在此期间已更改,保持不变。"
   },
   "{n} Band übernommen|{n} Bände übernommen": {
     "other": "已导入 {n} 卷"
@@ -3648,8 +3737,8 @@
     "other": "{n} 周"
   },
   "{n} abgeschlossen": "{n} 部完结",
-  "{n} ausgewählter Band ist im Besitz: Sein Exemplar wird entfernt, mit Besitzer, Kaufpreis, Kaufdatum, Zustand und Ausleihe. Direkt danach lässt sich das 10 Sekunden lang rückgängig machen.|{n} ausgewählte Bände sind im Besitz: Ihre Exemplare werden entfernt, mit Besitzern, Kaufpreisen, Kaufdaten, Zustand und Ausleihen. Direkt danach lässt sich das 10 Sekunden lang rückgängig machen.": {
-    "other": "所选的 {n} 册在收藏中：其副本将连同拥有者、购买价格、购买日期、品相和借出信息一起删除。之后 10 秒内可以撤销。"
+  "{n} ausgewählter Band ist im Besitz: Sein Exemplar wird entfernt, mit Besitzer, Kaufpreis, Kaufdatum, Zustand und Ausleihe. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.|{n} ausgewählte Bände sind im Besitz: Ihre Exemplare werden entfernt, mit Besitzern, Kaufpreisen, Kaufdaten, Zustand und Ausleihen. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": {
+    "other": "所选的 {n} 册在收藏中：其副本将连同拥有者、购买价格、购买日期、品相和借出信息一起删除。之后 30 秒内可以撤销。"
   },
   "{n} eigene Staffel|{n} eigene Staffeln": {
     "other": "{n} 个自定义季"
@@ -3660,8 +3749,20 @@
   "{n} gesendet|{n} gesendet": {
     "other": "已发送 {n} 条"
   },
+  "{n} ist angekündigt und steht im Radar.|{n} sind angekündigt und stehen im Radar.": {
+    "other": "其中 {n} 本已公布，在雷达中。"
+  },
+  "{n} ist schon erschienen und steht auf der Einkaufsliste.|{n} sind schon erschienen und stehen auf der Einkaufsliste.": {
+    "other": "其中 {n} 本已出版，已在购物清单中。"
+  },
   "{n} neue Folge heute|{n} neue Folgen heute": {
     "other": "今天有 {n} 集新剧集"
+  },
+  "{n} neuer Band ist angekündigt: {titles}|{n} neue Bände sind angekündigt: {titles}": {
+    "other": "已公布 {n} 本新卷：{titles}"
+  },
+  "{n} neuer Band ist von selbst dazugekommen|{n} neue Bände sind von selbst dazugekommen": {
+    "other": "已自动添加 {n} 本新卷"
   },
   "{n} online gefunden|{n} online gefunden": {
     "other": "在线找到 {n} 个结果"
@@ -3778,10 +3879,13 @@
   },
   "{volumes} {done}": "{volumes}{done}",
   "{volumes} {done} ({skipped} nicht im Besitz übersprungen)": "{volumes}{done}（已跳过 {skipped} 个未拥有的）",
+  "{volumes} {done} ({skipped} übersprungen)": "{volumes}{done}(已跳过 {skipped} 个)",
   "{volume} (Status {status})": "{volume}（状态 {status}）",
+  "{volume} an {name} verliehen": "{volume} 已借给 {name}",
   "{volume} auswählen": "选择{volume}",
   "{volume} bearbeiten": "编辑{volume}",
   "{volume} löschen": "删除{volume}",
+  "{volume} verliehen": "{volume} 已借出",
   "{volume} von {title}": "{title} 的{volume}",
   "{volume} vorbestellen": "预订{volume}",
   "{volume}: In diesem Regal bist du Leser und kannst hier nicht buchen": "{volume}：你在此书架中是读者，无法在这里登记",
@@ -3844,8 +3948,8 @@
   "„Von Band“ darf nicht größer als „Bis Band“ sein.": "“起始卷”不能大于“结束卷”。",
   "„Zu erledigen“ in der Sammlung zeigen": "在收藏中显示“待办”",
   "„{label}“ und „{number}“ stehen beide in der Datei: beide übernommen, „{label}“ unter dieser Bezeichnung": "文件中同时有“{label}”和“{number}”：两者都已导入，“{label}”使用该名称",
-  "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht ({owned}). Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 10 Sekunden lang rückgängig machen.": "要将“{name}”从此书架移除吗？{name} 在此书架中的拥有标记将被删除（{owned}）。之后无人拥有的卷会算作“缺失”。已读标记会保留。完成后 10 秒内可以撤销。",
-  "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 10 Sekunden lang rückgängig machen.": "要将“{name}”从此书架移除吗？{name} 在此书架中的拥有标记将被删除。之后无人拥有的卷会算作“缺失”。已读标记会保留。完成后 10 秒内可以撤销。",
+  "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht ({owned}). Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "要将“{name}”从此书架移除吗？{name} 在此书架中的拥有标记将被删除（{owned}）。之后无人拥有的卷会算作“缺失”。已读标记会保留。完成后 30 秒内可以撤销。",
+  "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "要将“{name}”从此书架移除吗？{name} 在此书架中的拥有标记将被删除。之后无人拥有的卷会算作“缺失”。已读标记会保留。完成后 30 秒内可以撤销。",
   "„{name}“ aus diesem Regal entfernen? {name} besitzt hier keine Bände; die Lesemarkierungen bleiben erhalten.": "要将“{name}”从此书架移除吗？{name} 在此书架中没有拥有的卷；已读标记会保留。",
   "„{name}“ entfernt": "已移除“{name}”",
   "„{title} {volume}“ als gekauft markiert": "已将“{title} {volume}”标记为已购",
@@ -3860,8 +3964,8 @@
   "„{title}“ ist jetzt in deiner Liste": "「{title}」已加入你的列表",
   "„{title}“ ist nicht mehr auf deiner Wunschliste, andere wünschen sie sich noch": "“{title}”已从你的心愿单移除，其他人仍想要",
   "„{title}“ ist nicht mehr auf der Wunschliste": "“{title}”已不在愿望清单中",
-  "„{title}“ nach „{shelf}“ verschieben? Wer dieses Regal nicht sieht, verliert seine Besitzmarkierungen an der Reihe: {people}. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 15 Sekunden lang rückgängig machen.": "要将“{title}”移到“{shelf}”吗？看不到该书架的人会失去他们在此系列上的拥有标记：{people}。之后无人拥有的卷会算作“缺失”。已读标记会保留。完成后 15 秒内可以撤销。",
-  "„{title}“ nach „{shelf}“ verschieben? Wer dieses Regal nicht sieht, verliert seine Besitzmarkierungen an der Reihe; Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 15 Sekunden lang rückgängig machen.": "要将“{title}”移到“{shelf}”吗？看不到该书架的人会失去他们在此系列上的拥有标记；之后无人拥有的卷会算作“缺失”。已读标记会保留。完成后 15 秒内可以撤销。",
+  "„{title}“ nach „{shelf}“ verschieben? Wer dieses Regal nicht sieht, verliert seine Besitzmarkierungen an der Reihe: {people}. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "要将“{title}”移到“{shelf}”吗？看不到该书架的人会失去他们在此系列上的拥有标记：{people}。之后无人拥有的卷会算作“缺失”。已读标记会保留。完成后 30 秒内可以撤销。",
+  "„{title}“ nach „{shelf}“ verschieben? Wer dieses Regal nicht sieht, verliert seine Besitzmarkierungen an der Reihe; Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "要将“{title}”移到“{shelf}”吗？看不到该书架的人会失去他们在此系列上的拥有标记；之后无人拥有的卷会算作“缺失”。已读标记会保留。完成后 30 秒内可以撤销。",
   "„{title}“ nicht mehr im Besitz": "不再拥有“{title}”",
   "„{title}“ steht schon in deiner Sammlung.": "“{title}”已在你的收藏中。",
   "„{title}“ wiederhergestellt": "已恢复“{title}”",

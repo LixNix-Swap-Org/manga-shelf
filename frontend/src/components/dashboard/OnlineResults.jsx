@@ -217,7 +217,7 @@ function HitCard({ hit, match, canEdit, onAdd }) {
             {canAdd && (
               <button
                 type="button"
-                onClick={() => onAdd({ form: hitToForm(hit, editionDefaults()), volume: null })}
+                onClick={() => onAdd({ form: hitToForm(hit, editionDefaults()), volume: null, hit })}
                 className="hit-44 btn-primary text-xs py-1.5 px-3 inline-flex items-center gap-1.5"
               >
                 <Plus className="w-3.5 h-3.5" aria-hidden="true" /> {t('Anlegen')}<span className="sr-only">: {hit.title}</span>
@@ -231,18 +231,13 @@ function HitCard({ hit, match, canEdit, onAdd }) {
 }
 
 /** Online lookup hits for `query` with their relation to the collection; `embedded` inside the empty-shelf panel. */
-export default function OnlineResults({ query, seq = 0, mangas = [], canEdit = false, onAdd, embedded = false, focusRequest = null, pending = false, typed = '' }) {
+/**
+ * The online hits of `query` as the full list and the quick access show them: while a new search runs, the hits of the
+ * previous one that still match what is typed stay (provisional). { state, hits, matches, loading, provisional, status }.
+ */
+function useOnlineHits({ query, seq, mangas, pending, typed }) {
   const language = getDefaultLanguage();
   const state = useOnlineLookup(query, seq, language);
-  const headingId = useId();
-  const focusRef = useRef(null);
-
-  useEffect(() => {
-    if (!focusRequest?.current) return;
-    focusRequest.current = false;
-    focusRef.current?.focus();
-  }, [focusRequest]);
-
   const hasQuery = Boolean(query);
   const loading = hasQuery && state.status === 'loading';
   const settled = lastSettled && lastSettled.language === language ? lastSettled.hits : null;
@@ -253,16 +248,122 @@ export default function OnlineResults({ query, seq = 0, mangas = [], canEdit = f
     [provisional, settled, filterText, state.hits]
   );
   const matches = useMemo(() => hits.map((hit) => matchHit(hit, mangas, { language })), [hits, mangas, language]);
-  const showList = hasQuery && (provisional || !loading) && hits.length > 0;
-  const showSkeleton = loading && !provisional;
   let status = statusText(state, query);
   if (!hasQuery) status = t('Online-Suche läuft…');
   else if (provisional) status = hits.length > 0 ? t('Wird aktualisiert…') : t('Online-Suche läuft…');
+  return { state, hits, matches, hasQuery, loading, provisional, status };
+}
+
+export const QUICK_ONLINE_LIMIT = 5;
+
+/**
+ * The "Online" section of the header's quick access (the phone panel covers the list below): up to five hits, a tap
+ * creates the series prefilled (editors) or opens the series already in the collection; "Alle N Online-Treffer zeigen"
+ * closes the panel and goes to the full list. `onChosen` closes the panel before any of that.
+ */
+export function QuickOnlineHits({ query, seq = 0, mangas = [], canEdit = false, onAdd, onOpenSeries, onShowAll, onChosen, pending = false, typed = '' }) {
+  const { state, hits, matches, hasQuery, loading, provisional, status } = useOnlineHits({ query, seq, mangas, pending, typed });
+  const shown = hits.slice(0, QUICK_ONLINE_LIMIT);
+  const busy = loading || pending;
+  const error = hasQuery && !provisional && state.status === 'error';
+  return (
+    <section id="quick-access-online" aria-labelledby="quick-access-online-title" aria-busy={busy || undefined} className="pb-2">
+      <div id="quick-access-online-title" className="flex items-center gap-1.5 px-4 pt-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+        <Globe className="w-3 h-3 text-sky-400" aria-hidden="true" />
+        {canEdit ? t('Online · Tippen legt an') : t('Online')}
+      </div>
+      {(busy || error || shown.length === 0) && (
+        <p role="status" aria-live="polite" className={`px-4 py-1.5 text-xs ${error ? 'text-amber-300' : 'text-slate-400'}`}>{status}</p>
+      )}
+      {shown.length > 0 && (
+        <ul>
+          {shown.map((hit, i) => {
+            const match = matches[i];
+            const owned = match?.kind === 'owned';
+            const act = owned
+              ? () => { onChosen?.(); onOpenSeries?.(match.manga.id); }
+              : (canEdit ? () => { onChosen?.(); onAdd({ form: hitToForm(hit, editionDefaults()), volume: null, hit }); } : null);
+            const meta = [hit.publisher || hit.author, hit.total_volumes ? formatCount(hit.total_volumes, 'Band', 'Bände') : (hit.status ? mangaStatusLabel(hit.status) : null)]
+              .filter(Boolean).join(' · ');
+            const mp = hit.source === 'manga_passion';
+            const content = (
+              <>
+                <QuickCover hit={hit} />
+                <span className="min-w-0 flex-1 flex flex-col">
+                  <span className="truncate text-sm font-medium text-slate-100">{hit.title}</span>
+                  <span className="truncate text-xs text-slate-400">{owned ? t('In der Sammlung') : meta}</span>
+                </span>
+                <span className={`shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded border ${mp
+                  ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                  : 'bg-sky-500/20 text-sky-300 border-sky-500/40'}`}
+                >
+                  {mp ? t('Manga Passion') : (lookupSourceLabels(hit)[0] || hit.source_label)}
+                </span>
+                {act && !owned && <Plus className="w-4 h-4 text-sky-400 shrink-0" aria-hidden="true" />}
+              </>
+            );
+            const row = 'w-full flex items-center gap-3 px-4 min-h-[52px] py-1.5 text-left';
+            return (
+              <li key={hit.id ?? `${hit.source}-${hit.title}-${i}`}>
+                {act ? (
+                  <button type="button" onClick={act} className={`${row} hover:bg-slate-800/70 focus-visible:bg-slate-800/70 focus:outline-none`}>
+                    {content}
+                    {!owned && <span className="sr-only">{t('Anlegen')}</span>}
+                  </button>
+                ) : (
+                  <div className={row}>{content}</div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {hits.length > 0 && onShowAll && (
+        <div className="px-4 pt-2">
+          <button
+            type="button"
+            id="btn-quick-access-online-all"
+            onClick={() => { onChosen?.(); onShowAll(); }}
+            className="w-full min-h-[48px] rounded-xl border border-sky-700/60 bg-sky-950/60 text-sky-300 text-sm font-semibold hover:bg-sky-900/60"
+          >
+            {tn('Den Online-Treffer zeigen', 'Alle {n} Online-Treffer zeigen', hits.length)}
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function QuickCover({ hit }) {
+  const [failed, setFailed] = useState(false);
+  if (hit.cover_image && !failed) {
+    return <img {...assetImgProps(hit.cover_image)} alt="" loading="lazy" onError={() => setFailed(true)} className="w-7 h-10 rounded object-cover shrink-0" />;
+  }
+  return (
+    <span aria-hidden="true" className="w-7 h-10 rounded bg-slate-800 flex items-center justify-center text-slate-400 shrink-0">
+      <BookOpen className="w-3.5 h-3.5" />
+    </span>
+  );
+}
+
+export default function OnlineResults({ query, seq = 0, mangas = [], canEdit = false, onAdd, embedded = false, focusRequest = null, pending = false, typed = '' }) {
+  const { state, hits, matches, hasQuery, loading, provisional, status } = useOnlineHits({ query, seq, mangas, pending, typed });
+  const headingId = useId();
+  const focusRef = useRef(null);
+
+  useEffect(() => {
+    if (!focusRequest?.current) return;
+    focusRequest.current = false;
+    focusRef.current?.focus();
+  }, [focusRequest]);
+
+  const showList = hasQuery && (provisional || !loading) && hits.length > 0;
+  const showSkeleton = loading && !provisional;
   const Wrapper = embedded ? 'div' : 'section';
   const labelled = !embedded && hasQuery;
 
   return (
-    <Wrapper aria-labelledby={labelled ? headingId : undefined} aria-busy={loading || pending || undefined} className={embedded ? 'text-left' : 'mt-8'}>
+    <Wrapper id="online-results" aria-labelledby={labelled ? headingId : undefined} aria-busy={loading || pending || undefined} className={embedded ? 'text-left scroll-mt-24' : 'mt-8 scroll-mt-24'}>
       {labelled && (
         <h2 id={headingId} ref={focusRef} tabIndex={-1} className="flex items-center gap-2 text-sm font-bold text-slate-200 mb-2 focus:outline-none">
           <Globe className="w-4 h-4 text-sky-400" aria-hidden="true" /> {t('Online-Treffer zu „{q}“', { q: query })}

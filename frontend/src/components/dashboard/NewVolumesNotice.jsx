@@ -1,0 +1,158 @@
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { BellPlus, Check, X } from 'lucide-react';
+import ToolDialog from '../modals/ToolDialog';
+import CoverImage from '../common/CoverImage';
+import { closeNewVolumesNotice, loadNewVolumesNotice, shortList, splitNotice, volumeRuns } from '../../utils/newVolumesNotice';
+import { formatDate } from '../../utils/format';
+import { statusLabel } from '../../utils/enumLabels.js';
+import { notify } from '../../utils/notify';
+import { t, tn } from '../../i18n/index.js';
+
+/**
+ * Start page notice about volumes the server's daily check added or switched to "Fehlt" (wireframe approved by Max,
+ * Dec 5): large after the first run or many volumes, with "Ansehen" (a list in two tabs), "Einkaufsliste" and
+ * "Ausblenden"; one line on later days. Only series where this account owns volumes; closing is per account.
+ */
+export default function NewVolumesNotice({ enabled = true, onShowShopping }) {
+  const [notice, setNotice] = useState(null);
+  const [listOpen, setListOpen] = useState(false);
+  const [tab, setTab] = useState(null);
+  const headingId = useId();
+  const alive = useRef(true);
+  const navigate = useNavigate();
+
+  const load = useCallback(() => {
+    if (!enabled) {
+      setNotice(null);
+      return;
+    }
+    loadNewVolumesNotice()
+      .then((body) => { if (alive.current) setNotice(body && Array.isArray(body.series) && body.series.length ? body : null); })
+      .catch(() => { if (alive.current) setNotice(null); });
+  }, [enabled]);
+
+  useEffect(() => {
+    alive.current = true;
+    load();
+    return () => { alive.current = false; };
+  }, [load]);
+
+  if (!notice) return null;
+  const { released, announced } = splitNotice(notice.series);
+  const total = released.length + announced.length;
+
+  const close = async () => {
+    const runId = notice.run_id;
+    setNotice(null);
+    setListOpen(false);
+    try {
+      await closeNewVolumesNotice(runId);
+    } catch (err) {
+      notify.error(err);
+    }
+  };
+  const openList = () => {
+    setTab(released.length ? 'released' : 'announced');
+    setListOpen(true);
+  };
+
+  const list = listOpen && (
+    <ToolDialog id="new-volumes-list" title={t('Neu dazugekommen')} subtitle={t('Vom täglichen Abgleich mit Manga Passion')} Icon={BellPlus} onClose={() => setListOpen(false)} width="max-w-xl">
+      <div role="tablist" aria-label={t('Neu dazugekommen')} className="flex flex-wrap gap-2 mb-3">
+        {released.length > 0 && (
+          <button type="button" role="tab" aria-selected={tab === 'released'} onClick={() => setTab('released')}
+            className={`min-h-[40px] px-3 rounded-full border text-sm font-semibold ${tab === 'released' ? 'bg-white text-slate-950 border-white' : 'border-slate-700 text-slate-200 hover:bg-slate-800'}`}>
+            {t('Erschienen ({n})', { n: released.length })}
+          </button>
+        )}
+        {announced.length > 0 && (
+          <button type="button" role="tab" aria-selected={tab === 'announced'} onClick={() => setTab('announced')}
+            className={`min-h-[40px] px-3 rounded-full border text-sm font-semibold ${tab === 'announced' ? 'bg-white text-slate-950 border-white' : 'border-slate-700 text-slate-200 hover:bg-slate-800'}`}>
+            {t('Angekündigt ({n})', { n: announced.length })}
+          </button>
+        )}
+      </div>
+      <ul role="tabpanel" className="divide-y divide-slate-800">
+        {notice.series.map((s) => {
+          const vols = s.volumes.filter((v) => (tab === 'released' ? v.status === 'Fehlt' : v.status !== 'Fehlt'));
+          if (!vols.length) return null;
+          const first = vols.find((v) => v.release_date);
+          const when = first ? formatDate(first.release_date) : '';
+          return (
+            <li key={s.manga_id}>
+              <button type="button" onClick={() => { setListOpen(false); navigate(`/manga/${s.manga_id}`); }}
+                className="w-full flex items-center gap-3 py-2.5 text-left hover:bg-slate-800/60 rounded-lg px-1">
+                <CoverImage src={s.cover_image} alt="" className="w-9 h-12 rounded object-cover bg-slate-800 shrink-0" />
+                <span className="flex-1 min-w-0">
+                  <span className="block font-semibold text-white truncate">{s.title}</span>
+                  <span className="block text-xs text-slate-400">
+                    {tn('Band {numbers}', 'Bände {numbers}', vols.length, { numbers: volumeRuns(vols.map((v) => v.volume_number)) })}
+                    {when && ` · ${tab === 'released' ? t('seit {date}', { date: when }) : t('ab {date}', { date: when })}`}
+                  </span>
+                </span>
+                <span className={`shrink-0 text-[11px] font-bold rounded-full px-2 py-0.5 ${tab === 'released' ? 'bg-amber-500/20 text-amber-200' : 'bg-violet-500/25 text-violet-200'}`}>
+                  {statusLabel(tab === 'released' ? 'Fehlt' : 'Erscheint bald')}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </ToolDialog>
+  );
+
+  if (!notice.large) {
+    return (
+      <>
+        <section id="new-volumes-notice" aria-labelledby={headingId} className="mb-6 sm:mb-8 rounded-2xl border border-sky-500/50 bg-sky-950/50 p-3 sm:p-4 flex items-start gap-3">
+          <Check className="w-5 h-5 text-sky-300 shrink-0 mt-0.5" aria-hidden="true" />
+          <div id={headingId} className="flex-1 min-w-0 text-sm text-slate-100 space-y-1">
+            {released.length > 0 && (
+              <p>{tn('{n} Band ist erschienen und steht jetzt auf der Einkaufsliste: {titles}', '{n} Bände sind erschienen und stehen jetzt auf der Einkaufsliste: {titles}', released.length, { titles: shortList(released) })}</p>
+            )}
+            {announced.length > 0 && (
+              <p>{tn('{n} neuer Band ist angekündigt: {titles}', '{n} neue Bände sind angekündigt: {titles}', announced.length, { titles: shortList(announced) })}</p>
+            )}
+            <button type="button" onClick={openList} className="text-xs font-semibold text-sky-300 hover:text-sky-200 underline underline-offset-2">{t('Ansehen')}</button>
+          </div>
+          <button type="button" onClick={close} className="hit-44 shrink-0 text-slate-400 hover:text-white p-1 rounded-lg" aria-label={t('Hinweis schließen')} title={t('Hinweis schließen')}>
+            <X className="w-4 h-4" aria-hidden="true" />
+          </button>
+        </section>
+        {list}
+      </>
+    );
+  }
+
+  return (
+    <>
+      <section id="new-volumes-notice" aria-labelledby={headingId} className="mb-6 sm:mb-8 rounded-2xl border border-sky-500/50 bg-sky-950/50 p-4 flex items-start gap-3 sm:gap-4">
+        <span className="flex w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-sky-500/20 border border-sky-500/40 items-center justify-center text-sky-300 shrink-0">
+          <BellPlus className="w-5 h-5" aria-hidden="true" />
+        </span>
+        <div className="flex-1 min-w-0">
+          <h3 id={headingId} className="text-sm sm:text-base font-bold text-white">
+            {tn('{n} neuer Band ist von selbst dazugekommen', '{n} neue Bände sind von selbst dazugekommen', total)}
+          </h3>
+          <p className="text-sm text-slate-200 mt-1">
+            {tn('Aus {n} Reihe, von der du Bände hast.', 'Aus {n} Reihen, von denen du Bände hast.', notice.series.length)}
+            {released.length > 0 && <> {tn('{n} ist schon erschienen und steht auf der Einkaufsliste.', '{n} sind schon erschienen und stehen auf der Einkaufsliste.', released.length)}</>}
+            {announced.length > 0 && <> {tn('{n} ist angekündigt und steht im Radar.', '{n} sind angekündigt und stehen im Radar.', announced.length)}</>}
+          </p>
+          <div className="flex flex-wrap gap-2 mt-3">
+            <button type="button" id="btn-new-volumes-open" onClick={openList} className="btn-primary text-xs px-4 min-h-[44px]">{t('Ansehen')}</button>
+            {released.length > 0 && onShowShopping && (
+              <button type="button" onClick={onShowShopping} className="hidden sm:inline-flex btn-secondary text-xs px-4 min-h-[44px] items-center">{t('Einkaufsliste')}</button>
+            )}
+            <button type="button" onClick={close} className="btn-secondary text-xs px-4 min-h-[44px]">{t('Ausblenden')}</button>
+          </div>
+        </div>
+        <button type="button" onClick={close} className="hidden sm:block hit-44 shrink-0 text-slate-400 hover:text-white p-1 rounded-lg" aria-label={t('Hinweis schließen')} title={t('Hinweis schließen')}>
+          <X className="w-5 h-5" aria-hidden="true" />
+        </button>
+      </section>
+      {list}
+    </>
+  );
+}

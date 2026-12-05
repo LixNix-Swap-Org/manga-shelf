@@ -74,9 +74,11 @@ function useTopBelowField(narrow, anchorRef) {
  * it covers the screen below the header and has a "Schließen" button. Entries are chosen with a click or, from the
  * search field, with the arrow keys and Enter; a pointer press does not move the focus out of the search field.
  * `showAll` ({ count }) adds a button on phones that closes the panel and shows the filtered collection below it.
- * `anchorRef` is the search field; on short screens the phone panel starts below it.
+ * `anchorRef` is the search field; on short screens the phone panel starts below it. `online` ({ section, query,
+ * onSearchOnline }) adds the online hits below the listbox (`section`, already rendered), or with the globe off a button
+ * that searches online once for `query`.
  */
-export default function QuickAccessPanel({ sections, activeIndex, onChoose, onHover, onClose, narrow, showAll = null, anchorRef = null }) {
+export default function QuickAccessPanel({ sections, activeIndex, onChoose, onHover, onClose, narrow, showAll = null, anchorRef = null, online = null }) {
   let index = -1;
   const top = useTopBelowField(narrow, anchorRef);
   const frame = narrow
@@ -106,7 +108,7 @@ export default function QuickAccessPanel({ sections, activeIndex, onChoose, onHo
       )}
       <div id={QUICK_LISTBOX_ID} role="listbox" aria-label={t('Schnellzugriff')} className="py-2">
         {sections.length === 0 && (
-          <p className="px-4 py-3 text-sm text-slate-400">{t('Keine Treffer – Enter durchsucht weiter die Sammlung.')}</p>
+          <p className="px-4 py-3 text-sm text-slate-400">{online ? t('Keine Treffer in deiner Sammlung.') : t('Keine Treffer – Enter durchsucht weiter die Sammlung.')}</p>
         )}
         {sections.map((section) => (
           <div key={section.id} role="group" aria-labelledby={`quick-access-${section.id}`}>
@@ -142,6 +144,19 @@ export default function QuickAccessPanel({ sections, activeIndex, onChoose, onHo
           </div>
         ))}
       </div>
+      {online?.section}
+      {online && !online.section && online.onSearchOnline && (
+        <div className="px-4 pb-3">
+          <button
+            type="button"
+            id="btn-quick-access-search-online"
+            onClick={online.onSearchOnline}
+            className="w-full min-h-[48px] rounded-xl border border-sky-700/60 bg-sky-950/60 text-sky-300 text-sm font-semibold hover:bg-sky-900/60"
+          >
+            {t('Online nach „{q}“ suchen', { q: online.query })}
+          </button>
+        </div>
+      )}
       {!narrow && (
         <div className="border-t border-slate-800 px-4 py-2 text-[11px] text-slate-400">{t('↑↓ wählen · Enter öffnen · Esc schließen')}</div>
       )}

@@ -120,7 +120,7 @@ describe('quick lending in the owner pill', () => {
     const menu = screen.getByRole('dialog', { name: 'Besitzer und Verleihen' });
     expect(within(menu).queryByRole('button', { name: /max/ })).toBeNull();
     fireEvent.click(within(menu).getByRole('button', { name: 'lukas' }));
-    expect(onLend).toHaveBeenCalledWith(v, mine, { user_id: 2 });
+    expect(onLend).toHaveBeenCalledWith(v, mine, { user_id: 2 }, 'lukas');
     expect(screen.queryByRole('dialog')).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'Besitzer und Verleihen' }));
@@ -129,7 +129,7 @@ describe('quick lending in the owner pill', () => {
     expect(submit.disabled).toBe(true);
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: '  Oma Helga ' } });
     fireEvent.click(submit);
-    expect(onLend).toHaveBeenLastCalledWith(v, mine, { name: 'Oma Helga' });
+    expect(onLend).toHaveBeenLastCalledWith(v, mine, { name: 'Oma Helga' }, 'Oma Helga');
   });
 
   it('a lent copy can be taken back; without an own copy the pill stays plain', () => {
@@ -140,7 +140,7 @@ describe('quick lending in the owner pill', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Besitzer und Verleihen' }));
     expect(screen.queryByText('Verleihen an')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Zurückbekommen von Oma Helga' }));
-    expect(onLend).toHaveBeenCalledWith(expect.anything(), lent, null);
+    expect(onLend).toHaveBeenCalledWith(expect.anything(), lent, null, undefined);
     unmount();
 
     render(<OwnerBadges vol={vol([lukas])} multiUser lend={{ userId: 1, people, onLend }} />);

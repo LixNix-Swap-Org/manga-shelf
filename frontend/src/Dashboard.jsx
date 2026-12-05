@@ -8,6 +8,8 @@ import MainViewSwitcher from './components/dashboard/MainViewSwitcher';
 import { STATS_PATH, statsPath, statsTabFromPath } from './utils/statsRoute';
 import CollectionStats from './components/dashboard/CollectionStats';
 import ContinueReading from './components/dashboard/ContinueReading';
+import ShelfInvitesBanner from './components/dashboard/ShelfInvitesBanner';
+import NewVolumesNotice from './components/dashboard/NewVolumesNotice';
 import TodoList from './components/dashboard/TodoList';
 import WhatsNewHint from './components/whatsNew/WhatsNewHint';
 import useWhatsNew from './hooks/useWhatsNew';
@@ -22,6 +24,7 @@ import { normalizePubName, peopleOnEveryShelf } from './utils/volumeHelpers';
 import { buildScanPrefill } from './utils/scanHelpers';
 import { getStatusBadge } from './utils/collectionHelpers';
 import { monthNames } from './utils/format';
+import { isLocalMode } from './utils/api';
 import { mpMatchesSelection } from './utils/radarHelpers';
 import {
   parseInitialView, viewSearch
@@ -59,6 +62,7 @@ const AddMangaModal = lazy(() => import('./components/modals/AddMangaModal'));
 const CsvExchangeModal = lazy(() => import('./components/dashboard/CsvExchangeModal'));
 const AnimeRadarView = lazy(() => import('./components/dashboard/AnimeRadarView'));
 const OnlineResults = lazy(() => import('./components/dashboard/OnlineResults'));
+const QuickOnlineHits = lazy(() => import('./components/dashboard/OnlineResults').then((m) => ({ default: m.QuickOnlineHits })));
 const ConfirmDialog = lazy(() => import('./components/modals/ConfirmDialog'));
 
 // i18n
@@ -136,6 +140,7 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
     markWhatsNewSeen();
   }, [whatsNewSeen, markWhatsNewSeen]);
   const showTodo = accountDefaults.showTodo !== false;
+  const showNewVolumes = accountDefaults.showNewVolumes !== false;
 
   // the badges of the other views follow a delete and a restore from the trash toast
   const afterDeleteRef = useRef(null);
@@ -385,6 +390,31 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- fetchAnime is stable; one load per page
   }, [activeMainView, shelfQuery, user, isOfflineMode, anime.loaded, anime.loading]);
   const showOnline = lookupAvailable && (onlineQuery !== '' || (onlinePending && searchScope.scope === 'online'));
+  // the quick access below the header search shows the online hits too (on phones it covers the list below)
+  const typedQuery = search.trim();
+  const quickOnline = useMemo(() => {
+    if (!lookupAvailable || typedQuery.length < ONLINE_MIN_CHARS) return null;
+    return {
+      render: showOnline ? ({ close }) => (
+        <Suspense fallback={null}>
+          <QuickOnlineHits
+            query={onlineQuery}
+            seq={onlineSeq}
+            mangas={mangas}
+            canEdit={canEdit}
+            onAdd={openPrefilled}
+            onOpenSeries={(id) => navigate(`/manga/${id}`)}
+            onChosen={close}
+            onShowAll={() => setTimeout(() => document.getElementById('online-results')?.scrollIntoView?.({ block: 'start' }), 0)}
+            pending={onlinePending}
+            typed={typedQuery}
+          />
+        </Suspense>
+      ) : null,
+      // the globe is off: one online search for what is typed, the hits then come into the panel
+      onSearchOnline: !showOnline && !onlinePending ? () => submitOnline(typedQuery) : null
+    };
+  }, [lookupAvailable, typedQuery, showOnline, onlineQuery, onlineSeq, mangas, canEdit, openPrefilled, navigate, onlinePending, submitOnline]);
   const searchExtras = useMemo(() => {
     if (!shelfQuery) return null;
     return {
@@ -523,6 +553,7 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
         search={search}
         searchInputRef={searchInputRef}
         searchScope={searchScope}
+        quickOnline={quickOnline}
         setMobileMenuOpen={setMobileMenuOpen}
         setSearch={setSearch}
         setView={setView}
@@ -589,6 +620,12 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
               handleOpenStats={handleOpenStats}
               isOfflineMode={isOfflineMode}
             />
+            <ShelfInvitesBanner
+              enabled={!isOfflineMode && Boolean(user)}
+              onOpenShelves={() => handleOpenTool('shelves')}
+              onChanged={() => { fetchMangas(); fetchShoppingList(); fetchReleaseRadar(); }}
+            />
+            <NewVolumesNotice enabled={showNewVolumes && !isOfflineMode && Boolean(user) && !isLocalMode()} onShowShopping={() => setView('shopping')} />
             <ContinueReading userId={user?.id} enabled={!isOfflineMode} canMark={canEdit} onChanged={fetchMangas} />
             <TodoList enabled={showTodo && !isOfflineMode && Boolean(user)} shelfId={scopedShelfId} reloadKey={dataAt} onCount={setTodoCount} />
 
