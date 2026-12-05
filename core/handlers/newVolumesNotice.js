@@ -2,6 +2,7 @@
 // "Fehlt" since this account last closed the notice. Per person: only series in the caller's shelves where the caller
 // owns a copy, and only volumes still "Fehlt" or "Erscheint bald" (one bought since is no news). Closing it stores the
 // newest run id per account (app_settings `mp_new_volumes_seen:<id>`); the next run that changes something brings it back.
+// Switched off in the settings (users.show_new_volumes) it stays empty for that account.
 const access = require('../lib/access');
 const { HttpError } = require('../errors');
 const { readNewVolumesLog, seenKey } = require('../mangaPassion/newVolumes');
@@ -16,6 +17,9 @@ function notice(ctx) {
     const log = readNewVolumesLog(ctx);
     const latest = log.length ? log[log.length - 1] : null;
     const empty = { run_id: latest ? latest.id : 0, at: null, large: false, series: [] };
+    // switched off in the settings (users.show_new_volumes, migration 67): nothing for this account
+    const prefs = ctx.db.prepare('SELECT show_new_volumes FROM users WHERE id = ?').get(ctx.user.id);
+    if (prefs && prefs.show_new_volumes === 0) return { body: empty };
     const unseen = log.filter((e) => e.id > readSeen(ctx));
     const ids = [...new Set(unseen.flatMap((e) => [...(e.added || []), ...(e.released || [])]))].filter(Number.isInteger);
     if (!ids.length) return { body: empty };

@@ -463,6 +463,17 @@ const ShowTodoField = ({ offline }) => (
   />
 );
 
+/** Whether the start page shows the notice about volumes the daily check added (users.show_new_volumes, on by default). */
+const ShowNewVolumesField = ({ offline }) => (
+  <ProfileSwitch
+    offline={offline}
+    field="show_new_volumes"
+    storedKey="showNewVolumes"
+    label={t('Hinweis auf neue Bände anzeigen')}
+    hint={t('Der Server legt neue und angekündigte Bände deiner Reihen einmal am Tag von selbst an. Ausgeschaltet kommt dazu kein Hinweis mehr auf der Startseite; die Bände stehen trotzdem in Radar und Einkaufsliste.')}
+  />
+);
+
 /**
  * After how many days a lent copy shows up in "Zu erledigen" (users.lent_reminder_days, 90 by default); only for this
  * account. Disabled while the list itself is switched off.
@@ -534,6 +545,7 @@ function GeneralTab({ user = null, offline = false }) {
       <SettingsSection title={t('Sammlung')}>
         <ShowTodoField offline={offline} />
         <LentReminderField offline={offline} />
+        {!isLocalMode() && <ShowNewVolumesField offline={offline} />}
         {reminders && (
           <Suspense fallback={null}>
             <ReminderSwitch />

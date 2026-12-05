@@ -140,6 +140,7 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
     markWhatsNewSeen();
   }, [whatsNewSeen, markWhatsNewSeen]);
   const showTodo = accountDefaults.showTodo !== false;
+  const showNewVolumes = accountDefaults.showNewVolumes !== false;
 
   // the badges of the other views follow a delete and a restore from the trash toast
   const afterDeleteRef = useRef(null);
@@ -624,7 +625,7 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
               onOpenShelves={() => handleOpenTool('shelves')}
               onChanged={() => { fetchMangas(); fetchShoppingList(); fetchReleaseRadar(); }}
             />
-            <NewVolumesNotice enabled={!isOfflineMode && Boolean(user) && !isLocalMode()} onShowShopping={() => setView('shopping')} />
+            <NewVolumesNotice enabled={showNewVolumes && !isOfflineMode && Boolean(user) && !isLocalMode()} onShowShopping={() => setView('shopping')} />
             <ContinueReading userId={user?.id} enabled={!isOfflineMode} canMark={canEdit} onChanged={fetchMangas} />
             <TodoList enabled={showTodo && !isOfflineMode && Boolean(user)} shelfId={scopedShelfId} reloadKey={dataAt} onCount={setTodoCount} />
 

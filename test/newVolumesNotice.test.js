@@ -91,3 +91,18 @@ test('a run that changed nothing is not logged; a bad run id is refused', async 
     assert.equal((await editor('POST', '/new-volumes/notice/seen', { run_id: Date.parse('2030-01-01') })).status, 400);
     assert.equal((await editor('GET', '/new-volumes/notice')).status, 200);
 });
+
+test('switched off in the settings (users.show_new_volumes): the notice stays empty for that account only', async () => {
+    const own = await series(editor, 'Abschaltbar', { owned: [1], added: [[2, 'Erscheint bald', '2027-04-01']] });
+    log({ addedIds: own.ids, released: [] }, '2026-12-08T03:10:00Z');
+    assert.equal((await editor('GET', '/auth/me')).body.user.show_new_volumes, true, 'on by default');
+    assert.ok((await noticeOf(editor)).series.some((s) => s.title === 'Abschaltbar'));
+    const off = await editor('PUT', '/auth/profile', { show_new_volumes: false });
+    assert.equal(off.status, 200);
+    assert.equal(off.body.user.show_new_volumes, false);
+    assert.deepEqual((await noticeOf(editor)).series, []);
+    assert.equal((await admin('GET', '/auth/me')).body.user.show_new_volumes, true, 'only for this account');
+    assert.equal((await editor('PUT', '/auth/profile', { show_new_volumes: 'nein' })).status, 400);
+    assert.equal((await editor('PUT', '/auth/profile', { show_new_volumes: true })).body.user.show_new_volumes, true);
+    assert.ok((await noticeOf(editor)).series.some((s) => s.title === 'Abschaltbar'));
+});

@@ -1693,6 +1693,16 @@ function migrationList(log = silentLog) {
                     );
                 `);
             }
+        },
+        {
+            version: 67,
+            name: 'add_show_new_volumes',
+            up: (d) => {
+                // whether the start page shows the notice about volumes the daily check added (core/handlers/newVolumesNotice.js);
+                // 1 = shown (each person decides, like show_todo)
+                const cols = new Set(d.prepare('PRAGMA table_info(users)').all().map(c => c.name));
+                if (!cols.has('show_new_volumes')) d.exec('ALTER TABLE users ADD COLUMN show_new_volumes INTEGER NOT NULL DEFAULT 1;');
+            }
         }
     ];
 }
