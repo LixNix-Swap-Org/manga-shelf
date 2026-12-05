@@ -793,6 +793,10 @@
   "Den Abgleich gibt es nur für deutsche Ausgaben.": "De vergelijking bestaat alleen voor Duitse edities.",
   "Den Anmeldelink öffnen, Zugriff bestätigen und den angezeigten Token kopieren.": "Open de inloglink, bevestig de toegang en kopieer het getoonde token.",
   "Den Link zeigt die Web-Version unter „Mit App verbinden“ (unten auf der Startseite) als QR-Code und zum Kopieren.": "De link wordt door de webversie getoond onder “Met app verbinden” (onderaan de startpagina) als QR-code en om te kopiëren.",
+  "Den Online-Treffer zeigen|Alle {n} Online-Treffer zeigen": {
+    "one": "Het online resultaat tonen",
+    "other": "Alle {n} online resultaten tonen"
+  },
   "Den Schlüssel auf die Books API einschränken, kopieren und unten einfügen.": "Beperk de sleutel tot de Books API, kopieer hem en plak hem hieronder.",
   "Den Treffer in der Sammlung zeigen|Alle {n} Treffer in der Sammlung zeigen": {
     "one": "Het resultaat in de collectie tonen",
@@ -1722,6 +1726,7 @@
   "Keine Treffer für diese Filter": "Geen resultaten voor deze filters",
   "Keine Treffer gefunden": "Geen resultaten gevonden",
   "Keine Treffer gefunden.": "Geen resultaten gevonden.",
+  "Keine Treffer in deiner Sammlung.": "Geen resultaten in je collectie.",
   "Keine Treffer – Enter durchsucht weiter die Sammlung.": "Geen resultaten – Enter zoekt nog steeds in de collectie.",
   "Keine Treffer. Ein Eintrag lässt sich auch unter „Manuell“ anlegen.": "Geen resultaten. Een item kan ook onder “Handmatig” worden aangemaakt.",
   "Keine Verbindung zum Server.": "Geen verbinding met de server.",
@@ -2270,10 +2275,12 @@
     "one": "Zonder {n} deel in een andere valuta.",
     "other": "Zonder {n} delen in een andere valuta."
   },
+  "Online": "Online",
   "Online & abgeglichen": "Online en gesynchroniseerd",
   "Online mitsuchen": "Ook online zoeken",
   "Online nach „{q}“ suchen": "Online zoeken naar “{q}”",
   "Online nichts gefunden zu „{q}“": "Online niets gevonden voor “{q}”",
+  "Online · Tippen legt an": "Online · tik om toe te voegen",
   "Online-Quellen gerade nicht erreichbar": "Online bronnen momenteel niet bereikbaar",
   "Online-Suche läuft…": "Bezig met online zoeken…",
   "Online-Treffer zu „{q}“": "Online resultaten voor “{q}”",

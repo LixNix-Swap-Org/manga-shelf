@@ -189,6 +189,7 @@ export default function DashboardHeader({
   search,
   searchInputRef,
   searchScope = null,
+  quickOnline = null,
   setMobileMenuOpen,
   setSearch,
   setView,
@@ -570,6 +571,11 @@ export default function DashboardHeader({
                 narrow={narrow}
                 anchorRef={searchInputRef}
                 showAll={String(search || '').trim() ? { count: matchCount } : null}
+                online={quickOnline ? {
+                  section: quickOnline.render ? quickOnline.render({ close: () => { setQuickOpen(false); searchInputRef.current?.blur(); } }) : null,
+                  query: String(search || '').trim(),
+                  onSearchOnline: quickOnline.onSearchOnline
+                } : null}
               />
             );
             // phones: full screen below the header, outside it (its backdrop filter would anchor a fixed panel)

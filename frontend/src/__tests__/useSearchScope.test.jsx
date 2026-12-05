@@ -331,6 +331,8 @@ const renderDashboard = (user = EDITOR) => render(
   </MemoryRouter>
 );
 
+// the header's quick access shows the online hits as well, so these checks look at the page below it
+const page = () => within(screen.getByRole('main'));
 const settle = (ms = ONLINE_DEBOUNCE_MS + 150) => act(() => new Promise((resolve) => setTimeout(resolve, ms)));
 const holdLookups = () => {
   lookups = [];
@@ -393,23 +395,23 @@ describe('Dashboard: online lookups only for typed input', () => {
     stubFetch([{ id: 'al_9', source: 'anilist', title: 'Rosa Liebe' }]);
     renderDashboard();
     fireEvent.change(searchInput(), { target: { value: 'rosa' } });
-    const status = await screen.findByText('Online-Suche läuft…');
+    const status = await page().findByText('Online-Suche läuft…');
     expect(status.getAttribute('role')).toBe('status');
     expect(screen.getByRole('heading', { name: 'Nicht in deiner Sammlung' })).toBeTruthy();
     expect(status.parentElement.querySelector('.animate-pulse')).toBeNull();
     expect(status.parentElement.querySelector('h2')).toBeNull();
     expect(lookups).toEqual([]);
     await settle();
-    expect(await screen.findByText('1 online gefunden')).toBeTruthy();
+    expect(await page().findByText('1 online gefunden')).toBeTruthy();
     expect(lookups).toHaveLength(1);
 
     fireEvent.change(searchInput(), { target: { value: 'rosa lie' } });
-    expect(await screen.findByText('Wird aktualisiert…')).toBeTruthy();
+    expect(await page().findByText('Wird aktualisiert…')).toBeTruthy();
     expect(screen.getByRole('heading', { level: 3, name: 'Rosa Liebe' })).toBeTruthy();
     expect(lookups).toHaveLength(1);
     await settle();
     await waitFor(() => expect(lookups).toHaveLength(2));
-    expect(await screen.findByText('1 online gefunden')).toBeTruthy();
+    expect(await page().findByText('1 online gefunden')).toBeTruthy();
   });
 
   it('collection scope: typing never fetches, the row looks up once and keeps the scope', async () => {
@@ -420,7 +422,7 @@ describe('Dashboard: online lookups only for typed input', () => {
     expect(lookups).toEqual([]);
     // typing opens the quick panel, so the title shows there and in the collection
     expect(screen.getAllByText('Naruto').length).toBeGreaterThan(0);
-    fireEvent.click(await screen.findByRole('button', { name: 'Online nach „Naru“ suchen' }));
+    fireEvent.click(await page().findByRole('button', { name: 'Online nach „Naru“ suchen' }));
     await waitFor(() => expect(lookups).toHaveLength(1));
     const heading = await screen.findByRole('heading', { name: 'Online-Treffer zu „Naru“' });
     await waitFor(() => expect(document.activeElement).toBe(heading));
@@ -449,15 +451,15 @@ describe('Dashboard: online lookups only for typed input', () => {
     sessionStorage.clear();
     renderDashboard({ id: 2, username: 'gast', role: 'visitor' });
     fireEvent.change(searchInput(), { target: { value: 'Unbekannt XY' } });
-    expect(await screen.findByRole('button', { name: 'Online nach „Unbekannt XY“ suchen' })).toBeTruthy();
+    expect(await page().findByRole('button', { name: 'Online nach „Unbekannt XY“ suchen' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Neue Reihe/ })).toBeNull();
   });
 
   it('the online button in the empty panel hands focus to the status line of the results', async () => {
     renderDashboard();
     fireEvent.change(searchInput(), { target: { value: 'rosa' } });
-    fireEvent.click(await screen.findByRole('button', { name: 'Online nach „rosa“ suchen' }));
-    const status = await screen.findByText('Online nichts gefunden zu „rosa“');
+    fireEvent.click(await page().findByRole('button', { name: 'Online nach „rosa“ suchen' }));
+    const status = await page().findByText('Online nichts gefunden zu „rosa“');
     await waitFor(() => expect(document.activeElement).toBe(status));
     expect(lookups).toHaveLength(1);
   });
@@ -474,7 +476,7 @@ describe('Dashboard: online lookups only for typed input', () => {
     const first = renderDashboard();
     fireEvent.change(searchInput(), { target: { value: 'rosa' } });
     await settle();
-    expect(await screen.findByText('Suchbegriff erforderlich')).toBeTruthy();
+    expect(await page().findByText('Suchbegriff erforderlich')).toBeTruthy();
     first.unmount();
     sessionStorage.clear();
     renderDashboard();
@@ -531,10 +533,10 @@ describe('Dashboard: online lookups only for typed input', () => {
     renderDashboard();
     fireEvent.change(searchInput(), { target: { value: 'Naru' } });
     await settle();
-    expect(await screen.findByText('Online-Quellen gerade nicht erreichbar')).toBeTruthy();
+    expect(await page().findByText('Online-Quellen gerade nicht erreichbar')).toBeTruthy();
     fireEvent.click(within(screen.getByRole('group', { name: 'Status-Filter' })).getByRole('button', { name: /Abgeschlossen/ }));
     expect(await screen.findByRole('heading', { name: 'Nicht in deiner Sammlung' })).toBeTruthy();
-    expect(screen.getByText('Online-Quellen gerade nicht erreichbar')).toBeTruthy();
+    expect(page().getByText('Online-Quellen gerade nicht erreichbar')).toBeTruthy();
     await settle();
     expect(lookups).toHaveLength(1);
   });

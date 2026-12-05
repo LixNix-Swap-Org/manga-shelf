@@ -769,6 +769,9 @@
   "Den Abgleich gibt es nur für deutsche Ausgaben.": "대조는 독일어판에서만 가능합니다.",
   "Den Anmeldelink öffnen, Zugriff bestätigen und den angezeigten Token kopieren.": "로그인 링크를 열어 접근을 승인한 뒤 표시된 토큰을 복사해요.",
   "Den Link zeigt die Web-Version unter „Mit App verbinden“ (unten auf der Startseite) als QR-Code und zum Kopieren.": "링크는 웹 버전의 “앱과 연결”(시작 페이지 아래쪽)에서 QR 코드와 복사용으로 볼 수 있어요.",
+  "Den Online-Treffer zeigen|Alle {n} Online-Treffer zeigen": {
+    "other": "온라인 결과 {n}개 모두 보기"
+  },
   "Den Schlüssel auf die Books API einschränken, kopieren und unten einfügen.": "키를 Books API로 제한한 뒤 복사해서 아래에 붙여넣어 주세요.",
   "Den Treffer in der Sammlung zeigen|Alle {n} Treffer in der Sammlung zeigen": {
     "other": "컬렉션에서 결과 {n}개 모두 보기"
@@ -1686,6 +1689,7 @@
   "Keine Treffer für diese Filter": "이 필터에 해당하는 결과가 없어요",
   "Keine Treffer gefunden": "검색 결과가 없어요",
   "Keine Treffer gefunden.": "검색 결과가 없어요.",
+  "Keine Treffer in deiner Sammlung.": "컬렉션에 일치하는 항목이 없습니다.",
   "Keine Treffer – Enter durchsucht weiter die Sammlung.": "결과 없음 – Enter를 누르면 컬렉션을 계속 검색합니다.",
   "Keine Treffer. Ein Eintrag lässt sich auch unter „Manuell“ anlegen.": "검색 결과가 없어요. “직접 입력”에서 항목을 만들 수도 있어요.",
   "Keine Verbindung zum Server.": "서버에 연결되어 있지 않아요.",
@@ -2227,10 +2231,12 @@
   "Ohne {n} Band in anderer Währung.|Ohne {n} Bände in anderer Währung.": {
     "other": "다른 통화의 {n}권 제외."
   },
+  "Online": "온라인",
   "Online & abgeglichen": "온라인 & 대조됨",
   "Online mitsuchen": "온라인도 검색",
   "Online nach „{q}“ suchen": "온라인에서 “{q}” 검색",
   "Online nichts gefunden zu „{q}“": "온라인에서 “{q}” 검색 결과가 없어요",
+  "Online · Tippen legt an": "온라인 · 탭하여 추가",
   "Online-Quellen gerade nicht erreichbar": "지금 온라인 출처에 연결할 수 없어요",
   "Online-Suche läuft…": "온라인 검색 중…",
   "Online-Treffer zu „{q}“": "“{q}” 온라인 검색 결과",

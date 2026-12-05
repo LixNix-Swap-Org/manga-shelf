@@ -1,4 +1,4 @@
-// Whom an account lent to last (lend_recent, migration 64): written by every lending the account makes (PUT
+// Whom an account lent to last (lend_recent, migration 65): written by every lending the account makes (PUT
 // /volumes/:id/copies/:copyId, POST /volumes/:id/owners with `lent`, the bulk edit), read by GET /lend/recent for the owner
 // menu ("An <last person> verleihen") and the "Verleihen…" panel of the selection. Only the account itself sees its rows.
 const access = require('./access');

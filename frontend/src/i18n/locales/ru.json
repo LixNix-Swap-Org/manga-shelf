@@ -841,6 +841,12 @@
   "Den Abgleich gibt es nur für deutsche Ausgaben.": "Сверка доступна только для немецких изданий.",
   "Den Anmeldelink öffnen, Zugriff bestätigen und den angezeigten Token kopieren.": "Откройте ссылку для входа, подтвердите доступ и скопируйте показанный токен.",
   "Den Link zeigt die Web-Version unter „Mit App verbinden“ (unten auf der Startseite) als QR-Code und zum Kopieren.": "Ссылку показывает веб-версия в разделе «Подключить приложение» (внизу главной страницы) в виде QR-кода и для копирования.",
+  "Den Online-Treffer zeigen|Alle {n} Online-Treffer zeigen": {
+    "one": "Показать {n} онлайн-результат",
+    "few": "Показать все {n} онлайн-результата",
+    "many": "Показать все {n} онлайн-результатов",
+    "other": "Показать все {n} онлайн-результата"
+  },
   "Den Schlüssel auf die Books API einschränken, kopieren und unten einfügen.": "Ограничьте ключ Books API, скопируйте его и вставьте ниже.",
   "Den Treffer in der Sammlung zeigen|Alle {n} Treffer in der Sammlung zeigen": {
     "one": "Показать {n} результат в коллекции",
@@ -1794,6 +1800,7 @@
   "Keine Treffer für diese Filter": "Для этих фильтров ничего не найдено",
   "Keine Treffer gefunden": "Ничего не найдено",
   "Keine Treffer gefunden.": "Ничего не найдено.",
+  "Keine Treffer in deiner Sammlung.": "В вашей коллекции ничего не найдено.",
   "Keine Treffer – Enter durchsucht weiter die Sammlung.": "Ничего не найдено – Enter по-прежнему ищет в коллекции.",
   "Keine Treffer. Ein Eintrag lässt sich auch unter „Manuell“ anlegen.": "Ничего не найдено. Запись можно создать и в разделе «Вручную».",
   "Keine Verbindung zum Server.": "Нет соединения с сервером.",
@@ -2356,10 +2363,12 @@
     "one": "Без {n} тома в другой валюте.",
     "other": "Без {n} тома в другой валюте."
   },
+  "Online": "Онлайн",
   "Online & abgeglichen": "Онлайн и синхронизировано",
   "Online mitsuchen": "Искать и онлайн",
   "Online nach „{q}“ suchen": "Искать «{q}» онлайн",
   "Online nichts gefunden zu „{q}“": "По запросу «{q}» онлайн ничего не найдено",
+  "Online · Tippen legt an": "Онлайн · нажмите, чтобы добавить",
   "Online-Quellen gerade nicht erreichbar": "Онлайн-источники сейчас недоступны",
   "Online-Suche läuft…": "Идёт онлайн-поиск…",
   "Online-Treffer zu „{q}“": "Онлайн-результаты по запросу «{q}»",

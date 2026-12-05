@@ -817,6 +817,11 @@
   "Den Abgleich gibt es nur für deutsche Ausgaben.": "La comparaison n’existe que pour les éditions allemandes.",
   "Den Anmeldelink öffnen, Zugriff bestätigen und den angezeigten Token kopieren.": "Ouvre le lien de connexion, confirme l'accès et copie le jeton affiché.",
   "Den Link zeigt die Web-Version unter „Mit App verbinden“ (unten auf der Startseite) als QR-Code und zum Kopieren.": "La version web affiche le lien sous « Connecter à l'app » (en bas de la page d'accueil) sous forme de code QR et à copier.",
+  "Den Online-Treffer zeigen|Alle {n} Online-Treffer zeigen": {
+    "one": "Afficher le résultat en ligne",
+    "many": "Afficher les {n} résultats en ligne",
+    "other": "Afficher les {n} résultats en ligne"
+  },
   "Den Schlüssel auf die Books API einschränken, kopieren und unten einfügen.": "Restreins la clé à l'API Books, copie-la et colle-la ci-dessous.",
   "Den Treffer in der Sammlung zeigen|Alle {n} Treffer in der Sammlung zeigen": {
     "one": "Afficher le résultat dans la collection",
@@ -1758,6 +1763,7 @@
   "Keine Treffer für diese Filter": "Aucun résultat pour ces filtres",
   "Keine Treffer gefunden": "Aucun résultat trouvé",
   "Keine Treffer gefunden.": "Aucun résultat trouvé.",
+  "Keine Treffer in deiner Sammlung.": "Aucun résultat dans ta collection.",
   "Keine Treffer – Enter durchsucht weiter die Sammlung.": "Aucun résultat – Entrée recherche toujours dans la collection.",
   "Keine Treffer. Ein Eintrag lässt sich auch unter „Manuell“ anlegen.": "Aucun résultat. Tu peux aussi créer une entrée sous « Manuel ».",
   "Keine Verbindung zum Server.": "Pas de connexion au serveur.",
@@ -2313,10 +2319,12 @@
     "one": "Sans {n} tome dans une autre devise.",
     "other": "Sans {n} tomes dans une autre devise."
   },
+  "Online": "En ligne",
   "Online & abgeglichen": "En ligne et rapproché",
   "Online mitsuchen": "Chercher aussi en ligne",
   "Online nach „{q}“ suchen": "Rechercher « {q} » en ligne",
   "Online nichts gefunden zu „{q}“": "Rien trouvé en ligne pour « {q} »",
+  "Online · Tippen legt an": "En ligne · touchez pour ajouter",
   "Online-Quellen gerade nicht erreichbar": "Sources en ligne injoignables pour le moment",
   "Online-Suche läuft…": "Recherche en ligne en cours…",
   "Online-Treffer zu „{q}“": "Résultats en ligne pour « {q} »",

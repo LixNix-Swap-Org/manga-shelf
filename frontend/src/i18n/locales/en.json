@@ -793,6 +793,10 @@
   "Den Abgleich gibt es nur für deutsche Ausgaben.": "The check is only available for German editions.",
   "Den Anmeldelink öffnen, Zugriff bestätigen und den angezeigten Token kopieren.": "Open the sign-in link, approve access and copy the token shown.",
   "Den Link zeigt die Web-Version unter „Mit App verbinden“ (unten auf der Startseite) als QR-Code und zum Kopieren.": "The web version shows the link under “Connect with app” (at the bottom of the home page) as a QR code and for copying.",
+  "Den Online-Treffer zeigen|Alle {n} Online-Treffer zeigen": {
+    "one": "Show the online result",
+    "other": "Show all {n} online results"
+  },
   "Den Schlüssel auf die Books API einschränken, kopieren und unten einfügen.": "Restrict the key to the Books API, copy it and paste it below.",
   "Den Treffer in der Sammlung zeigen|Alle {n} Treffer in der Sammlung zeigen": {
     "one": "Show the match in the collection",
@@ -1722,6 +1726,7 @@
   "Keine Treffer für diese Filter": "No matches for these filters",
   "Keine Treffer gefunden": "No matches found",
   "Keine Treffer gefunden.": "No matches found.",
+  "Keine Treffer in deiner Sammlung.": "No matches in your collection.",
   "Keine Treffer – Enter durchsucht weiter die Sammlung.": "No matches – Enter still searches the collection.",
   "Keine Treffer. Ein Eintrag lässt sich auch unter „Manuell“ anlegen.": "No matches. You can also create an entry under “Manual”.",
   "Keine Verbindung zum Server.": "No connection to the server.",
@@ -2270,10 +2275,12 @@
     "one": "Excluding {n} volume in another currency.",
     "other": "Excluding {n} volumes in another currency."
   },
+  "Online": "Online",
   "Online & abgeglichen": "Online & in sync",
   "Online mitsuchen": "Also search online",
   "Online nach „{q}“ suchen": "Search online for “{q}”",
   "Online nichts gefunden zu „{q}“": "Nothing found online for “{q}”",
+  "Online · Tippen legt an": "Online · tap to add",
   "Online-Quellen gerade nicht erreichbar": "Online sources currently unreachable",
   "Online-Suche läuft…": "Searching online…",
   "Online-Treffer zu „{q}“": "Online results for “{q}”",
