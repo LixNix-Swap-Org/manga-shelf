@@ -116,7 +116,7 @@ export default function NewVolumesNotice({ enabled = true, onShowShopping }) {
             )}
             <button type="button" onClick={openList} className="text-xs font-semibold text-sky-300 hover:text-sky-200 underline underline-offset-2">{t('Ansehen')}</button>
           </div>
-          <button type="button" onClick={close} className="hit-44 shrink-0 text-slate-400 hover:text-white p-1 rounded-lg" aria-label={t('Ausblenden')} title={t('Ausblenden')}>
+          <button type="button" onClick={close} className="hit-44 shrink-0 text-slate-400 hover:text-white p-1 rounded-lg" aria-label={t('Hinweis schließen')} title={t('Hinweis schließen')}>
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </section>
@@ -148,7 +148,7 @@ export default function NewVolumesNotice({ enabled = true, onShowShopping }) {
             <button type="button" onClick={close} className="btn-secondary text-xs px-4 min-h-[44px]">{t('Ausblenden')}</button>
           </div>
         </div>
-        <button type="button" onClick={close} className="hidden sm:block hit-44 shrink-0 text-slate-400 hover:text-white p-1 rounded-lg" aria-label={t('Ausblenden')} title={t('Ausblenden')}>
+        <button type="button" onClick={close} className="hidden sm:block hit-44 shrink-0 text-slate-400 hover:text-white p-1 rounded-lg" aria-label={t('Hinweis schließen')} title={t('Hinweis schließen')}>
           <X className="w-5 h-5" aria-hidden="true" />
         </button>
       </section>
