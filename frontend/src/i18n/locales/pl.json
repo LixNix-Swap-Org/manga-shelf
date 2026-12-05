@@ -260,6 +260,7 @@
   "Anfrage „Viewer { name }“ mit dem Token; bei Erfolg wird dein AniList-Name angezeigt.": "Wyślij zapytanie „Viewer { name }” z tokenem; po powodzeniu zostanie wyświetlona twoja nazwa w AniList.",
   "Anführungszeichen ab Zeile {line} nicht geschlossen": "Cudzysłów od wiersza {line} nie został zamknięty",
   "Angekündigt": "Zapowiedziane",
+  "Angekündigt ({n})": "Zapowiedziane ({n})",
   "Angemeldet": "Zalogowano",
   "Angemeldet als {username} bei {host}.": "Zalogowano jako {username} na {host}.",
   "Angemeldet als:": "Zalogowano jako:",
@@ -376,6 +377,12 @@
   "Aus deinen Reihen": "Z twoich serii",
   "Aus dem Sendeplatz geschätzt": "Oszacowano na podstawie godziny emisji",
   "Aus der App": "Z aplikacji",
+  "Aus {n} Reihe, von der du Bände hast.|Aus {n} Reihen, von denen du Bände hast.": {
+    "one": "Z {n} serii, z której masz tomy.",
+    "few": "Z {n} serii, z których masz tomy.",
+    "many": "Z {n} serii, z których masz tomy.",
+    "other": "Z {n} serii, z których masz tomy."
+  },
   "Ausblenden": "Ukryj",
   "Ausgabe": "Wydanie",
   "Ausgabe anlegen": "Utwórz wydanie",
@@ -492,6 +499,12 @@
   "Band {gapNumber}": "Tom {gapNumber}",
   "Band {gapNumber} erfassen": "Dodaj tom {gapNumber}",
   "Band {gapNumber}: Fehlt (Lücke) – erfassen": "Tom {gapNumber}: brakuje (luka) – dodaj",
+  "Band {numbers}|Bände {numbers}": {
+    "one": "Tom {numbers}",
+    "few": "Tomy {numbers}",
+    "many": "Tomy {numbers}",
+    "other": "Tomy {numbers}"
+  },
   "Band {number}": "Tom {number}",
   "Band {number} ({title}) übernommen – bitte prüfen und hinzufügen.": "Tom {number} ({title}) uzupełniony – sprawdź i dodaj.",
   "Band {number} als „{status}“ erfasst": "Dodano tom {number} ze statusem „{status}”",
@@ -1241,6 +1254,7 @@
   "Erscheinungstermine als Kalender abonnieren": "Subskrybuj daty premier jako kalendarz",
   "Erscheinungstermine und neue Folgen im eigenen Kalender. Dieselben Adressen findest du auch im Radar und im Anime-Kalender.": "Daty premier i nowe odcinki we własnym kalendarzu. Te same adresy znajdziesz też w Radarze i w kalendarzu anime.",
   "Erscheinungstermine, Bände und Preise werden abgeglichen": "Daty premier, tomy i ceny są porównywane",
+  "Erschienen ({n})": "Wydane ({n})",
   "Erschienen am {date}": "Wydano: {date}",
   "Erschienen?": "Wydany?",
   "Erschienene Bände": "Wydane tomy",
@@ -2169,6 +2183,7 @@
   "Neu angefangen": "Nowo rozpoczęte",
   "Neu angekündigt": "Nowo zapowiedziane",
   "Neu angekündigte Bände": "Nowo zapowiedziane tomy",
+  "Neu dazugekommen": "Nowo dodane",
   "Neu erzeugen": "Utwórz ponownie",
   "Neu in der Liste: {title}": "Dodano do listy: {title}",
   "Neu in {version}": "Nowości w {version}",
@@ -3018,6 +3033,7 @@
   "Ungültiger Dateiname: {text}": "Nieprawidłowa nazwa pliku: {text}",
   "Ungültiger Eintrag Nr. {number}": "Nieprawidłowy wpis nr {number}",
   "Ungültiger Eintrag in volume_numbers (Text oder Zahl, 1 bis {max_length} Zeichen)": "Nieprawidłowy wpis w volume_numbers (tekst lub liczba, od 1 do {max_length} znaków)",
+  "Ungültiger Lauf": "Nieprawidłowe uruchomienie",
   "Ungültiger Lesezeitpunkt (erwartet: JJJJ-MM-TT HH:MM:SS, UTC)": "Nieprawidłowy czas czytania (oczekiwano: RRRR-MM-DD GG:MM:SS, UTC)",
   "Ungültiger Name": "Nieprawidłowe imię",
   "Ungültiger Preis": "Nieprawidłowa cena",
@@ -3152,6 +3168,7 @@
   "Vollständiger Wert": "Pełna wartość",
   "Vom Manga ({publisher}) übernehmen": "Przejmij z mangi ({publisher})",
   "Vom Server holen": "Pobierz z serwera",
+  "Vom täglichen Abgleich mit Manga Passion": "Z codziennego porównania z Manga Passion",
   "Von Band": "Od tomu",
   "Von deiner Liste entfernt": "Usunięto z twojej listy",
   "Von deiner Wunschliste genommen": "Usunięto z twojej listy życzeń",
@@ -3406,6 +3423,7 @@
     "one": "od dziś · przypomnienie po {n} dniu",
     "other": "od dziś · przypomnienie po {n} dnia"
   },
+  "ab {date}": "od {date}",
   "abgebrochen": "przerwane",
   "abgeschaltet": "wyłączone",
   "aktiv": "aktywne",
@@ -3832,6 +3850,12 @@
     "one": "{n} tom nie jest Twój lub jest już pożyczony i zostanie pominięty.",
     "other": "{n} tomu nie jest Twoje lub jest już pożyczone i zostanie pominięte."
   },
+  "{n} Band ist erschienen und steht jetzt auf der Einkaufsliste: {titles}|{n} Bände sind erschienen und stehen jetzt auf der Einkaufsliste: {titles}": {
+    "one": "{n} tom wyszedł i jest teraz na liście zakupów: {titles}",
+    "few": "{n} tomy wyszły i są teraz na liście zakupów: {titles}",
+    "many": "{n} tomów wyszło i jest teraz na liście zakupów: {titles}",
+    "other": "{n} tomu wyszło i jest teraz na liście zakupów: {titles}"
+  },
   "{n} Band vorhanden|{n} Bände vorhanden": {
     "one": "{n} tom w kolekcji",
     "few": "{n} tomy w kolekcji",
@@ -4085,11 +4109,35 @@
     "many": "{n} wysłanych",
     "other": "{n} wysłanych"
   },
+  "{n} ist angekündigt und steht im Radar.|{n} sind angekündigt und stehen im Radar.": {
+    "one": "{n} jest zapowiedziany i jest w radarze.",
+    "few": "{n} są zapowiedziane i są w radarze.",
+    "many": "{n} jest zapowiedzianych i jest w radarze.",
+    "other": "{n} jest zapowiedzianych i jest w radarze."
+  },
+  "{n} ist schon erschienen und steht auf der Einkaufsliste.|{n} sind schon erschienen und stehen auf der Einkaufsliste.": {
+    "one": "{n} już wyszedł i jest na liście zakupów.",
+    "few": "{n} już wyszły i są na liście zakupów.",
+    "many": "{n} już wyszło i jest na liście zakupów.",
+    "other": "{n} już wyszło i jest na liście zakupów."
+  },
   "{n} neue Folge heute|{n} neue Folgen heute": {
     "one": "{n} nowy odcinek dziś",
     "few": "{n} nowe odcinki dziś",
     "many": "{n} nowych odcinków dziś",
     "other": "{n} nowego odcinka dziś"
+  },
+  "{n} neuer Band ist angekündigt: {titles}|{n} neue Bände sind angekündigt: {titles}": {
+    "one": "Zapowiedziano {n} nowy tom: {titles}",
+    "few": "Zapowiedziano {n} nowe tomy: {titles}",
+    "many": "Zapowiedziano {n} nowych tomów: {titles}",
+    "other": "Zapowiedziano {n} nowego tomu: {titles}"
+  },
+  "{n} neuer Band ist von selbst dazugekommen|{n} neue Bände sind von selbst dazugekommen": {
+    "one": "Automatycznie dodano {n} nowy tom",
+    "few": "Automatycznie dodano {n} nowe tomy",
+    "many": "Automatycznie dodano {n} nowych tomów",
+    "other": "Automatycznie dodano {n} nowego tomu"
   },
   "{n} online gefunden|{n} online gefunden": {
     "one": "Znaleziono online: {n}",

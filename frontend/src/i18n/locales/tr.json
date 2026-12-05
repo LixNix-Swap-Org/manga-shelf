@@ -242,6 +242,7 @@
   "Anfrage „Viewer { name }“ mit dem Token; bei Erfolg wird dein AniList-Name angezeigt.": "Belirteçle “Viewer { name }” isteği gönderilir; başarılı olursa AniList adın gösterilir.",
   "Anführungszeichen ab Zeile {line} nicht geschlossen": "{line}. satırdan itibaren tırnak işareti kapatılmamış",
   "Angekündigt": "Duyuruldu",
+  "Angekündigt ({n})": "Duyurulanlar ({n})",
   "Angemeldet": "Oturum açık",
   "Angemeldet als {username} bei {host}.": "{host} sunucusunda {username} olarak oturum açıldı.",
   "Angemeldet als:": "Oturum açan:",
@@ -356,6 +357,10 @@
   "Aus deinen Reihen": "Serilerinden",
   "Aus dem Sendeplatz geschätzt": "Yayın saatinden tahmin edildi",
   "Aus der App": "Uygulamadan",
+  "Aus {n} Reihe, von der du Bände hast.|Aus {n} Reihen, von denen du Bände hast.": {
+    "one": "Ciltlerine sahip olduğun {n} seriden.",
+    "other": "Ciltlerine sahip olduğun {n} seriden."
+  },
   "Ausblenden": "Gizle",
   "Ausgabe": "Baskı",
   "Ausgabe anlegen": "Baskı oluştur",
@@ -462,6 +467,10 @@
   "Band {gapNumber}": "Cilt {gapNumber}",
   "Band {gapNumber} erfassen": "Cilt {gapNumber} ekle",
   "Band {gapNumber}: Fehlt (Lücke) – erfassen": "Cilt {gapNumber}: Eksik (boşluk) – ekle",
+  "Band {numbers}|Bände {numbers}": {
+    "one": "Cilt {numbers}",
+    "other": "Cilt {numbers}"
+  },
   "Band {number}": "Cilt {number}",
   "Band {number} ({title}) übernommen – bitte prüfen und hinzufügen.": "Cilt {number} ({title}) dolduruldu – lütfen kontrol edip ekle.",
   "Band {number} als „{status}“ erfasst": "Cilt {number} “{status}” olarak eklendi",
@@ -1181,6 +1190,7 @@
   "Erscheinungstermine als Kalender abonnieren": "Yayın tarihlerine takvim olarak abone ol",
   "Erscheinungstermine und neue Folgen im eigenen Kalender. Dieselben Adressen findest du auch im Radar und im Anime-Kalender.": "Çıkış tarihleri ve yeni bölümler kendi takviminde. Aynı adresleri Radar'da ve anime takviminde de bulursun.",
   "Erscheinungstermine, Bände und Preise werden abgeglichen": "Yayın tarihleri, ciltler ve fiyatlar eşleştiriliyor",
+  "Erschienen ({n})": "Çıkanlar ({n})",
   "Erschienen am {date}": "{date} tarihinde yayımlandı",
   "Erschienen?": "Çıktı mı?",
   "Erschienene Bände": "Çıkan cilt sayısı",
@@ -2083,6 +2093,7 @@
   "Neu angefangen": "Yeni başlanan",
   "Neu angekündigt": "Yeni duyuruldu",
   "Neu angekündigte Bände": "Yeni duyurulan ciltler",
+  "Neu dazugekommen": "Yeni eklenenler",
   "Neu erzeugen": "Yeniden oluştur",
   "Neu in der Liste: {title}": "Listeye eklendi: {title}",
   "Neu in {version}": "{version} sürümünde yeni",
@@ -2914,6 +2925,7 @@
   "Ungültiger Dateiname: {text}": "Geçersiz dosya adı: {text}",
   "Ungültiger Eintrag Nr. {number}": "Geçersiz kayıt no. {number}",
   "Ungültiger Eintrag in volume_numbers (Text oder Zahl, 1 bis {max_length} Zeichen)": "volume_numbers içinde geçersiz kayıt (metin veya sayı, 1 ile {max_length} karakter)",
+  "Ungültiger Lauf": "Geçersiz çalıştırma",
   "Ungültiger Lesezeitpunkt (erwartet: JJJJ-MM-TT HH:MM:SS, UTC)": "Geçersiz okuma zamanı (beklenen: YYYY-MM-DD HH:MM:SS, UTC)",
   "Ungültiger Name": "Geçersiz ad",
   "Ungültiger Preis": "Geçersiz fiyat",
@@ -3046,6 +3058,7 @@
   "Vollständiger Wert": "Tam değer",
   "Vom Manga ({publisher}) übernehmen": "Mangadan ({publisher}) devral",
   "Vom Server holen": "Sunucudan al",
+  "Vom täglichen Abgleich mit Manga Passion": "Manga Passion ile günlük karşılaştırmadan",
   "Von Band": "Şu ciltten",
   "Von deiner Liste entfernt": "Listenden kaldırıldı",
   "Von deiner Wunschliste genommen": "İstek listenden çıkarıldı",
@@ -3290,6 +3303,7 @@
     "one": "bugünden itibaren · {n} gün sonra hatırlatma",
     "other": "bugünden itibaren · {n} gün sonra hatırlatma"
   },
+  "ab {date}": "{date} itibarıyla",
   "abgebrochen": "bırakıldı",
   "abgeschaltet": "kapatıldı",
   "aktiv": "aktif",
@@ -3680,6 +3694,10 @@
     "one": "{n} cilt senin değil ya da zaten ödünç verilmiş, atlanacak.",
     "other": "{n} cilt senin değil ya da zaten ödünç verilmiş, atlanacak."
   },
+  "{n} Band ist erschienen und steht jetzt auf der Einkaufsliste: {titles}|{n} Bände sind erschienen und stehen jetzt auf der Einkaufsliste: {titles}": {
+    "one": "{n} cilt çıktı ve artık alışveriş listesinde: {titles}",
+    "other": "{n} cilt çıktı ve artık alışveriş listesinde: {titles}"
+  },
   "{n} Band vorhanden|{n} Bände vorhanden": {
     "one": "{n} cilt mevcut",
     "other": "{n} cilt mevcut"
@@ -3849,9 +3867,25 @@
     "one": "{n} gönderildi",
     "other": "{n} gönderildi"
   },
+  "{n} ist angekündigt und steht im Radar.|{n} sind angekündigt und stehen im Radar.": {
+    "one": "{n} tanesi duyuruldu ve radarda.",
+    "other": "{n} tanesi duyuruldu ve radarda."
+  },
+  "{n} ist schon erschienen und steht auf der Einkaufsliste.|{n} sind schon erschienen und stehen auf der Einkaufsliste.": {
+    "one": "{n} tanesi çıktı bile ve alışveriş listesinde.",
+    "other": "{n} tanesi çıktı bile ve alışveriş listesinde."
+  },
   "{n} neue Folge heute|{n} neue Folgen heute": {
     "one": "Bugün {n} yeni bölüm",
     "other": "Bugün {n} yeni bölüm"
+  },
+  "{n} neuer Band ist angekündigt: {titles}|{n} neue Bände sind angekündigt: {titles}": {
+    "one": "{n} yeni cilt duyuruldu: {titles}",
+    "other": "{n} yeni cilt duyuruldu: {titles}"
+  },
+  "{n} neuer Band ist von selbst dazugekommen|{n} neue Bände sind von selbst dazugekommen": {
+    "one": "{n} yeni cilt otomatik olarak eklendi",
+    "other": "{n} yeni cilt otomatik olarak eklendi"
   },
   "{n} online gefunden|{n} online gefunden": {
     "one": "Çevrimiçi {n} sonuç bulundu",

@@ -233,6 +233,7 @@
   "Anfrage „Viewer { name }“ mit dem Token; bei Erfolg wird dein AniList-Name angezeigt.": "使用该令牌请求“Viewer { name }”；成功后会显示你的 AniList 名称。",
   "Anführungszeichen ab Zeile {line} nicht geschlossen": "第 {line} 行起的引号未闭合",
   "Angekündigt": "已公布",
+  "Angekündigt ({n})": "已公布（{n}）",
   "Angemeldet": "已登录",
   "Angemeldet als {username} bei {host}.": "已以 {username} 的身份登录 {host}。",
   "Angemeldet als:": "登录身份：",
@@ -346,6 +347,9 @@
   "Aus deinen Reihen": "来自你的系列",
   "Aus dem Sendeplatz geschätzt": "根据播出时段估算",
   "Aus der App": "来自应用",
+  "Aus {n} Reihe, von der du Bände hast.|Aus {n} Reihen, von denen du Bände hast.": {
+    "other": "来自你拥有卷册的 {n} 个系列。"
+  },
   "Ausblenden": "隐藏",
   "Ausgabe": "版本",
   "Ausgabe anlegen": "创建版本",
@@ -447,6 +451,9 @@
   "Band {gapNumber}": "第 {gapNumber} 卷",
   "Band {gapNumber} erfassen": "登记第 {gapNumber} 卷",
   "Band {gapNumber}: Fehlt (Lücke) – erfassen": "第 {gapNumber} 卷：缺失（缺口）——点击登记",
+  "Band {numbers}|Bände {numbers}": {
+    "other": "第 {numbers} 卷"
+  },
   "Band {number}": "第 {number} 卷",
   "Band {number} ({title}) übernommen – bitte prüfen und hinzufügen.": "已填入第 {number} 卷（{title}）——请检查后添加。",
   "Band {number} als „{status}“ erfasst": "第 {number} 卷已登记为“{status}”",
@@ -1151,6 +1158,7 @@
   "Erscheinungstermine als Kalender abonnieren": "以日历形式订阅发售日期",
   "Erscheinungstermine und neue Folgen im eigenen Kalender. Dieselben Adressen findest du auch im Radar und im Anime-Kalender.": "在自己的日历中查看发售日期和新剧集。雷达和动画日历中也有相同的地址。",
   "Erscheinungstermine, Bände und Preise werden abgeglichen": "正在比对发售日期、卷数和价格",
+  "Erschienen ({n})": "已出版（{n}）",
   "Erschienen am {date}": "{date} 发售",
   "Erschienen?": "已出版？",
   "Erschienene Bände": "已出版卷数",
@@ -2040,6 +2048,7 @@
   "Neu angefangen": "新开始",
   "Neu angekündigt": "新公布",
   "Neu angekündigte Bände": "新公布的卷",
+  "Neu dazugekommen": "新增",
   "Neu erzeugen": "重新生成",
   "Neu in der Liste: {title}": "已加入列表：{title}",
   "Neu in {version}": "{version} 新功能",
@@ -2862,6 +2871,7 @@
   "Ungültiger Dateiname: {text}": "无效的文件名：{text}",
   "Ungültiger Eintrag Nr. {number}": "第 {number} 个条目无效",
   "Ungültiger Eintrag in volume_numbers (Text oder Zahl, 1 bis {max_length} Zeichen)": "volume_numbers 中有无效条目（文本或数字，1 到 {max_length} 个字符）",
+  "Ungültiger Lauf": "无效的运行",
   "Ungültiger Lesezeitpunkt (erwartet: JJJJ-MM-TT HH:MM:SS, UTC)": "无效的阅读时间（应为：YYYY-MM-DD HH:MM:SS，UTC）",
   "Ungültiger Name": "名字无效",
   "Ungültiger Preis": "价格无效",
@@ -2993,6 +3003,7 @@
   "Vollständiger Wert": "完整价值",
   "Vom Manga ({publisher}) übernehmen": "采用漫画的值（{publisher}）",
   "Vom Server holen": "从服务器获取",
+  "Vom täglichen Abgleich mit Manga Passion": "来自与 Manga Passion 的每日比对",
   "Von Band": "从第几卷",
   "Von deiner Liste entfernt": "已从你的列表中移除",
   "Von deiner Wunschliste genommen": "已从你的心愿单移除",
@@ -3232,6 +3243,7 @@
   "ab heute · Erinnerung nach {n} Tag|ab heute · Erinnerung nach {n} Tagen": {
     "other": "从今天起 · {n} 天后提醒"
   },
+  "ab {date}": "{date} 起",
   "abgebrochen": "已放弃",
   "abgeschaltet": "已关闭",
   "aktiv": "进行中",
@@ -3604,6 +3616,9 @@
   "{n} Band gehört dir nicht oder ist schon verliehen und wird übersprungen.|{n} Bände gehören dir nicht oder sind schon verliehen und werden übersprungen.": {
     "other": "{n} 卷不是你的或已借出,将被跳过。"
   },
+  "{n} Band ist erschienen und steht jetzt auf der Einkaufsliste: {titles}|{n} Bände sind erschienen und stehen jetzt auf der Einkaufsliste: {titles}": {
+    "other": "{n} 本已出版，现已在购物清单中：{titles}"
+  },
   "{n} Band vorhanden|{n} Bände vorhanden": {
     "other": "{n} 卷 已拥有"
   },
@@ -3731,8 +3746,20 @@
   "{n} gesendet|{n} gesendet": {
     "other": "已发送 {n} 条"
   },
+  "{n} ist angekündigt und steht im Radar.|{n} sind angekündigt und stehen im Radar.": {
+    "other": "其中 {n} 本已公布，在雷达中。"
+  },
+  "{n} ist schon erschienen und steht auf der Einkaufsliste.|{n} sind schon erschienen und stehen auf der Einkaufsliste.": {
+    "other": "其中 {n} 本已出版，已在购物清单中。"
+  },
   "{n} neue Folge heute|{n} neue Folgen heute": {
     "other": "今天有 {n} 集新剧集"
+  },
+  "{n} neuer Band ist angekündigt: {titles}|{n} neue Bände sind angekündigt: {titles}": {
+    "other": "已公布 {n} 本新卷：{titles}"
+  },
+  "{n} neuer Band ist von selbst dazugekommen|{n} neue Bände sind von selbst dazugekommen": {
+    "other": "已自动添加 {n} 本新卷"
   },
   "{n} online gefunden|{n} online gefunden": {
     "other": "在线找到 {n} 个结果"

@@ -27,6 +27,7 @@ const publishers = require('./handlers/publishers');
 const cleanup = require('./handlers/cleanup');
 const shelves = require('./handlers/shelves');
 const sharedShelf = require('./handlers/sharedShelf');
+const newVolumesNotice = require('./handlers/newVolumesNotice');
 const copy = require('./handlers/copy');
 const { guidesHandler } = require('./sources/guides');
 const { listVolumeSearch } = require('./snapshot');
@@ -119,6 +120,9 @@ const routes = [
 
     { method: 'GET', path: '/shopping-list', role: 'auth', conditional: true, handler: shopping.shoppingList },
     { method: 'GET', path: '/release-radar', role: 'auth', conditional: true, handler: radar.releaseRadar },
+    // the start page notice about volumes the daily check added or switched to "Fehlt" (core/mangaPassion/newVolumes.js)
+    { method: 'GET', path: '/new-volumes/notice', role: 'auth', handler: newVolumesNotice.notice },
+    { method: 'POST', path: '/new-volumes/notice/seen', role: 'auth', handler: newVolumesNotice.markSeen },
     { method: 'GET', path: '/dashboard-summary', role: 'auth', conditional: true, handler: radar.dashboardSummary },
     { method: 'GET', path: '/todo', role: 'auth', handler: todoHandler.todo },
     { method: 'GET', path: '/activity', role: 'auth', handler: activityHandler.activity },

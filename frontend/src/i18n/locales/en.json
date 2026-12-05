@@ -242,6 +242,7 @@
   "Anfrage „Viewer { name }“ mit dem Token; bei Erfolg wird dein AniList-Name angezeigt.": "Request “Viewer { name }” with the token; on success your AniList name is shown.",
   "Anführungszeichen ab Zeile {line} nicht geschlossen": "Quotation marks not closed from line {line}",
   "Angekündigt": "Announced",
+  "Angekündigt ({n})": "Announced ({n})",
   "Angemeldet": "Signed in",
   "Angemeldet als {username} bei {host}.": "Signed in as {username} on {host}.",
   "Angemeldet als:": "Signed in as:",
@@ -356,6 +357,10 @@
   "Aus deinen Reihen": "From your series",
   "Aus dem Sendeplatz geschätzt": "Estimated from the broadcast slot",
   "Aus der App": "From the app",
+  "Aus {n} Reihe, von der du Bände hast.|Aus {n} Reihen, von denen du Bände hast.": {
+    "one": "From {n} series you own volumes of.",
+    "other": "From {n} series you own volumes of."
+  },
   "Ausblenden": "Hide",
   "Ausgabe": "Edition",
   "Ausgabe anlegen": "Create edition",
@@ -462,6 +467,10 @@
   "Band {gapNumber}": "Volume {gapNumber}",
   "Band {gapNumber} erfassen": "Add volume {gapNumber}",
   "Band {gapNumber}: Fehlt (Lücke) – erfassen": "Volume {gapNumber}: missing (gap) – add it",
+  "Band {numbers}|Bände {numbers}": {
+    "one": "Volume {numbers}",
+    "other": "Volumes {numbers}"
+  },
   "Band {number}": "Volume {number}",
   "Band {number} ({title}) übernommen – bitte prüfen und hinzufügen.": "Volume {number} ({title}) filled in – please check and add it.",
   "Band {number} als „{status}“ erfasst": "Volume {number} added as “{status}”",
@@ -1181,6 +1190,7 @@
   "Erscheinungstermine als Kalender abonnieren": "Subscribe to release dates as a calendar",
   "Erscheinungstermine und neue Folgen im eigenen Kalender. Dieselben Adressen findest du auch im Radar und im Anime-Kalender.": "Release dates and new episodes in your own calendar. You find the same addresses in the Radar and in the anime calendar.",
   "Erscheinungstermine, Bände und Preise werden abgeglichen": "Matching release dates, volumes and prices",
+  "Erschienen ({n})": "Out ({n})",
   "Erschienen am {date}": "Released on {date}",
   "Erschienen?": "Out yet?",
   "Erschienene Bände": "Volumes released",
@@ -2083,6 +2093,7 @@
   "Neu angefangen": "Newly started",
   "Neu angekündigt": "Newly announced",
   "Neu angekündigte Bände": "Newly announced volumes",
+  "Neu dazugekommen": "Newly added",
   "Neu erzeugen": "Create new",
   "Neu in der Liste: {title}": "Added to the list: {title}",
   "Neu in {version}": "New in {version}",
@@ -2914,6 +2925,7 @@
   "Ungültiger Dateiname: {text}": "Invalid file name: {text}",
   "Ungültiger Eintrag Nr. {number}": "Invalid entry no. {number}",
   "Ungültiger Eintrag in volume_numbers (Text oder Zahl, 1 bis {max_length} Zeichen)": "Invalid entry in volume_numbers (text or number, 1 to {max_length} characters)",
+  "Ungültiger Lauf": "Invalid run",
   "Ungültiger Lesezeitpunkt (erwartet: JJJJ-MM-TT HH:MM:SS, UTC)": "Invalid read time (expected: YYYY-MM-DD HH:MM:SS, UTC)",
   "Ungültiger Name": "Invalid name",
   "Ungültiger Preis": "Invalid price",
@@ -3046,6 +3058,7 @@
   "Vollständiger Wert": "Complete value",
   "Vom Manga ({publisher}) übernehmen": "Take over from the manga ({publisher})",
   "Vom Server holen": "Fetch from server",
+  "Vom täglichen Abgleich mit Manga Passion": "From the daily check with Manga Passion",
   "Von Band": "From volume",
   "Von deiner Liste entfernt": "Removed from your list",
   "Von deiner Wunschliste genommen": "Taken off your wishlist",
@@ -3290,6 +3303,7 @@
     "one": "from today · reminder after {n} day",
     "other": "from today · reminder after {n} days"
   },
+  "ab {date}": "from {date}",
   "abgebrochen": "dropped",
   "abgeschaltet": "switched off",
   "aktiv": "active",
@@ -3680,6 +3694,10 @@
     "one": "{n} volume is not yours or is already lent out and will be skipped.",
     "other": "{n} volumes are not yours or are already lent out and will be skipped."
   },
+  "{n} Band ist erschienen und steht jetzt auf der Einkaufsliste: {titles}|{n} Bände sind erschienen und stehen jetzt auf der Einkaufsliste: {titles}": {
+    "one": "{n} volume is out and now on the shopping list: {titles}",
+    "other": "{n} volumes are out and now on the shopping list: {titles}"
+  },
   "{n} Band vorhanden|{n} Bände vorhanden": {
     "one": "{n} volume owned",
     "other": "{n} volumes owned"
@@ -3849,9 +3867,25 @@
     "one": "{n} sent",
     "other": "{n} sent"
   },
+  "{n} ist angekündigt und steht im Radar.|{n} sind angekündigt und stehen im Radar.": {
+    "one": "{n} is announced and on the radar.",
+    "other": "{n} are announced and on the radar."
+  },
+  "{n} ist schon erschienen und steht auf der Einkaufsliste.|{n} sind schon erschienen und stehen auf der Einkaufsliste.": {
+    "one": "{n} is already out and on the shopping list.",
+    "other": "{n} are already out and on the shopping list."
+  },
   "{n} neue Folge heute|{n} neue Folgen heute": {
     "one": "{n} new episode today",
     "other": "{n} new episodes today"
+  },
+  "{n} neuer Band ist angekündigt: {titles}|{n} neue Bände sind angekündigt: {titles}": {
+    "one": "{n} new volume is announced: {titles}",
+    "other": "{n} new volumes are announced: {titles}"
+  },
+  "{n} neuer Band ist von selbst dazugekommen|{n} neue Bände sind von selbst dazugekommen": {
+    "one": "{n} new volume was added automatically",
+    "other": "{n} new volumes were added automatically"
   },
   "{n} online gefunden|{n} online gefunden": {
     "one": "{n} found online",

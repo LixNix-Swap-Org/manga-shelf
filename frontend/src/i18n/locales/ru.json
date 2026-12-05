@@ -260,6 +260,7 @@
   "Anfrage „Viewer { name }“ mit dem Token; bei Erfolg wird dein AniList-Name angezeigt.": "Запрос «Viewer { name }» с токеном; при успехе отобразится ваше имя в AniList.",
   "Anführungszeichen ab Zeile {line} nicht geschlossen": "Кавычки не закрыты начиная со строки {line}",
   "Angekündigt": "Анонсировано",
+  "Angekündigt ({n})": "Анонсированы ({n})",
   "Angemeldet": "Выполнен вход",
   "Angemeldet als {username} bei {host}.": "Вы вошли как {username} на {host}.",
   "Angemeldet als:": "Вы вошли как:",
@@ -376,6 +377,12 @@
   "Aus deinen Reihen": "Из ваших серий",
   "Aus dem Sendeplatz geschätzt": "Оценено по времени выхода в эфир",
   "Aus der App": "Из приложения",
+  "Aus {n} Reihe, von der du Bände hast.|Aus {n} Reihen, von denen du Bände hast.": {
+    "one": "Из {n} серии, тома которой у тебя есть.",
+    "few": "Из {n} серий, тома которых у тебя есть.",
+    "many": "Из {n} серий, тома которых у тебя есть.",
+    "other": "Из {n} серии, тома которой у тебя есть."
+  },
   "Ausblenden": "Скрыть",
   "Ausgabe": "Издание",
   "Ausgabe anlegen": "Создать издание",
@@ -492,6 +499,12 @@
   "Band {gapNumber}": "Том {gapNumber}",
   "Band {gapNumber} erfassen": "Внести том {gapNumber}",
   "Band {gapNumber}: Fehlt (Lücke) – erfassen": "Том {gapNumber}: нет в наличии (пропуск) — внести",
+  "Band {numbers}|Bände {numbers}": {
+    "one": "Том {numbers}",
+    "few": "Тома {numbers}",
+    "many": "Тома {numbers}",
+    "other": "Тома {numbers}"
+  },
   "Band {number}": "Том {number}",
   "Band {number} ({title}) übernommen – bitte prüfen und hinzufügen.": "Том {number} ({title}) подставлен — проверьте и добавьте.",
   "Band {number} als „{status}“ erfasst": "Том {number} внесён как «{status}»",
@@ -1241,6 +1254,7 @@
   "Erscheinungstermine als Kalender abonnieren": "Подписаться на даты выхода как на календарь",
   "Erscheinungstermine und neue Folgen im eigenen Kalender. Dieselben Adressen findest du auch im Radar und im Anime-Kalender.": "Даты выхода и новые серии в вашем календаре. Те же адреса есть в Радаре и в календаре аниме.",
   "Erscheinungstermine, Bände und Preise werden abgeglichen": "Даты выхода, тома и цены сверяются",
+  "Erschienen ({n})": "Вышли ({n})",
   "Erschienen am {date}": "Вышло {date}",
   "Erschienen?": "Вышел?",
   "Erschienene Bände": "Вышло томов",
@@ -2169,6 +2183,7 @@
   "Neu angefangen": "Начато",
   "Neu angekündigt": "Новые анонсы",
   "Neu angekündigte Bände": "Новые анонсы томов",
+  "Neu dazugekommen": "Недавно добавленные",
   "Neu erzeugen": "Создать заново",
   "Neu in der Liste: {title}": "Добавлено в список: {title}",
   "Neu in {version}": "Новое в {version}",
@@ -3018,6 +3033,7 @@
   "Ungültiger Dateiname: {text}": "Недопустимое имя файла: {text}",
   "Ungültiger Eintrag Nr. {number}": "Недопустимая запись № {number}",
   "Ungültiger Eintrag in volume_numbers (Text oder Zahl, 1 bis {max_length} Zeichen)": "Недопустимая запись в volume_numbers (текст или число, от 1 до {max_length} символов)",
+  "Ungültiger Lauf": "Недопустимый запуск",
   "Ungültiger Lesezeitpunkt (erwartet: JJJJ-MM-TT HH:MM:SS, UTC)": "Недопустимое время чтения (ожидается: ГГГГ-ММ-ДД ЧЧ:ММ:СС, UTC)",
   "Ungültiger Name": "Неверное имя",
   "Ungültiger Preis": "Недопустимая цена",
@@ -3152,6 +3168,7 @@
   "Vollständiger Wert": "Полная стоимость",
   "Vom Manga ({publisher}) übernehmen": "Взять из манги ({publisher})",
   "Vom Server holen": "Получить с сервера",
+  "Vom täglichen Abgleich mit Manga Passion": "Из ежедневной сверки с Manga Passion",
   "Von Band": "С тома",
   "Von deiner Liste entfernt": "Убрано из вашего списка",
   "Von deiner Wunschliste genommen": "Убрано из вашего списка желаний",
@@ -3406,6 +3423,7 @@
     "one": "с сегодняшнего дня · напоминание через {n} день",
     "other": "с сегодняшнего дня · напоминание через {n} дня"
   },
+  "ab {date}": "с {date}",
   "abgebrochen": "прекращено",
   "abgeschaltet": "отключено",
   "aktiv": "активно",
@@ -3832,6 +3850,12 @@
     "one": "{n} том не ваш или уже одолжен и будет пропущен.",
     "other": "{n} тома не ваши или уже одолжены и будут пропущены."
   },
+  "{n} Band ist erschienen und steht jetzt auf der Einkaufsliste: {titles}|{n} Bände sind erschienen und stehen jetzt auf der Einkaufsliste: {titles}": {
+    "one": "Вышел {n} том, он теперь в списке покупок: {titles}",
+    "few": "Вышло {n} тома, они теперь в списке покупок: {titles}",
+    "many": "Вышло {n} томов, они теперь в списке покупок: {titles}",
+    "other": "Вышло {n} тома, они теперь в списке покупок: {titles}"
+  },
   "{n} Band vorhanden|{n} Bände vorhanden": {
     "one": "{n} том в наличии",
     "few": "{n} тома в наличии",
@@ -4085,11 +4109,35 @@
     "many": "{n} отправлено",
     "other": "{n} отправлено"
   },
+  "{n} ist angekündigt und steht im Radar.|{n} sind angekündigt und stehen im Radar.": {
+    "one": "{n} анонсирован и есть в радаре.",
+    "few": "{n} анонсированы и есть в радаре.",
+    "many": "{n} анонсированы и есть в радаре.",
+    "other": "{n} анонсированы и есть в радаре."
+  },
+  "{n} ist schon erschienen und steht auf der Einkaufsliste.|{n} sind schon erschienen und stehen auf der Einkaufsliste.": {
+    "one": "{n} уже вышел и есть в списке покупок.",
+    "few": "{n} уже вышли и есть в списке покупок.",
+    "many": "{n} уже вышли и есть в списке покупок.",
+    "other": "{n} уже вышли и есть в списке покупок."
+  },
   "{n} neue Folge heute|{n} neue Folgen heute": {
     "one": "{n} новый эпизод сегодня",
     "few": "{n} новых эпизода сегодня",
     "many": "{n} новых эпизодов сегодня",
     "other": "{n} нового эпизода сегодня"
+  },
+  "{n} neuer Band ist angekündigt: {titles}|{n} neue Bände sind angekündigt: {titles}": {
+    "one": "Анонсирован {n} новый том: {titles}",
+    "few": "Анонсировано {n} новых тома: {titles}",
+    "many": "Анонсировано {n} новых томов: {titles}",
+    "other": "Анонсировано {n} нового тома: {titles}"
+  },
+  "{n} neuer Band ist von selbst dazugekommen|{n} neue Bände sind von selbst dazugekommen": {
+    "one": "Автоматически добавлен {n} новый том",
+    "few": "Автоматически добавлено {n} новых тома",
+    "many": "Автоматически добавлено {n} новых томов",
+    "other": "Автоматически добавлено {n} нового тома"
   },
   "{n} online gefunden|{n} online gefunden": {
     "one": "Найдено онлайн: {n}",

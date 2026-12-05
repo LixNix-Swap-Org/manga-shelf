@@ -85,6 +85,7 @@ manga-shelf/
 │   │   ├── shopping.js           # GET /shopping-list (SHOPPING_SERIES)
 │   │   ├── animeExtras.js        # GET /anime/feed.ics (calendar feed), /anime/history, /anime/discover/season, /anime/discover/recommendations
 │   │   ├── radar.js              # GET /release-radar, /dashboard-summary, /release-radar/changes, /radar/feed.ics (calendar feed)
+│   │   ├── newVolumesNotice.js   # GET /new-volumes/notice, POST /new-volumes/notice/seen: the start page notice about volumes the daily check added or set to Fehlt (per person, only series with own copies)
 │   │   ├── activity.js           # GET /activity ("Aktivität": recent reads, copies, new and changed volumes and series)
 │   │   ├── todo.js               # GET /todo ("Zu erledigen": owned elsewhere, overdue orders, long lendings, gaps)
 │   │   ├── savedFilters.js       # GET/POST /saved-filters, DELETE /saved-filters/:id ("Gemerkte Filter" per person)
@@ -498,6 +499,7 @@ manga-shelf/
 │           │   ├── ReleaseRadarView.jsx # release radar (calendar / Meine Vorbestellungen); the personal view carries ShelfPersonChip with several shelves, else ShelfScopeBadge
 │           │   ├── AnimeSearchHits.jsx # "In deiner Anime-Liste" under the shelf toolbar: anime entries matching the header search (filterAnime, from 2 characters, at most 6, "Alle im Anime-Tab"); Dashboard loads the anime list once for it
 │           │   ├── ContinueReading.jsx # bar "Weiterlesen" above the toolbar (continueReadingItems, CONTINUE_READING_LIMIT = 3)
+│           │   ├── NewVolumesNotice.jsx # start page notice "Neue Bände" above "Weiterlesen": large after the first run or 6+ volumes, one line otherwise; list in two tabs (utils/newVolumesNotice.js)
 │           │   ├── CsvExchangeModal.jsx # CSV export and import (editors; guests export only)
 │           │   ├── ScanCandidatesDialog.jsx # barcode scan with several matching series
 │           │   ├── AnimeView.jsx # anime tab ("Aktualisieren", "Link einfügen", kind and "Sprache" filters, notice about the AniList sync, last Crunchyroll import, notice "… noch nicht zugeordnet" + WatchMatchDialog)
@@ -989,6 +991,8 @@ Everything else that lists or sums series (`/mangas`, `/mangas/volume-search`, `
 | GET | `/api/saved-filters` | auth | own "Gemerkte Filter": `{ items: [{ id, label, filters, created_at }], limit }`, oldest first |
 | POST | `/api/saved-filters` | auth | `{ label, filters }` → the list (201; 200 when the same filters are saved already, the entry stays as it was); beyond `limit` (8) the oldest goes; 400 without a name or with invalid filters |
 | DELETE | `/api/saved-filters/:id` | auth | removes an own entry → the list; another account's entry is 404 |
+| GET | `/api/new-volumes/notice` | auth | `{ run_id, at, large, series: [{ manga_id, title, cover_image, volumes: [{ id, volume_number, status, release_date }] }] }`: what the daily check (`core/mangaPassion/newVolumes.js`, logged in app_settings `mp_new_volumes_log`, last 30 runs) added or set to `Fehlt` since the caller last closed the notice; only series of the caller's shelves where the caller owns a copy, only volumes still `Fehlt` or `Erscheint bald`; `large` after the first run ever or from 6 volumes |
+| POST | `/api/new-volumes/notice/seen` | auth | `{ run_id }`: closes the notice up to that run for the caller (app_settings `mp_new_volumes_seen:<user id>`); 400 for an unknown run |
 | GET | `/api/release-radar/changes` | auth | pre-orders whose date differs in the Manga Passion calendar (only volumes whose effective language is `de`; at most 3 months in parallel, 12 s budget; stale or incomplete months count as `months_failed`); interface `components/dashboard/radar/PersonalDateChanges.jsx` |
 | GET | `/api/radar/feed.ics` | public | calendar feed `?token=…` (only a token of `/api/radar/feed-token`, which includes every token from before 3.5.0; 120 fetches / 15 min per address, shared with the anime feed): an all-day VEVENT per radar volume with an exact day, from 30 days back (price with the currency code for non-`EUR` editions, "9,99 USD"); wrong/revoked token → 404 |
 | GET | `/api/manga-passion/releases` | auth | monthly calendar matched against the collection (only `de` series and volumes whose effective language is `de`): per entry `type`, `volume_title`, `match_kind` (`volume_id`, `edition`, `exact`, `variant`, `other_edition`, `prefix`, `null`), `user_manga_wished`, `user_manga_collecting`; `user_series_print_count`, `truncated` (> 2000 entries), `stale`; year only today − 5 to today + 3 (otherwise 400 "Ungültiges Jahr oder Monat"); `force_refresh` only for admins/editors (otherwise ignored), at the earliest after 60 s; months not answered from the 12 h cache (`releases.monthCached()`) count against the `lookup` budget (429); neither the API nor a cached copy of the month → 503 `MP_UNAVAILABLE` "Fehler beim Abrufen der Manga-Passion-Neuerscheinungen" (never 500) |

@@ -233,6 +233,7 @@
   "Anfrage „Viewer { name }“ mit dem Token; bei Erfolg wird dein AniList-Name angezeigt.": "토큰으로 “Viewer { name }”을 요청해요. 성공하면 AniList 이름이 표시돼요.",
   "Anführungszeichen ab Zeile {line} nicht geschlossen": "{line}번째 줄부터 따옴표가 닫히지 않았어요",
   "Angekündigt": "발표됨",
+  "Angekündigt ({n})": "출간 예정 ({n})",
   "Angemeldet": "로그인됨",
   "Angemeldet als {username} bei {host}.": "{host}에 {username}(으)로 로그인했어요.",
   "Angemeldet als:": "로그인 계정:",
@@ -346,6 +347,9 @@
   "Aus deinen Reihen": "내 시리즈 중",
   "Aus dem Sendeplatz geschätzt": "방송 시간대로 추정",
   "Aus der App": "앱에서",
+  "Aus {n} Reihe, von der du Bände hast.|Aus {n} Reihen, von denen du Bände hast.": {
+    "other": "권을 가지고 있는 시리즈 {n}개에서."
+  },
   "Ausblenden": "숨기기",
   "Ausgabe": "판",
   "Ausgabe anlegen": "판 만들기",
@@ -447,6 +451,9 @@
   "Band {gapNumber}": "{gapNumber}권",
   "Band {gapNumber} erfassen": "{gapNumber}권 등록",
   "Band {gapNumber}: Fehlt (Lücke) – erfassen": "{gapNumber}권: 미보유 (빠진 권) – 등록",
+  "Band {numbers}|Bände {numbers}": {
+    "other": "{numbers}권"
+  },
   "Band {number}": "{number}권",
   "Band {number} ({title}) übernommen – bitte prüfen und hinzufügen.": "{number}권({title})을 가져왔어요 – 확인한 뒤 추가해 주세요.",
   "Band {number} als „{status}“ erfasst": "{number}권을 “{status}”(으)로 등록했어요",
@@ -1151,6 +1158,7 @@
   "Erscheinungstermine als Kalender abonnieren": "발매 일정을 캘린더로 구독",
   "Erscheinungstermine und neue Folgen im eigenen Kalender. Dieselben Adressen findest du auch im Radar und im Anime-Kalender.": "발매일과 새 에피소드를 내 캘린더에서 볼 수 있어요. 같은 주소는 레이더와 애니메이션 캘린더에도 있어요.",
   "Erscheinungstermine, Bände und Preise werden abgeglichen": "발매일, 권, 가격을 대조하는 중이에요",
+  "Erschienen ({n})": "출간됨 ({n})",
   "Erschienen am {date}": "{date} 발매됨",
   "Erschienen?": "출간됨?",
   "Erschienene Bände": "발매된 권 수",
@@ -2040,6 +2048,7 @@
   "Neu angefangen": "새로 시작",
   "Neu angekündigt": "새로 발표됨",
   "Neu angekündigte Bände": "새로 발표된 권",
+  "Neu dazugekommen": "새로 추가됨",
   "Neu erzeugen": "새로 만들기",
   "Neu in der Liste: {title}": "목록에 추가됨: {title}",
   "Neu in {version}": "{version}의 새로운 기능",
@@ -2862,6 +2871,7 @@
   "Ungültiger Dateiname: {text}": "올바르지 않은 파일 이름이에요: {text}",
   "Ungültiger Eintrag Nr. {number}": "올바르지 않은 항목 {number}번이에요",
   "Ungültiger Eintrag in volume_numbers (Text oder Zahl, 1 bis {max_length} Zeichen)": "volume_numbers에 올바르지 않은 항목이 있어요 (텍스트 또는 숫자, 1~{max_length}자)",
+  "Ungültiger Lauf": "잘못된 실행입니다",
   "Ungültiger Lesezeitpunkt (erwartet: JJJJ-MM-TT HH:MM:SS, UTC)": "올바르지 않은 읽은 시각이에요 (형식: YYYY-MM-DD HH:MM:SS, UTC)",
   "Ungültiger Name": "이름이 올바르지 않아요",
   "Ungültiger Preis": "올바르지 않은 가격이에요",
@@ -2993,6 +3003,7 @@
   "Vollständiger Wert": "전체 금액",
   "Vom Manga ({publisher}) übernehmen": "만화({publisher})에서 가져오기",
   "Vom Server holen": "서버에서 가져오기",
+  "Vom täglichen Abgleich mit Manga Passion": "Manga Passion과의 매일 대조에서",
   "Von Band": "시작 권",
   "Von deiner Liste entfernt": "내 목록에서 삭제했어요",
   "Von deiner Wunschliste genommen": "위시리스트에서 뺐습니다",
@@ -3232,6 +3243,7 @@
   "ab heute · Erinnerung nach {n} Tag|ab heute · Erinnerung nach {n} Tagen": {
     "other": "오늘부터 · {n}일 후 알림"
   },
+  "ab {date}": "{date} 출간",
   "abgebrochen": "중단",
   "abgeschaltet": "꺼짐",
   "aktiv": "활성",
@@ -3604,6 +3616,9 @@
   "{n} Band gehört dir nicht oder ist schon verliehen und wird übersprungen.|{n} Bände gehören dir nicht oder sind schon verliehen und werden übersprungen.": {
     "other": "{n}권은 내 것이 아니거나 이미 빌려줘서 건너뛰어요."
   },
+  "{n} Band ist erschienen und steht jetzt auf der Einkaufsliste: {titles}|{n} Bände sind erschienen und stehen jetzt auf der Einkaufsliste: {titles}": {
+    "other": "{n}권이 나와서 이제 쇼핑 목록에 있습니다: {titles}"
+  },
   "{n} Band vorhanden|{n} Bände vorhanden": {
     "other": "{n}권 보유"
   },
@@ -3731,8 +3746,20 @@
   "{n} gesendet|{n} gesendet": {
     "other": "{n}개 전송"
   },
+  "{n} ist angekündigt und steht im Radar.|{n} sind angekündigt und stehen im Radar.": {
+    "other": "{n}권은 출간 예정이라 레이더에 있습니다."
+  },
+  "{n} ist schon erschienen und steht auf der Einkaufsliste.|{n} sind schon erschienen und stehen auf der Einkaufsliste.": {
+    "other": "{n}권은 이미 나와서 쇼핑 목록에 있습니다."
+  },
   "{n} neue Folge heute|{n} neue Folgen heute": {
     "other": "오늘 새 에피소드 {n}개"
+  },
+  "{n} neuer Band ist angekündigt: {titles}|{n} neue Bände sind angekündigt: {titles}": {
+    "other": "새 권 {n}권이 발표되었습니다: {titles}"
+  },
+  "{n} neuer Band ist von selbst dazugekommen|{n} neue Bände sind von selbst dazugekommen": {
+    "other": "새 권 {n}권이 자동으로 추가되었습니다"
   },
   "{n} online gefunden|{n} online gefunden": {
     "other": "온라인에서 {n}건 찾았어요"

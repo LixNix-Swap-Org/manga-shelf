@@ -233,6 +233,7 @@
   "Anfrage „Viewer { name }“ mit dem Token; bei Erfolg wird dein AniList-Name angezeigt.": "トークンで「Viewer { name }」をリクエストします。成功すると、あなたのAniList名が表示されます。",
   "Anführungszeichen ab Zeile {line} nicht geschlossen": "{line}行目以降の引用符が閉じられていません",
   "Angekündigt": "発表済み",
+  "Angekündigt ({n})": "発売予定（{n}）",
   "Angemeldet": "サインイン済み",
   "Angemeldet als {username} bei {host}.": "{host}に{username}としてサインインしています。",
   "Angemeldet als:": "サインイン中:",
@@ -346,6 +347,9 @@
   "Aus deinen Reihen": "あなたのシリーズから",
   "Aus dem Sendeplatz geschätzt": "放送枠から推定",
   "Aus der App": "アプリから",
+  "Aus {n} Reihe, von der du Bände hast.|Aus {n} Reihen, von denen du Bände hast.": {
+    "other": "巻を持っている{n}シリーズから。"
+  },
   "Ausblenden": "非表示",
   "Ausgabe": "版",
   "Ausgabe anlegen": "版を作成",
@@ -447,6 +451,9 @@
   "Band {gapNumber}": "{gapNumber}巻",
   "Band {gapNumber} erfassen": "{gapNumber}巻を登録",
   "Band {gapNumber}: Fehlt (Lücke) – erfassen": "{gapNumber}巻: 未所持(欠番) – 登録",
+  "Band {numbers}|Bände {numbers}": {
+    "other": "{numbers}巻"
+  },
   "Band {number}": "{number}巻",
   "Band {number} ({title}) übernommen – bitte prüfen und hinzufügen.": "{number}巻({title})を入力しました – 内容を確認して追加してください。",
   "Band {number} als „{status}“ erfasst": "{number}巻を「{status}」として登録しました",
@@ -1151,6 +1158,7 @@
   "Erscheinungstermine als Kalender abonnieren": "発売日をカレンダーとして購読",
   "Erscheinungstermine und neue Folgen im eigenen Kalender. Dieselben Adressen findest du auch im Radar und im Anime-Kalender.": "発売日と新しいエピソードを自分のカレンダーに表示できます。同じアドレスはレーダーとアニメカレンダーにもあります。",
   "Erscheinungstermine, Bände und Preise werden abgeglichen": "発売日、巻、価格を照合しています",
+  "Erschienen ({n})": "発売済み（{n}）",
   "Erschienen am {date}": "{date}発売済み",
   "Erschienen?": "発売済み？",
   "Erschienene Bände": "発売済みの巻数",
@@ -2040,6 +2048,7 @@
   "Neu angefangen": "新しく読み始めた",
   "Neu angekündigt": "新たに発表",
   "Neu angekündigte Bände": "新たに発表された巻",
+  "Neu dazugekommen": "新しく追加",
   "Neu erzeugen": "再作成",
   "Neu in der Liste: {title}": "リストに追加しました: {title}",
   "Neu in {version}": "{version} の新機能",
@@ -2862,6 +2871,7 @@
   "Ungültiger Dateiname: {text}": "ファイル名が正しくありません: {text}",
   "Ungültiger Eintrag Nr. {number}": "項目{number}が正しくありません",
   "Ungültiger Eintrag in volume_numbers (Text oder Zahl, 1 bis {max_length} Zeichen)": "volume_numbersの項目が正しくありません(文字列または数値、1～{max_length}文字)",
+  "Ungültiger Lauf": "無効な実行です",
   "Ungültiger Lesezeitpunkt (erwartet: JJJJ-MM-TT HH:MM:SS, UTC)": "読了日時が正しくありません(形式: YYYY-MM-DD HH:MM:SS、UTC)",
   "Ungültiger Name": "名前が無効です",
   "Ungültiger Preis": "価格が正しくありません",
@@ -2993,6 +3003,7 @@
   "Vollständiger Wert": "評価額(全体)",
   "Vom Manga ({publisher}) übernehmen": "マンガから引き継ぐ({publisher})",
   "Vom Server holen": "サーバーから取得",
+  "Vom täglichen Abgleich mit Manga Passion": "Manga Passion との毎日の照合から",
   "Von Band": "開始巻",
   "Von deiner Liste entfernt": "リストから削除しました",
   "Von deiner Wunschliste genommen": "ウィッシュリストから外しました",
@@ -3232,6 +3243,7 @@
   "ab heute · Erinnerung nach {n} Tag|ab heute · Erinnerung nach {n} Tagen": {
     "other": "今日から · {n}日後にリマインド"
   },
+  "ab {date}": "{date}発売",
   "abgebrochen": "中止",
   "abgeschaltet": "無効",
   "aktiv": "有効",
@@ -3604,6 +3616,9 @@
   "{n} Band gehört dir nicht oder ist schon verliehen und wird übersprungen.|{n} Bände gehören dir nicht oder sind schon verliehen und werden übersprungen.": {
     "other": "{n}巻はあなたのものでないか貸出中のため、スキップされます。"
   },
+  "{n} Band ist erschienen und steht jetzt auf der Einkaufsliste: {titles}|{n} Bände sind erschienen und stehen jetzt auf der Einkaufsliste: {titles}": {
+    "other": "{n}冊が発売され、買い物リストに入りました：{titles}"
+  },
   "{n} Band vorhanden|{n} Bände vorhanden": {
     "other": "{n} 巻 所持"
   },
@@ -3731,8 +3746,20 @@
   "{n} gesendet|{n} gesendet": {
     "other": "{n} 件送信"
   },
+  "{n} ist angekündigt und steht im Radar.|{n} sind angekündigt und stehen im Radar.": {
+    "other": "{n}冊は発売予定で、レーダーに入っています。"
+  },
+  "{n} ist schon erschienen und steht auf der Einkaufsliste.|{n} sind schon erschienen und stehen auf der Einkaufsliste.": {
+    "other": "{n}冊はすでに発売され、買い物リストに入っています。"
+  },
   "{n} neue Folge heute|{n} neue Folgen heute": {
     "other": "今日の新エピソード {n} 件"
+  },
+  "{n} neuer Band ist angekündigt: {titles}|{n} neue Bände sind angekündigt: {titles}": {
+    "other": "{n}冊の新刊が発表されました：{titles}"
+  },
+  "{n} neuer Band ist von selbst dazugekommen|{n} neue Bände sind von selbst dazugekommen": {
+    "other": "{n}冊の新刊が自動で追加されました"
   },
   "{n} online gefunden|{n} online gefunden": {
     "other": "オンラインで{n}件見つかりました"

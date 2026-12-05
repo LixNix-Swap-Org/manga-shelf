@@ -251,6 +251,7 @@
   "Anfrage „Viewer { name }“ mit dem Token; bei Erfolg wird dein AniList-Name angezeigt.": "Faz a requisição “Viewer { name }” com o token; em caso de sucesso, seu nome no AniList é exibido.",
   "Anführungszeichen ab Zeile {line} nicht geschlossen": "Aspas não fechadas a partir da linha {line}",
   "Angekündigt": "Anunciado",
+  "Angekündigt ({n})": "Anunciados ({n})",
   "Angemeldet": "Conectado",
   "Angemeldet als {username} bei {host}.": "Conectado como {username} em {host}.",
   "Angemeldet als:": "Conectado como:",
@@ -366,6 +367,11 @@
   "Aus deinen Reihen": "De suas séries",
   "Aus dem Sendeplatz geschätzt": "Estimado pela grade de exibição",
   "Aus der App": "Do app",
+  "Aus {n} Reihe, von der du Bände hast.|Aus {n} Reihen, von denen du Bände hast.": {
+    "one": "Em {n} série em que você tem volumes.",
+    "many": "Em {n} séries em que você tem volumes.",
+    "other": "Em {n} séries em que você tem volumes."
+  },
   "Ausblenden": "Ocultar",
   "Ausgabe": "Edição",
   "Ausgabe anlegen": "Criar edição",
@@ -477,6 +483,11 @@
   "Band {gapNumber}": "Volume {gapNumber}",
   "Band {gapNumber} erfassen": "Registrar volume {gapNumber}",
   "Band {gapNumber}: Fehlt (Lücke) – erfassen": "Volume {gapNumber}: faltando (lacuna) – registrar",
+  "Band {numbers}|Bände {numbers}": {
+    "one": "Volume {numbers}",
+    "many": "Volumes {numbers}",
+    "other": "Volumes {numbers}"
+  },
   "Band {number}": "Volume {number}",
   "Band {number} ({title}) übernommen – bitte prüfen und hinzufügen.": "Volume {number} ({title}) preenchido – confira e adicione.",
   "Band {number} als „{status}“ erfasst": "Volume {number} registrado como “{status}”",
@@ -1211,6 +1222,7 @@
   "Erscheinungstermine als Kalender abonnieren": "Assinar as datas de lançamento como calendário",
   "Erscheinungstermine und neue Folgen im eigenen Kalender. Dieselben Adressen findest du auch im Radar und im Anime-Kalender.": "Datas de lançamento e novos episódios no seu próprio calendário. Os mesmos endereços também estão no Radar e no calendário de anime.",
   "Erscheinungstermine, Bände und Preise werden abgeglichen": "Datas de lançamento, volumes e preços estão sendo comparados",
+  "Erschienen ({n})": "Lançados ({n})",
   "Erschienen am {date}": "Lançado em {date}",
   "Erschienen?": "Lançado?",
   "Erschienene Bände": "Volumes lançados",
@@ -2126,6 +2138,7 @@
   "Neu angefangen": "Iniciadas",
   "Neu angekündigt": "Recém-anunciado",
   "Neu angekündigte Bände": "Volumes recém-anunciados",
+  "Neu dazugekommen": "Recém-adicionados",
   "Neu erzeugen": "Gerar de novo",
   "Neu in der Liste: {title}": "Adicionado à lista: {title}",
   "Neu in {version}": "Novo na {version}",
@@ -2966,6 +2979,7 @@
   "Ungültiger Dateiname: {text}": "Nome de arquivo inválido: {text}",
   "Ungültiger Eintrag Nr. {number}": "Item nº {number} inválido",
   "Ungültiger Eintrag in volume_numbers (Text oder Zahl, 1 bis {max_length} Zeichen)": "Item inválido em volume_numbers (texto ou número, de 1 a {max_length} caracteres)",
+  "Ungültiger Lauf": "Execução inválida",
   "Ungültiger Lesezeitpunkt (erwartet: JJJJ-MM-TT HH:MM:SS, UTC)": "Momento de leitura inválido (esperado: AAAA-MM-DD HH:MM:SS, UTC)",
   "Ungültiger Name": "Nome inválido",
   "Ungültiger Preis": "Preço inválido",
@@ -3099,6 +3113,7 @@
   "Vollständiger Wert": "Valor completo",
   "Vom Manga ({publisher}) übernehmen": "Adotar do mangá ({publisher})",
   "Vom Server holen": "Buscar do servidor",
+  "Vom täglichen Abgleich mit Manga Passion": "Da verificação diária com o Manga Passion",
   "Von Band": "Do volume",
   "Von deiner Liste entfernt": "Removido da sua lista",
   "Von deiner Wunschliste genommen": "Tirado da sua lista de desejos",
@@ -3348,6 +3363,7 @@
     "one": "a partir de hoje · lembrete após {n} dia",
     "other": "a partir de hoje · lembrete após {n} dias"
   },
+  "ab {date}": "a partir de {date}",
   "abgebrochen": "cancelado",
   "abgeschaltet": "desativado",
   "aktiv": "ativo",
@@ -3756,6 +3772,11 @@
     "one": "{n} volume não é seu ou já está emprestado e será ignorado.",
     "other": "{n} volumes não são seus ou já estão emprestados e serão ignorados."
   },
+  "{n} Band ist erschienen und steht jetzt auf der Einkaufsliste: {titles}|{n} Bände sind erschienen und stehen jetzt auf der Einkaufsliste: {titles}": {
+    "one": "{n} volume saiu e agora está na lista de compras: {titles}",
+    "many": "{n} volumes saíram e agora estão na lista de compras: {titles}",
+    "other": "{n} volumes saíram e agora estão na lista de compras: {titles}"
+  },
   "{n} Band vorhanden|{n} Bände vorhanden": {
     "one": "{n} volume na coleção",
     "many": "{n} volumes na coleção",
@@ -3967,10 +3988,30 @@
     "many": "{n} enviados",
     "other": "{n} enviados"
   },
+  "{n} ist angekündigt und steht im Radar.|{n} sind angekündigt und stehen im Radar.": {
+    "one": "{n} foi anunciado e está no radar.",
+    "many": "{n} foram anunciados e estão no radar.",
+    "other": "{n} foram anunciados e estão no radar."
+  },
+  "{n} ist schon erschienen und steht auf der Einkaufsliste.|{n} sind schon erschienen und stehen auf der Einkaufsliste.": {
+    "one": "{n} já saiu e está na lista de compras.",
+    "many": "{n} já saíram e estão na lista de compras.",
+    "other": "{n} já saíram e estão na lista de compras."
+  },
   "{n} neue Folge heute|{n} neue Folgen heute": {
     "one": "{n} episódio novo hoje",
     "many": "{n} episódios novos hoje",
     "other": "{n} episódios novos hoje"
+  },
+  "{n} neuer Band ist angekündigt: {titles}|{n} neue Bände sind angekündigt: {titles}": {
+    "one": "{n} volume novo foi anunciado: {titles}",
+    "many": "{n} volumes novos foram anunciados: {titles}",
+    "other": "{n} volumes novos foram anunciados: {titles}"
+  },
+  "{n} neuer Band ist von selbst dazugekommen|{n} neue Bände sind von selbst dazugekommen": {
+    "one": "{n} volume novo foi adicionado automaticamente",
+    "many": "{n} volumes novos foram adicionados automaticamente",
+    "other": "{n} volumes novos foram adicionados automaticamente"
   },
   "{n} online gefunden|{n} online gefunden": {
     "one": "{n} resultado encontrado online",

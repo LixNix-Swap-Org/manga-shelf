@@ -251,6 +251,7 @@
   "Anfrage „Viewer { name }“ mit dem Token; bei Erfolg wird dein AniList-Name angezeigt.": "Demande « Viewer { name } » avec le jeton ; en cas de succès, ton nom AniList s'affiche.",
   "Anführungszeichen ab Zeile {line} nicht geschlossen": "Guillemets non fermés à partir de la ligne {line}",
   "Angekündigt": "Annoncé",
+  "Angekündigt ({n})": "Annoncés ({n})",
   "Angemeldet": "Connecté",
   "Angemeldet als {username} bei {host}.": "Connecté en tant que {username} sur {host}.",
   "Angemeldet als:": "Connecté en tant que :",
@@ -366,6 +367,11 @@
   "Aus deinen Reihen": "Issus de tes séries",
   "Aus dem Sendeplatz geschätzt": "Estimé d'après le créneau de diffusion",
   "Aus der App": "Depuis l'app",
+  "Aus {n} Reihe, von der du Bände hast.|Aus {n} Reihen, von denen du Bände hast.": {
+    "one": "Dans {n} série dont tu possèdes des tomes.",
+    "many": "Dans {n} séries dont tu possèdes des tomes.",
+    "other": "Dans {n} séries dont tu possèdes des tomes."
+  },
   "Ausblenden": "Masquer",
   "Ausgabe": "Édition",
   "Ausgabe anlegen": "Créer l'édition",
@@ -477,6 +483,11 @@
   "Band {gapNumber}": "Tome {gapNumber}",
   "Band {gapNumber} erfassen": "Enregistrer le tome {gapNumber}",
   "Band {gapNumber}: Fehlt (Lücke) – erfassen": "Tome {gapNumber} : manquant (lacune) – l'enregistrer",
+  "Band {numbers}|Bände {numbers}": {
+    "one": "Tome {numbers}",
+    "many": "Tomes {numbers}",
+    "other": "Tomes {numbers}"
+  },
   "Band {number}": "Tome {number}",
   "Band {number} ({title}) übernommen – bitte prüfen und hinzufügen.": "Tome {number} ({title}) repris – vérifie et ajoute-le.",
   "Band {number} als „{status}“ erfasst": "Tome {number} enregistré comme « {status} »",
@@ -1211,6 +1222,7 @@
   "Erscheinungstermine als Kalender abonnieren": "S'abonner aux dates de parution sous forme de calendrier",
   "Erscheinungstermine und neue Folgen im eigenen Kalender. Dieselben Adressen findest du auch im Radar und im Anime-Kalender.": "Dates de sortie et nouveaux épisodes dans ton propre calendrier. Tu retrouves les mêmes adresses dans le Radar et dans le calendrier anime.",
   "Erscheinungstermine, Bände und Preise werden abgeglichen": "Rapprochement des dates de parution, des tomes et des prix",
+  "Erschienen ({n})": "Parus ({n})",
   "Erschienen am {date}": "Paru le {date}",
   "Erschienen?": "Paru ?",
   "Erschienene Bände": "Tomes parus",
@@ -2126,6 +2138,7 @@
   "Neu angefangen": "Nouvellement commencées",
   "Neu angekündigt": "Nouvellement annoncé",
   "Neu angekündigte Bände": "Tomes nouvellement annoncés",
+  "Neu dazugekommen": "Nouveautés ajoutées",
   "Neu erzeugen": "Recréer",
   "Neu in der Liste: {title}": "Ajouté à la liste : {title}",
   "Neu in {version}": "Nouveau dans la {version}",
@@ -2966,6 +2979,7 @@
   "Ungültiger Dateiname: {text}": "Nom de fichier non valide : {text}",
   "Ungültiger Eintrag Nr. {number}": "Entrée n° {number} non valide",
   "Ungültiger Eintrag in volume_numbers (Text oder Zahl, 1 bis {max_length} Zeichen)": "Entrée non valide dans volume_numbers (texte ou nombre, de 1 à {max_length} caractères)",
+  "Ungültiger Lauf": "Exécution non valide",
   "Ungültiger Lesezeitpunkt (erwartet: JJJJ-MM-TT HH:MM:SS, UTC)": "Date de lecture non valide (attendu : AAAA-MM-JJ HH:MM:SS, UTC)",
   "Ungültiger Name": "Nom non valide",
   "Ungültiger Preis": "Prix non valide",
@@ -3099,6 +3113,7 @@
   "Vollständiger Wert": "Valeur complète",
   "Vom Manga ({publisher}) übernehmen": "Reprendre du manga ({publisher})",
   "Vom Server holen": "Récupérer depuis le serveur",
+  "Vom täglichen Abgleich mit Manga Passion": "Issus de la vérification quotidienne avec Manga Passion",
   "Von Band": "À partir du tome",
   "Von deiner Liste entfernt": "Retiré de ta liste",
   "Von deiner Wunschliste genommen": "Retiré de ta liste d’envies",
@@ -3348,6 +3363,7 @@
     "one": "dès aujourd’hui · rappel après {n} jour",
     "other": "dès aujourd’hui · rappel après {n} jours"
   },
+  "ab {date}": "à partir du {date}",
   "abgebrochen": "abandonné",
   "abgeschaltet": "désactivé",
   "aktiv": "actif",
@@ -3756,6 +3772,11 @@
     "one": "{n} tome n’est pas à toi ou est déjà prêté et sera ignoré.",
     "other": "{n} tomes ne sont pas à toi ou sont déjà prêtés et seront ignorés."
   },
+  "{n} Band ist erschienen und steht jetzt auf der Einkaufsliste: {titles}|{n} Bände sind erschienen und stehen jetzt auf der Einkaufsliste: {titles}": {
+    "one": "{n} tome est sorti et figure maintenant sur la liste d'achats : {titles}",
+    "many": "{n} tomes sont sortis et figurent maintenant sur la liste d'achats : {titles}",
+    "other": "{n} tomes sont sortis et figurent maintenant sur la liste d'achats : {titles}"
+  },
   "{n} Band vorhanden|{n} Bände vorhanden": {
     "one": "{n} tome possédé(s)",
     "many": "{n} tomes possédé(s)",
@@ -3967,10 +3988,30 @@
     "many": "{n} envoyés",
     "other": "{n} envoyés"
   },
+  "{n} ist angekündigt und steht im Radar.|{n} sind angekündigt und stehen im Radar.": {
+    "one": "{n} est annoncé et figure dans le radar.",
+    "many": "{n} sont annoncés et figurent dans le radar.",
+    "other": "{n} sont annoncés et figurent dans le radar."
+  },
+  "{n} ist schon erschienen und steht auf der Einkaufsliste.|{n} sind schon erschienen und stehen auf der Einkaufsliste.": {
+    "one": "{n} est déjà sorti et figure sur la liste d'achats.",
+    "many": "{n} sont déjà sortis et figurent sur la liste d'achats.",
+    "other": "{n} sont déjà sortis et figurent sur la liste d'achats."
+  },
   "{n} neue Folge heute|{n} neue Folgen heute": {
     "one": "{n} nouvel épisode aujourd’hui",
     "many": "{n} nouveaux épisodes aujourd’hui",
     "other": "{n} nouveaux épisodes aujourd’hui"
+  },
+  "{n} neuer Band ist angekündigt: {titles}|{n} neue Bände sind angekündigt: {titles}": {
+    "one": "{n} nouveau tome est annoncé : {titles}",
+    "many": "{n} nouveaux tomes sont annoncés : {titles}",
+    "other": "{n} nouveaux tomes sont annoncés : {titles}"
+  },
+  "{n} neuer Band ist von selbst dazugekommen|{n} neue Bände sind von selbst dazugekommen": {
+    "one": "{n} nouveau tome a été ajouté automatiquement",
+    "many": "{n} nouveaux tomes ont été ajoutés automatiquement",
+    "other": "{n} nouveaux tomes ont été ajoutés automatiquement"
   },
   "{n} online gefunden|{n} online gefunden": {
     "one": "{n} résultat trouvé en ligne",

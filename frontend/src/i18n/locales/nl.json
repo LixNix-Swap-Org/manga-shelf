@@ -242,6 +242,7 @@
   "Anfrage „Viewer { name }“ mit dem Token; bei Erfolg wird dein AniList-Name angezeigt.": "Vraagt “Viewer { name }” op met het token; bij succes wordt je AniList-naam getoond.",
   "Anführungszeichen ab Zeile {line} nicht geschlossen": "Aanhalingstekens vanaf regel {line} niet gesloten",
   "Angekündigt": "Aangekondigd",
+  "Angekündigt ({n})": "Aangekondigd ({n})",
   "Angemeldet": "Ingelogd",
   "Angemeldet als {username} bei {host}.": "Ingelogd als {username} bij {host}.",
   "Angemeldet als:": "Ingelogd als:",
@@ -356,6 +357,10 @@
   "Aus deinen Reihen": "Uit je reeksen",
   "Aus dem Sendeplatz geschätzt": "Geschat op basis van het uitzendschema",
   "Aus der App": "Uit de app",
+  "Aus {n} Reihe, von der du Bände hast.|Aus {n} Reihen, von denen du Bände hast.": {
+    "one": "Uit {n} reeks waarvan je delen hebt.",
+    "other": "Uit {n} reeksen waarvan je delen hebt."
+  },
   "Ausblenden": "Verbergen",
   "Ausgabe": "Editie",
   "Ausgabe anlegen": "Editie aanmaken",
@@ -462,6 +467,10 @@
   "Band {gapNumber}": "Deel {gapNumber}",
   "Band {gapNumber} erfassen": "Deel {gapNumber} registreren",
   "Band {gapNumber}: Fehlt (Lücke) – erfassen": "Deel {gapNumber}: ontbreekt (hiaat) – registreren",
+  "Band {numbers}|Bände {numbers}": {
+    "one": "Deel {numbers}",
+    "other": "Delen {numbers}"
+  },
   "Band {number}": "Deel {number}",
   "Band {number} ({title}) übernommen – bitte prüfen und hinzufügen.": "Deel {number} ({title}) overgenomen – controleer en voeg toe.",
   "Band {number} als „{status}“ erfasst": "Deel {number} geregistreerd als “{status}”",
@@ -1181,6 +1190,7 @@
   "Erscheinungstermine als Kalender abonnieren": "Verschijningsdata als agenda-abonnement",
   "Erscheinungstermine und neue Folgen im eigenen Kalender. Dieselben Adressen findest du auch im Radar und im Anime-Kalender.": "Verschijningsdata en nieuwe afleveringen in je eigen agenda. Dezelfde adressen vind je in de Radar en in de anime-agenda.",
   "Erscheinungstermine, Bände und Preise werden abgeglichen": "Verschijningsdata, delen en prijzen worden vergeleken",
+  "Erschienen ({n})": "Verschenen ({n})",
   "Erschienen am {date}": "Verschenen op {date}",
   "Erschienen?": "Verschenen?",
   "Erschienene Bände": "Verschenen delen",
@@ -2083,6 +2093,7 @@
   "Neu angefangen": "Nieuw begonnen",
   "Neu angekündigt": "Nieuw aangekondigd",
   "Neu angekündigte Bände": "Nieuw aangekondigde delen",
+  "Neu dazugekommen": "Nieuw toegevoegd",
   "Neu erzeugen": "Opnieuw aanmaken",
   "Neu in der Liste: {title}": "Toegevoegd aan de lijst: {title}",
   "Neu in {version}": "Nieuw in versie {version}",
@@ -2914,6 +2925,7 @@
   "Ungültiger Dateiname: {text}": "Ongeldige bestandsnaam: {text}",
   "Ungültiger Eintrag Nr. {number}": "Ongeldig item nr. {number}",
   "Ungültiger Eintrag in volume_numbers (Text oder Zahl, 1 bis {max_length} Zeichen)": "Ongeldig item in volume_numbers (tekst of getal, 1 tot {max_length} tekens)",
+  "Ungültiger Lauf": "Ongeldige run",
   "Ungültiger Lesezeitpunkt (erwartet: JJJJ-MM-TT HH:MM:SS, UTC)": "Ongeldig leestijdstip (verwacht: JJJJ-MM-DD UU:MM:SS, UTC)",
   "Ungültiger Name": "Ongeldige naam",
   "Ungültiger Preis": "Ongeldige prijs",
@@ -3046,6 +3058,7 @@
   "Vollständiger Wert": "Volledige waarde",
   "Vom Manga ({publisher}) übernehmen": "Overnemen van de manga ({publisher})",
   "Vom Server holen": "Van de server halen",
+  "Vom täglichen Abgleich mit Manga Passion": "Uit de dagelijkse controle met Manga Passion",
   "Von Band": "Vanaf deel",
   "Von deiner Liste entfernt": "Van je lijst verwijderd",
   "Von deiner Wunschliste genommen": "Van je verlanglijst gehaald",
@@ -3290,6 +3303,7 @@
     "one": "vanaf vandaag · herinnering na {n} dag",
     "other": "vanaf vandaag · herinnering na {n} dagen"
   },
+  "ab {date}": "vanaf {date}",
   "abgebrochen": "stopgezet",
   "abgeschaltet": "uitgeschakeld",
   "aktiv": "actief",
@@ -3680,6 +3694,10 @@
     "one": "{n} deel is niet van jou of al uitgeleend en wordt overgeslagen.",
     "other": "{n} delen zijn niet van jou of al uitgeleend en worden overgeslagen."
   },
+  "{n} Band ist erschienen und steht jetzt auf der Einkaufsliste: {titles}|{n} Bände sind erschienen und stehen jetzt auf der Einkaufsliste: {titles}": {
+    "one": "{n} deel is verschenen en staat nu op de kooplijst: {titles}",
+    "other": "{n} delen zijn verschenen en staan nu op de kooplijst: {titles}"
+  },
   "{n} Band vorhanden|{n} Bände vorhanden": {
     "one": "{n} deel in bezit",
     "other": "{n} delen in bezit"
@@ -3849,9 +3867,25 @@
     "one": "{n} verzonden",
     "other": "{n} verzonden"
   },
+  "{n} ist angekündigt und steht im Radar.|{n} sind angekündigt und stehen im Radar.": {
+    "one": "{n} is aangekondigd en staat in de radar.",
+    "other": "{n} zijn aangekondigd en staan in de radar."
+  },
+  "{n} ist schon erschienen und steht auf der Einkaufsliste.|{n} sind schon erschienen und stehen auf der Einkaufsliste.": {
+    "one": "{n} is al verschenen en staat op de kooplijst.",
+    "other": "{n} zijn al verschenen en staan op de kooplijst."
+  },
   "{n} neue Folge heute|{n} neue Folgen heute": {
     "one": "{n} nieuwe aflevering vandaag",
     "other": "{n} nieuwe afleveringen vandaag"
+  },
+  "{n} neuer Band ist angekündigt: {titles}|{n} neue Bände sind angekündigt: {titles}": {
+    "one": "{n} nieuw deel is aangekondigd: {titles}",
+    "other": "{n} nieuwe delen zijn aangekondigd: {titles}"
+  },
+  "{n} neuer Band ist von selbst dazugekommen|{n} neue Bände sind von selbst dazugekommen": {
+    "one": "{n} nieuw deel is automatisch toegevoegd",
+    "other": "{n} nieuwe delen zijn automatisch toegevoegd"
   },
   "{n} online gefunden|{n} online gefunden": {
     "one": "{n} online gevonden",

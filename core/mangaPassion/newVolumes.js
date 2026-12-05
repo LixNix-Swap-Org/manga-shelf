@@ -19,6 +19,11 @@ const LINK_RETRY_MS = 7 * 24 * 60 * 60 * 1000;
 const MAX_NEW_PER_RUN = 20;
 // between two series that had to ask Manga Passion
 const PAUSE_MS = 1500;
+// app_settings: the runs that changed something, for the start page notice (core/handlers/newVolumesNotice.js)
+const LOG_KEY = 'mp_new_volumes_log';
+const LOG_MAX = 30;
+/** app_settings key of the newest run an account has closed the notice for. */
+const seenKey = (userId) => `mp_new_volumes_seen:${userId}`;
 
 const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -172,7 +177,7 @@ function releaseDueVolumes(ctx, now = ctx.now()) {
 
 /** One series: { added, linked, asked, behind, numbers }. Throws only on unexpected errors. */
 async function checkSeries(ctx, row, { now, signal }) {
-  const result = { added: 0, linked: false, asked: false, numbers: [] };
+  const result = { added: 0, ids: [], linked: false, asked: false, numbers: [] };
   let editionId = toEditionId(row.manga_passion_id);
   if (!editionId) {
     const found = await findEdition(ctx, row, now, signal);
@@ -210,6 +215,7 @@ async function checkSeries(ctx, row, { now, signal }) {
   if (fresh.length) {
     const imported = await gapsLib.batchImportGaps(ctx, row.id, fresh.map(ov => String(ov.num)), 'Fehlt', editionId);
     result.added = imported.imported_count;
+    result.ids = imported.imported_ids || [];
     result.numbers = fresh.map(ov => ov.num);
     newThrough = Math.max(through, ...result.numbers);
     raiseTotal(ctx, row, newThrough, details.edition?.total_volumes);
@@ -227,7 +233,7 @@ async function importNewVolumes(ctx, opts = {}) {
   const now = opts.now || ctx.now();
   const shouldStop = opts.shouldStop || (() => false);
   const pauseMs = opts.pauseMs ?? PAUSE_MS;
-  const report = { released: releaseDueVolumes(ctx, now), checked: 0, added: 0, linked: 0, behind: 0, failed: 0, stopped: false, series: [] };
+  const report = { released: releaseDueVolumes(ctx, now), checked: 0, added: 0, addedIds: [], linked: 0, behind: 0, failed: 0, stopped: false, series: [] };
   const rows = watchedSeries(ctx);
   for (const row of rows) {
     if (shouldStop()) {
@@ -241,6 +247,7 @@ async function importNewVolumes(ctx, opts = {}) {
       if (r.behind) report.behind++;
       if (r.added) {
         report.added += r.added;
+        report.addedIds.push(...r.ids);
         report.series.push({ id: row.id, title: row.title, numbers: r.numbers });
       }
       if (r.asked && pauseMs > 0) await sleep(pauseMs);
@@ -249,7 +256,35 @@ async function importNewVolumes(ctx, opts = {}) {
       log(ctx).warn(`Neue Bände für Reihe ${row.id} konnten nicht geprüft werden:`, err);
     }
   }
+  report.logged = recordNewVolumesRun(ctx, report, now);
   return report;
 }
 
-module.exports = { importNewVolumes, releaseDueVolumes, releaseHasCome, checkSeries, knownThrough, behindAtFirstLook, watchedSeries, MAX_NEW_PER_RUN, LINK_RETRY_MS };
+/** The logged runs, oldest first: [{ id, at, first, added: [volume ids], released: [volume ids] }]. */
+function readNewVolumesLog(ctx) {
+  const row = ctx.db.prepare('SELECT value FROM app_settings WHERE key = ?').get(LOG_KEY);
+  if (!row) return [];
+  try {
+    const list = JSON.parse(row.value);
+    return Array.isArray(list) ? list.filter((e) => e && Number.isFinite(e.id)) : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Logs a run that added volumes or switched announced ones to "Fehlt" (the last LOG_MAX), for the start page notice.
+ * `first` marks the first run ever logged: the notice shows it large. Returns the entry, or null when nothing changed.
+ */
+function recordNewVolumesRun(ctx, report, now) {
+  const added = (report.addedIds || []).filter(Number.isInteger);
+  const released = (report.released || []).map((v) => v.id).filter(Number.isInteger);
+  if (!added.length && !released.length) return null;
+  const log = readNewVolumesLog(ctx);
+  const last = log.length ? log[log.length - 1].id : 0;
+  const entry = { id: Math.max(now.getTime(), last + 1), at: now.toISOString(), first: log.length === 0, added, released };
+  ctx.db.prepare('INSERT OR REPLACE INTO app_settings (key, value) VALUES (?, ?)').run(LOG_KEY, JSON.stringify([...log, entry].slice(-LOG_MAX)));
+  return entry;
+}
+
+module.exports = { importNewVolumes, readNewVolumesLog, recordNewVolumesRun, seenKey, releaseDueVolumes, releaseHasCome, checkSeries, knownThrough, behindAtFirstLook, watchedSeries, MAX_NEW_PER_RUN, LINK_RETRY_MS };
