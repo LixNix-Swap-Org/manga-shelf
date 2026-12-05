@@ -30,12 +30,15 @@ const manualKeys = (text, seen) => text.replace(MANUAL_KEY, (key) => {
     if (!seen.has(key)) seen.set(key, `<manual${seen.size + 1}>`);
     return seen.get(key);
 });
+/** Readers come in the order of read_at, which may fall into different seconds on the two sides: compared by user instead. */
+const BY_READER = { read_users: (a, b) => a.user_id - b.user_id, read_by: (a, b) => a - b };
 /** Row timestamps (created_at, updated_at, read_at, generated_at), random undo tokens and manual work keys differ between the two. */
 function normalize(value, seen = new Map()) {
     if (Array.isArray(value)) return value.map(v => normalize(v, seen));
     if (value && typeof value === 'object') {
         return Object.fromEntries(Object.entries(value).map(([k, v]) => {
             if (k === 'undo_token' && typeof v === 'string') return [k, '<token>'];
+            if (BY_READER[k] && Array.isArray(v)) return [k, normalize([...v].sort(BY_READER[k]), seen)];
             return [k, TIME_KEY.test(k) && v !== null ? '<time>' : normalize(v, seen)];
         }));
     }
