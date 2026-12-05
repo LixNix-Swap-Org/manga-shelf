@@ -275,3 +275,107 @@ test('release day: an announced volume the daily check added becomes "Fehlt" on 
     assert.deepEqual(volumesOf(id), ['1:Vorhanden', '2:Fehlt']);
     assert.deepEqual(later.released.filter(v => v.manga_id === id).map(v => v.volume_number), ['2']);
 });
+
+// ---- keeping the volumes already in a series up to date (core/mangaPassion/volumeRefresh.js) ----
+
+const volumeRow = (mangaId, n) => db.prepare("SELECT status, release_date, release_year, price, pages, cover_image, manga_passion_volume_id FROM volumes WHERE manga_id = ? AND volume_number = ?").get(mangaId, String(n));
+const reseed = (id, volumes, edition = {}) => db.prepare('INSERT OR REPLACE INTO manga_passion_cache (cache_key, json_data, created_at) VALUES (?, ?, ?)')
+    .run(`mp_edition_vols_${id}`, JSON.stringify({ edition: { id, title: 'Testreihe', publisher: 'Carlsen Manga', total_volumes: null, author: 'X', ...edition }, volumes }), Date.now());
+
+test('postponed: an announced volume takes the new date and stays "Erscheint bald" past the old one; cover, price and pages follow', async () => {
+    const edition = seedEdition([ov(1, '2024-01-10'), ov(2, '2026-12-20', { price: null })]);
+    const id = createManga({ edition, title: 'Verschoben' });
+    addVolume(id, 1);
+    await run();
+    assert.deepEqual(volumesOf(id), ['1:Vorhanden', '2:Erscheint bald']);
+    const mpId = 100000 + edition * 100 + 2;
+    reseed(edition, [ov(1, '2024-01-10'), { ...ov(2, '2027-02-10', { price: 9.5, pages: 192, cover_image: 'https://media.manga-passion.de/cover2.jpg' }), id: mpId }]);
+    const report = await run(new Date('2026-12-21T09:00:00Z'));
+    const v = volumeRow(id, 2);
+    assert.equal(v.status, 'Erscheint bald');
+    assert.equal(v.release_date, '2027-02-10');
+    assert.equal(v.release_year, 2027);
+    assert.equal(v.price, 9.5);
+    assert.equal(v.pages, 192);
+    // offline in tests: the download fails and the remote URL is kept (the cover cache serves it)
+    assert.equal(v.cover_image, 'https://media.manga-passion.de/cover2.jpg');
+    assert.deepEqual(report.moved.filter(m => m.manga_id === id).map(m => [m.from, m.to]), [['2026-12-20', '2027-02-10']]);
+    assert.equal(report.released.filter(r => r.manga_id === id).length, 0);
+    assert.deepEqual(report.logged.moved.map(m => m.to), ['2027-02-10']);
+});
+
+test('postponed: a pre-order follows the new date, an owned volume and a date the shelf set itself stay', async () => {
+    const edition = seedEdition([ov(1, '2026-11-10'), ov(2, '2026-12-10'), ov(3, '2027-01-10')]);
+    const id = createManga({ edition, title: 'Vorbestellt verschoben' });
+    db.prepare("INSERT INTO volumes (manga_id, volume_number, status, type, release_date) VALUES (?, '1', 'Vorhanden', 'volume', '2026-11-10')").run(id);
+    addDated(id, 2, 'Vorbestellt', '2026-12-10');
+    addDated(id, 3, 'Erscheint bald', '2027-01-10');
+    db.prepare("UPDATE volumes SET local_fields = '[\"release_date\"]' WHERE manga_id = ? AND volume_number = '3'").run(id);
+    reseed(edition, [ov(1, '2026-11-20'), ov(2, '2027-01-15'), ov(3, '2027-03-01')]);
+    await run();
+    assert.equal(volumeRow(id, 1).release_date, '2026-11-10');
+    assert.equal(volumeRow(id, 2).release_date, '2027-01-15');
+    assert.equal(volumeRow(id, 2).status, 'Vorbestellt');
+    assert.equal(volumeRow(id, 3).release_date, '2027-01-10');
+});
+
+test('postponed: a volume already switched to "Fehlt" whose new date lies ahead goes back to "Erscheint bald"', async () => {
+    const edition = seedEdition([ov(1, '2024-01-10'), ov(2, '2027-04-01')]);
+    const id = createManga({ edition, title: 'Zurück' });
+    addVolume(id, 1);
+    addDated(id, 2, 'Fehlt', '2026-12-01');
+    const report = await run();
+    assert.equal(volumeRow(id, 2).status, 'Erscheint bald');
+    assert.equal(volumeRow(id, 2).release_date, '2027-04-01');
+    assert.equal(report.reopened.length >= 1, true);
+    // a missing volume whose date only moved within the past stays missing
+    const edition2 = seedEdition([ov(1, '2024-01-10'), ov(2, '2026-11-15')]);
+    const id2 = createManga({ edition: edition2, title: 'Bleibt' });
+    addVolume(id2, 1);
+    addDated(id2, 2, 'Fehlt', '2026-11-01');
+    await run();
+    assert.equal(volumeRow(id2, 2).status, 'Fehlt');
+    assert.equal(volumeRow(id2, 2).release_date, '2026-11-01');
+});
+
+test('dates: a month that gets its day is filled without counting as a postponement; the same month stays', async () => {
+    const edition = seedEdition([ov(1, '2024-01-10'), ov(2, '2027-02-14'), ov(3, '2027-03')]);
+    const id = createManga({ edition, title: 'Genauer' });
+    addVolume(id, 1);
+    addDated(id, 2, 'Erscheint bald', '2027-02');
+    addDated(id, 3, 'Erscheint bald', '2027-03-05');
+    addDated(id, 4, 'Erscheint bald', null);
+    reseed(edition, [ov(1, '2024-01-10'), ov(2, '2027-02-14'), ov(3, '2027-03'), ov(4, '2027-05-02')]);
+    const report = await run();
+    assert.equal(volumeRow(id, 2).release_date, '2027-02-14');
+    assert.equal(volumeRow(id, 3).release_date, '2027-03-05');
+    assert.equal(volumeRow(id, 4).release_date, '2027-05-02');
+    assert.equal(report.moved.filter(m => m.manga_id === id).length, 0);
+});
+
+test('series: a finished edition sets the status and its final volume count; paused by hand stays', async () => {
+    const edition = seedEdition([ov(1, '2024-01-10'), ov(2, '2024-05-10')], { status: 'Abgeschlossen', total_volumes: 2 });
+    const id = createManga({ edition, total: 12, title: 'Fertig' });
+    db.prepare("UPDATE mangas SET status = 'Laufend' WHERE id = ?").run(id);
+    addVolume(id, 1);
+    addVolume(id, 2);
+    const report = await run();
+    assert.deepEqual({ ...db.prepare('SELECT status, total_volumes FROM mangas WHERE id = ?').get(id) }, { status: 'Abgeschlossen', total_volumes: 2 });
+    assert.ok(report.seriesChanged.some(s => s.id === id));
+    const edition2 = seedEdition([ov(1, '2024-01-10')], { status: 'Laufend', total_volumes: 4 });
+    const id2 = createManga({ edition: edition2, total: null, title: 'Pausiert' });
+    db.prepare("UPDATE mangas SET status = 'Pausiert' WHERE id = ?").run(id2);
+    addVolume(id2, 1);
+    await run();
+    assert.deepEqual({ ...db.prepare('SELECT status, total_volumes FROM mangas WHERE id = ?').get(id2) }, { status: 'Pausiert', total_volumes: 4 });
+});
+
+test('a run cut short switches nothing to "Fehlt": the next run does it after the dates are current', async () => {
+    const id = createManga({ title: 'Abbruch', language: 'en' });
+    addDated(id, 1, 'Erscheint bald', '2026-12-01');
+    const report = await importNewVolumes(createCtx(), { now: NOW, pauseMs: 0, shouldStop: () => true });
+    assert.equal(report.stopped, true);
+    assert.equal(statusOf(id)['1'], 'Erscheint bald');
+    await run();
+    assert.equal(statusOf(id)['1'], 'Fehlt');
+});

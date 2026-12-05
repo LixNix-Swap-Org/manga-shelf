@@ -77,6 +77,33 @@ describe('NewVolumesNotice', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it('a postponement: one line with the earlier date, its own tab, and it is no new volume', async () => {
+    body = { ...body, large: false, series: [
+      { manga_id: 9, title: 'Sakamoto Days', cover_image: null, volumes: [
+        { id: 90, volume_number: '21', status: 'Vorbestellt', release_date: '2027-02-10', moved_from: '2026-12-20', moved_only: true }
+      ] },
+      SERIES[1]
+    ] };
+    renderNotice();
+    expect(await screen.findByText('1 Termin hat sich verschoben: Sakamoto Days 21')).toBeTruthy();
+    expect(screen.getByText('1 Band ist erschienen und steht jetzt auf der Einkaufsliste: Demon Slave 20')).toBeTruthy();
+    expect(document.getElementById('new-volumes-notice').textContent).not.toContain('angekündigt');
+    fireEvent.click(screen.getByRole('button', { name: 'Ansehen' }));
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.click(screen.getByRole('tab', { name: 'Verschoben (1)' }));
+    expect(dialog.textContent).toContain('Sakamoto Days');
+    expect(dialog.textContent).toContain('Band 21 · vom 20.12.2026 auf den 10.02.2027');
+    expect(dialog.textContent).not.toContain('Demon Slave');
+  });
+
+  it('large with postponements only: the heading counts the dates', async () => {
+    body = { ...body, large: true, series: [{ manga_id: 9, title: 'Sakamoto Days', cover_image: null, volumes: Array.from({ length: 6 }, (_, i) => (
+      { id: 90 + i, volume_number: String(21 + i), status: 'Erscheint bald', release_date: '2027-02-10', moved_from: '2026-12-20', moved_only: true }
+    )) }] };
+    renderNotice();
+    expect(await screen.findByRole('heading', { name: '6 Termine haben sich verschoben' })).toBeTruthy();
+  });
+
   it('volume numbers become short runs', () => {
     expect(volumeRuns(['9', '10', '11', '13', '14', 'Extra'])).toBe('9–11, 13, 14, Extra');
   });

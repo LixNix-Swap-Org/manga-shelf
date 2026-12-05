@@ -639,6 +639,13 @@ function runNewVolumesIfDue(now = new Date(), schedule = backupSchedule(), { sho
             log.info(`[Manga Passion] ${report.added} neue Bände angelegt: ${list}`);
         }
         if (report.linked) log.info(`[Manga Passion] ${report.linked} Reihen mit ihrer Edition verknüpft`);
+        if (report.moved && report.moved.length) {
+            log.info(`[Manga Passion] ${report.moved.length} Termine verschoben: ${report.moved.map(m => `${m.title} (${m.from} → ${m.to})`).join('; ')}`);
+        }
+        if (report.refreshed) log.info(`[Manga Passion] ${report.refreshed} Bände mit Termin, Cover, Preis oder Seitenzahl ergänzt`);
+        if (report.seriesChanged && report.seriesChanged.length) {
+            log.info(`[Manga Passion] Reihenstatus oder Bandzahl übernommen: ${report.seriesChanged.map(s => s.title).join('; ')}`);
+        }
         log.debug(`[Manga Passion] Neue Bände: ${report.checked} Reihen geprüft, ${report.behind || 0} mit offener Lücke übersprungen, ${report.failed} Fehler`);
         return report;
     })().finally(() => { newVolumesRun = null; });

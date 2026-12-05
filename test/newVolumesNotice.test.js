@@ -106,3 +106,19 @@ test('switched off in the settings (users.show_new_volumes): the notice stays em
     assert.equal((await editor('PUT', '/auth/profile', { show_new_volumes: true })).body.user.show_new_volumes, true);
     assert.ok((await noticeOf(editor)).series.some((s) => s.title === 'Abschaltbar'));
 });
+
+test('a postponement: listed with the earlier date while the volume still waits, alone it does not make the notice large', async () => {
+    const latest = (await noticeOf(editor)).run_id;
+    if (latest) assert.equal((await editor('POST', '/new-volumes/notice/seen', { run_id: latest })).status, 200);
+    const own = await series(editor, 'Verschiebung', { owned: [1], added: [[2, 'Vorbestellt', '2027-02-10'], [3, 'Erscheint bald', '2027-03-01']] });
+    const entry = log({ addedIds: [], released: [], moved: [{ id: own.ids[0], from: '2026-12-20', to: '2027-02-10' }, { id: own.ids[1], from: '2027-01-05', to: '2027-02-01' }] }, '2026-12-09T03:10:00Z');
+    assert.equal(entry.first, false);
+    const body = await noticeOf(editor);
+    assert.equal(body.large, false);
+    const s = body.series.find((x) => x.title === 'Verschiebung');
+    // volume 3 has moved again by hand since (its date is no longer the logged one): no news
+    assert.deepEqual(s.volumes.map((v) => [v.volume_number, v.status, v.moved_from, v.moved_only]), [['2', 'Vorbestellt', '2026-12-20', true]]);
+    // bought since: gone
+    db.prepare("UPDATE volumes SET status = 'Vorhanden' WHERE id = ?").run(own.ids[0]);
+    assert.equal((await noticeOf(editor)).series.some((x) => x.title === 'Verschiebung'), false);
+});
