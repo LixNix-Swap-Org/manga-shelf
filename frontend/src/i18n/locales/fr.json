@@ -3578,6 +3578,7 @@
   "volume_numbers Array ist erforderlich": "Le tableau volume_numbers est requis",
   "volumes muss true oder false sein": "volumes doit valoir true ou false",
   "vom {from} auf den {to}": "du {from} au {to}",
+  "vom {from} auf {to}": "de {from} à {to}",
   "von {name}": "de {name}",
   "von {name} seit {date}": "de {name} depuis le {date}",
   "vorbestellt": "précommandé",

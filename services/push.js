@@ -471,8 +471,11 @@ function adminMessages(admin, texts, day) {
     for (const p of admin.backup || []) {
         if (p.kind === 'daily_failed') lines.push(texts.backupFailed);
         else if (p.kind === 'daily_missing') {
-            const days = p.at ? Math.floor((Date.parse(`${day}T12:00:00Z`) - Date.parse(p.at)) / 86400000) : null;
-            lines.push(days && days >= 2 ? fill(texts.backupMissing, { days }) : texts.backupNone);
+            // backupProblems reports it after 48 h: a snapshot exists, so at least 2 days whatever the hour of the push
+            // ("noch keins" only without one; Gemini audit BUG-02)
+            const at = p.at ? Date.parse(p.at) : NaN;
+            const days = Number.isFinite(at) ? Math.max(2, Math.floor((Date.parse(`${day}T12:00:00Z`) - at) / 86400000)) : null;
+            lines.push(days ? fill(texts.backupMissing, { days }) : texts.backupNone);
         } else if (p.kind === 'copy_failed') lines.push(texts.copyFailed);
         else if (p.kind === 'disk_low') lines.push(texts.diskLow);
     }

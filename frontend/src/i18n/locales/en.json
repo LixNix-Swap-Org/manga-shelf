@@ -3512,6 +3512,7 @@
   "volume_numbers Array ist erforderlich": "volume_numbers array is required",
   "volumes muss true oder false sein": "volumes must be true or false",
   "vom {from} auf den {to}": "from {from} to {to}",
+  "vom {from} auf {to}": "from {from} to {to}",
   "von {name}": "from {name}",
   "von {name} seit {date}": "from {name} since {date}",
   "vorbestellt": "pre-ordered",

@@ -3578,6 +3578,7 @@
   "volume_numbers Array ist erforderlich": "volume_numbers (array) es obligatorio",
   "volumes muss true oder false sein": "volumes debe ser true o false",
   "vom {from} auf den {to}": "del {from} al {to}",
+  "vom {from} auf {to}": "de {from} a {to}",
   "von {name}": "de {name}",
   "von {name} seit {date}": "de {name} desde el {date}",
   "vorbestellt": "reservado",

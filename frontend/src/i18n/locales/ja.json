@@ -3446,6 +3446,7 @@
   "volume_numbers Array ist erforderlich": "volume_numbers配列が必要です",
   "volumes muss true oder false sein": "volumes は true か false である必要があります",
   "vom {from} auf den {to}": "{from} から {to} へ",
+  "vom {from} auf {to}": "{from} から {to} へ",
   "von {name}": "{name}から",
   "von {name} seit {date}": "{date}から{name}より",
   "vorbestellt": "予約済み",

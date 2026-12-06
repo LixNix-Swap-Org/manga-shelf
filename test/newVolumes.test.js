@@ -338,6 +338,44 @@ test('postponed: a volume already switched to "Fehlt" whose new date lies ahead 
     assert.equal(volumeRow(id2, 2).release_date, '2026-11-01');
 });
 
+test('postponed: the same edition in another shelf gets the same status rule and its own "Termin verschoben"', async () => {
+    // the date reaches the other shelf's row through the catalog before its series is checked (Gemini audit BUG-01)
+    db.prepare("INSERT OR IGNORE INTO shelves (id, name) VALUES (2, 'Zweites Regal')").run();
+    const edition = seedEdition([ov(1, '2024-01-10'), ov(2, '2026-12-01'), ov(3, '2026-12-20'), ov(4, '2026-12-28')]);
+    const first = createManga({ edition, title: 'Zwei Regale' });
+    const second = Number(db.prepare(`INSERT INTO mangas (title, publisher, manga_passion_id, created_at, collecting, language, format, shelf_id)
+        VALUES ('Zwei Regale', 'Carlsen Manga', ?, '2025-06-01 12:00:00', 'aktiv', 'de', 'print', 2)`).run(edition).lastInsertRowid);
+    for (const id of [first, second]) {
+        addVolume(id, 1);
+        addDated(id, 2, 'Fehlt', '2026-12-01');
+    }
+    addDated(first, 3, 'Erscheint bald', '2026-12-20');
+    addDated(second, 3, 'Vorbestellt', '2026-12-20');
+    addDated(first, 4, 'Erscheint bald', '2026-12-28');
+    addDated(second, 4, 'Vorhanden', '2026-12-28');
+    const idOf = (mangaId, n) => db.prepare('SELECT id FROM volumes WHERE manga_id = ? AND volume_number = ?').get(mangaId, String(n)).id;
+    assert.equal(db.prepare('SELECT catalog_volume_id AS c FROM volumes WHERE id = ?').get(idOf(first, 2)).c,
+        db.prepare('SELECT catalog_volume_id AS c FROM volumes WHERE id = ?').get(idOf(second, 2)).c, 'one catalog volume for both shelves');
+    reseed(edition, [ov(1, '2024-01-10'), ov(2, '2027-02-10'), ov(3, '2027-01-15'), ov(4, '2027-03-01')]);
+    const report = await run();
+    for (const id of [first, second]) {
+        assert.deepEqual([volumeRow(id, 2).status, volumeRow(id, 2).release_date], ['Erscheint bald', '2027-02-10'], `shelf of series ${id}`);
+    }
+    assert.equal(volumeRow(second, 3).status, 'Vorbestellt');
+    assert.equal(volumeRow(second, 3).release_date, '2027-01-15');
+    // an owned volume elsewhere takes the edition's date (catalog), but no status and no notice line
+    assert.equal(volumeRow(second, 4).status, 'Vorhanden');
+    const moved = (mangaId) => report.moved.filter(m => m.manga_id === mangaId).map(m => [m.id, m.from, m.to]).sort((a, b) => a[0] - b[0]);
+    assert.deepEqual(moved(first), [[idOf(first, 2), '2026-12-01', '2027-02-10'], [idOf(first, 3), '2026-12-20', '2027-01-15'], [idOf(first, 4), '2026-12-28', '2027-03-01']]);
+    assert.deepEqual(moved(second), [[idOf(second, 2), '2026-12-01', '2027-02-10'], [idOf(second, 3), '2026-12-20', '2027-01-15']]);
+    assert.ok(report.reopened.includes(idOf(second, 2)));
+    const logged = new Set(report.logged.moved.map(m => m.id));
+    assert.ok(logged.has(idOf(second, 2)) && logged.has(idOf(second, 3)), 'the other shelf gets its "Termin verschoben" lines');
+    // a second run changes nothing more
+    const again = await run(new Date('2026-12-05T10:00:00Z'));
+    assert.equal(again.moved.filter(m => [first, second].includes(m.manga_id)).length, 0);
+});
+
 test('dates: a month that gets its day is filled without counting as a postponement; the same month stays', async () => {
     const edition = seedEdition([ov(1, '2024-01-10'), ov(2, '2027-02-14'), ov(3, '2027-03')]);
     const id = createManga({ edition, title: 'Genauer' });

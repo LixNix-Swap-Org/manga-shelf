@@ -3512,6 +3512,7 @@
   "volume_numbers Array ist erforderlich": "volume_numbers dizisi gerekli",
   "volumes muss true oder false sein": "volumes true ya da false olmalıdır",
   "vom {from} auf den {to}": "{from} tarihinden {to} tarihine",
+  "vom {from} auf {to}": "{from} tarihinden {to} tarihine",
   "von {name}": "{name} kişisinden",
   "von {name} seit {date}": "{date} tarihinden beri {name} kişisinden",
   "vorbestellt": "ön sipariş",

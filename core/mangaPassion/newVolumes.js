@@ -253,7 +253,8 @@ async function importNewVolumes(ctx, opts = {}) {
       report.checked++;
       if (r.refreshed) {
         report.refreshed += r.refreshed.volumes;
-        report.moved.push(...r.refreshed.moved.map(m => ({ ...m, manga_id: row.id, title: row.title })));
+        // a volume of another shelf (same catalog volume) keeps its own series
+        report.moved.push(...r.refreshed.moved.map(m => ({ manga_id: row.id, title: row.title, ...m })));
         report.reopened.push(...r.refreshed.reopened);
         if (Object.keys(r.refreshed.series).length) report.seriesChanged.push({ id: row.id, title: row.title, ...r.refreshed.series });
       }

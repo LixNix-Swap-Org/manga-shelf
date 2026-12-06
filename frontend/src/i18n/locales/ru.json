@@ -3644,6 +3644,7 @@
   "volume_numbers Array ist erforderlich": "Нужен массив volume_numbers",
   "volumes muss true oder false sein": "volumes должен быть true или false",
   "vom {from} auf den {to}": "с {from} на {to}",
+  "vom {from} auf {to}": "с {from} на {to}",
   "von {name}": "от: {name}",
   "von {name} seit {date}": "от: {name}, с {date}",
   "vorbestellt": "предзаказ",

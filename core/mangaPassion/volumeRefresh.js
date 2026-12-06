@@ -3,6 +3,8 @@
 // already switched to "Fehlt" whose new date lies ahead goes back to "Erscheint bald"), the empty cover, price and page
 // count of those volumes, the price of an announced volume, and the series' publishing status and volume total.
 // Owned volumes are never touched, nor a field a shelf set on its own (local_fields of the row, core/lib/catalogWrite.js).
+// A date it sends to the catalog also reaches the same volume in other shelves (overlay trigger); those rows get the same
+// status rule and their own "Termin verschoben" line (catalogSiblings). Owned ones there only take the edition's data.
 const { inferVolumeType } = require('../lib/volumeType');
 const catalogWrite = require('../lib/catalogWrite');
 const { parseLocal } = require('../lib/catalogWrite');
@@ -97,8 +99,42 @@ function planSeriesChanges(manga, edition, highestUser) {
 }
 
 /**
+ * Rows of other series (other shelves) linked to the same catalog volume as `uv`: a new date sent to the catalog reaches
+ * them through the overlay trigger (core/lib/catalog.js) before the daily check gets to their series, which then sees
+ * nothing to change. So their status and "Termin verschoben" are settled here, right after the write.
+ */
+function catalogSiblings(ctx, uv) {
+  if (uv.catalog_volume_id === null || uv.catalog_volume_id === undefined) return [];
+  return ctx.db.prepare(`
+    SELECT v.id, v.manga_id, v.status, v.release_date, m.title
+    FROM volumes v JOIN mangas m ON m.id = v.manga_id
+    WHERE v.catalog_volume_id = ? AND v.manga_id <> ?
+  `).all(uv.catalog_volume_id, uv.manga_id);
+}
+
+/**
+ * After the overlay trigger moved the date of `before` (a sibling row, see catalogSiblings): the same rules as for the
+ * series' own volumes. A waiting volume reports the postponement, a missing one whose new date lies ahead goes back to
+ * "Erscheint bald". Owned volumes only take the date (catalog design). Returns { moved?, reopened? }.
+ */
+function settleSibling(ctx, before, today) {
+  const after = ctx.db.prepare('SELECT status, release_date FROM volumes WHERE id = ?').get(before.id);
+  if (!after || after.release_date === before.release_date || !NOT_OWNED.includes(after.status)) return {};
+  const change = dateUpdate(before.release_date, after.release_date);
+  if (!change || !change.moved) return {};
+  const out = { moved: { id: before.id, from: String(before.release_date).trim(), to: change.to, manga_id: before.manga_id, title: before.title } };
+  if (after.status === 'Fehlt') {
+    if (!stillAhead(change.to, today)) return {};
+    if (ctx.db.prepare("UPDATE volumes SET status = 'Erscheint bald' WHERE id = ? AND status = 'Fehlt'").run(before.id).changes) out.reopened = before.id;
+  }
+  return out;
+}
+
+/**
  * Applies the refresh to one series. `details` is the complete, current edition answer; returns
- * { volumes: number of volumes changed, moved: [{ id, from, to }], reopened: [ids back to "Erscheint bald"], series: {…} }.
+ * { volumes: number of volumes changed, moved: [{ id, from, to, manga_id?, title? }], reopened: [ids back to
+ * "Erscheint bald"], series: {…} }. A moved or reopened volume of another shelf (same catalog volume) carries its own
+ * manga_id and title.
  */
 async function refreshSeries(ctx, mangaId, details, { today, highestUser = 0 }) {
   const result = { volumes: 0, moved: [], reopened: [], series: {} };
@@ -119,6 +155,7 @@ async function refreshSeries(ctx, mangaId, details, { today, highestUser = 0 }) 
       if (p.cover) set.cover_image = local.get(p.cover) || p.cover;
       const fields = Object.keys(set);
       if (!fields.length) continue;
+      const siblings = 'release_date' in set ? catalogSiblings(ctx, p.uv) : [];
       // the volume may have been bought meanwhile: the status check is part of the write
       const changes = catalogWrite.track(ctx, 'volume', p.uv.id, () => ctx.db.prepare(
         `UPDATE volumes SET ${fields.map(f => `${f} = ?`).join(', ')} WHERE id = ? AND status = ?`
@@ -127,6 +164,11 @@ async function refreshSeries(ctx, mangaId, details, { today, highestUser = 0 }) 
       result.volumes++;
       if (p.moved) result.moved.push({ id: p.uv.id, from: p.moved.from, to: p.moved.to });
       if (set.status === 'Erscheint bald') result.reopened.push(p.uv.id);
+      for (const s of siblings) {
+        const settled = settleSibling(ctx, s, today);
+        if (settled.moved) result.moved.push(settled.moved);
+        if (settled.reopened) result.reopened.push(settled.reopened);
+      }
     }
     const sFields = Object.keys(seriesSet);
     if (sFields.length) {

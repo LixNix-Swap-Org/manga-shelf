@@ -109,7 +109,7 @@ manga-shelf/
 │   │   ├── tags.js               # fillTagsFromEdition(): empty genres of a linked series from the stored edition, cache, API last
 │   │   ├── releases.js           # monthly calendar (getMonthlyReleases, enrichReleases, buildMatcher), date check (monthsToCheck, detectDateChanges)
 │   │   ├── newVolumes.js         # importNewVolumes(): the daily check that adds newly listed regular volumes of active series (mp_volume_watch); releaseDueVolumes(): announced volumes become Fehlt on their day
-│   │   ├── volumeRefresh.js      # refreshSeries(): the daily check keeps known not-owned volumes (moved dates, empty cover/price/pages) and the series status/total current from the same edition data
+│   │   ├── volumeRefresh.js      # refreshSeries(): the daily check keeps known not-owned volumes (moved dates, empty cover/price/pages) and the series status/total current from the same edition data; a date that reaches the same volume of another shelf through the catalog gets the same status rule and its own moved line there (catalogSiblings)
 │   │   └── index.js              # bundles the exports
 │   ├── anime/                    # anime metadata gateway (plain JS over ctx.http/ctx.db/ctx.now)
 │   │   ├── gateway.js            # searchAnime (sources, kind, language; a cache row per source, 400 ms search grace, late merge), searchManga, getAnime (TMDb too), refreshEntry, manualRefresh, refreshDue (sweeps), scheduleRefresh (SWR), scheduleMalRefresh, scheduleOwnTmdbRefresh, adaptationsOf, sourcesState (with tmdb), validateCredential

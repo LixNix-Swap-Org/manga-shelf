@@ -3446,6 +3446,7 @@
   "volume_numbers Array ist erforderlich": "volume_numbers 배열이 필요해요",
   "volumes muss true oder false sein": "volumes는 true 또는 false여야 해요",
   "vom {from} auf den {to}": "{from}에서 {to}(으)로",
+  "vom {from} auf {to}": "{from}에서 {to}(으)로",
   "von {name}": "{name}에게서",
   "von {name} seit {date}": "{date}부터 {name}에게서",
   "vorbestellt": "예약 구매",

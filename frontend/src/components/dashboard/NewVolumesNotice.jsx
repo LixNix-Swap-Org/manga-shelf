@@ -9,6 +9,8 @@ import { statusLabel } from '../../utils/enumLabels.js';
 import { notify } from '../../utils/notify';
 import { t, tn } from '../../i18n/index.js';
 
+const MONTH_ONLY = /^\d{4}-\d{2}$/;
+
 /**
  * Start page notice about volumes the server's daily check added or switched to "Fehlt" (wireframe approved by Max,
  * Dec 5): large after the first run or many volumes, with "Ansehen" (a list in tabs), "Einkaufsliste" and
@@ -42,7 +44,11 @@ export default function NewVolumesNotice({ enabled = true, onShowShopping }) {
   if (!notice) return null;
   const { released, announced, moved } = splitNotice(notice.series);
   const total = released.length + announced.length;
-  const movedLabel = (v) => t('vom {from} auf den {to}', { from: formatDate(v.moved_from), to: formatDate(v.release_date) });
+  // a month alone reads as "Februar 2027", and "auf den" only fits a day ("vom 20.12.2026 auf Februar 2027")
+  const when = (d) => formatDate(d, { long: MONTH_ONLY.test(String(d || '').trim()) });
+  const movedLabel = (v) => (MONTH_ONLY.test(String(v.release_date || '').trim())
+    ? t('vom {from} auf {to}', { from: when(v.moved_from), to: when(v.release_date) })
+    : t('vom {from} auf den {to}', { from: when(v.moved_from), to: when(v.release_date) }));
 
   const close = async () => {
     const runId = notice.run_id;

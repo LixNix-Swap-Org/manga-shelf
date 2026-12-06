@@ -3446,6 +3446,7 @@
   "volume_numbers Array ist erforderlich": "需要 volume_numbers 数组",
   "volumes muss true oder false sein": "volumes 必须为 true 或 false",
   "vom {from} auf den {to}": "从 {from} 改到 {to}",
+  "vom {from} auf {to}": "从 {from} 改到 {to}",
   "von {name}": "来自 {name}",
   "von {name} seit {date}": "自 {date} 起来自 {name}",
   "vorbestellt": "已预订",

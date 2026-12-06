@@ -3512,6 +3512,7 @@
   "volume_numbers Array ist erforderlich": "volume_numbers-array is vereist",
   "volumes muss true oder false sein": "volumes moet true of false zijn",
   "vom {from} auf den {to}": "van {from} naar {to}",
+  "vom {from} auf {to}": "van {from} naar {to}",
   "von {name}": "van {name}",
   "von {name} seit {date}": "van {name} sinds {date}",
   "vorbestellt": "voorbesteld",

@@ -3644,6 +3644,7 @@
   "volume_numbers Array ist erforderlich": "tablica volume_numbers jest wymagana",
   "volumes muss true oder false sein": "volumes musi mieć wartość true lub false",
   "vom {from} auf den {to}": "z {from} na {to}",
+  "vom {from} auf {to}": "z {from} na {to}",
   "von {name}": "od: {name}",
   "von {name} seit {date}": "od: {name}, od {date}",
   "vorbestellt": "w przedsprzedaży",

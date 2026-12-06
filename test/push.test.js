@@ -729,3 +729,14 @@ test('new anime seasons and the admin notices: a browser\'s first look only lear
     db.prepare('DELETE FROM anime_progress WHERE anime_id = ?').run(base);
     db.prepare('DELETE FROM animes WHERE id = ?').run(base);
 });
+
+test('the backup line names the days whatever the hour of the last snapshot; "noch keins" only without one', () => {
+    const texts = { ...push.DEFAULT_TEXTS };
+    const body = (at) => push.adminMessages({ backup: [{ kind: 'daily_missing', at }] }, texts, '2026-12-05')[0].body;
+    // reported after 48 h: an afternoon snapshot two days back used to read as "Noch kein tägliches Backup" (Gemini audit BUG-02)
+    assert.equal(body('2026-12-03T18:00:00.000Z'), 'Seit 2 Tagen kein geprüftes Backup');
+    assert.equal(body('2026-12-03T02:00:00.000Z'), 'Seit 2 Tagen kein geprüftes Backup');
+    assert.equal(body('2026-11-30T03:00:00.000Z'), 'Seit 5 Tagen kein geprüftes Backup');
+    assert.equal(body(null), 'Noch kein tägliches Backup');
+    assert.equal(body('kein Datum'), 'Noch kein tägliches Backup');
+});
