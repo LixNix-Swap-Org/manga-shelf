@@ -45,10 +45,10 @@ export default function VolumeListView({
 }) {
   const mayToggleOthers = canToggleOthers ?? user?.role === 'admin';
   return (
-    <div className="overflow-x-auto rounded-2xl border border-slate-800/80 bg-slate-950/60 shadow-xl mb-8 custom-scrollbar">
-      <table className="w-full text-left border-collapse text-xs">
+    <div tabIndex={0} className="overflow-x-auto rounded-2xl border border-slate-800/80 bg-slate-950/60 shadow-xl mb-8 custom-scrollbar">
+      <table className="w-full text-left border-separate border-spacing-0 text-xs">
         <thead>
-          <tr className="border-b border-slate-800/90 bg-slate-900/80 text-slate-400 font-semibold uppercase tracking-wider text-[11px]">
+          <tr className="bg-slate-900/80 text-slate-400 font-semibold uppercase tracking-wider text-[11px] [&_th]:border-b [&_th]:border-slate-800/90">
             {selectionMode && <th scope="col" className="py-3 px-3 w-10 text-center"><span className="sr-only">{t('Auswahl')}</span></th>}
             <th scope="col" className="py-3 px-3 w-12 text-center">{t('Cover')}</th>
             <th scope="col" className="py-3 px-3">{t('Band / Titel')}</th>
@@ -58,10 +58,10 @@ export default function VolumeListView({
             <th scope="col" className="py-3 px-3">{t('Verlag')}</th>
             <th scope="col" className="py-3 px-3">{t('Preis')}</th>
             <th scope="col" className="py-3 px-3">{t('Zustand')}</th>
-            <th scope="col" className="py-3 px-3 text-right">{t('Aktionen')}</th>
+            <th scope="col" className="py-3 px-2 sm:px-3 text-right sticky right-0 z-10 bg-slate-900 border-l border-slate-800/70 shadow-[-6px_0_12px_-6px_rgba(0,0,0,0.65)] sm:static sm:bg-transparent sm:border-l-0 sm:shadow-none">{t('Aktionen')}</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-800/60 text-slate-300">
+        <tbody className="text-slate-300 [&_td]:border-b [&_td]:border-slate-800/60 [&_tr:last-child_td]:border-b-0">
           {displayVolumeItems.map((item, idx) => {
             if (item.isGapRun) {
               return <GapRunRow key={`gap-run-${item.key}`} run={item} variant="row" colSpan={selectionMode ? 10 : 9} mpGapMap={mpGapMap} manga={manga} gapsOfficial={gapsOfficial} canEdit={canEdit} {...gapRunProps} />;
@@ -136,7 +136,7 @@ export default function VolumeListView({
                     {gapMeta?.price ? formatEuro(gapMeta.price) : '-'}
                   </td>
                   <td className="py-2 px-3 text-xs"><span aria-hidden="true" className="text-slate-400">-</span><span className="sr-only">{t('keine Angabe')}</span></td>
-                  <td className="py-2 px-3 text-right">
+                  <td className="py-2 px-2 sm:px-3 text-right sticky right-0 z-10 bg-slate-950 border-l border-slate-800/70 shadow-[-6px_0_12px_-6px_rgba(0,0,0,0.65)] sm:static sm:bg-transparent sm:border-l-0 sm:shadow-none">
                     {canEdit && (
                       <button
                         type="button"
@@ -329,7 +329,7 @@ export default function VolumeListView({
                 </td>
 
                 {/* Actions */}
-                <td className="py-2 px-3 text-right">
+                <td className="py-2 px-2 sm:px-3 text-right sticky right-0 z-10 bg-slate-950 border-l border-slate-800/70 shadow-[-6px_0_12px_-6px_rgba(0,0,0,0.65)] sm:static sm:bg-transparent sm:border-l-0 sm:shadow-none">
                   <div className="flex items-center justify-end gap-1.5 [@media(pointer:coarse)]:gap-5">
                     {soloLend === 'icon' && canEdit && (
                       <SoloLendButton

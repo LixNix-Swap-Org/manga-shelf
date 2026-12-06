@@ -534,7 +534,7 @@ export function SoloLendButton({ vol, kind, lend, volumeLabel, className = '' })
           setOpen((v) => !v);
         }}
         className={kind === 'badge'
-          ? `hit-44 inline-flex items-center gap-1 shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-violet-500/20 text-violet-200 border border-violet-500/40 hover:bg-violet-500/30 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 ${className}`
+          ? `hit-44 inline-flex items-center gap-0.5 whitespace-nowrap shrink-0 text-[10px] leading-none font-bold px-1.5 py-[3px] rounded-md bg-violet-500/20 text-violet-200 border border-violet-500/40 hover:bg-violet-500/30 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 ${className}`
           : className}
       >
         <Handshake className={kind === 'badge' ? 'w-2.5 h-2.5' : 'w-3.5 h-3.5'} aria-hidden="true" />
@@ -573,7 +573,7 @@ export function LentBadge({ vol, className = '' }) {
   const names = lent.map(c => c.lent_to).join(', ');
   return (
     <span
-      className={`inline-flex items-center gap-1 shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-violet-500/20 text-violet-200 border border-violet-500/40 ${className}`}
+      className={`inline-flex items-center gap-1 shrink-0 text-[10px] leading-none font-bold px-1.5 py-[3px] rounded-md bg-violet-500/20 text-violet-200 border border-violet-500/40 ${className}`}
       title={t('Ausgeliehen an: {names}', { names })}
       data-lent
     >
