@@ -46,13 +46,26 @@ const DEFAULT_TEXTS = Object.freeze({
     testBy: 'Test von {name}',
     preview: 'Vorschau',
     previewEmpty: 'Heute gäbe es nichts zu melden',
+    // new seasons of watched anime (kind `seasons`, core/anime/newSeasons.js)
+    seasonsTitle: 'Neue Staffel',
+    seasonOf: 'Neue Staffel von {title}',
+    // for admins (kind `admin`, services/adminNotices.js)
+    backupTitle: 'Problem mit den Backups',
+    backupFailed: 'Das letzte tägliche Backup hat den Test nicht bestanden',
+    backupMissing: 'Seit {days} Tagen kein geprüftes Backup',
+    backupNone: 'Noch kein tägliches Backup',
+    copyFailed: 'Die Kopie an den zweiten Ort ist fehlgeschlagen',
+    diskLow: 'Wenig Speicherplatz für Backups',
+    updateTitle: 'Neue Version verfügbar',
+    update: 'Manga Shelf {version} ist da',
     date: '{d}. {month}',
     months: 'Januar,Februar,März,April,Mai,Juni,Juli,August,September,Oktober,November,Dezember'
 });
 // when a subscription gets its reminder: on the release day, the day before, or once a week (Monday) for the week
 const MODES = ['day', 'eve', 'week'];
-// what it reports; each a 0/1 column of push_subscriptions (announced, preorders: migration 62)
-const KINDS = ['volumes', 'episodes', 'loans', 'announced', 'preorders'];
+// what it reports; each a 0/1 column of push_subscriptions (announced, preorders: migration 62; seasons, admin: 68;
+// `admin` only reaches admin accounts)
+const KINDS = ['volumes', 'episodes', 'loans', 'announced', 'preorders', 'seasons', 'admin'];
 // Saturday and Sunday: like weekdays, not before 11:00, or no reminder at all
 const WEEKEND = ['same', 'late', 'off'];
 const WEEKEND_LATE_HOUR = 11;
@@ -438,6 +451,41 @@ function preorderMessage(groups, texts, day, mode) {
     return { title: texts.preorderTitle, body: limitLines(lines, texts, [texts.arrived]), url: '/', tag: `preorder-${mode}-${day}` };
 }
 
+/** "Neue Staffel": new seasons of anime the account watched, by their own title or as "Neue Staffel von …". */
+function seasonsMessage(seasons, texts, day) {
+    const lines = [];
+    for (const s of seasons) {
+        const title = String(s.title_de || s.title || '').trim();
+        const line = title || fill(texts.seasonOf, { title: s.base_title });
+        if (line && !lines.includes(line)) lines.push(line);
+    }
+    if (!lines.length) return null;
+    return { title: texts.seasonsTitle, body: limitLines(lines, texts), url: '/?view=anime', tag: `seasons-${day}` };
+}
+
+/** For admins: the backup problems (each day while they last) and a new version (once per version). */
+function adminMessages(admin, texts, day) {
+    if (!admin) return [];
+    const out = [];
+    const lines = [];
+    for (const p of admin.backup || []) {
+        if (p.kind === 'daily_failed') lines.push(texts.backupFailed);
+        else if (p.kind === 'daily_missing') {
+            // backupProblems reports it after 48 h: a snapshot exists, so at least 2 days whatever the hour of the push
+            // ("noch keins" only without one; Gemini audit BUG-02)
+            const at = p.at ? Date.parse(p.at) : NaN;
+            const days = Number.isFinite(at) ? Math.max(2, Math.floor((Date.parse(`${day}T12:00:00Z`) - at) / 86400000)) : null;
+            lines.push(days ? fill(texts.backupMissing, { days }) : texts.backupNone);
+        } else if (p.kind === 'copy_failed') lines.push(texts.copyFailed);
+        else if (p.kind === 'disk_low') lines.push(texts.diskLow);
+    }
+    if (lines.length) out.push({ title: texts.backupTitle, body: limitLines(lines, texts), url: '/', tag: `admin-backup-${day}` });
+    if (admin.update && admin.update.latest) {
+        out.push({ title: texts.updateTitle, body: fill(texts.update, { version: admin.update.latest }), url: '/', tag: `update-${admin.update.latest}` });
+    }
+    return out;
+}
+
 /**
  * The notification for one subscription, or null when there is nothing to say: { title, body, url, tag }.
  * `found` = { volumes, episodes, loans }; `mode` picks the title (today, tomorrow, this week; the week lists the weekday).
@@ -478,15 +526,23 @@ function buildMessages(found, texts, day, mode = 'day') {
         ? [buildMessage(found, texts, day, mode)]
         : [buildMessage({ volumes: found.volumes, episodes: found.episodes, multiDay: found.multiDay }, texts, day, mode), buildMessage({ loans: found.loans }, texts, day, mode)];
     // announced volumes and overdue pre-orders always come as notifications of their own
-    return [...main, announcedMessage(found.announced || [], texts, day), preorderMessage(found.preorders || [], texts, day, mode)].filter(Boolean);
+    return [
+        ...main,
+        announcedMessage(found.announced || [], texts, day),
+        preorderMessage(found.preorders || [], texts, day, mode),
+        seasonsMessage(found.seasons || [], texts, day),
+        ...adminMessages(found.admin, texts, day)
+    ].filter(Boolean);
 }
 
 /**
- * What a subscription row reports on `day`, by its mode and kinds: { mode, found, announce } where `announce` lists
- * the radar volume ids to remember as announced once the messages got through (on the first look all current ones,
- * without a message: they were there before).
+ * What a subscription row reports on `day`, by its mode and kinds: { mode, found, announce, seasonsSeen, adminVersion }
+ * where `announce` lists the radar volume ids to remember as announced once the messages got through (on the first
+ * look all current ones, without a message: they were there before), `seasonsSeen` the new-seasons check and
+ * `adminVersion` the new version to remember as told (undefined: nothing to store). `admin` hands in the admin
+ * notices ({ backup, update }, services/adminNotices.js) or a function returning them, read only for admin accounts.
  */
-function findFor(ctx, sub, day, { preview = false } = {}) {
+function findFor(ctx, sub, day, { preview = false, admin = null } = {}) {
     const mode = MODES.includes(sub.mode) ? sub.mode : 'day';
     let { from, to } = windowOf(mode, day);
     // "Wochenende: keine Erinnerungen" skips Saturday and Sunday, so their releases come with the reminder around them:
@@ -496,8 +552,10 @@ function findFor(ctx, sub, day, { preview = false } = {}) {
         from = addDays(day, -2);
     }
     if (sub.weekend === 'off' && mode === 'eve' && weekdayIndex(day) === 4) to = addDays(day, 3);
-    const found = { volumes: [], episodes: [], loans: [], announced: [], preorders: [], multiDay: from !== to };
+    const found = { volumes: [], episodes: [], loans: [], announced: [], preorders: [], seasons: [], admin: null, multiDay: from !== to };
     let announce = [];
+    let seasonsSeen;
+    let adminVersion;
     const radar = sub.volumes || sub.episodes || sub.announced ? datedRadarItems(ctx) : [];
     if (sub.volumes || sub.episodes) {
         const r = releasesBetween(ctx, from, to, radar);
@@ -522,7 +580,25 @@ function findFor(ctx, sub, day, { preview = false } = {}) {
         const loanSince = !sub.last_day ? null : since;
         found.loans = mode === 'week' || !loanSince || preview ? loans : loans.filter(l => l.overdueOn <= day && l.overdueOn > loanSince);
     }
-    return { mode, found, announce };
+    if (sub.seasons) {
+        const newSeasons = require('../core/anime/newSeasons');
+        const log = newSeasons.readLog(ctx);
+        const latest = log.length ? log[log.length - 1].id : 0;
+        // a browser's first look only learns the latest check: what was logged before was there before it
+        // (the preview names every logged one)
+        const seen = preview ? 0 : sub.seasons_seen === null || sub.seasons_seen === undefined ? null : Number(sub.seasons_seen) || 0;
+        if (seen !== null && latest > seen) found.seasons = newSeasons.seasonsFor(ctx, sub.user_id ?? ctx.user.id, seen);
+        if (!preview && latest !== (sub.seasons_seen ?? null)) seasonsSeen = latest;
+    }
+    if (sub.admin && ctx.user && ctx.user.role === 'admin' && admin) {
+        const notices = typeof admin === 'function' ? admin() : admin;
+        if (notices) {
+            const update = notices.update && notices.update.latest && (preview || notices.update.latest !== sub.admin_version) ? notices.update : null;
+            found.admin = { backup: notices.backup || [], update };
+            if (update && !preview) adminVersion = update.latest;
+        }
+    }
+    return { mode, found, announce, seasonsSeen, adminVersion };
 }
 
 /** Remembers `ids` as announced to the subscription; the first look also sets `announced_from`. */
@@ -540,7 +616,7 @@ let run = null;
  * first check after). Subscriptions the push service forgot are deleted. Concurrent calls share one run. Resolves
  * { sent, gone, skipped } or null when nothing is due.
  */
-function runPushRemindersIfDue({ db, createCtx, now = new Date(), timeZone, fetchImpl, shouldStop = () => false } = {}) {
+function runPushRemindersIfDue({ db, createCtx, now = new Date(), timeZone, fetchImpl, shouldStop = () => false, adminNotices } = {}) {
     if (run) return run;
     const parts = {};
     try {
@@ -560,7 +636,8 @@ function runPushRemindersIfDue({ db, createCtx, now = new Date(), timeZone, fetc
     // each browser from its own hour on (the hourly check sends within that hour; a missed hour is caught up later that day)
     const subs = db.prepare(`
         SELECT s.id, s.user_id, s.endpoint, s.p256dh, s.auth, s.texts, s.mode, s.volumes, s.episodes, s.loans, s.announced,
-               s.preorders, s.weekend, s.announced_from, s.last_day, u.username, u.role
+               s.preorders, s.seasons, s.admin, s.seasons_seen, s.admin_version, s.weekend, s.announced_from, s.last_day,
+               u.username, u.role
         FROM push_subscriptions s JOIN users u ON u.id = s.user_id
         WHERE ${due} AND (CASE WHEN ${weekend} = 1 AND s.weekend = 'late' THEN MAX(s.hour, ${WEEKEND_LATE_HOUR}) ELSE s.hour END) <= ?
           AND u.role IN ('admin', 'editor')
@@ -570,14 +647,31 @@ function runPushRemindersIfDue({ db, createCtx, now = new Date(), timeZone, fetc
     run = (async () => {
         const report = { sent: 0, gone: 0, skipped: 0 };
         const ctxs = new Map();
+        // the admin notices are read once per run, and only when an admin's browser asks for them
+        let adminState;
+        const admin = () => {
+            if (adminState === undefined) {
+                try {
+                    adminState = adminNotices ? adminNotices() : require('./adminNotices').adminNotices();
+                } catch (e) {
+                    log.warn(`[Push] Hinweise für Admins nicht lesbar: ${e?.message || e}`);
+                    adminState = null;
+                }
+            }
+            return adminState;
+        };
         for (const sub of subs) {
             if (shouldStop()) return report;
             if (!ctxs.has(sub.user_id)) ctxs.set(sub.user_id, createCtx({ user: { id: sub.user_id, username: sub.username, role: sub.role } }));
             let messages;
             let announce;
+            let seasonsSeen;
+            let adminVersion;
             try {
-                const result = findFor(ctxs.get(sub.user_id), sub, day);
+                const result = findFor(ctxs.get(sub.user_id), sub, day, { admin });
                 announce = result.announce;
+                seasonsSeen = result.seasonsSeen;
+                adminVersion = result.adminVersion;
                 messages = buildMessages(result.found, textsOf(sub.texts), day, result.mode);
             } catch (e) {
                 // not read is not reminded: the day and the first look of "Neu angekündigt" stay open for the next check
@@ -612,6 +706,8 @@ function runPushRemindersIfDue({ db, createCtx, now = new Date(), timeZone, fetc
                 report.skipped++;
             }
             db.prepare('UPDATE push_subscriptions SET last_day = ? WHERE id = ?').run(day, sub.id);
+            if (seasonsSeen !== undefined) db.prepare('UPDATE push_subscriptions SET seasons_seen = ? WHERE id = ?').run(seasonsSeen, sub.id);
+            if (adminVersion !== undefined) db.prepare('UPDATE push_subscriptions SET admin_version = ? WHERE id = ?').run(adminVersion, sub.id);
             if (sub.announced) {
                 try {
                     rememberAnnounced(db, sub, announce, day);
@@ -658,6 +754,8 @@ module.exports = {
     cleanTexts,
     buildMessage,
     buildMessages,
+    seasonsMessage,
+    adminMessages,
     releasesToday,
     releasesBetween,
     overdueLoans,

@@ -6,14 +6,23 @@ export const loadNewVolumesNotice = () => api.get('/api/new-volumes/notice');
 
 export const closeNewVolumesNotice = (runId) => api.post('/api/new-volumes/notice/seen', { run_id: runId });
 
-/** Released (now "Fehlt") and announced ("Erscheint bald") volumes of a notice, each with its series. */
+/**
+ * Released (now "Fehlt"), announced ("Erscheint bald") and postponed volumes of a notice, each with its series. A
+ * postponed volume carries `moved_from` (the earlier date); one that is only postponed (`moved_only`) is no new volume.
+ */
 export function splitNotice(series = []) {
   const released = [];
   const announced = [];
+  const moved = [];
   for (const s of series) {
-    for (const v of s.volumes || []) (v.status === 'Fehlt' ? released : announced).push({ ...v, series: s });
+    for (const v of s.volumes || []) {
+      const item = { ...v, series: s };
+      if (v.moved_from) moved.push(item);
+      if (v.moved_only) continue;
+      (v.status === 'Fehlt' ? released : announced).push(item);
+    }
   }
-  return { released, announced };
+  return { released, announced, moved };
 }
 
 /** Volume numbers as short runs: ['9', '10', '11', '13'] → '9–11, 13'; anything not a whole number stays as it is. */

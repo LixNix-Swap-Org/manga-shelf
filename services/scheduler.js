@@ -639,6 +639,13 @@ function runNewVolumesIfDue(now = new Date(), schedule = backupSchedule(), { sho
             log.info(`[Manga Passion] ${report.added} neue Bände angelegt: ${list}`);
         }
         if (report.linked) log.info(`[Manga Passion] ${report.linked} Reihen mit ihrer Edition verknüpft`);
+        if (report.moved && report.moved.length) {
+            log.info(`[Manga Passion] ${report.moved.length} Termine verschoben: ${report.moved.map(m => `${m.title} (${m.from} → ${m.to})`).join('; ')}`);
+        }
+        if (report.refreshed) log.info(`[Manga Passion] ${report.refreshed} Bände mit Termin, Cover, Preis oder Seitenzahl ergänzt`);
+        if (report.seriesChanged && report.seriesChanged.length) {
+            log.info(`[Manga Passion] Reihenstatus oder Bandzahl übernommen: ${report.seriesChanged.map(s => s.title).join('; ')}`);
+        }
         log.debug(`[Manga Passion] Neue Bände: ${report.checked} Reihen geprüft, ${report.behind || 0} mit offener Lücke übersprungen, ${report.failed} Fehler`);
         return report;
     })().finally(() => { newVolumesRun = null; });
@@ -662,6 +669,17 @@ function runAnimeListSyncIfDue({ shouldStop = () => false } = {}) {
         return report;
     })().finally(() => { listSyncRun = null; });
     return listSyncRun;
+}
+
+/**
+ * New seasons of anime in the collection (core/anime/newSeasons.js): a database-only look at the stored relations after the
+ * anime sweeps; logs sequels no earlier check knew. Returns the logged entry or null.
+ */
+function runNewSeasonsCheck(now = new Date()) {
+    const { createCtx } = require('../db');
+    const entry = require('../core/anime/newSeasons').checkNewSeasons(createCtx(), now);
+    if (entry) log.info(`[Anime] Neue Staffeln: ${entry.seasons.map(s => s.title || s.base_title).join('; ')}`);
+    return entry;
 }
 
 /** Browser push of the release-day reminders (services/push.js), from 9:00 local time once a day; after the anime refresh. */
@@ -729,6 +747,17 @@ function initScheduler() {
             log.warn('[Anime] AniList-Abgleich fehlgeschlagen:', e);
         }
         try {
+            runNewSeasonsCheck();
+        } catch (e) {
+            log.warn('[Anime] Prüfung auf neue Staffeln fehlgeschlagen:', e);
+        }
+        // before the reminders: an admin's reminder names a new version (services/adminNotices.js)
+        try {
+            await require('../routes/system').backgroundUpdateCheck();
+        } catch (e) {
+            log.debug('[Update] Prüfung im Hintergrund fehlgeschlagen:', e);
+        }
+        try {
             await runPushRemindersIfDue({ shouldStop: () => stopped });
         } catch (e) {
             log.warn('[Push] Erinnerungen fehlgeschlagen:', e);
@@ -773,6 +802,7 @@ module.exports = {
     runAnimeRefreshIfDue,
     runNewVolumesIfDue,
     runAnimeListSyncIfDue,
+    runNewSeasonsCheck,
     purgeTrashIfDue,
     runDatabaseMaintenanceIfDue,
     sweepTempArtefacts,

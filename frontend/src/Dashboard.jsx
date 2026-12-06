@@ -10,6 +10,7 @@ import CollectionStats from './components/dashboard/CollectionStats';
 import ContinueReading from './components/dashboard/ContinueReading';
 import ShelfInvitesBanner from './components/dashboard/ShelfInvitesBanner';
 import NewVolumesNotice from './components/dashboard/NewVolumesNotice';
+import AdminNotices from './components/dashboard/AdminNotices';
 import TodoList from './components/dashboard/TodoList';
 import WhatsNewHint from './components/whatsNew/WhatsNewHint';
 import useWhatsNew from './hooks/useWhatsNew';
@@ -611,6 +612,7 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
           <>
             <h2 className="sr-only">{t('Sammlung')}</h2>
             <WhatsNewHint whatsNew={whatsNew} isAdmin={user?.role === 'admin'} onOpen={openWhatsNew} />
+            <AdminNotices enabled={user?.role === 'admin' && !isOfflineMode && !user?.offline && !isLocalMode()} onOpenBackups={handleOpenRestoreModal} />
             <CollectionStats
               totalSeries={totalSeries}
               totalOwnedVolumes={totalOwnedVolumes}
@@ -783,6 +785,8 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
         onRefresh={anime.refreshList}
         watchLast={anime.watchLast}
         onSearchAnime={searchAnimeForMatch}
+        onAddEntry={anime.add}
+        onOpenId={setAnimeDetailId}
       />
     )}
 

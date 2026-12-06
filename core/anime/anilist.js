@@ -1,7 +1,7 @@
 // AniList adapter (GraphQL): search with aliases (several terms in one request), ids in batches of 50, relations,
 // the manga search of the series lookup, the Viewer check of a personal token and the user's anime list (read and write).
 const { requestJson, SourceError } = require('./request');
-const { emptyMeta, fuzzyDate, cleanDescription, preferredTitle, FORMATS, STATUSES } = require('./normalize');
+const { emptyMeta, fuzzyDate, cleanDescription, cleanTitle, preferredTitle, FORMATS, STATUSES } = require('./normalize');
 const { mapAniListMedia } = require('../anilist');
 
 const API_URL = 'https://graphql.anilist.co/';
@@ -49,6 +49,8 @@ function relationsOf(media) {
         anilist_id: e.node.id || null,
         mal_id: e.node.idMal || null,
         title: e.node.title ? preferredTitle(e.node.title) : null,
+        title_english: e.node.title ? cleanTitle(e.node.title.english) : null,
+        title_romaji: e.node.title ? cleanTitle(e.node.title.romaji) : null,
         format: e.node.format || null,
         status: e.node.status || null,
         episodes: e.node.episodes ?? null,
