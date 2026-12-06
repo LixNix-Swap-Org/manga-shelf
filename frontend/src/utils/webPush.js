@@ -40,6 +40,17 @@ export function pushTexts() {
     // a pre-order still open 5 and 14 days after its date
     preorderLateTitle: t('Schon angekommen?'),
     preorderLate: t('{title} {volumes} – seit {days} Tagen erschienen'),
+    // new seasons of anime the account watched; for admins: backup problems and a new version
+    seasonsTitle: t('Neue Staffel'),
+    seasonOf: t('Neue Staffel von {title}'),
+    backupTitle: t('Problem mit den Backups'),
+    backupFailed: t('Das letzte tägliche Backup hat den Test nicht bestanden'),
+    backupMissing: t('Seit {days} Tagen kein geprüftes Backup'),
+    backupNone: t('Noch kein tägliches Backup'),
+    copyFailed: t('Die Kopie an den zweiten Ort ist fehlgeschlagen'),
+    diskLow: t('Wenig Speicherplatz für Backups'),
+    updateTitle: t('Neue Version verfügbar'),
+    update: t('Manga Shelf {version} ist da'),
     // the admin push test (System → Push-Mitteilungen; only for testing, to be removed later)
     testBy: t('Test von {name}'),
     preview: t('Vorschau'),
@@ -84,8 +95,8 @@ export async function currentSubscription(nav = navigator) {
  * The choices of a subscription and their defaults (services/push.js): `hour` 0–23 in the server's time zone, `mode`
  * 'day' (release day), 'eve' (the day before) or 'week' (Mondays, for the week), and what it reports.
  */
-export const WEB_PUSH_KINDS = ['volumes', 'episodes', 'loans', 'announced', 'preorders'];
-export const WEB_PUSH_DEFAULTS = Object.freeze({ hour: 9, mode: 'day', weekend: 'same', volumes: true, episodes: true, loans: true, announced: true, preorders: true });
+export const WEB_PUSH_KINDS = ['volumes', 'episodes', 'loans', 'announced', 'preorders', 'seasons', 'admin'];
+export const WEB_PUSH_DEFAULTS = Object.freeze({ hour: 9, mode: 'day', weekend: 'same', volumes: true, episodes: true, loans: true, announced: true, preorders: true, seasons: true, admin: true });
 export const WEB_PUSH_MODES = ['day', 'eve', 'week'];
 export const WEB_PUSH_WEEKEND = ['same', 'late', 'off'];
 

@@ -467,5 +467,6 @@ module.exports = {
   MP_PAYLOAD,
   reconcileMangaGaps,
   batchImportGaps,
-  syncMangaWithEdition
+  syncMangaWithEdition,
+  downloadCovers
 };

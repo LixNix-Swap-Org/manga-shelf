@@ -28,6 +28,7 @@ const cleanup = require('./handlers/cleanup');
 const shelves = require('./handlers/shelves');
 const sharedShelf = require('./handlers/sharedShelf');
 const newVolumesNotice = require('./handlers/newVolumesNotice');
+const newSeasons = require('./anime/newSeasons');
 const copy = require('./handlers/copy');
 const { guidesHandler } = require('./sources/guides');
 const { listVolumeSearch } = require('./snapshot');
@@ -151,6 +152,9 @@ const routes = [
     { method: 'GET', path: '/anime/search', role: 'auth', limit: 'lookup', handler: anime.search },
     { method: 'GET', path: '/anime/sources', role: 'auth', handler: anime.sources },
     { method: 'GET', path: '/anime', role: 'auth', handler: anime.list },
+    // new seasons of anime the caller watched (core/anime/newSeasons.js): the notice of the anime tab and closing it
+    { method: 'GET', path: '/anime/new-seasons', role: 'auth', handler: newSeasons.notice },
+    { method: 'POST', path: '/anime/new-seasons/seen', role: 'auth', handler: newSeasons.markSeen },
     { method: 'POST', path: '/anime', role: 'editor', handler: anime.create },
     // before /anime/:id; the page fetch inside counts against 'lookup' only when it happens
     { method: 'POST', path: '/anime/resolve-link', role: 'editor', handler: anime.resolveLink },

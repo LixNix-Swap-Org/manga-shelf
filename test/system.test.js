@@ -325,6 +325,22 @@ test('GET /system: the update card gets install mode, releases with reasons, pro
     });
 });
 
+test('GET /system/notices: admins only; the background check finds a new version without the system page', async (t) => {
+    const gh = fakeGithub(() => Promise.reject(new Error('no request expected')));
+    t.after(() => gh.restore());
+    useUpdater({ releases: PUBLISHED });
+    assert.equal((await editor('GET', '/system/notices')).status, 403);
+    let res = await raw(admin, 'GET', '/system/notices');
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get('cache-control'), 'no-store');
+    assert.ok(Array.isArray(res.body.backup));
+    assert.equal(res.body.update, null, 'nothing checked yet');
+    await system.backgroundUpdateCheck();
+    res = await admin('GET', '/system/notices');
+    assert.deepEqual(res.body.update, { latest: NEXT, url: `https://github.com/LixNix-Swap-Org/manga-shelf/releases/tag/v${NEXT}` });
+    useUpdater({ releases: [] });
+});
+
 test('GET /system: installs that cannot replace themselves get structured instructions', async () => {
     const no = (mode, reason, extra = {}) => ({ mode, canInstall: false, reason, supervisor: null, codeDir: '/srv/app', execPath: '/srv/bin/manga-shelf-server', assetName: null, restart: null, ...extra });
     const cases = [

@@ -9,6 +9,7 @@ const catalogWrite = require('../lib/catalogWrite');
 const { inferVolumeType, volumeNumberOf } = require('../lib/volumeType');
 const { isMpLanguage, MP_LANGUAGE } = require('../lib/language');
 const { zonedToday, monthKeyOf } = require('../radar');
+const volumeRefresh = require('./volumeRefresh');
 
 const log = (ctx) => ctx.log.child('manga-passion');
 
@@ -175,9 +176,9 @@ function releaseDueVolumes(ctx, now = ctx.now()) {
   return changed;
 }
 
-/** One series: { added, linked, asked, behind, numbers }. Throws only on unexpected errors. */
-async function checkSeries(ctx, row, { now, signal }) {
-  const result = { added: 0, ids: [], linked: false, asked: false, numbers: [] };
+/** One series: { added, linked, asked, behind, numbers, refreshed }. Throws only on unexpected errors. */
+async function checkSeries(ctx, row, { now, signal, today = dayKeyOf(zonedToday(now, ctx.config ? ctx.config.appTimeZone : undefined)) }) {
+  const result = { added: 0, ids: [], linked: false, asked: false, numbers: [], refreshed: null };
   let editionId = toEditionId(row.manga_passion_id);
   if (!editionId) {
     const found = await findEdition(ctx, row, now, signal);
@@ -197,6 +198,9 @@ async function checkSeries(ctx, row, { now, signal }) {
   if (!manga || !isMpLanguage(manga.language)) return result;
   const official = regularOfficialVolumes(details.volumes);
   const highestUser = highestUserVolume(ctx, manga);
+  // the volumes already in the series follow the edition first: moved dates, covers and prices that came later, the
+  // series status (core/mangaPassion/volumeRefresh.js); a series the user is behind on gets that too
+  result.refreshed = await volumeRefresh.refreshSeries(ctx, row.id, details, { today, highestUser });
   // a series the user is behind on stays as it is, with no saved state, so every run looks again
   if (behindAtFirstLook(row, official, highestUser)) {
     result.behind = true;
@@ -233,7 +237,11 @@ async function importNewVolumes(ctx, opts = {}) {
   const now = opts.now || ctx.now();
   const shouldStop = opts.shouldStop || (() => false);
   const pauseMs = opts.pauseMs ?? PAUSE_MS;
-  const report = { released: releaseDueVolumes(ctx, now), checked: 0, added: 0, addedIds: [], linked: 0, behind: 0, failed: 0, stopped: false, series: [] };
+  const today = dayKeyOf(zonedToday(now, ctx.config ? ctx.config.appTimeZone : undefined));
+  const report = {
+    released: [], checked: 0, added: 0, addedIds: [], linked: 0, behind: 0, failed: 0, stopped: false, series: [],
+    refreshed: 0, moved: [], reopened: [], seriesChanged: []
+  };
   const rows = watchedSeries(ctx);
   for (const row of rows) {
     if (shouldStop()) {
@@ -241,8 +249,15 @@ async function importNewVolumes(ctx, opts = {}) {
       break;
     }
     try {
-      const r = await checkSeries(ctx, row, { now, signal: opts.signal });
+      const r = await checkSeries(ctx, row, { now, signal: opts.signal, today });
       report.checked++;
+      if (r.refreshed) {
+        report.refreshed += r.refreshed.volumes;
+        // a volume of another shelf (same catalog volume) keeps its own series
+        report.moved.push(...r.refreshed.moved.map(m => ({ manga_id: row.id, title: row.title, ...m })));
+        report.reopened.push(...r.refreshed.reopened);
+        if (Object.keys(r.refreshed.series).length) report.seriesChanged.push({ id: row.id, title: row.title, ...r.refreshed.series });
+      }
       if (r.linked) report.linked++;
       if (r.behind) report.behind++;
       if (r.added) {
@@ -256,11 +271,14 @@ async function importNewVolumes(ctx, opts = {}) {
       log(ctx).warn(`Neue Bände für Reihe ${row.id} konnten nicht geprüft werden:`, err);
     }
   }
+  // the release-day switch comes after the dates were brought up to date: a postponed volume keeps "Erscheint bald".
+  // A run cut short leaves it to the next one (repeated within the hour), so no unchecked series switches on an old date
+  if (!report.stopped) report.released = releaseDueVolumes(ctx, now);
   report.logged = recordNewVolumesRun(ctx, report, now);
   return report;
 }
 
-/** The logged runs, oldest first: [{ id, at, first, added: [volume ids], released: [volume ids] }]. */
+/** The logged runs, oldest first: [{ id, at, first, added: [volume ids], released: [volume ids], moved?: [{ id, from, to }] }]. */
 function readNewVolumesLog(ctx) {
   const row = ctx.db.prepare('SELECT value FROM app_settings WHERE key = ?').get(LOG_KEY);
   if (!row) return [];
@@ -279,10 +297,15 @@ function readNewVolumesLog(ctx) {
 function recordNewVolumesRun(ctx, report, now) {
   const added = (report.addedIds || []).filter(Number.isInteger);
   const released = (report.released || []).map((v) => v.id).filter(Number.isInteger);
-  if (!added.length && !released.length) return null;
+  // a postponement is news for whoever waits for the volume ("Termin verschoben"); a date that only got its day is not
+  const moved = (report.moved || []).filter((m) => Number.isInteger(m.id)).map((m) => ({ id: m.id, from: m.from, to: m.to }));
+  if (!added.length && !released.length && !moved.length) return null;
   const log = readNewVolumesLog(ctx);
   const last = log.length ? log[log.length - 1].id : 0;
-  const entry = { id: Math.max(now.getTime(), last + 1), at: now.toISOString(), first: log.length === 0, added, released };
+  // `first` (the large notice) belongs to the first run that added or switched volumes, never to a postponement alone
+  const first = added.length + released.length > 0 && !log.some((e) => (e.added || []).length || (e.released || []).length);
+  const entry = { id: Math.max(now.getTime(), last + 1), at: now.toISOString(), first, added, released };
+  if (moved.length) entry.moved = moved;
   ctx.db.prepare('INSERT OR REPLACE INTO app_settings (key, value) VALUES (?, ?)').run(LOG_KEY, JSON.stringify([...log, entry].slice(-LOG_MAX)));
   return entry;
 }

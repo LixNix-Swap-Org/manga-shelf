@@ -14,6 +14,7 @@ import QuickAccessPanel, { quickAccessEntries, quickOptionId, QUICK_LISTBOX_ID }
 import { getRecentSeries } from '../../utils/recentSeries';
 import { t } from '../../i18n/index.js';
 import useReturnAfterDialogs from '../../hooks/useReturnAfterDialogs';
+import { OPEN_SYSTEM_EVENT } from '../../utils/adminNotices';
 
 const SystemModal = lazy(() => import('../modals/SystemModal'));
 const BackupExportModal = lazy(() => import('../modals/BackupExportModal'));
@@ -211,6 +212,12 @@ export default function DashboardHeader({
   // the system page lives here so the admin menu needs no new prop; rendered into body (the header's backdrop filter
   // would anchor a fixed dialog)
   const [systemOpen, setSystemOpen] = useState(false);
+  // the start page's update card ("Ansehen", components/dashboard/AdminNotices.jsx) opens the system dialog
+  useEffect(() => {
+    const open = () => setSystemOpen(true);
+    window.addEventListener(OPEN_SYSTEM_EVENT, open);
+    return () => window.removeEventListener(OPEN_SYSTEM_EVENT, open);
+  }, []);
   const [accountOpen, setAccountOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
   // an entry opened from the Verwaltung leads back to it once its dialog is closed

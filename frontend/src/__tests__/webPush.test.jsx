@@ -44,7 +44,7 @@ function stubServer() {
     const body = init.body ? JSON.parse(init.body) : null;
     calls.push([init.method || 'GET', String(url), body]);
     if (String(url) === '/api/push/key') return fakeResponse(200, { publicKey: SERVER_KEY });
-    if (String(url) === '/api/push/subscriptions/status') return fakeResponse(200, { subscribed: true, hour: 7, mode: 'day', weekend: 'same', volumes: true, episodes: false, loans: true, announced: true, preorders: false });
+    if (String(url) === '/api/push/subscriptions/status') return fakeResponse(200, { subscribed: true, hour: 7, mode: 'day', weekend: 'same', volumes: true, episodes: false, loans: true, announced: true, preorders: false, seasons: false });
     return fakeResponse(200, { success: true });
   }));
   return calls;
@@ -66,7 +66,7 @@ describe('web push helpers', () => {
 
   it('keyBytes decodes base64url; the texts carry every template', () => {
     expect(Array.from(keyBytes('AQID_-8'))).toEqual([1, 2, 3, 255, 239]);
-    expect(Object.keys(pushTexts()).sort()).toEqual(['announcedTitle', 'box', 'date', 'episode', 'loan', 'loanTitle', 'months', 'more', 'preorderLate', 'preorderLateTitle', 'preview', 'previewEmpty', 'test', 'testBy', 'title', 'tomorrow', 'volume', 'week', 'weekdays']);
+    expect(Object.keys(pushTexts()).sort()).toEqual(['announcedTitle', 'backupFailed', 'backupMissing', 'backupNone', 'backupTitle', 'box', 'copyFailed', 'date', 'diskLow', 'episode', 'loan', 'loanTitle', 'months', 'more', 'preorderLate', 'preorderLateTitle', 'preview', 'previewEmpty', 'seasonOf', 'seasonsTitle', 'test', 'testBy', 'title', 'tomorrow', 'update', 'updateTitle', 'volume', 'week', 'weekdays']);
     expect(pushTexts().months.split(',')).toHaveLength(12);
     expect(pushTexts().weekdays.split(',')).toHaveLength(7);
     expect(pushTexts().episode).toBe('{title} – Folge {episode}');
@@ -77,7 +77,7 @@ describe('web push helpers', () => {
     const nav = fakeNav();
     const notification = { permission: 'default', requestPermission: vi.fn(async () => 'granted') };
     // the choices come back from the server (a browser subscribed before keeps its stored ones)
-    expect(await enableWebPush({ nav, notification })).toEqual({ enabled: true, prefs: { hour: 7, mode: 'day', weekend: 'same', volumes: true, episodes: false, loans: true, announced: true, preorders: false } });
+    expect(await enableWebPush({ nav, notification })).toEqual({ enabled: true, prefs: { hour: 7, mode: 'day', weekend: 'same', volumes: true, episodes: false, loans: true, announced: true, preorders: false, seasons: false, admin: true } });
     expect(nav.pushManager.subscribe).toHaveBeenCalledWith({ userVisibleOnly: true, applicationServerKey: keyBytes(SERVER_KEY) });
     expect(calls.at(-1).slice(0, 2)).toEqual(['POST', '/api/push/subscriptions/status']);
     const [method, url, body] = calls.at(-2);
@@ -129,6 +129,14 @@ describe('settings switch', () => {
     expect(screen.getByText('Geht nur, wenn Manga Shelf über HTTPS aufgerufen wird.')).toBeTruthy();
   });
 
+  it('admins also get the choice "Hinweise für Admins"', async () => {
+    stubServer();
+    const sub = fakeSubscription();
+    vi.stubGlobal('navigator', { ...globalThis.navigator, ...fakeNav(sub) });
+    render(<WebPushSwitch isAdmin env={{ navigator: { serviceWorker: {} }, isSecureContext: true, PushManager: {}, Notification: {} }} />);
+    expect((await screen.findByRole('checkbox', { name: 'Hinweise für Admins' })).checked).toBe(true);
+  });
+
   it('shows the server state and the choices while on, and stores a change', async () => {
     const calls = stubServer();
     const sub = fakeSubscription();
@@ -156,6 +164,9 @@ describe('settings switch', () => {
     fireEvent.change(weekend, { target: { value: 'late' } });
     await waitFor(() => expect(calls.some(([m, , b]) => m === 'PUT' && b?.weekend === 'late')).toBe(true));
     expect(screen.getByRole('checkbox', { name: 'Vorbestellung überfällig' }).checked).toBe(false);
+    expect(screen.getByRole('checkbox', { name: 'Neue Anime-Staffeln' }).checked).toBe(false);
+    // only admins get backup problems and new versions
+    expect(screen.queryByRole('checkbox', { name: 'Hinweise für Admins' })).toBeNull();
     fireEvent.click(screen.getByRole('checkbox', { name: 'Neu angekündigte Bände' }));
     await waitFor(() => expect(calls.some(([m, , b]) => m === 'PUT' && b?.announced === false)).toBe(true));
     // the last one left cannot be switched off
