@@ -824,8 +824,18 @@
   "Datenbank ist beschädigt ({result})": "Baza danych jest uszkodzona ({result})",
   "Datenbank nicht erreichbar": "Baza danych niedostępna",
   "Datenbank und alle Bilder in einer ZIP-Datei – dasselbe Format wie die Backups eines Servers. Ein Server übernimmt sie unter Backups → „ZIP-Datei hochladen“.": "Baza danych i wszystkie obrazy w jednym pliku ZIP – ten sam format co kopie zapasowe serwera. Serwer przyjmuje go w Kopie zapasowe → „Prześlij plik ZIP”.",
-  "Datenbank-Migration {numbers} ist beim Start gelaufen, die Sicherung davor liegt in „backups“.": "Migracja bazy danych {numbers} została wykonana przy starcie; kopia zapasowa sprzed niej jest w „backups”.",
-  "Datenbank-Migration {numbers} ist beim Start gelaufen.": "Migracja bazy danych {numbers} została wykonana przy starcie.",
+  "Datenbank-Migration {numbers} ist beim Start gelaufen, die Sicherung davor liegt in „backups“.|Datenbank-Migrationen {numbers} sind beim Start gelaufen, die Sicherung davor liegt in „backups“.": {
+    "one": "Migracja bazy danych {numbers} została wykonana przy starcie; kopia zapasowa sprzed niej jest w „backups”.",
+    "few": "Migracje bazy danych {numbers} zostały wykonane przy starcie; kopia zapasowa sprzed niej jest w „backups”.",
+    "many": "Migracje bazy danych {numbers} zostały wykonane przy starcie; kopia zapasowa sprzed niej jest w „backups”.",
+    "other": "Migracje bazy danych {numbers} zostały wykonane przy starcie; kopia zapasowa sprzed niej jest w „backups”."
+  },
+  "Datenbank-Migration {numbers} ist beim Start gelaufen.|Datenbank-Migrationen {numbers} sind beim Start gelaufen.": {
+    "one": "Migracja bazy danych {numbers} została wykonana przy starcie.",
+    "few": "Migracje bazy danych {numbers} zostały wykonane przy starcie.",
+    "many": "Migracje bazy danych {numbers} zostały wykonane przy starcie.",
+    "other": "Migracje bazy danych {numbers} zostały wykonane przy starcie."
+  },
   "Datenbank-Schema": "Schemat bazy danych",
   "Datenverzeichnis": "Katalog danych",
   "Datenverzeichnis nicht beschreibbar": "Katalog danych niedostępny do zapisu",
@@ -2228,6 +2238,7 @@
   "Neuerscheinungen für {month} nicht verfügbar": "Nowości dla {month} niedostępne",
   "Neuerscheinungen konnten nicht geladen werden": "Nie udało się wczytać nowości",
   "Neuerscheinungen und Vorbestellungen werden geladen, sobald der Server wieder erreichbar ist.": "Nowości i zamówienia w przedsprzedaży zostaną wczytane, gdy serwer znów będzie dostępny.",
+  "Neuerungen ansehen": "Zobacz nowości",
   "Neues Image holen und den Container neu starten:": "Pobierz nowy obraz i uruchom kontener ponownie:",
   "Neues Passwort": "Nowe hasło",
   "Neues Passwort (mind. 8 Zeichen)": "Nowe hasło (min. 8 znaków)",
@@ -2492,6 +2503,7 @@
   "Regal verlassen": "Opuść półkę",
   "Regal „{name}“ wird nicht mehr geteilt": "Półka „{name}” nie jest już udostępniana",
   "Regal „{name}“ wirklich löschen? Was von diesem Regal noch im Papierkorb liegt, wird dabei endgültig gelöscht.": "Na pewno usunąć półkę „{name}”? To, co z tej półki zostało jeszcze w koszu, zostanie przy tym trwale usunięte.",
+  "Regal-Einladungen ansehen": "Zobacz zaproszenia do półek",
   "Regal-Größe": "Rozmiar półki",
   "Regal-Layout": "Układ półki",
   "Regal: {name}": "Półka: {name}",
@@ -3749,6 +3761,7 @@
   },
   "{files} entfernt ({size})": "Usunięto: {files} ({size})",
   "{free} von {total}": "{free} z {total}",
+  "{from} bis {to}": "{from}–{to}",
   "{gapTitle}. Klicken zum Erfassen": "{gapTitle}. Kliknij, aby dodać",
   "{gaps} erfasst": "Dodano: {gaps}",
   "{gap}: Band {number}": "{gap}: tom {number}",
@@ -4286,7 +4299,6 @@
     "many": "Tylko rok zakupu, brakuje na wykresie miesięcznym: {volumes} ({total}).",
     "other": "Tylko rok zakupu, brakuje na wykresie miesięcznym: {volumes} ({total})."
   },
-  "{volumes} im Besitz": "Posiadane: {volumes}",
   "{volumes} im Besitz (Ø {price}/Band)": "Posiadane: {volumes} (śr. {price}/tom)",
   "{volumes} im Besitz (Ø {price}/Band, {unpriced} ohne Preis)": "Posiadane: {volumes} (śr. {price}/tom, bez ceny: {unpriced})",
   "{volumes} importieren": "Importuj: {volumes}",

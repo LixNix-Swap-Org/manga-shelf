@@ -6,7 +6,7 @@ import path from 'node:path';
 import { render, screen, fireEvent, waitFor, renderHook, act } from '@testing-library/react';
 import { fakeResponse } from './fakeResponse';
 import {
-  APP_LINK_TARGETS, beforeItems, CHANGELOG_SINCE_MAJOR, changelogSince, compareVersions, fallbackItem, forAllItems, inlineParts, forLanguage, listItems, migrationNumbers, parseChangelog, parseForAllItem,
+  APP_LINK_TARGETS, beforeItems, CHANGELOG_SINCE_MAJOR, changelogSince, compareVersions, fallbackItem, forAllItems, inlineParts, forLanguage, listItems, migrationNumbers, migrationRanges, parseChangelog, parseForAllItem,
   updateSummary, versionsSince, versionsUpTo, withoutCodeNotes
 } from '../utils/whatsNew.js';
 import useWhatsNew from '../hooks/useWhatsNew';
@@ -112,15 +112,19 @@ describe('utils/whatsNew: the CHANGELOG per version', () => {
   });
 
   it('sums up an update for the hint: items for everybody, migrations only for admins, nothing after going back', () => {
+    const fortyToFiftyEight = Array.from({ length: 19 }, (_, i) => 40 + i);
     expect(updateSummary(versions, { seen: '4.2.0', current: '4.3.0' })).toEqual({ versions: ['4.3.0'], count: 3, titles: ['Regal einladen', 'Mein Jahr'], migrations: [], adminNotes: 0 });
-    expect(updateSummary(versions, { seen: '4.0.0', current: '4.3.0', admin: true })).toMatchObject({ versions: ['4.3.0', '4.2.0', '4.1.0'], count: 4, migrations: [40, 58, 62], adminNotes: 2 });
+    expect(updateSummary(versions, { seen: '4.0.0', current: '4.3.0', admin: true })).toMatchObject({ versions: ['4.3.0', '4.2.0', '4.1.0'], count: 4, migrations: [...fortyToFiftyEight, 62], adminNotes: 2 });
     expect(updateSummary(versions, { seen: '4.3.0', current: '4.2.0' })).toBeNull();
     expect(updateSummary(versions, { seen: '4.3.0', current: '4.3.0' })).toBeNull();
     expect(updateSummary(versions, { seen: null, current: '4.3.0' })).toBeNull();
     // 4.1.0 only has a note before updating: nothing for a reader
     expect(updateSummary(versions, { seen: '4.0.0', current: '4.1.0' })).toBeNull();
-    expect(updateSummary(versions, { seen: '4.0.0', current: '4.1.0', admin: true })).toMatchObject({ count: 0, migrations: [40, 58] });
+    expect(updateSummary(versions, { seen: '4.0.0', current: '4.1.0', admin: true })).toMatchObject({ count: 0, migrations: fortyToFiftyEight });
     expect(migrationNumbers(['**Database migration 7** x', 'no number'])).toEqual([7]);
+    expect(migrationNumbers(['**Database migrations 64 to 67** run.'])).toEqual([64, 65, 66, 67]);
+    expect(migrationNumbers(['**Database migrations 64 and 67** run.'])).toEqual([64, 67]);
+    expect(migrationRanges([40, 41, 42, 62, 64, 65])).toEqual([{ from: 40, to: 42 }, { from: 62, to: 62 }, { from: 64, to: 65 }]);
   });
 
   it('keeps bold, code and https links of a text and drops other links to their label', () => {
@@ -250,9 +254,21 @@ describe('WhatsNewHint: the card after an update', () => {
     expect(await screen.findByText('Manga Shelf 4.3.0 ist da')).toBeTruthy();
     expect(screen.getByTestId('whats-new-hint').textContent).toContain('4 Neuerungen seit 4.1.0, zum Beispiel „Regal einladen“ und „Mein Jahr“.');
     expect(screen.getByText(/Datenbank-Migration 62 ist beim Start gelaufen/)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Ansehen' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Neuerungen ansehen' }));
     expect(state.markSeen).toHaveBeenCalled();
     expect(onOpen).toHaveBeenCalled();
+  });
+
+  it('uses singular for a single migration and "bis" for a consecutive range like 64 to 67', async () => {
+    const { loadChangelog } = await import('../components/whatsNew/changelog.js');
+    loadChangelog.mockResolvedValueOnce(parseChangelog('## 4.4.0\n\n### Before updating\n- **Database migrations 64 to 67** run.\n'));
+    const view = render(<WhatsNewHint whatsNew={hintState({ seen: '4.3.0', current: '4.4.0' })} isAdmin />);
+    expect(await screen.findByText(/Datenbank-Migrationen 64 bis 67 sind beim Start gelaufen, die Sicherung davor liegt in „backups“\./)).toBeTruthy();
+    view.unmount();
+
+    loadChangelog.mockResolvedValueOnce(parseChangelog('## 4.3.0\n\n### Before updating\n- **Database migration 62** runs.\n'));
+    render(<WhatsNewHint whatsNew={hintState({ seen: '4.2.0', current: '4.3.0' })} isAdmin />);
+    expect(await screen.findByText(/Datenbank-Migration 62 ist beim Start gelaufen, die Sicherung davor liegt in „backups“\./)).toBeTruthy();
   });
 
   it('a reader sees no admin line; X marks seen, "Später" only puts it off', async () => {

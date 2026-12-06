@@ -798,8 +798,16 @@
   "Datenbank ist beschädigt ({result})": "La base de données est endommagée ({result})",
   "Datenbank nicht erreichbar": "Base de données injoignable",
   "Datenbank und alle Bilder in einer ZIP-Datei – dasselbe Format wie die Backups eines Servers. Ein Server übernimmt sie unter Backups → „ZIP-Datei hochladen“.": "Base de données et toutes les images dans un fichier ZIP – le même format que les sauvegardes d'un serveur. Un serveur le reprend sous Sauvegardes → « Envoyer un fichier ZIP ».",
-  "Datenbank-Migration {numbers} ist beim Start gelaufen, die Sicherung davor liegt in „backups“.": "La migration de base de données {numbers} a été exécutée au démarrage ; la sauvegarde faite avant se trouve dans « backups ».",
-  "Datenbank-Migration {numbers} ist beim Start gelaufen.": "La migration de base de données {numbers} a été exécutée au démarrage.",
+  "Datenbank-Migration {numbers} ist beim Start gelaufen, die Sicherung davor liegt in „backups“.|Datenbank-Migrationen {numbers} sind beim Start gelaufen, die Sicherung davor liegt in „backups“.": {
+    "one": "La migration de base de données {numbers} a été exécutée au démarrage ; la sauvegarde faite avant se trouve dans « backups ».",
+    "many": "Les migrations de base de données {numbers} ont été exécutées au démarrage ; la sauvegarde faite avant se trouve dans « backups ».",
+    "other": "Les migrations de base de données {numbers} ont été exécutées au démarrage ; la sauvegarde faite avant se trouve dans « backups »."
+  },
+  "Datenbank-Migration {numbers} ist beim Start gelaufen.|Datenbank-Migrationen {numbers} sind beim Start gelaufen.": {
+    "one": "La migration de base de données {numbers} a été exécutée au démarrage.",
+    "many": "Les migrations de base de données {numbers} ont été exécutées au démarrage.",
+    "other": "Les migrations de base de données {numbers} ont été exécutées au démarrage."
+  },
   "Datenbank-Schema": "Schéma de la base de données",
   "Datenverzeichnis": "Dossier de données",
   "Datenverzeichnis nicht beschreibbar": "Dossier de données non inscriptible",
@@ -2183,6 +2191,7 @@
   "Neuerscheinungen für {month} nicht verfügbar": "Nouveautés de {month} indisponibles",
   "Neuerscheinungen konnten nicht geladen werden": "Impossible de charger les nouveautés",
   "Neuerscheinungen und Vorbestellungen werden geladen, sobald der Server wieder erreichbar ist.": "Les nouveautés et précommandes se chargeront dès que le serveur sera de nouveau joignable.",
+  "Neuerungen ansehen": "Voir les nouveautés",
   "Neues Image holen und den Container neu starten:": "Récupère la nouvelle image et redémarre le conteneur :",
   "Neues Passwort": "Nouveau mot de passe",
   "Neues Passwort (mind. 8 Zeichen)": "Nouveau mot de passe (8 caractères min.)",
@@ -2444,6 +2453,7 @@
   "Regal verlassen": "Quitter l'étagère",
   "Regal „{name}“ wird nicht mehr geteilt": "L’étagère « {name} » n’est plus partagée",
   "Regal „{name}“ wirklich löschen? Was von diesem Regal noch im Papierkorb liegt, wird dabei endgültig gelöscht.": "Vraiment supprimer l'étagère « {name} » ? Ce qu'il en reste dans la corbeille sera aussi supprimé définitivement.",
+  "Regal-Einladungen ansehen": "Voir les invitations d’étagère",
   "Regal-Größe": "Taille de l'étagère",
   "Regal-Layout": "Disposition de l'étagère",
   "Regal: {name}": "Étagère : {name}",
@@ -3679,6 +3689,7 @@
   },
   "{files} entfernt ({size})": "{files} supprimés ({size})",
   "{free} von {total}": "{free} sur {total}",
+  "{from} bis {to}": "{from} à {to}",
   "{gapTitle}. Klicken zum Erfassen": "{gapTitle}. Cliquer pour enregistrer",
   "{gaps} erfasst": "{gaps} enregistrées",
   "{gap}: Band {number}": "{gap} : tome {number}",
@@ -4146,7 +4157,6 @@
     "many": "{volumes} ({total}) n'ont qu'une année d'achat et manquent dans le graphique mensuel.",
     "other": "{volumes} ({total}) n'ont qu'une année d'achat et manquent dans le graphique mensuel."
   },
-  "{volumes} im Besitz": "{volumes} possédés",
   "{volumes} im Besitz (Ø {price}/Band)": "{volumes} possédés (Ø {price}/tome)",
   "{volumes} im Besitz (Ø {price}/Band, {unpriced} ohne Preis)": "{volumes} possédés (Ø {price}/tome, {unpriced} sans prix)",
   "{volumes} importieren": "Importer {volumes}",

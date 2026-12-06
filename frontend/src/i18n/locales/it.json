@@ -798,8 +798,16 @@
   "Datenbank ist beschädigt ({result})": "Il database è danneggiato ({result})",
   "Datenbank nicht erreichbar": "Database non raggiungibile",
   "Datenbank und alle Bilder in einer ZIP-Datei – dasselbe Format wie die Backups eines Servers. Ein Server übernimmt sie unter Backups → „ZIP-Datei hochladen“.": "Database e tutte le immagini in un unico file ZIP – lo stesso formato dei backup di un server. Un server lo accetta in Backup → “Carica file ZIP”.",
-  "Datenbank-Migration {numbers} ist beim Start gelaufen, die Sicherung davor liegt in „backups“.": "La migrazione del database {numbers} è stata eseguita all'avvio; il backup fatto prima si trova in «backups».",
-  "Datenbank-Migration {numbers} ist beim Start gelaufen.": "La migrazione del database {numbers} è stata eseguita all'avvio.",
+  "Datenbank-Migration {numbers} ist beim Start gelaufen, die Sicherung davor liegt in „backups“.|Datenbank-Migrationen {numbers} sind beim Start gelaufen, die Sicherung davor liegt in „backups“.": {
+    "one": "La migrazione del database {numbers} è stata eseguita all'avvio; il backup fatto prima si trova in «backups».",
+    "many": "Le migrazioni del database {numbers} sono state eseguite all'avvio; il backup fatto prima si trova in «backups».",
+    "other": "Le migrazioni del database {numbers} sono state eseguite all'avvio; il backup fatto prima si trova in «backups»."
+  },
+  "Datenbank-Migration {numbers} ist beim Start gelaufen.|Datenbank-Migrationen {numbers} sind beim Start gelaufen.": {
+    "one": "La migrazione del database {numbers} è stata eseguita all'avvio.",
+    "many": "Le migrazioni del database {numbers} sono state eseguite all'avvio.",
+    "other": "Le migrazioni del database {numbers} sono state eseguite all'avvio."
+  },
   "Datenbank-Schema": "Schema del database",
   "Datenverzeichnis": "Cartella dei dati",
   "Datenverzeichnis nicht beschreibbar": "Cartella dei dati non scrivibile",
@@ -2183,6 +2191,7 @@
   "Neuerscheinungen für {month} nicht verfügbar": "Novità per {month} non disponibili",
   "Neuerscheinungen konnten nicht geladen werden": "Impossibile caricare le novità",
   "Neuerscheinungen und Vorbestellungen werden geladen, sobald der Server wieder erreichbar ist.": "Novità e preordini si caricano non appena il server torna raggiungibile.",
+  "Neuerungen ansehen": "Visualizza novità",
   "Neues Image holen und den Container neu starten:": "Scarica la nuova immagine e riavvia il container:",
   "Neues Passwort": "Nuova password",
   "Neues Passwort (mind. 8 Zeichen)": "Nuova password (min. 8 caratteri)",
@@ -2444,6 +2453,7 @@
   "Regal verlassen": "Esci dallo scaffale",
   "Regal „{name}“ wird nicht mehr geteilt": "Lo scaffale «{name}» non è più condiviso",
   "Regal „{name}“ wirklich löschen? Was von diesem Regal noch im Papierkorb liegt, wird dabei endgültig gelöscht.": "Eliminare davvero lo scaffale “{name}”? Anche ciò che di questo scaffale è ancora nel cestino verrà eliminato definitivamente.",
+  "Regal-Einladungen ansehen": "Visualizza inviti agli scaffali",
   "Regal-Größe": "Dimensione scaffale",
   "Regal-Layout": "Layout scaffale",
   "Regal: {name}": "Scaffale: {name}",
@@ -3679,6 +3689,7 @@
   },
   "{files} entfernt ({size})": "Rimossi: {files} ({size})",
   "{free} von {total}": "{free} su {total}",
+  "{from} bis {to}": "{from}–{to}",
   "{gapTitle}. Klicken zum Erfassen": "{gapTitle}. Clicca per registrare",
   "{gaps} erfasst": "Registrate: {gaps}",
   "{gap}: Band {number}": "{gap}: volume {number}",
@@ -4146,7 +4157,6 @@
     "many": "{volumes} ({total}) hanno solo l’anno di acquisto e mancano nel grafico mensile.",
     "other": "{volumes} ({total}) hanno solo l’anno di acquisto e mancano nel grafico mensile."
   },
-  "{volumes} im Besitz": "{volumes} posseduti",
   "{volumes} im Besitz (Ø {price}/Band)": "{volumes} posseduti (Ø {price}/volume)",
   "{volumes} im Besitz (Ø {price}/Band, {unpriced} ohne Preis)": "{volumes} posseduti (Ø {price}/volume, {unpriced} senza prezzo)",
   "{volumes} importieren": "Importa {volumes}",
