@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Für alle
+- **Verleihen in Regalen nur für dich:** Wo du allein im Regal bist, steht neben dem Stift eines Bandes jetzt ein Verleihen-Symbol, und „Verliehen“ lässt sich antippen, um den Band zurückzubekommen. Angeboten werden die Namen, denen du zuletzt etwas geliehen hast, und die Konten, die du sehen kannst.
+- **Anime-Tab auf dem Handy:** Die Sortierung hat eine eigene Zeile, und auf den Karten heißt die Auswahl kurz „Status“, damit nichts mehr abgeschnitten ist.
+
+### Changes
+- **Lending on a shelf with one person:** such a shelf shows no owner pill, so its lending menu had no way in. A handshake button beside the pen (own free copy, none lent) and a clickable "Verliehen" badge (own copy lent) open the same menu without its owners part (`soloLendKind`, `SoloLendButton` in `OwnerBadges.jsx`, card and list view). "Verleihen an" and "Verleihen…" of the selection offer the accounts of `GET /api/users/directory` there (`hooks/useUserDirectory.js`, asked once per 10 min). Shared shelves are unchanged.
+- **Anime tab below 640 px:** the sorting sits in a box of its own row with its label, the buttons share the row below; the status select of a card is laid invisibly over a short "Status" face (the card names the status above it). Tablets and PCs are unchanged.
+
 ### Fixes
 - **Anime tab count:** the count next to "Anime" came from this device's cached list until the tab was opened once, so entries added on another device were missing from it. The dashboard now loads the anime list once in the background 3 s after the page is up (`ANIME_COUNT_DELAY_MS` in `Dashboard.jsx`; not offline, not when the search or the tab loaded it already).
 - **Same-disk hint in System:** the hint "Alle Backups liegen auf derselben Platte …" in the System dialog pointed to a field "unten" that is only in the Backups dialog; there it now names the Backups dialog (`SAME_DISK_HINT_ELSEWHERE` in `SecondLocation.jsx`).

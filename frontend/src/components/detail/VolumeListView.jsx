@@ -1,7 +1,7 @@
 import { BookOpen, Plus, Truck, Calendar, BookCheck, PenLine, ShoppingCart, Trash } from 'lucide-react';
 import { getVolumeDisplayTitle, getRegularGapMeta, hasUserRead } from '../../utils/volumeHelpers';
 import { READ_OTHERS_ADMIN_ONLY } from '../../hooks/useVolumeActions';
-import OwnerBadges, { LentBadge } from './OwnerBadges';
+import OwnerBadges, { LentBadge, SoloLendButton, soloLendKind } from './OwnerBadges';
 import { formatEuro, formatShortDate, gapLabel, getVolumeBadge, releaseVerb, volumeStatusKind } from './volumeViewHelpers';
 import { assetImgProps } from '../../utils/api';
 import GapRunRow from './GapRunRow';
@@ -166,6 +166,8 @@ export default function VolumeListView({
             const effectivePublisher = (vol.publisher && vol.publisher.trim()) || (manga.publisher && manga.publisher.trim()) || '-';
 
             const selected = selectionMode && isSelected(vol.id);
+            // a shelf with one person has no owner pill: lending sits on the "Verliehen" badge or a button beside the pen
+            const soloLend = selectionMode ? null : soloLendKind(vol, { multiUser: (manga?.reader_stats?.length || 0) > 1, lend: lendProps });
 
             return (
               <tr 
@@ -235,7 +237,9 @@ export default function VolumeListView({
                       lend={selectionMode ? null : lendProps}
                     />
                   </span>
-                  <LentBadge vol={vol} className="ml-1.5 align-middle" />
+                  {soloLend === 'badge'
+                    ? <SoloLendButton vol={vol} kind="badge" lend={lendProps} volumeLabel={getVolumeDisplayTitle(vol)} className="ml-1.5 align-middle" />
+                    : <LentBadge vol={vol} className="ml-1.5 align-middle" />}
                   {vol.isbn && (
                     <span className="block text-[10px] text-slate-400 font-mono font-normal">
                       ISBN: {vol.isbn}
@@ -327,6 +331,15 @@ export default function VolumeListView({
                 {/* Actions */}
                 <td className="py-2 px-3 text-right">
                   <div className="flex items-center justify-end gap-1.5 [@media(pointer:coarse)]:gap-5">
+                    {soloLend === 'icon' && canEdit && (
+                      <SoloLendButton
+                        vol={vol}
+                        kind="icon"
+                        lend={lendProps}
+                        volumeLabel={getVolumeDisplayTitle(vol)}
+                        className="hit-44 p-1.5 rounded-lg bg-violet-950/40 hover:bg-violet-900/50 text-violet-300 hover:text-violet-100 border border-violet-800/40 transition-colors"
+                      />
+                    )}
                     {canEdit && !selectionMode && (
                       <button
                         type="button"

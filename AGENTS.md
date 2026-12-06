@@ -401,6 +401,7 @@ manga-shelf/
 │       │   ├── useShoppingList.js # shopping list, quick buy via the outbox, buyingIds, shoppingError
 │       │   ├── useShelfViewer.js # useShelves (GET /api/shelves through the store in utils/shelfScope.js), useShelfAccess ({ viewer, movableShelves, shelfCount }); default: true while the user only views the shelf of the series (viewer), so the detail page hides edit and ownership controls and keeps own reads (the server answers 403 anyway)
 │       │   ├── useAccountDefaults.js # default visibility of new anime ratings from GET /api/auth/me (in dataCache, dropped with the session; fresh on demand), rememberAccountDefaults
+│       │   ├── useUserDirectory.js # the accounts the user may see (GET /api/users/directory, in dataCache for 10 min): "Verleihen an" on a shelf with one person
 │       │   ├── useReleaseRadar.js # release radar and monthly calendar (radarError/mpError, request sequence)
 │       │   ├── useAnimeList.js   # anime list, source state (fetched when the add dialog opens), search parameters, optimistic progress, offline copy, markWatched/undoWatched/undoCreated, AniList sync on load, refreshList (refresh button), last watch object
 │       │   ├── useShareIntake.js # share flow: notices, read the link, confirmation or suggestion (create), markWatched, undo, queue for further links (FIFO)
@@ -503,7 +504,7 @@ manga-shelf/
 │           │   ├── CsvExchangeModal.jsx # CSV export and import (editors; guests export only)
 │           │   ├── ScanCandidatesDialog.jsx # barcode scan with several matching series
 │           │   ├── AnimeView.jsx # anime tab ("Aktualisieren", "Link einfügen", kind and "Sprache" filters, notice about the AniList sync, last Crunchyroll import, notice "… noch nicht zugeordnet" + WatchMatchDialog)
-│           │   ├── AnimeCard.jsx # anime card ("Weiter auf Crunchyroll" only with next_url/series_url; TMDB badge, language pill, no counter for a film)
+│           │   ├── AnimeCard.jsx # anime card ("Weiter auf Crunchyroll" only with next_url/series_url; TMDB badge, language pill, no counter for a film; below 640 px the status select lies invisible over a "Status" face)
 │           │   ├── AnimeRadarView.jsx # Radar → "Anime-Folgen" (lazy): "Neue Folgen" ("Demnächst" by `next_airing`, "Zum Nachschauen" for aired but unwatched episodes of airing "Schaue" entries only) and "Manga-Verknüpfung" ("Vorschläge", "Verknüpft", "Ohne Verknüpfung" with a select "Reihe wählen…"; link/unlink via `PUT /api/anime/:id { manga_id }`); data from `newEpisodes` and `mangaLinks` in `utils/animeHelpers.js`
 │           │   ├── animehub/     # tabs of the Anime-Radar: AnimeCalendarTab.jsx (week, month, year, iCal), AnimeTogetherTab.jsx, AnimeDiscoverTab.jsx, TagEditor.jsx
 │           │   └── radar/        # parts of the radar
@@ -529,7 +530,7 @@ manga-shelf/
 │           │   ├── NoticesGroup.jsx # "Hinweise (n)" above the volumes: from two `data-notice` children on they fold into one row with a badge per notice (badge opens and focuses it); open/folded in localStorage `mangashelf_detail_notices_open`
 │           │   ├── CatalogNotice.jsx # notice in the series edit form (migration 46): an edition also in a shelf the caller only reads keeps changes in this shelf, local fields, "Auf Katalogstand zurücksetzen" (POST /mangas/:id/catalog-reset)
 │           │   ├── OwnerFilterBar.jsx # "Wessen Bände zeigen?" inside the reader chip: ownership per person, "Nur zeigen, was noch fehlt" (ownerChoices: who is listed)
-│           │   ├── OwnerBadges.jsx # owner badges; with `lend` the pill also lends an own copy or takes it back
+│           │   ├── OwnerBadges.jsx # owner badges; with `lend` the pill also lends an own copy or takes it back; on a shelf with one person (no pill) SoloLendButton opens the same menu from a handshake button or the "Verliehen" badge (soloLendKind)
 │           │   ├── GapNotices.jsx # banners: duplicates, edition, gaps (with the announced count and the button for special editions; without the number list while the views show the gaps)
 │           │   ├── GapRunRow.jsx # one row for 3+ gaps in a row (groupGapRuns in utils/volumeHelpers.js): Aufklappen, "In die Einkaufsliste" for that run, "Mehrere erfassen" with its range
 │           │   ├── VolumeFilterBar.jsx # filter chips, Manga Passion pill, "Auswählen"; on phones publisher, condition, sort, search and the type row wait behind "Filter"

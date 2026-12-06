@@ -28,6 +28,7 @@ import useMpGaps from './hooks/useMpGaps';
 import useVolumeActions, { LEND_UNDO_MS } from './hooks/useVolumeActions';
 import useVolumeSelection from './hooks/useVolumeSelection';
 import useLendRecent from './hooks/useLendRecent';
+import useUserDirectory from './hooks/useUserDirectory';
 import useAccountDefaults from './hooks/useAccountDefaults';
 import useVolumeGallery from './hooks/useVolumeGallery';
 import useShelfLayout from './hooks/useShelfLayout';
@@ -279,11 +280,14 @@ export default function MangaDetail({ user, onUnauthorized }) {
   // "An <last person> verleihen" on top (useLendRecent), and a lending can be undone for LEND_UNDO_MS
   const lendEnabled = canEdit && !isOffline && Boolean(user?.id);
   const lendRecent = useLendRecent(user, { enabled: lendEnabled });
+  // a shelf with one person has nobody else to lend to: "Verleihen an" offers the accounts the user may see instead
+  const soloShelf = readers.length <= 1;
+  const directory = useUserDirectory(user, { enabled: lendEnabled && Boolean(manga) && soloShelf });
   const { defaults: accountDefaults } = useAccountDefaults({ enabled: lendEnabled });
   const putLending = (vol, copy, lent) => apiFetch(`/api/volumes/${vol.id}/copies/${copy.id}`, { method: 'PUT', body: { lent } });
   const lendProps = lendEnabled ? {
     userId: user.id,
-    people: readers,
+    people: soloShelf ? directory : readers,
     recent: lendRecent,
     reminderDays: accountDefaults?.lentReminderDays || null,
     onLend: async (vol, copy, lent, name) => {
@@ -859,6 +863,7 @@ export default function MangaDetail({ user, onUnauthorized }) {
               currency={editionCurrency(manga)}
               readerId={canToggleOthers && selectedReaderId !== 'ALL' ? selectedReaderId : user?.id}
               lendRecent={lendEnabled ? lendRecent : null}
+              lendPeople={lendProps?.people ?? null}
             />
           )}
 
