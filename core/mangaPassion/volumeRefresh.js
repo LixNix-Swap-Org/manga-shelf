@@ -80,7 +80,7 @@ function planVolumeChanges(userVolumes, officialVolumes, today) {
 }
 
 /** Status and volume total of the series from its edition: { status?, total_volumes? } (only what changes), or {}. */
-function planSeriesChanges(manga, edition, highestUser) {
+function planSeriesChanges(manga, edition, highestKnown = 0) {
   if (!edition) return {};
   const local = new Set(parseLocal(manga.local_fields));
   const out = {};
@@ -91,9 +91,15 @@ function planSeriesChanges(manga, edition, highestUser) {
   }
   const total = Number(edition.total_volumes) || 0;
   const stored = Number(manga.total_volumes) || 0;
-  if (total > 0 && total >= highestUser && !local.has('total_volumes')) {
-    // an empty or smaller total takes the edition's; a finished series takes its final count
-    if (!stored || total > stored || (edition.status === 'Abgeschlossen' && total !== stored)) out.total_volumes = total;
+  const floor = Math.max(0, Number(highestKnown) || 0);
+  if (!local.has('total_volumes')) {
+    if (edition.status === 'Abgeschlossen') {
+      if (total > 0 && total >= floor && total !== stored) out.total_volumes = total;
+    } else if (stored > 0) {
+      // keep an already-set total at least as high as every known volume (including announced ones); never set one from scratch on ongoing series
+      const next = Math.max(total >= floor ? total : 0, floor);
+      if (next > stored) out.total_volumes = next;
+    }
   }
   return out;
 }
@@ -136,13 +142,13 @@ function settleSibling(ctx, before, today) {
  * "Erscheint bald"], series: {…} }. A moved or reopened volume of another shelf (same catalog volume) carries its own
  * manga_id and title.
  */
-async function refreshSeries(ctx, mangaId, details, { today, highestUser = 0 }) {
+async function refreshSeries(ctx, mangaId, details, { today, highestUser = 0, highestKnown = highestUser }) {
   const result = { volumes: 0, moved: [], reopened: [], series: {} };
   const manga = ctx.db.prepare('SELECT * FROM mangas WHERE id = ?').get(mangaId);
   if (!manga || !details) return result;
   const userVolumes = germanVolumes(manga, ctx.db.prepare('SELECT * FROM volumes WHERE manga_id = ?').all(mangaId));
   const plans = planVolumeChanges(userVolumes, details.volumes || [], today);
-  const seriesSet = planSeriesChanges(manga, details.edition, highestUser);
+  const seriesSet = planSeriesChanges(manga, details.edition, Math.max(highestUser, highestKnown));
   if (!plans.length && !Object.keys(seriesSet).length) return result;
 
   // covers are downloaded before the transaction (no network inside it); a failed download keeps the remote URL

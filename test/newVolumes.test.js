@@ -405,7 +405,45 @@ test('series: a finished edition sets the status and its final volume count; pau
     db.prepare("UPDATE mangas SET status = 'Pausiert' WHERE id = ?").run(id2);
     addVolume(id2, 1);
     await run();
-    assert.deepEqual({ ...db.prepare('SELECT status, total_volumes FROM mangas WHERE id = ?').get(id2) }, { status: 'Pausiert', total_volumes: 4 });
+    assert.deepEqual({ ...db.prepare('SELECT status, total_volumes FROM mangas WHERE id = ?').get(id2) }, { status: 'Pausiert', total_volumes: null });
+});
+
+test('series total_volumes: ongoing series stay unset when empty, never drop below announced volumes, and respect local_fields', async () => {
+    // ongoing series with unset total_volumes: do not fill in edition.total_volumes (even when edition says 8 while 9-14 are announced)
+    const ongoingEd = seedEdition([ov(1, '2024-01-10'), ov(9, '2027-02-01'), ov(14, '2027-06-01')], { status: 'Laufend', total_volumes: 8 });
+    const ongoingUnset = createManga({ edition: ongoingEd, total: null, title: 'Kuroko' });
+    addVolume(ongoingUnset, 1);
+    await run();
+    assert.equal(db.prepare('SELECT total_volumes AS t FROM mangas WHERE id = ?').get(ongoingUnset).t, null);
+
+    // ongoing series with an already-stored total below announced volumes: raise to the highest known volume (14)
+    const ongoingStoredEd = seedEdition([ov(1, '2024-01-10'), ov(9, '2027-02-01'), ov(14, '2027-06-01')], { status: 'Laufend', total_volumes: 8 });
+    const ongoingStored = createManga({ edition: ongoingStoredEd, total: 5, title: 'Kuroko Stored' });
+    addVolume(ongoingStored, 1);
+    await run();
+    assert.equal(db.prepare('SELECT total_volumes AS t FROM mangas WHERE id = ?').get(ongoingStored).t, 14);
+
+    // finished series whose edition.total_volumes is smaller than an announced volume: keep stored total instead of shrinking below known volumes
+    const finishedBadEd = seedEdition([ov(1, '2024-01-10'), ov(10, '2027-02-01')], { status: 'Abgeschlossen', total_volumes: 8 });
+    const finishedBad = createManga({ edition: finishedBadEd, total: 10, title: 'Zu klein' });
+    addVolume(finishedBad, 1);
+    await run();
+    assert.equal(db.prepare('SELECT total_volumes AS t FROM mangas WHERE id = ?').get(finishedBad).t, 10);
+
+    // finished series with unset total_volumes >= highest known volume: takes the final count
+    const finishedOkEd = seedEdition([ov(1, '2024-01-10'), ov(10, '2024-06-01')], { status: 'Abgeschlossen', total_volumes: 12 });
+    const finishedOk = createManga({ edition: finishedOkEd, total: null, title: 'Komplett' });
+    addVolume(finishedOk, 1);
+    await run();
+    assert.equal(db.prepare('SELECT total_volumes AS t FROM mangas WHERE id = ?').get(finishedOk).t, 12);
+
+    // manual local_fields lock protects total_volumes in both planSeriesChanges and raiseTotal
+    const lockedEd = seedEdition([ov(1, '2024-01-10'), ov(5, '2026-12-20')], { status: 'Laufend', total_volumes: 6 });
+    const locked = createManga({ edition: lockedEd, total: 3, title: 'Manuell' });
+    addVolume(locked, 1);
+    db.prepare("UPDATE mangas SET local_fields = '[\"total_volumes\"]' WHERE id = ?").run(locked);
+    await run();
+    assert.equal(db.prepare('SELECT total_volumes AS t FROM mangas WHERE id = ?').get(locked).t, 3);
 });
 
 test('a run cut short switches nothing to "Fehlt": the next run does it after the dates are current', async () => {

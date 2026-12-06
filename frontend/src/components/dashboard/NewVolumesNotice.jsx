@@ -147,7 +147,7 @@ export default function NewVolumesNotice({ enabled = true, onShowShopping }) {
                 <span>{tn('{n} Termin hat sich verschoben: {titles}', '{n} Termine haben sich verschoben: {titles}', moved.length, { titles: shortList(moved) })}</span>
               </p>
             )}
-            <button type="button" onClick={openList} className="text-xs font-semibold text-sky-300 hover:text-sky-200 underline underline-offset-2">{t('Ansehen')}</button>
+            <button type="button" onClick={openList} aria-label={total > 0 ? t('Neue Bände ansehen') : t('Verschobene Termine ansehen')} className="text-xs font-semibold text-sky-300 hover:text-sky-200 underline underline-offset-2">{t('Ansehen')}</button>
           </div>
           <button type="button" onClick={close} className="hit-44 shrink-0 text-slate-400 hover:text-white p-1 rounded-lg" aria-label={t('Hinweis schließen')} title={t('Hinweis schließen')}>
             <X className="w-4 h-4" aria-hidden="true" />
@@ -177,7 +177,7 @@ export default function NewVolumesNotice({ enabled = true, onShowShopping }) {
             {total > 0 && moved.length > 0 && <> {tn('{n} Termin hat sich verschoben.', '{n} Termine haben sich verschoben.', moved.length)}</>}
           </p>
           <div className="flex flex-wrap gap-2 mt-3">
-            <button type="button" id="btn-new-volumes-open" onClick={openList} className="btn-primary text-xs px-4 min-h-[44px]">{t('Ansehen')}</button>
+            <button type="button" id="btn-new-volumes-open" onClick={openList} aria-label={total > 0 ? t('Neue Bände ansehen') : t('Verschobene Termine ansehen')} className="btn-primary text-xs px-4 min-h-[44px]">{t('Ansehen')}</button>
             {released.length > 0 && onShowShopping && (
               <button type="button" onClick={onShowShopping} className="hidden sm:inline-flex btn-secondary text-xs px-4 min-h-[44px] items-center">{t('Einkaufsliste')}</button>
             )}

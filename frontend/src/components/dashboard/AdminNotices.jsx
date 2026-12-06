@@ -29,7 +29,10 @@ function problemText(p) {
     return reason ? t('Die Kopie an den zweiten Ort ist fehlgeschlagen: {reason}', { reason }) : t('Die Kopie an den zweiten Ort ist fehlgeschlagen.');
   }
   if (p.kind === 'disk_low') {
-    return t('Wenig Speicherplatz für Backups: noch {free} frei, das nächste Backup braucht etwa {needed}.', { free: size(p.free_bytes), needed: size(p.needed_bytes / 2) });
+    return t(
+      'Wenig Speicherplatz für Backups: noch {free} frei, empfohlen sind mindestens {needed} (ein Backup braucht etwa {backup}).',
+      { free: size(p.free_bytes), needed: size(p.needed_bytes), backup: size(p.needed_bytes / 2) }
+    );
   }
   return null;
 }
@@ -96,7 +99,7 @@ export default function AdminNotices({ enabled = true, onOpenBackups }) {
             <h3 id="admin-update-title" className="font-semibold text-white">{t('Neue Version verfügbar: {version}', { version: latest })}</h3>
             <p className="text-slate-300">{t('Du hast {current}. Unter System siehst du, was neu ist, und kannst das Update starten.', { current: APP_VERSION })}</p>
             <div className="flex flex-wrap gap-x-4 gap-y-1">
-              <button type="button" onClick={() => window.dispatchEvent(new CustomEvent(OPEN_SYSTEM_EVENT))} className="text-xs font-semibold text-sky-300 hover:text-sky-200 underline underline-offset-2 min-h-[32px]">{t('Ansehen')}</button>
+              <button type="button" onClick={() => window.dispatchEvent(new CustomEvent(OPEN_SYSTEM_EVENT))} aria-label={t('Update ansehen')} className="text-xs font-semibold text-sky-300 hover:text-sky-200 underline underline-offset-2 min-h-[32px]">{t('Ansehen')}</button>
             </div>
           </div>
           <button type="button" onClick={skipVersion} className="hit-44 shrink-0 text-slate-400 hover:text-white p-1 rounded-lg" aria-label={t('Hinweis für diese Version ausblenden')} title={t('Hinweis für diese Version ausblenden')}>

@@ -129,7 +129,7 @@ function rememberAired(ctx, row, columns, nowMs) {
     ctx.db.prepare('INSERT OR IGNORE INTO anime_airings (anime_id, episode, at) VALUES (?, ?, ?)').run(row.id, row.next_airing_episode, row.next_airing_at);
 }
 
-function insertFromMeta(ctx, meta, images, { title = null } = {}) {
+function insertFromMeta(ctx, meta, images, { title = null, title_de = null } = {}) {
     const nowMs = ctx.now().getTime();
     const columns = {
         ...snapshotColumns(meta, nowMs),
@@ -140,6 +140,7 @@ function insertFromMeta(ctx, meta, images, { title = null } = {}) {
         tmdb_id: meta.tmdb_id ?? null,
         tmdb_kind: meta.tmdb_kind ?? null,
         title: title || meta.title.preferred || 'Ohne Titel',
+        ...(title_de ? { title_de } : {}),
         updated_by: ctx.user ? ctx.user.id : null,
         updated_at: new Date(nowMs).toISOString().replace('T', ' ').slice(0, 19),
         created_at: new Date(nowMs).toISOString().replace('T', ' ').slice(0, 19)
