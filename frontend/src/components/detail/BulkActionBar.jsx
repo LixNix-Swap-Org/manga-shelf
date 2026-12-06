@@ -56,7 +56,7 @@ export const bulkDeleteConfirmText = (count) => t('{count} wirklich löschen? De
 // handleBulkEdit shows it as given. `readerId` is the reader whose "Gelesen" state changes (the selected reader when allowed).
 export default function BulkActionBar({
   count, visibleCount, allVisibleSelected, onSelectAllVisible, onClear, onClose, onApply, busy = false, userId, readerId, currency = 'EUR',
-  people = [], user = null, selectedVolumes = [], lendRecent = null,
+  people = [], user = null, selectedVolumes = [], lendRecent = null, lendPeople = null,
   confirmDelete = (text) => askConfirm(text, { confirmLabel: t('Löschen') }),
   confirmStatus = (text) => askConfirm(text, { title: t('Status ändern'), confirmLabel: t('Trotzdem speichern') })
 }) {
@@ -80,9 +80,10 @@ export default function BulkActionBar({
   const disabled = busy || count === 0;
   const reader = readerId ?? userId;
   // "Verleihen…": the user's own free copy of each selected volume to one person (POST /api/volumes/bulk { lend }); the
-  // person lent to last is picked already (useLendRecent), the others follow as in the owner menu
+  // person lent to last is picked already (useLendRecent), the others follow as in the owner menu (`lendPeople`: the
+  // accounts the user may see on a shelf with one person, else the shelf's people)
   const { entries: lendTargets, quick: lastLend } = lendRecent
-    ? lendEntries({ userId, people, recent: lendRecent })
+    ? lendEntries({ userId, people: lendPeople ?? people, recent: lendRecent })
     : { entries: [], quick: null };
   const [lendKey, setLendKey] = useState(null);
   const [lendOther, setLendOther] = useState('');

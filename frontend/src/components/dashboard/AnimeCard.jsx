@@ -1,6 +1,6 @@
 import { memo, useId } from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, Clock, Play, Plus, Tv } from 'lucide-react';
+import { BookOpen, ChevronDown, Clock, Play, Plus, Tv } from 'lucide-react';
 import CoverImage from '../common/CoverImage';
 import { ownerColor } from '../detail/OwnerBadges';
 import { langFor } from '../common/lang';
@@ -157,7 +157,7 @@ function AnimeCard({ anime, canEdit, onOpen, onPlusOne, onStatusChange, userId, 
                 type="button"
                 onClick={() => onPlusOne(anime)}
                 disabled={disabled}
-                className="btn-primary text-xs py-1.5 px-2.5 flex items-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed"
+                className="btn-primary text-xs max-sm:text-sm py-1.5 px-2.5 max-sm:h-10 max-sm:px-3.5 flex items-center justify-center gap-1 shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
                 aria-label={t('{title}: eine Folge mehr gesehen', { title })}
                 title={t('Eine Folge mehr gesehen')}
               >
@@ -165,18 +165,30 @@ function AnimeCard({ anime, canEdit, onOpen, onPlusOne, onStatusChange, userId, 
               </button>
             )}
             <label className="sr-only" htmlFor={`${titleId}-status`}>{t('Status für {title}', { title })}</label>
-            <select
-              id={`${titleId}-status`}
-              value={mine?.status || ''}
-              onChange={(e) => onStatusChange(anime, e.target.value)}
-              className="input-field text-base sm:text-xs py-1.5 px-2 min-w-0 flex-1"
-            >
-              {!mine && <option value="">{t('Status wählen')}</option>}
-              {PROGRESS_STATUSES.map((s) => {
-                const locked = airing && s === 'Gesehen';
-                return <option key={s} value={s} disabled={locked} title={locked ? t('Läuft noch') : undefined}>{animeProgressLabel(s)}</option>;
-              })}
-            </select>
+            {/* phones: a short "Status" button (the card names the status above); the native select lies invisible on top
+                of it, so a tap opens the same list as before. Tablets and PCs keep the visible select. */}
+            <div className="relative min-w-0 flex-1">
+              <select
+                id={`${titleId}-status`}
+                value={mine?.status || ''}
+                onChange={(e) => onStatusChange(anime, e.target.value)}
+                className="peer input-field text-base sm:text-xs py-1.5 px-2 min-w-0 w-full max-sm:absolute max-sm:inset-0 max-sm:z-10 max-sm:h-full max-sm:opacity-0 max-sm:cursor-pointer"
+              >
+                {!mine && <option value="">{t('Status wählen')}</option>}
+                {PROGRESS_STATUSES.map((s) => {
+                  const locked = airing && s === 'Gesehen';
+                  return <option key={s} value={s} disabled={locked} title={locked ? t('Läuft noch') : undefined}>{animeProgressLabel(s)}</option>;
+                })}
+              </select>
+              <span
+                aria-hidden="true"
+                data-status-button
+                className="sm:hidden flex items-center justify-center gap-1 h-10 rounded-lg bg-slate-950/70 border border-slate-700/80 text-sm text-slate-200 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-400 peer-hover:border-slate-600"
+              >
+                {t('Status')}
+                <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+              </span>
+            </div>
           </div>
         )}
       </div>

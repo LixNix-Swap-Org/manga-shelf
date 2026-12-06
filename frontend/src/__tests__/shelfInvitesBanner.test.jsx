@@ -1,4 +1,4 @@
-// The start page banner for shelf invitations (migration 63): one in full, several as one line to the shelves dialog.
+// The start page banner for shelf invitations (migration 64): one in full, several as one line to the shelves dialog.
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import ShelfInvitesBanner from '../components/dashboard/ShelfInvitesBanner';

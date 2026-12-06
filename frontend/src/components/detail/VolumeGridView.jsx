@@ -1,7 +1,7 @@
 import { BookCheck, BookOpen, BuildingComplex, Calendar, Camera, Check, CircleExclamationPoint, Coins, FileText, Package, PenLine, Plus, ShoppingCart, Sparkles, Truck, X } from 'lucide-react';
 import { getVolumeDisplayTitle, getRegularGapMeta, hasUserRead } from '../../utils/volumeHelpers';
 import { READ_OTHERS_ADMIN_ONLY } from '../../hooks/useVolumeActions';
-import OwnerBadges, { LentBadge, ownerColor, readerInitials } from './OwnerBadges';
+import OwnerBadges, { LentBadge, SoloLendButton, ownerColor, readerInitials, soloLendKind } from './OwnerBadges';
 import { formatEuro, formatShortDate, gapLabel, getVolumeBadge, volumeStatusKind } from './volumeViewHelpers';
 import { formatMoney } from '../../utils/format';
 import { editionCurrency } from '../../utils/editions';
@@ -161,6 +161,8 @@ export default function VolumeGridView({
         const effectivePublisher = (vol.publisher && vol.publisher.trim()) || (manga.publisher && manga.publisher.trim());
         const hasCover = Boolean(vol.cover_image);
         const selected = selectionMode && isSelected(vol.id);
+        // a shelf with one person has no owner pill: lending sits on the "Verliehen" badge or a button beside the pen
+        const soloLend = selectionMode ? null : soloLendKind(vol, { multiUser: readers.length > 1, lend: lendProps });
 
         return (
           <div 
@@ -273,12 +275,23 @@ export default function VolumeGridView({
                     onToggleOwner={mayToggleOthers && canToggleOwned && !selectionMode ? handleToggleVolume : null}
                     lend={selectionMode ? null : lendProps}
                   />
-                  <LentBadge vol={vol} />
+                  {soloLend === 'badge'
+                    ? <SoloLendButton vol={vol} kind="badge" lend={lendProps} volumeLabel={getVolumeDisplayTitle(vol)} />
+                    : <LentBadge vol={vol} />}
                 </div>
               </div>
 
               {canEdit && !selectionMode && (
                 <div className="flex items-center gap-1 [@media(pointer:coarse)]:gap-2.5 opacity-80 group-hover:opacity-100 transition-opacity shrink-0">
+                  {soloLend === 'icon' && (
+                    <SoloLendButton
+                      vol={vol}
+                      kind="icon"
+                      lend={lendProps}
+                      volumeLabel={getVolumeDisplayTitle(vol)}
+                      className="hit-44 p-1.5 [@media(pointer:coarse)]:p-2.5 text-violet-300 hover:text-violet-200 hover:bg-violet-500/15 rounded-md transition-all"
+                    />
+                  )}
                   {!hasCover && (
                     <button
                       type="button"
