@@ -117,6 +117,7 @@
   "Alias nicht gefunden": "未找到别名",
   "Alle": "全部",
   "Alle ({count})": "全部（{count}）",
+  "Alle Backups liegen auf derselben Platte wie die Datenbank. Lade ab und zu ein Direkt-ZIP herunter oder richte im Backups-Dialog einen zweiten Speicherort ein.": "所有备份都与数据库位于同一磁盘。请不时下载一次直接 ZIP，或在“备份”对话框中设置第二存储位置。",
   "Alle Backups liegen auf derselben Platte wie die Datenbank. Lade ab und zu ein Direkt-ZIP herunter oder richte unten einen zweiten Speicherort ein.": "所有备份都与数据库位于同一磁盘。请不时下载一次直接 ZIP，或在下方设置第二存储位置。",
   "Alle Bände": "所有卷",
   "Alle Bände als CSV (Semikolon, UTF-8). Öffnet sich direkt in Excel oder LibreOffice.": "所有卷导出为 CSV（分号分隔，UTF-8）。可直接用 Excel 或 LibreOffice 打开。",

@@ -127,6 +127,7 @@
   "Alias nicht gefunden": "Alias non trovato",
   "Alle": "Tutti",
   "Alle ({count})": "Tutti ({count})",
+  "Alle Backups liegen auf derselben Platte wie die Datenbank. Lade ab und zu ein Direkt-ZIP herunter oder richte im Backups-Dialog einen zweiten Speicherort ein.": "Tutti i backup sono sullo stesso disco del database. Scarica ogni tanto uno ZIP diretto o imposta una seconda posizione nella finestra Backup.",
   "Alle Backups liegen auf derselben Platte wie die Datenbank. Lade ab und zu ein Direkt-ZIP herunter oder richte unten einen zweiten Speicherort ein.": "Tutti i backup sono sullo stesso disco del database. Scarica ogni tanto uno ZIP diretto o imposta qui sotto una seconda posizione.",
   "Alle Bände": "Tutti i volumi",
   "Alle Bände als CSV (Semikolon, UTF-8). Öffnet sich direkt in Excel oder LibreOffice.": "Tutti i volumi come CSV (punto e virgola, UTF-8). Si apre direttamente in Excel o LibreOffice.",

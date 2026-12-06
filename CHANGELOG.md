@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+- **Anime tab count:** the count next to "Anime" came from this device's cached list until the tab was opened once, so entries added on another device were missing from it. The dashboard now loads the anime list once in the background 3 s after the page is up (`ANIME_COUNT_DELAY_MS` in `Dashboard.jsx`; not offline, not when the search or the tab loaded it already).
+- **Same-disk hint in System:** the hint "Alle Backups liegen auf derselben Platte …" in the System dialog pointed to a field "unten" that is only in the Backups dialog; there it now names the Backups dialog (`SAME_DISK_HINT_ELSEWHERE` in `SecondLocation.jsx`).
+- **Shelf view link ids:** `GET/POST/DELETE /api/shelves/:id/share-link` read the id with `parseInt`, so `/shelves/4abc/share-link` worked like shelf 4 for its Verwalter. It takes only a plain number now (`access.parseId`) and answers 404 otherwise. No other shelf was reachable that way.
+
 ## 4.4.0 – 2026-12-05
 
 ### Für alle

@@ -5,7 +5,7 @@ import { acceptShelfInvite, declineShelfInvite, inviteRoleText, inviteTitle, loa
 import { t, tn } from '../../i18n/index.js';
 
 /**
- * Open invitations into shelves, on the start page above "Weiterlesen" (migration 63). One invitation shows in full with
+ * Open invitations into shelves, on the start page above "Weiterlesen" (migration 64). One invitation shows in full with
  * "Ablehnen" and "Annehmen"; several show as one line that opens the shelves dialog, which lists them all. Hidden while
  * offline, while loading, on an error and without invitations. `onChanged` runs after an accepted invitation.
  */

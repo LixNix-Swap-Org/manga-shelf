@@ -122,6 +122,7 @@
   "Alias nicht gefunden": "Takma ad bulunamadı",
   "Alle": "Tümü",
   "Alle ({count})": "Tümü ({count})",
+  "Alle Backups liegen auf derselben Platte wie die Datenbank. Lade ab und zu ein Direkt-ZIP herunter oder richte im Backups-Dialog einen zweiten Speicherort ein.": "Tüm yedekler veritabanıyla aynı diskte. Arada bir doğrudan ZIP indir veya Yedekler penceresinde ikinci bir konum ayarla.",
   "Alle Backups liegen auf derselben Platte wie die Datenbank. Lade ab und zu ein Direkt-ZIP herunter oder richte unten einen zweiten Speicherort ein.": "Tüm yedekler veritabanıyla aynı diskte. Arada bir doğrudan ZIP indir veya aşağıda ikinci bir konum ayarla.",
   "Alle Bände": "Tüm ciltler",
   "Alle Bände als CSV (Semikolon, UTF-8). Öffnet sich direkt in Excel oder LibreOffice.": "Tüm ciltler CSV olarak (noktalı virgül, UTF-8). Doğrudan Excel veya LibreOffice'te açılır.",

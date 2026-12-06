@@ -132,6 +132,7 @@
   "Alias nicht gefunden": "Псевдоним не найден",
   "Alle": "Все",
   "Alle ({count})": "Все ({count})",
+  "Alle Backups liegen auf derselben Platte wie die Datenbank. Lade ab und zu ein Direkt-ZIP herunter oder richte im Backups-Dialog einen zweiten Speicherort ein.": "Все резервные копии лежат на том же диске, что и база данных. Время от времени скачивай прямой ZIP или настрой второе место хранения в диалоге «Резервные копии».",
   "Alle Backups liegen auf derselben Platte wie die Datenbank. Lade ab und zu ein Direkt-ZIP herunter oder richte unten einen zweiten Speicherort ein.": "Все резервные копии лежат на том же диске, что и база данных. Время от времени скачивай прямой ZIP или настрой ниже второе место хранения.",
   "Alle Bände": "Все тома",
   "Alle Bände als CSV (Semikolon, UTF-8). Öffnet sich direkt in Excel oder LibreOffice.": "Все тома в формате CSV (точка с запятой, UTF-8). Открывается прямо в Excel или LibreOffice.",

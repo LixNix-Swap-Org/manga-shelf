@@ -117,6 +117,7 @@
   "Alias nicht gefunden": "別名が見つかりません",
   "Alle": "すべて",
   "Alle ({count})": "すべて({count})",
+  "Alle Backups liegen auf derselben Platte wie die Datenbank. Lade ab und zu ein Direkt-ZIP herunter oder richte im Backups-Dialog einen zweiten Speicherort ein.": "すべてのバックアップがデータベースと同じディスクにあります。ときどき ZIP を直接ダウンロードするか、バックアップのダイアログで第2の保存先を設定してください。",
   "Alle Backups liegen auf derselben Platte wie die Datenbank. Lade ab und zu ein Direkt-ZIP herunter oder richte unten einen zweiten Speicherort ein.": "すべてのバックアップがデータベースと同じディスクにあります。ときどき ZIP を直接ダウンロードするか、下で第2の保存先を設定してください。",
   "Alle Bände": "すべての巻",
   "Alle Bände als CSV (Semikolon, UTF-8). Öffnet sich direkt in Excel oder LibreOffice.": "全巻をCSV(セミコロン区切り、UTF-8)で。ExcelやLibreOfficeでそのまま開けます。",

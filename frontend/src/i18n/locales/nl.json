@@ -122,6 +122,7 @@
   "Alias nicht gefunden": "Alias niet gevonden",
   "Alle": "Alles",
   "Alle ({count})": "Alles ({count})",
+  "Alle Backups liegen auf derselben Platte wie die Datenbank. Lade ab und zu ein Direkt-ZIP herunter oder richte im Backups-Dialog einen zweiten Speicherort ein.": "Alle back-ups staan op dezelfde schijf als de database. Download af en toe een directe ZIP of stel in het venster Back-ups een tweede locatie in.",
   "Alle Backups liegen auf derselben Platte wie die Datenbank. Lade ab und zu ein Direkt-ZIP herunter oder richte unten einen zweiten Speicherort ein.": "Alle back-ups staan op dezelfde schijf als de database. Download af en toe een directe ZIP of stel hieronder een tweede locatie in.",
   "Alle Bände": "Alle delen",
   "Alle Bände als CSV (Semikolon, UTF-8). Öffnet sich direkt in Excel oder LibreOffice.": "Alle delen als CSV (puntkomma, UTF-8). Opent direct in Excel of LibreOffice.",
