@@ -261,6 +261,14 @@ describe('MangaHeroCard', () => {
     expect(screen.queryByText(/Verlag:/)).toBeNull();
   });
 
+  it('hides "/ ?" and the empty progress bar when totalTarget is unknown', () => {
+    render(<MangaHeroCard {...baseProps({ ownedCount: 5, totalTarget: 0, completionPct: null })} />);
+    expect(screen.queryByText(/\/\s*\?/)).toBeNull();
+    expect(screen.queryByRole('progressbar')).toBeNull();
+    expect(screen.getAllByText('5')).toHaveLength(2);
+    expect(screen.getByText('im Besitz')).toBeTruthy();
+  });
+
   it('the decorative glow is clipped by its own wrapper, so the panel gets no scroll range', () => {
     const { container } = render(<MangaHeroCard {...baseProps()} />);
     const panel = container.firstElementChild;

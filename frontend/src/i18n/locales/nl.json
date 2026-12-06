@@ -772,8 +772,14 @@
   "Datenbank ist beschädigt ({result})": "Database is beschadigd ({result})",
   "Datenbank nicht erreichbar": "Database niet bereikbaar",
   "Datenbank und alle Bilder in einer ZIP-Datei – dasselbe Format wie die Backups eines Servers. Ein Server übernimmt sie unter Backups → „ZIP-Datei hochladen“.": "Database en alle afbeeldingen in één ZIP-bestand – hetzelfde formaat als de back-ups van een server. Een server neemt het over onder Back-ups → “ZIP-bestand uploaden”.",
-  "Datenbank-Migration {numbers} ist beim Start gelaufen, die Sicherung davor liegt in „backups“.": "Databasemigratie {numbers} is bij het opstarten uitgevoerd; de back-up van daarvoor staat in „backups”.",
-  "Datenbank-Migration {numbers} ist beim Start gelaufen.": "Databasemigratie {numbers} is bij het opstarten uitgevoerd.",
+  "Datenbank-Migration {numbers} ist beim Start gelaufen, die Sicherung davor liegt in „backups“.|Datenbank-Migrationen {numbers} sind beim Start gelaufen, die Sicherung davor liegt in „backups“.": {
+    "one": "Databasemigratie {numbers} is bij het opstarten uitgevoerd; de back-up van daarvoor staat in „backups”.",
+    "other": "Databasemigraties {numbers} zijn bij het opstarten uitgevoerd; de back-up van daarvoor staat in „backups”."
+  },
+  "Datenbank-Migration {numbers} ist beim Start gelaufen.|Datenbank-Migrationen {numbers} sind beim Start gelaufen.": {
+    "one": "Databasemigratie {numbers} is bij het opstarten uitgevoerd.",
+    "other": "Databasemigraties {numbers} zijn bij het opstarten uitgevoerd."
+  },
   "Datenbank-Schema": "Databaseschema",
   "Datenverzeichnis": "Gegevensmap",
   "Datenverzeichnis nicht beschreibbar": "Gegevensmap niet beschrijfbaar",
@@ -2138,6 +2144,7 @@
   "Neuerscheinungen für {month} nicht verfügbar": "Nieuwe uitgaven voor {month} niet beschikbaar",
   "Neuerscheinungen konnten nicht geladen werden": "Nieuwe uitgaven konden niet worden geladen",
   "Neuerscheinungen und Vorbestellungen werden geladen, sobald der Server wieder erreichbar ist.": "Nieuwe uitgaven en voorbestellingen worden geladen zodra de server weer bereikbaar is.",
+  "Neuerungen ansehen": "Nieuwigheden bekijken",
   "Neues Image holen und den Container neu starten:": "Haal de nieuwe image op en start de container opnieuw op:",
   "Neues Passwort": "Nieuw wachtwoord",
   "Neues Passwort (mind. 8 Zeichen)": "Nieuw wachtwoord (min. 8 tekens)",
@@ -2396,6 +2403,7 @@
   "Regal verlassen": "Plank verlaten",
   "Regal „{name}“ wird nicht mehr geteilt": "Plank ‘{name}’ wordt niet meer gedeeld",
   "Regal „{name}“ wirklich löschen? Was von diesem Regal noch im Papierkorb liegt, wird dabei endgültig gelöscht.": "Plank “{name}” echt verwijderen? Wat van deze plank nog in de prullenbak ligt, wordt daarbij definitief verwijderd.",
+  "Regal-Einladungen ansehen": "Plankuitnodigingen bekijken",
   "Regal-Größe": "Plankgrootte",
   "Regal-Layout": "Plankindeling",
   "Regal: {name}": "Plank: {name}",
@@ -3609,6 +3617,7 @@
   },
   "{files} entfernt ({size})": "{files} verwijderd ({size})",
   "{free} von {total}": "{free} van {total}",
+  "{from} bis {to}": "{from} tot {to}",
   "{gapTitle}. Klicken zum Erfassen": "{gapTitle}. Klikken om te registreren",
   "{gaps} erfasst": "{gaps} geregistreerd",
   "{gap}: Band {number}": "{gap}: deel {number}",
@@ -4006,7 +4015,6 @@
     "one": "{volumes} ({total}) heeft alleen een aankoopjaar en ontbreekt in het maanddiagram.",
     "other": "{volumes} ({total}) hebben alleen een aankoopjaar en ontbreken in het maanddiagram."
   },
-  "{volumes} im Besitz": "{volumes} in bezit",
   "{volumes} im Besitz (Ø {price}/Band)": "{volumes} in bezit (Ø {price}/deel)",
   "{volumes} im Besitz (Ø {price}/Band, {unpriced} ohne Preis)": "{volumes} in bezit (Ø {price}/deel, {unpriced} zonder prijs)",
   "{volumes} importieren": "{volumes} importeren",

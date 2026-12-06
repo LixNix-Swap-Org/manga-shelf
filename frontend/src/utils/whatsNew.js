@@ -180,16 +180,41 @@ export function versionsSince(versions, seen, current) {
 /** The versions up to `current` (what the dialog lists; a newer section, as on a development build, stays out). */
 export const versionsUpTo = (versions, current) => (versions || []).filter((v) => !isVersion(current) || compareVersions(v.version, current) <= 0);
 
-/** The database migration numbers a "Before updating" text names ("migration 60", "migrations 40 to 58" → 40, 58). */
+/**
+ * The database migration numbers a "Before updating" text names ("migration 60" → [60], "migrations 64 to 67" → [64, 65, 66, 67],
+ * "migrations 64 and 67" → [64, 67]).
+ */
 export function migrationNumbers(texts) {
   const found = new Set();
   for (const text of texts || []) {
-    for (const match of String(text).matchAll(/\*\*Database migrations? (\d+)(?:\s*(?:to|–|-|and)\s*(\d+))?\*\*/gi)) {
-      found.add(Number(match[1]));
-      if (match[2]) found.add(Number(match[2]));
+    for (const match of String(text).matchAll(/\*\*Database migrations? (\d+)(?:\s*(to|–|-|and)\s*(\d+))?\*\*/gi)) {
+      const start = Number(match[1]);
+      found.add(start);
+      if (match[3]) {
+        const end = Number(match[3]);
+        const isRange = String(match[2] || '').toLowerCase() !== 'and';
+        if (isRange && end >= start && end - start <= 200) {
+          for (let n = start; n <= end; n++) found.add(n);
+        } else {
+          found.add(end);
+        }
+      }
     }
   }
   return [...found].sort((a, b) => a - b);
+}
+
+/** Groups sorted unique migration numbers into contiguous ranges: [{ from, to }, ...]. */
+export function migrationRanges(numbers) {
+  const ranges = [];
+  for (const raw of numbers || []) {
+    const n = Number(raw);
+    if (!Number.isInteger(n)) continue;
+    const prev = ranges[ranges.length - 1];
+    if (prev && n === prev.to + 1) prev.to = n;
+    else if (!prev || n > prev.to) ranges.push({ from: n, to: n });
+  }
+  return ranges;
 }
 
 /**

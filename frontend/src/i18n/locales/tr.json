@@ -772,8 +772,14 @@
   "Datenbank ist beschädigt ({result})": "Veritabanı hasarlı ({result})",
   "Datenbank nicht erreichbar": "Veritabanına ulaşılamıyor",
   "Datenbank und alle Bilder in einer ZIP-Datei – dasselbe Format wie die Backups eines Servers. Ein Server übernimmt sie unter Backups → „ZIP-Datei hochladen“.": "Veritabanı ve tüm görseller tek bir ZIP dosyasında – bir sunucunun yedekleriyle aynı biçim. Sunucu bunu Yedekler → “ZIP dosyası yükle” altında alır.",
-  "Datenbank-Migration {numbers} ist beim Start gelaufen, die Sicherung davor liegt in „backups“.": "Veritabanı geçişi {numbers} başlangıçta çalıştı; öncesindeki yedek „backups” klasöründe.",
-  "Datenbank-Migration {numbers} ist beim Start gelaufen.": "Veritabanı geçişi {numbers} başlangıçta çalıştı.",
+  "Datenbank-Migration {numbers} ist beim Start gelaufen, die Sicherung davor liegt in „backups“.|Datenbank-Migrationen {numbers} sind beim Start gelaufen, die Sicherung davor liegt in „backups“.": {
+    "one": "Veritabanı geçişi {numbers} başlangıçta çalıştı; öncesindeki yedek „backups” klasöründe.",
+    "other": "Veritabanı geçişleri {numbers} başlangıçta çalıştı; öncesindeki yedek „backups” klasöründe."
+  },
+  "Datenbank-Migration {numbers} ist beim Start gelaufen.|Datenbank-Migrationen {numbers} sind beim Start gelaufen.": {
+    "one": "Veritabanı geçişi {numbers} başlangıçta çalıştı.",
+    "other": "Veritabanı geçişleri {numbers} başlangıçta çalıştı."
+  },
   "Datenbank-Schema": "Veritabanı şeması",
   "Datenverzeichnis": "Veri dizini",
   "Datenverzeichnis nicht beschreibbar": "Veri dizinine yazılamıyor",
@@ -2138,6 +2144,7 @@
   "Neuerscheinungen für {month} nicht verfügbar": "{month} için yeni çıkanlar kullanılamıyor",
   "Neuerscheinungen konnten nicht geladen werden": "Yeni çıkanlar yüklenemedi",
   "Neuerscheinungen und Vorbestellungen werden geladen, sobald der Server wieder erreichbar ist.": "Sunucuya yeniden ulaşılabilir olur olmaz yeni çıkanlar ve ön siparişler yüklenir.",
+  "Neuerungen ansehen": "Yenilikleri görüntüle",
   "Neues Image holen und den Container neu starten:": "Yeni imajı çek ve kapsayıcıyı yeniden başlat:",
   "Neues Passwort": "Yeni parola",
   "Neues Passwort (mind. 8 Zeichen)": "Yeni parola (en az 8 karakter)",
@@ -2396,6 +2403,7 @@
   "Regal verlassen": "Raftan ayrıl",
   "Regal „{name}“ wird nicht mehr geteilt": "“{name}” rafı artık paylaşılmıyor",
   "Regal „{name}“ wirklich löschen? Was von diesem Regal noch im Papierkorb liegt, wird dabei endgültig gelöscht.": "“{name}” rafı gerçekten silinsin mi? Bu rafa ait olup hâlâ çöp kutusunda duranlar da kalıcı olarak silinir.",
+  "Regal-Einladungen ansehen": "Raf davetlerini görüntüle",
   "Regal-Größe": "Raf boyutu",
   "Regal-Layout": "Raf düzeni",
   "Regal: {name}": "Raf: {name}",
@@ -3609,6 +3617,7 @@
   },
   "{files} entfernt ({size})": "{files} kaldırıldı ({size})",
   "{free} von {total}": "{total} içinden {free} boş",
+  "{from} bis {to}": "{from} – {to}",
   "{gapTitle}. Klicken zum Erfassen": "{gapTitle}. Eklemek için tıkla",
   "{gaps} erfasst": "{gaps} eklendi",
   "{gap}: Band {number}": "{gap}: cilt {number}",
@@ -4006,7 +4015,6 @@
     "one": "{volumes} ({total}) yalnızca bir satın alma yılına sahip ve aylık grafikte eksik.",
     "other": "{volumes} ({total}) yalnızca bir satın alma yılına sahip ve aylık grafikte eksik."
   },
-  "{volumes} im Besitz": "{volumes} sahip olunan",
   "{volumes} im Besitz (Ø {price}/Band)": "{volumes} sahip olunan (ort. {price}/cilt)",
   "{volumes} im Besitz (Ø {price}/Band, {unpriced} ohne Preis)": "{volumes} sahip olunan (ort. {price}/cilt, {unpriced} fiyatsız)",
   "{volumes} importieren": "{volumes} içe aktar",

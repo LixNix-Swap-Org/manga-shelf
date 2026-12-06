@@ -24,6 +24,6 @@ describe('German screen texts stay byte-identical', () => {
       expect(lines.length).toBeGreaterThan(2);
       fresh[screen.name] = lines;
       if (!update) expect(lines).toEqual(stored[screen.name]);
-    }, 20000);
+    }, 30000);
   }
 });

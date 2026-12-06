@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { ShieldCheck, Sparkles, X } from 'lucide-react';
 import { getLanguage, t, tn } from '../../i18n/index.js';
 import { isLocalMode } from '../../utils/api';
-import { updateSummary } from '../../utils/whatsNew.js';
+import { migrationRanges, updateSummary } from '../../utils/whatsNew.js';
 import { loadChangelog } from './changelog.js';
 
 /** "„A“ und „B“" / "„A“" of up to two titles. */
@@ -34,7 +34,10 @@ export default function WhatsNewHint({ whatsNew, isAdmin = false, onOpen }) {
 
   if (!wanted || !summary) return null;
   const several = summary.versions.length > 1;
-  const migrations = summary.migrations.join(', ');
+  const migrations = migrationRanges(summary.migrations)
+    .map(({ from, to }) => (to >= from + 2 ? t('{from} bis {to}', { from, to }) : (to === from + 1 ? `${from}, ${to}` : String(from))))
+    .join(', ');
+  const migrationCount = summary.migrations.length;
   return (
     <section
       aria-labelledby="whats-new-hint-title"
@@ -63,8 +66,8 @@ export default function WhatsNewHint({ whatsNew, isAdmin = false, onOpen }) {
               <b>{t('Für Admins:')}</b>{' '}
               {migrations
                 ? (isLocalMode()
-                  ? t('Datenbank-Migration {numbers} ist beim Start gelaufen.', { numbers: migrations })
-                  : t('Datenbank-Migration {numbers} ist beim Start gelaufen, die Sicherung davor liegt in „backups“.', { numbers: migrations }))
+                  ? tn('Datenbank-Migration {numbers} ist beim Start gelaufen.', 'Datenbank-Migrationen {numbers} sind beim Start gelaufen.', migrationCount, { numbers: migrations })
+                  : tn('Datenbank-Migration {numbers} ist beim Start gelaufen, die Sicherung davor liegt in „backups“.', 'Datenbank-Migrationen {numbers} sind beim Start gelaufen, die Sicherung davor liegt in „backups“.', migrationCount, { numbers: migrations }))
                 : t('Es gibt Hinweise vor dem Update, siehe „Für Admins“.')}
             </span>
           </p>
@@ -74,6 +77,7 @@ export default function WhatsNewHint({ whatsNew, isAdmin = false, onOpen }) {
         <button
           type="button"
           onClick={() => { markSeen(); onOpen?.(); }}
+          aria-label={t('Neuerungen ansehen')}
           className="btn-primary text-sm px-4 py-2 flex-1 sm:flex-none"
         >
           {t('Ansehen')}

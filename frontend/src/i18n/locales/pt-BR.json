@@ -798,8 +798,16 @@
   "Datenbank ist beschädigt ({result})": "O banco de dados está corrompido ({result})",
   "Datenbank nicht erreichbar": "Banco de dados inacessível",
   "Datenbank und alle Bilder in einer ZIP-Datei – dasselbe Format wie die Backups eines Servers. Ein Server übernimmt sie unter Backups → „ZIP-Datei hochladen“.": "Banco de dados e todas as imagens em um arquivo ZIP – o mesmo formato dos backups de um servidor. Um servidor o importa em Backups → “Enviar arquivo ZIP”.",
-  "Datenbank-Migration {numbers} ist beim Start gelaufen, die Sicherung davor liegt in „backups“.": "A migração do banco de dados {numbers} foi executada na inicialização; o backup feito antes está em “backups”.",
-  "Datenbank-Migration {numbers} ist beim Start gelaufen.": "A migração do banco de dados {numbers} foi executada na inicialização.",
+  "Datenbank-Migration {numbers} ist beim Start gelaufen, die Sicherung davor liegt in „backups“.|Datenbank-Migrationen {numbers} sind beim Start gelaufen, die Sicherung davor liegt in „backups“.": {
+    "one": "A migração do banco de dados {numbers} foi executada na inicialização; o backup feito antes está em “backups”.",
+    "many": "As migrações do banco de dados {numbers} foram executadas na inicialização; o backup feito antes está em “backups”.",
+    "other": "As migrações do banco de dados {numbers} foram executadas na inicialização; o backup feito antes está em “backups”."
+  },
+  "Datenbank-Migration {numbers} ist beim Start gelaufen.|Datenbank-Migrationen {numbers} sind beim Start gelaufen.": {
+    "one": "A migração do banco de dados {numbers} foi executada na inicialização.",
+    "many": "As migrações do banco de dados {numbers} foram executadas na inicialização.",
+    "other": "As migrações do banco de dados {numbers} foram executadas na inicialização."
+  },
   "Datenbank-Schema": "Esquema do banco de dados",
   "Datenverzeichnis": "Diretório de dados",
   "Datenverzeichnis nicht beschreibbar": "Diretório de dados sem permissão de escrita",
@@ -2183,6 +2191,7 @@
   "Neuerscheinungen für {month} nicht verfügbar": "Lançamentos de {month} indisponíveis",
   "Neuerscheinungen konnten nicht geladen werden": "Não foi possível carregar os lançamentos",
   "Neuerscheinungen und Vorbestellungen werden geladen, sobald der Server wieder erreichbar ist.": "Lançamentos e pré-encomendas serão carregados assim que o servidor estiver acessível de novo.",
+  "Neuerungen ansehen": "Ver novidades",
   "Neues Image holen und den Container neu starten:": "Baixe a nova imagem e reinicie o contêiner:",
   "Neues Passwort": "Nova senha",
   "Neues Passwort (mind. 8 Zeichen)": "Nova senha (mín. 8 caracteres)",
@@ -2444,6 +2453,7 @@
   "Regal verlassen": "Sair da estante",
   "Regal „{name}“ wird nicht mehr geteilt": "A estante “{name}” não é mais compartilhada",
   "Regal „{name}“ wirklich löschen? Was von diesem Regal noch im Papierkorb liegt, wird dabei endgültig gelöscht.": "Excluir mesmo a estante “{name}”? O que ainda estiver na lixeira vindo desta estante também será excluído definitivamente.",
+  "Regal-Einladungen ansehen": "Ver convites de estante",
   "Regal-Größe": "Tamanho da estante",
   "Regal-Layout": "Layout da estante",
   "Regal: {name}": "Estante: {name}",
@@ -3679,6 +3689,7 @@
   },
   "{files} entfernt ({size})": "Removidos: {files} ({size})",
   "{free} von {total}": "{free} de {total}",
+  "{from} bis {to}": "{from} a {to}",
   "{gapTitle}. Klicken zum Erfassen": "{gapTitle}. Clique para registrar",
   "{gaps} erfasst": "Registradas: {gaps}",
   "{gap}: Band {number}": "{gap}: volume {number}",
@@ -4146,7 +4157,6 @@
     "many": "{volumes} ({total}) têm só o ano de compra e não aparecem no gráfico mensal.",
     "other": "{volumes} ({total}) têm só o ano de compra e não aparecem no gráfico mensal."
   },
-  "{volumes} im Besitz": "{volumes} possuídos",
   "{volumes} im Besitz (Ø {price}/Band)": "{volumes} possuídos (média de {price}/volume)",
   "{volumes} im Besitz (Ø {price}/Band, {unpriced} ohne Preis)": "{volumes} possuídos (média de {price}/volume, {unpriced} sem preço)",
   "{volumes} importieren": "Importar {volumes}",

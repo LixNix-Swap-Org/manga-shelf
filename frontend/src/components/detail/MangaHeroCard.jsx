@@ -173,7 +173,7 @@ export default function MangaHeroCard({
           {webtoon && (
             <div>
               <span className="text-[10px] uppercase font-semibold text-teal-300 block">{tr('Kapitel')}</span>
-              <span className="text-sm font-bold text-white">{chapters.read} / {chapters.total || '?'}</span>
+              <span className="text-sm font-bold text-white">{chapters.total > 0 ? `${chapters.read} / ${chapters.total}` : chapters.read}</span>
             </div>
           )}
           {(!webtoon || ownedCount > 0 || totalTarget > 0) && (
@@ -181,7 +181,7 @@ export default function MangaHeroCard({
               {webtoon && <div aria-hidden="true" className="w-[1px] bg-slate-800"></div>}
               <div>
                 <span className="text-[10px] uppercase font-semibold text-slate-400 block">{tr('Bände')}</span>
-                <span className="text-sm font-bold text-white">{ownedCount} / {totalTarget || '?'}{extrasCount > 0 && <span className="text-[10px] font-semibold text-fuchsia-300 ml-1" title={tr('Schuber, Specials und Extras zusätzlich zu den Bänden')}>+{extrasCount}</span>}</span>
+                <span className="text-sm font-bold text-white">{totalTarget > 0 ? `${ownedCount} / ${totalTarget}` : ownedCount}{extrasCount > 0 && <span className="text-[10px] font-semibold text-fuchsia-300 ml-1" title={tr('Schuber, Specials und Extras zusätzlich zu den Bänden')}>+{extrasCount}</span>}</span>
               </div>
             </>
           )}
@@ -314,20 +314,22 @@ export default function MangaHeroCard({
                     {completionPct !== null && ` (${completionPct}%)`}
                   </span>
                 </div>
-                <div
-                  role="progressbar"
-                  aria-label={tr('Sammlungs-Fortschritt')}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-valuenow={completionPct ?? 0}
-                  aria-valuetext={totalTarget > 0 ? tr('{owned} von {total}', { owned: ownedCount, total: formatCount(totalTarget, 'Band', 'Bänden') }) : tr('{volumes} im Besitz', { volumes: formatCount(ownedCount, 'Band', 'Bände') })}
-                  className="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800"
-                >
-                  <div 
-                    className="h-full bg-gradient-to-r from-brand-500 to-emerald-400 transition-all duration-500"
-                    style={{ width: `${completionPct !== null ? completionPct : 0}%` }}
-                  />
-                </div>
+                {completionPct !== null && (
+                  <div
+                    role="progressbar"
+                    aria-label={tr('Sammlungs-Fortschritt')}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={completionPct}
+                    aria-valuetext={tr('{owned} von {total}', { owned: ownedCount, total: formatCount(totalTarget, 'Band', 'Bänden') })}
+                    className="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800"
+                  >
+                    <div 
+                      className="h-full bg-gradient-to-r from-brand-500 to-emerald-400 transition-all duration-500"
+                      style={{ width: `${completionPct}%` }}
+                    />
+                  </div>
+                )}
               </div>
             )}
 

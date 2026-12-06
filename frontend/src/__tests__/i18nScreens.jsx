@@ -9,6 +9,7 @@ import fixtures from './fixtures/i18nScreens.json';
 import App from '../App';
 import OfflineBanner from '../components/common/OfflineBanner';
 import { clearDataCache } from '../utils/dataCache';
+import { t } from '../i18n/index.js';
 
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 const ID = fixtures.manga_id;
@@ -104,15 +105,17 @@ export function dumpText(root = document.body) {
 }
 
 // lazy route chunks compile on first use: the loading screen alone never counts as settled
-async function settle(timeoutMs = 10000) {
+async function settle(timeoutMs = 15000) {
   let last = '';
   let stable = 0;
-  const started = Date.now();
-  while (Date.now() - started < timeoutMs) {
+  const started = performance.now();
+  while (performance.now() - started < timeoutMs) {
     await act(async () => { await new Promise((r) => setTimeout(r, 25)); });
+    const loading = Boolean(document.querySelector('[aria-busy="true"], .animate-spin'))
+      || [...document.querySelectorAll('main > p[role="status"]')].some((el) => el.textContent.trim() === t('Lädt...'));
     const lines = dumpText();
     const now = lines.join('\n');
-    stable = now === last && lines.length > 2 ? stable + 1 : 0;
+    stable = !loading && now === last && lines.length > 2 ? stable + 1 : 0;
     last = now;
     if (stable >= 8) return;
   }

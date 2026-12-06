@@ -66,7 +66,7 @@ export default function ShelfInvitesBanner({ enabled = true, onOpenShelves, onCh
         <h3 id={headingId} className="flex-1 min-w-[12rem] text-sm font-bold text-white">
           {tn('Eine Einladung zu einem Regal', '{n} Einladungen zu Regalen', invites.length)}
         </h3>
-        <button type="button" id="btn-shelf-invites-open" className="btn-primary text-xs px-4 min-h-[44px]" onClick={onOpenShelves}>{t('Ansehen')}</button>
+        <button type="button" id="btn-shelf-invites-open" className="btn-primary text-xs px-4 min-h-[44px]" aria-label={t('Regal-Einladungen ansehen')} onClick={onOpenShelves}>{t('Ansehen')}</button>
       </section>
     );
   }

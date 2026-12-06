@@ -746,8 +746,12 @@
   "Datenbank ist beschädigt ({result})": "データベースが破損しています({result})",
   "Datenbank nicht erreichbar": "データベースに接続できません",
   "Datenbank und alle Bilder in einer ZIP-Datei – dasselbe Format wie die Backups eines Servers. Ein Server übernimmt sie unter Backups → „ZIP-Datei hochladen“.": "データベースと全画像を1つのZIPファイルにまとめます – サーバーのバックアップと同じ形式です。サーバーには「バックアップ」→「ZIPファイルをアップロード」から取り込めます。",
-  "Datenbank-Migration {numbers} ist beim Start gelaufen, die Sicherung davor liegt in „backups“.": "起動時にデータベース移行 {numbers} が実行されました。その前のバックアップは「backups」にあります。",
-  "Datenbank-Migration {numbers} ist beim Start gelaufen.": "起動時にデータベース移行 {numbers} が実行されました。",
+  "Datenbank-Migration {numbers} ist beim Start gelaufen, die Sicherung davor liegt in „backups“.|Datenbank-Migrationen {numbers} sind beim Start gelaufen, die Sicherung davor liegt in „backups“.": {
+    "other": "起動時にデータベース移行 {numbers} が実行されました。その前のバックアップは「backups」にあります。"
+  },
+  "Datenbank-Migration {numbers} ist beim Start gelaufen.|Datenbank-Migrationen {numbers} sind beim Start gelaufen.": {
+    "other": "起動時にデータベース移行 {numbers} が実行されました。"
+  },
   "Datenbank-Schema": "データベーススキーマ",
   "Datenverzeichnis": "データディレクトリ",
   "Datenverzeichnis nicht beschreibbar": "データディレクトリに書き込めません",
@@ -2093,6 +2097,7 @@
   "Neuerscheinungen für {month} nicht verfügbar": "{month}の新刊は利用できません",
   "Neuerscheinungen konnten nicht geladen werden": "新刊を読み込めませんでした",
   "Neuerscheinungen und Vorbestellungen werden geladen, sobald der Server wieder erreichbar ist.": "新刊と予約は、サーバーに再び接続できるようになり次第、読み込まれます。",
+  "Neuerungen ansehen": "新着情報を表示",
   "Neues Image holen und den Container neu starten:": "新しいイメージを取得し、コンテナを再起動してください:",
   "Neues Passwort": "新しいパスワード",
   "Neues Passwort (mind. 8 Zeichen)": "新しいパスワード(8文字以上)",
@@ -2348,6 +2353,7 @@
   "Regal verlassen": "本棚から退出",
   "Regal „{name}“ wird nicht mehr geteilt": "本棚「{name}」の共有を停止しました",
   "Regal „{name}“ wirklich löschen? Was von diesem Regal noch im Papierkorb liegt, wird dabei endgültig gelöscht.": "本棚「{name}」を本当に削除しますか？この本棚のものでごみ箱に残っているものも、あわせて完全に削除されます。",
+  "Regal-Einladungen ansehen": "本棚の招待を表示",
   "Regal-Größe": "本棚のサイズ",
   "Regal-Layout": "本棚のレイアウト",
   "Regal: {name}": "本棚: {name}",
@@ -3539,6 +3545,7 @@
   },
   "{files} entfernt ({size})": "{files}を削除しました({size})",
   "{free} von {total}": "{total}中{free}",
+  "{from} bis {to}": "{from}〜{to}",
   "{gapTitle}. Klicken zum Erfassen": "{gapTitle}。クリックして登録",
   "{gaps} erfasst": "{gaps}を登録しました",
   "{gap}: Band {number}": "{gap}: {number}巻",
@@ -3866,7 +3873,6 @@
   "{volumes} ({total}) hat nur ein Kaufjahr und fehlt im Monatsdiagramm.|{volumes} ({total}) haben nur ein Kaufjahr und fehlen im Monatsdiagramm.": {
     "other": "{volumes}({total})は、購入年しかないため、月別グラフに含まれません。"
   },
-  "{volumes} im Besitz": "所持: {volumes}",
   "{volumes} im Besitz (Ø {price}/Band)": "所持: {volumes}(平均 {price}/巻)",
   "{volumes} im Besitz (Ø {price}/Band, {unpriced} ohne Preis)": "所持: {volumes}(平均 {price}/巻、価格なし{unpriced}巻)",
   "{volumes} importieren": "{volumes}をインポート",

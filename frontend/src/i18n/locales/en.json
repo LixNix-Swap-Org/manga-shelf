@@ -772,8 +772,14 @@
   "Datenbank ist beschädigt ({result})": "Database is damaged ({result})",
   "Datenbank nicht erreichbar": "Database not reachable",
   "Datenbank und alle Bilder in einer ZIP-Datei – dasselbe Format wie die Backups eines Servers. Ein Server übernimmt sie unter Backups → „ZIP-Datei hochladen“.": "Database and all images in one ZIP file – the same format as a server's backups. A server takes it under Backups → “Upload ZIP file”.",
-  "Datenbank-Migration {numbers} ist beim Start gelaufen, die Sicherung davor liegt in „backups“.": "Database migration {numbers} ran at startup; the backup made before it is in “backups”.",
-  "Datenbank-Migration {numbers} ist beim Start gelaufen.": "Database migration {numbers} ran at startup.",
+  "Datenbank-Migration {numbers} ist beim Start gelaufen, die Sicherung davor liegt in „backups“.|Datenbank-Migrationen {numbers} sind beim Start gelaufen, die Sicherung davor liegt in „backups“.": {
+    "one": "Database migration {numbers} ran at startup; the backup made before it is in “backups”.",
+    "other": "Database migrations {numbers} ran at startup; the backup made before it is in “backups”."
+  },
+  "Datenbank-Migration {numbers} ist beim Start gelaufen.|Datenbank-Migrationen {numbers} sind beim Start gelaufen.": {
+    "one": "Database migration {numbers} ran at startup.",
+    "other": "Database migrations {numbers} ran at startup."
+  },
   "Datenbank-Schema": "Database schema",
   "Datenverzeichnis": "Data directory",
   "Datenverzeichnis nicht beschreibbar": "Data directory not writable",
@@ -2138,6 +2144,7 @@
   "Neuerscheinungen für {month} nicht verfügbar": "New releases for {month} not available",
   "Neuerscheinungen konnten nicht geladen werden": "New releases could not be loaded",
   "Neuerscheinungen und Vorbestellungen werden geladen, sobald der Server wieder erreichbar ist.": "New releases and pre-orders load as soon as the server can be reached again.",
+  "Neuerungen ansehen": "View what’s new",
   "Neues Image holen und den Container neu starten:": "Pull the new image and restart the container:",
   "Neues Passwort": "New password",
   "Neues Passwort (mind. 8 Zeichen)": "New password (at least 8 characters)",
@@ -2396,6 +2403,7 @@
   "Regal verlassen": "Leave shelf",
   "Regal „{name}“ wird nicht mehr geteilt": "The shelf “{name}” is no longer shared",
   "Regal „{name}“ wirklich löschen? Was von diesem Regal noch im Papierkorb liegt, wird dabei endgültig gelöscht.": "Really delete shelf “{name}”? Whatever of this shelf is still in the trash will be permanently deleted with it.",
+  "Regal-Einladungen ansehen": "View shelf invitations",
   "Regal-Größe": "Shelf size",
   "Regal-Layout": "Shelf layout",
   "Regal: {name}": "Shelf: {name}",
@@ -3609,6 +3617,7 @@
   },
   "{files} entfernt ({size})": "{files} removed ({size})",
   "{free} von {total}": "{free} of {total}",
+  "{from} bis {to}": "{from} to {to}",
   "{gapTitle}. Klicken zum Erfassen": "{gapTitle}. Click to add",
   "{gaps} erfasst": "{gaps} added",
   "{gap}: Band {number}": "{gap}: volume {number}",
@@ -4006,7 +4015,6 @@
     "one": "{volumes} ({total}) has only a purchase year and is missing from the monthly chart.",
     "other": "{volumes} ({total}) have only a purchase year and are missing from the monthly chart."
   },
-  "{volumes} im Besitz": "{volumes} owned",
   "{volumes} im Besitz (Ø {price}/Band)": "{volumes} owned (Ø {price}/volume)",
   "{volumes} im Besitz (Ø {price}/Band, {unpriced} ohne Preis)": "{volumes} owned (Ø {price}/volume, {unpriced} without price)",
   "{volumes} importieren": "Import {volumes}",

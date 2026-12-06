@@ -798,8 +798,16 @@
   "Datenbank ist beschädigt ({result})": "La base de datos está dañada ({result})",
   "Datenbank nicht erreichbar": "Base de datos no disponible",
   "Datenbank und alle Bilder in einer ZIP-Datei – dasselbe Format wie die Backups eines Servers. Ein Server übernimmt sie unter Backups → „ZIP-Datei hochladen“.": "Base de datos y todas las imágenes en un archivo ZIP, el mismo formato que las copias de un servidor. Un servidor lo importa en Copias → «Subir archivo ZIP».",
-  "Datenbank-Migration {numbers} ist beim Start gelaufen, die Sicherung davor liegt in „backups“.": "La migración de base de datos {numbers} se ejecutó al iniciar; la copia de seguridad previa está en «backups».",
-  "Datenbank-Migration {numbers} ist beim Start gelaufen.": "La migración de base de datos {numbers} se ejecutó al iniciar.",
+  "Datenbank-Migration {numbers} ist beim Start gelaufen, die Sicherung davor liegt in „backups“.|Datenbank-Migrationen {numbers} sind beim Start gelaufen, die Sicherung davor liegt in „backups“.": {
+    "one": "La migración de base de datos {numbers} se ejecutó al iniciar; la copia de seguridad previa está en «backups».",
+    "many": "Las migraciones de base de datos {numbers} se ejecutaron al iniciar; la copia de seguridad previa está en «backups».",
+    "other": "Las migraciones de base de datos {numbers} se ejecutaron al iniciar; la copia de seguridad previa está en «backups»."
+  },
+  "Datenbank-Migration {numbers} ist beim Start gelaufen.|Datenbank-Migrationen {numbers} sind beim Start gelaufen.": {
+    "one": "La migración de base de datos {numbers} se ejecutó al iniciar.",
+    "many": "Las migraciones de base de datos {numbers} se ejecutaron al iniciar.",
+    "other": "Las migraciones de base de datos {numbers} se ejecutaron al iniciar."
+  },
   "Datenbank-Schema": "Esquema de la base de datos",
   "Datenverzeichnis": "Directorio de datos",
   "Datenverzeichnis nicht beschreibbar": "El directorio de datos no es escribible",
@@ -2183,6 +2191,7 @@
   "Neuerscheinungen für {month} nicht verfügbar": "Novedades de {month} no disponibles",
   "Neuerscheinungen konnten nicht geladen werden": "No se pudieron cargar las novedades",
   "Neuerscheinungen und Vorbestellungen werden geladen, sobald der Server wieder erreichbar ist.": "Las novedades y reservas se cargarán en cuanto el servidor vuelva a estar disponible.",
+  "Neuerungen ansehen": "Ver novedades",
   "Neues Image holen und den Container neu starten:": "Descarga la imagen nueva y reinicia el contenedor:",
   "Neues Passwort": "Contraseña nueva",
   "Neues Passwort (mind. 8 Zeichen)": "Contraseña nueva (mín. 8 caracteres)",
@@ -2444,6 +2453,7 @@
   "Regal verlassen": "Salir de la estantería",
   "Regal „{name}“ wird nicht mehr geteilt": "La estantería «{name}» ya no se comparte",
   "Regal „{name}“ wirklich löschen? Was von diesem Regal noch im Papierkorb liegt, wird dabei endgültig gelöscht.": "¿Eliminar de verdad la estantería «{name}»? Lo que quede de ella en la papelera también se eliminará definitivamente.",
+  "Regal-Einladungen ansehen": "Ver invitaciones de estantería",
   "Regal-Größe": "Tamaño de la estantería",
   "Regal-Layout": "Diseño de la estantería",
   "Regal: {name}": "Estantería: {name}",
@@ -3679,6 +3689,7 @@
   },
   "{files} entfernt ({size})": "{files} ({size})",
   "{free} von {total}": "{free} de {total}",
+  "{from} bis {to}": "{from} a {to}",
   "{gapTitle}. Klicken zum Erfassen": "{gapTitle}. Haz clic para registrar",
   "{gaps} erfasst": "{gaps} registrados",
   "{gap}: Band {number}": "{gap}: tomo {number}",
@@ -4146,7 +4157,6 @@
     "many": "{volumes} ({total}) solo tienen año de compra y no aparecen en el gráfico mensual.",
     "other": "{volumes} ({total}) solo tienen año de compra y no aparecen en el gráfico mensual."
   },
-  "{volumes} im Besitz": "{volumes} que tengo",
   "{volumes} im Besitz (Ø {price}/Band)": "{volumes} que tengo (Ø {price}/tomo)",
   "{volumes} im Besitz (Ø {price}/Band, {unpriced} ohne Preis)": "{volumes} que tengo (Ø {price}/tomo, {unpriced} sin precio)",
   "{volumes} importieren": "Importar {volumes}",

@@ -746,8 +746,12 @@
   "Datenbank ist beschädigt ({result})": "数据库已损坏（{result}）",
   "Datenbank nicht erreichbar": "无法连接数据库",
   "Datenbank und alle Bilder in einer ZIP-Datei – dasselbe Format wie die Backups eines Servers. Ein Server übernimmt sie unter Backups → „ZIP-Datei hochladen“.": "数据库和所有图片打包在一个 ZIP 文件中——格式与服务器备份相同。服务器可通过“备份 → 上传 ZIP 文件”导入。",
-  "Datenbank-Migration {numbers} ist beim Start gelaufen, die Sicherung davor liegt in „backups“.": "数据库迁移 {numbers} 已在启动时运行，之前的备份位于“backups”。",
-  "Datenbank-Migration {numbers} ist beim Start gelaufen.": "数据库迁移 {numbers} 已在启动时运行。",
+  "Datenbank-Migration {numbers} ist beim Start gelaufen, die Sicherung davor liegt in „backups“.|Datenbank-Migrationen {numbers} sind beim Start gelaufen, die Sicherung davor liegt in „backups“.": {
+    "other": "数据库迁移 {numbers} 已在启动时运行，之前的备份位于“backups”。"
+  },
+  "Datenbank-Migration {numbers} ist beim Start gelaufen.|Datenbank-Migrationen {numbers} sind beim Start gelaufen.": {
+    "other": "数据库迁移 {numbers} 已在启动时运行。"
+  },
   "Datenbank-Schema": "数据库结构",
   "Datenverzeichnis": "数据目录",
   "Datenverzeichnis nicht beschreibbar": "数据目录不可写",
@@ -2093,6 +2097,7 @@
   "Neuerscheinungen für {month} nicht verfügbar": "{month} 的新刊暂不可用",
   "Neuerscheinungen konnten nicht geladen werden": "无法加载新刊",
   "Neuerscheinungen und Vorbestellungen werden geladen, sobald der Server wieder erreichbar ist.": "服务器恢复可访问后，会加载新刊和预订。",
+  "Neuerungen ansehen": "查看新功能",
   "Neues Image holen und den Container neu starten:": "拉取新镜像，然后重启容器：",
   "Neues Passwort": "新密码",
   "Neues Passwort (mind. 8 Zeichen)": "新密码（至少 8 个字符）",
@@ -2348,6 +2353,7 @@
   "Regal verlassen": "退出书架",
   "Regal „{name}“ wird nicht mehr geteilt": "书架“{name}”已停止分享",
   "Regal „{name}“ wirklich löschen? Was von diesem Regal noch im Papierkorb liegt, wird dabei endgültig gelöscht.": "确定要删除书架“{name}”吗？此书架中仍在回收站里的内容也会一并被永久删除。",
+  "Regal-Einladungen ansehen": "查看书架邀请",
   "Regal-Größe": "书架大小",
   "Regal-Layout": "书架布局",
   "Regal: {name}": "书架：{name}",
@@ -3539,6 +3545,7 @@
   },
   "{files} entfernt ({size})": "已移除 {files}（{size}）",
   "{free} von {total}": "{free}/{total}",
+  "{from} bis {to}": "{from} 到 {to}",
   "{gapTitle}. Klicken zum Erfassen": "{gapTitle}。点击登记",
   "{gaps} erfasst": "已登记 {gaps}",
   "{gap}: Band {number}": "{gap}：第 {number} 卷",
@@ -3866,7 +3873,6 @@
   "{volumes} ({total}) hat nur ein Kaufjahr und fehlt im Monatsdiagramm.|{volumes} ({total}) haben nur ein Kaufjahr und fehlen im Monatsdiagramm.": {
     "other": "{volumes}（{total}）只有购买年份，因此未出现在月度图表中。"
   },
-  "{volumes} im Besitz": "已拥有 {volumes}",
   "{volumes} im Besitz (Ø {price}/Band)": "已拥有 {volumes}（均价 {price}/卷）",
   "{volumes} im Besitz (Ø {price}/Band, {unpriced} ohne Preis)": "已拥有 {volumes}（均价 {price}/卷，{unpriced} 无价格）",
   "{volumes} importieren": "导入 {volumes}",
