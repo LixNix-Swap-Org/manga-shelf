@@ -44,7 +44,7 @@ describe('NewVolumesNotice', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Einkaufsliste' }));
     expect(onShowShopping).toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Ansehen' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Neue Bände ansehen' }));
     const dialog = await screen.findByRole('dialog');
     expect(dialog.textContent).toContain('Erschienen (1)');
     expect(dialog.textContent).toContain('Demon Slave');
@@ -88,7 +88,7 @@ describe('NewVolumesNotice', () => {
     expect(await screen.findByText('1 Termin hat sich verschoben: Sakamoto Days 21')).toBeTruthy();
     expect(screen.getByText('1 Band ist erschienen und steht jetzt auf der Einkaufsliste: Demon Slave 20')).toBeTruthy();
     expect(document.getElementById('new-volumes-notice').textContent).not.toContain('angekündigt');
-    fireEvent.click(screen.getByRole('button', { name: 'Ansehen' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Neue Bände ansehen' }));
     const dialog = await screen.findByRole('dialog');
     fireEvent.click(screen.getByRole('tab', { name: 'Verschoben (1)' }));
     expect(dialog.textContent).toContain('Sakamoto Days');
@@ -105,7 +105,7 @@ describe('NewVolumesNotice', () => {
       ] }
     ] };
     renderNotice();
-    fireEvent.click(await screen.findByRole('button', { name: 'Ansehen' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Verschobene Termine ansehen' }));
     const dialog = await screen.findByRole('dialog');
     fireEvent.click(screen.getByRole('tab', { name: 'Verschoben (3)' }));
     expect(dialog.textContent).toContain('Band 17 · vom Februar 2027 auf März 2027');

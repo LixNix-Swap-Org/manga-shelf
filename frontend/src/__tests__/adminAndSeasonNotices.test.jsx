@@ -47,7 +47,7 @@ describe('AdminNotices', () => {
     expect(card.textContent).toContain('Problem mit den Backups');
     expect(card.textContent).toContain('Das letzte geprüfte tägliche Backup ist vom');
     expect(card.textContent).toContain('Die Kopie an den zweiten Ort ist fehlgeschlagen: Der Ordner ist nicht erreichbar');
-    expect(card.textContent).toContain('noch 900 MB frei, das nächste Backup braucht etwa 600 MB');
+    expect(card.textContent).toContain('noch 900 MB frei, empfohlen sind mindestens 1,2 GB (ein Backup braucht etwa 600 MB)');
     fireEvent.click(screen.getByRole('button', { name: 'Backups öffnen' }));
     expect(onOpenBackups).toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Später' }));
@@ -71,7 +71,7 @@ describe('AdminNotices', () => {
     const view = render(<AdminNotices />);
     const card = await screen.findByTestId('admin-update-notice');
     expect(card.textContent).toContain('Neue Version verfügbar: 9.9.0');
-    fireEvent.click(screen.getByRole('button', { name: 'Ansehen' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Update ansehen' }));
     expect(opened).toHaveBeenCalledTimes(1);
     window.removeEventListener(OPEN_SYSTEM_EVENT, opened);
     fireEvent.click(screen.getByRole('button', { name: 'Hinweis für diese Version ausblenden' }));
@@ -89,17 +89,24 @@ describe('AdminNotices', () => {
 });
 
 describe('NewSeasonsNotice', () => {
-  it('lists the seasons, adds one to the list, and closing marks it seen', async () => {
+  it('lists the seasons, adds one to the list (including title_de), and closing marks it seen', async () => {
+    seasons = {
+      ...seasons,
+      seasons: [
+        { ...seasons.seasons[0], title_de: 'Frieren Staffel 2' },
+        seasons.seasons[1]
+      ]
+    };
     const onAdd = vi.fn(async () => ({ id: 42 }));
     const onOpenId = vi.fn();
     render(<NewSeasonsNotice canEdit onAdd={onAdd} onOpenId={onOpenId} />);
     const card = await screen.findByTestId('new-seasons-notice');
     expect(card.textContent).toContain('2 neue Staffeln zu Anime, die du schaust oder gesehen hast');
-    expect(card.textContent).toContain('Frieren Season 2');
+    expect(card.textContent).toContain('Frieren Staffel 2');
     expect(card.textContent).toContain('Fortsetzung von Frieren · Angekündigt · 2027');
     expect(card.textContent).toContain('Neue Staffel von Dandadan');
-    fireEvent.click(screen.getAllByRole('button', { name: 'Zur Liste' })[0]);
-    await waitFor(() => expect(onAdd).toHaveBeenCalledWith({ anilist_id: 5001, mal_id: undefined }));
+    fireEvent.click(screen.getByRole('button', { name: 'Frieren Staffel 2 zur Liste hinzufügen' }));
+    await waitFor(() => expect(onAdd).toHaveBeenCalledWith({ anilist_id: 5001, mal_id: undefined, title_de: 'Frieren Staffel 2' }));
     fireEvent.click(await screen.findByRole('button', { name: 'In deiner Liste' }));
     expect(onOpenId).toHaveBeenCalledWith(42);
     fireEvent.click(screen.getByRole('button', { name: 'Hinweis schließen' }));
@@ -111,7 +118,7 @@ describe('NewSeasonsNotice', () => {
   it('readers see the seasons without "Zur Liste"; nothing without seasons', async () => {
     const view = render(<NewSeasonsNotice canEdit={false} onAdd={vi.fn()} />);
     await screen.findByTestId('new-seasons-notice');
-    expect(screen.queryByRole('button', { name: 'Zur Liste' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /zur Liste hinzufügen/ })).toBeNull();
     view.unmount();
     seasons = { run_id: 0, seasons: [] };
     render(<NewSeasonsNotice canEdit onAdd={vi.fn()} />);

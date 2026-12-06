@@ -9,7 +9,7 @@ const HOUR = 60 * 60 * 1000;
 const DAILY_STALE_MS = 48 * HOUR;
 // a new server without any daily snapshot gets this long before it counts as missing
 const FIRST_DAILY_GRACE_MS = 30 * HOUR;
-// the next snapshot needs about 1.2 × (database + uploads) in the backups folder; below twice that it is time to act
+// warn when free space in the backups folder drops below twice snapshotBytes() (one backup plus safety reserve)
 const DISK_FACTOR = 2;
 
 let updateSource = () => null;

@@ -455,7 +455,7 @@ function preorderMessage(groups, texts, day, mode) {
 function seasonsMessage(seasons, texts, day) {
     const lines = [];
     for (const s of seasons) {
-        const title = String(s.title || '').trim();
+        const title = String(s.title_de || s.title || '').trim();
         const line = title || fill(texts.seasonOf, { title: s.base_title });
         if (line && !lines.includes(line)) lines.push(line);
     }
