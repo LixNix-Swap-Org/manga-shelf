@@ -8,7 +8,7 @@ import { MemoryRouter } from 'react-router-dom';
 import OwnerBadges, { placeMenu, bottomBarInset } from '../components/detail/OwnerBadges';
 import MangaRow from '../components/dashboard/MangaRow';
 import DashboardHeader from '../components/dashboard/DashboardHeader';
-import SecondLocation, { SAME_DISK_HINT } from '../components/modals/backup/SecondLocation';
+import SecondLocation, { SameDiskHint, SAME_DISK_HINT, SAME_DISK_HINT_ELSEWHERE } from '../components/modals/backup/SecondLocation';
 import { NARROW_QUERY } from '../components/common/BottomNav';
 import { fakeResponse } from './fakeResponse';
 
@@ -183,6 +183,13 @@ describe('second backup location', () => {
     expect(String(url)).toContain('/api/backup/copy');
     expect(init.method).toBe('PUT');
     expect(JSON.parse(init.body)).toEqual({ dir: '/mnt/usb/manga' });
+  });
+
+  it('outside the Backups dialog the hint names that dialog instead of "unten" (Gemini audit BUG-07)', () => {
+    render(<SameDiskHint elsewhere />);
+    expect(screen.getByRole('note').textContent).toBe(SAME_DISK_HINT_ELSEWHERE);
+    expect(SAME_DISK_HINT_ELSEWHERE).toContain('im Backups-Dialog');
+    expect(SAME_DISK_HINT_ELSEWHERE).not.toContain('unten');
   });
 
   it('a refused folder shows the server reason', async () => {

@@ -8,13 +8,18 @@ import { payloadText } from '../../../i18n/serverText.js';
 
 // i18n
 export const SAME_DISK_HINT = 'Alle Backups liegen auf derselben Platte wie die Datenbank. Lade ab und zu ein Direkt-ZIP herunter oder richte unten einen zweiten Speicherort ein.';
+// i18n
+export const SAME_DISK_HINT_ELSEWHERE = 'Alle Backups liegen auf derselben Platte wie die Datenbank. Lade ab und zu ein Direkt-ZIP herunter oder richte im Backups-Dialog einen zweiten Speicherort ein.';
 
-/** The amber hint of GET /api/backups' copy.same_disk_hint (no second location, no ZIP downloaded in 30 days). */
-export function SameDiskHint({ className = '' }) {
+/**
+ * The amber hint of GET /api/backups' copy.same_disk_hint (no second location, no ZIP downloaded in 30 days). The form
+ * lies below it only in the Backups dialog; elsewhere (the system dialog) `elsewhere` names the Backups dialog.
+ */
+export function SameDiskHint({ className = '', elsewhere = false }) {
   return (
     <div role="note" className={`bg-amber-500/10 border border-amber-500/30 text-amber-200 p-3 rounded-xl text-xs flex gap-2 ${className}`}>
       <TriangleExclamationPoint className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
-      <span>{t(SAME_DISK_HINT)}</span>
+      <span>{t(elsewhere ? SAME_DISK_HINT_ELSEWHERE : SAME_DISK_HINT)}</span>
     </div>
   );
 }

@@ -28,6 +28,7 @@ import useMpGaps from './hooks/useMpGaps';
 import useVolumeActions, { LEND_UNDO_MS } from './hooks/useVolumeActions';
 import useVolumeSelection from './hooks/useVolumeSelection';
 import useLendRecent from './hooks/useLendRecent';
+import useUserDirectory from './hooks/useUserDirectory';
 import useAccountDefaults from './hooks/useAccountDefaults';
 import useVolumeGallery from './hooks/useVolumeGallery';
 import useShelfLayout from './hooks/useShelfLayout';
@@ -279,11 +280,14 @@ export default function MangaDetail({ user, onUnauthorized }) {
   // "An <last person> verleihen" on top (useLendRecent), and a lending can be undone for LEND_UNDO_MS
   const lendEnabled = canEdit && !isOffline && Boolean(user?.id);
   const lendRecent = useLendRecent(user, { enabled: lendEnabled });
+  // a shelf with one person has nobody else to lend to: "Verleihen an" offers the accounts the user may see instead
+  const soloShelf = readers.length <= 1;
+  const directory = useUserDirectory(user, { enabled: lendEnabled && Boolean(manga) && soloShelf });
   const { defaults: accountDefaults } = useAccountDefaults({ enabled: lendEnabled });
   const putLending = (vol, copy, lent) => apiFetch(`/api/volumes/${vol.id}/copies/${copy.id}`, { method: 'PUT', body: { lent } });
   const lendProps = lendEnabled ? {
     userId: user.id,
-    people: readers,
+    people: soloShelf ? directory : readers,
     recent: lendRecent,
     reminderDays: accountDefaults?.lentReminderDays || null,
     onLend: async (vol, copy, lent, name) => {
@@ -291,12 +295,35 @@ export default function MangaDetail({ user, onUnauthorized }) {
         const res = await putLending(vol, copy, lent);
         if (!res.ok) { await notifyResponseError(res, t('Fehler beim Speichern')); return; }
         fetchManga();
+        const volume = getVolumeDisplayTitle(vol);
         if (!lent) {
-          notify.success(t('Zurückbekommen'));
+          const prev = copy.lent_to_user_id
+            ? { user_id: copy.lent_to_user_id, ...(copy.lent_at ? { at: copy.lent_at } : {}) }
+            : (copy.lent_to ? { name: copy.lent_to, ...(copy.lent_at ? { at: copy.lent_at } : {}) } : null);
+          notify.success(
+            copy.lent_to
+              ? t('{volume} von {name} zurückbekommen', { volume, name: copy.lent_to })
+              : t('{volume} zurückbekommen', { volume }),
+            prev ? {
+              duration: LEND_UNDO_MS,
+              action: {
+                label: t('Rückgängig'),
+                onClick: async () => {
+                  try {
+                    const back = await putLending(vol, copy, prev);
+                    if (!back.ok) { await notifyResponseError(back, t('Fehler beim Speichern')); return; }
+                    notify.info(t('Rückgabe rückgängig gemacht'));
+                    fetchManga();
+                  } catch (err) {
+                    notify.error(err);
+                  }
+                }
+              }
+            } : undefined
+          );
           return;
         }
         lendRecent.refresh();
-        const volume = getVolumeDisplayTitle(vol);
         notify.success(name ? t('{volume} an {name} verliehen', { volume, name }) : t('{volume} verliehen', { volume }), {
           duration: LEND_UNDO_MS,
           action: {
@@ -859,6 +886,7 @@ export default function MangaDetail({ user, onUnauthorized }) {
               currency={editionCurrency(manga)}
               readerId={canToggleOthers && selectedReaderId !== 'ALL' ? selectedReaderId : user?.id}
               lendRecent={lendEnabled ? lendRecent : null}
+              lendPeople={lendProps?.people ?? null}
             />
           )}
 

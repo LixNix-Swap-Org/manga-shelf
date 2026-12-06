@@ -1,4 +1,4 @@
-// Shelf invitations (migration 63): the caller's open invitations, accepting and declining. The start page banner
+// Shelf invitations (migration 64): the caller's open invitations, accepting and declining. The start page banner
 // (ShelfInvitesBanner) and the shelves dialog (ShelvesModal) both use these and tell each other through SHELF_INVITES_EVENT.
 import api from './api.js';
 import { invalidateShelves } from './shelfScope.js';

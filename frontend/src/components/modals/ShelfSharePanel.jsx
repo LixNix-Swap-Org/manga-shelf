@@ -7,7 +7,7 @@ import { feedAddress } from '../dashboard/radar/PersonalSummary';
 import { t } from '../../i18n/index.js';
 
 /**
- * "Zum Ansehen teilen" in the shelves dialog, for a Verwalter (migration 63): one read-only link per shelf for people
+ * "Zum Ansehen teilen" in the shelves dialog, for a Verwalter (migration 64): one read-only link per shelf for people
  * without an account (GET/POST/DELETE /api/shelves/:id/share-link; the page is GET /api/shelves/shared?token=…). The page
  * shows series and volumes, nothing personal, and nothing on it changes anything. A new link replaces the old one.
  */

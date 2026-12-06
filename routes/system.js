@@ -572,10 +572,11 @@ const SHARED_SHELF_PATH = '/api/shelves/shared';
 const shelfSharePath = (token) => `${SHARED_SHELF_PATH}?token=${encodeURIComponent(token)}`;
 
 function shareShelfId(req) {
-    const id = Number.parseInt(String(req.params.id || ''), 10);
+    // a plain id only: "4abc" is no shelf 4 (like every core route, access.parseId)
+    const id = access.parseId(req.params.id);
     const ctx = createCtx({ user: req.user });
     // a shelf the caller is not in answers like a missing one; a member without the Verwalter role gets 403
-    if (!Number.isInteger(id) || id < 1 || !access.shelfRole(ctx, id)) throw new HttpError(404, 'Regal nicht gefunden', 'NOT_FOUND');
+    if (!id || !access.shelfRole(ctx, id)) throw new HttpError(404, 'Regal nicht gefunden', 'NOT_FOUND');
     if (access.shelfRole(ctx, id) !== 'owner') throw new HttpError(403, 'Nur ein Verwalter des Regals kann den Ansichtslink ändern', 'FORBIDDEN');
     return id;
 }

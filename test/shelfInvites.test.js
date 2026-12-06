@@ -178,6 +178,12 @@ test('the view link: only a Verwalter makes it; it shows the shelf without anyth
     assert.equal((await ctx.client()('POST', `/shelves/${shelf}/share-link`)).status, 401);
 
     assert.equal((await anna('GET', `/shelves/${shelf}/share-link`)).body.active, false);
+    // only a plain id names the shelf (Gemini audit BUG-03: parseInt read "4abc" as 4)
+    for (const bad of [`${shelf}abc`, `${shelf}.0`, `0${shelf}x`, '0']) {
+        assert.equal((await anna('GET', `/shelves/${bad}/share-link`)).status, 404, bad);
+        assert.equal((await anna('POST', `/shelves/${bad}/share-link`)).status, 404, bad);
+        assert.equal((await anna('DELETE', `/shelves/${bad}/share-link`)).status, 404, bad);
+    }
     const made = await anna('POST', `/shelves/${shelf}/share-link`);
     assert.equal(made.status, 200);
     assert.match(made.body.path, /^\/api\/shelves\/shared\?token=[A-Za-z0-9_-]{43}$/);
