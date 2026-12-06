@@ -13,6 +13,7 @@ import MangaDetail, { backLinkTarget, DETAIL_SCROLL_KEY } from '../MangaDetail';
 import { loadMangaDetail } from '../utils/offlineStore';
 import { fakeResponse } from './fakeResponse';
 import { clearDataCache, writeCache, readCache, LIST_KEY, detailKey } from '../utils/dataCache';
+import { LEND_UNDO_MS } from '../hooks/useVolumeActions';
 import { recordToasts } from './toastLog';
 
 let toasts;
@@ -269,5 +270,87 @@ describe('MangaDetail offline toggles', () => {
 
     renderPage({ user: { id: 3, username: 'gast', role: 'visitor', realRole: 'visitor', offline: true } });
     expect((await screen.findByRole('button', { name: /^Status: Fehlt/ })).disabled).toBe(true);
+  });
+});
+
+describe('MangaDetail lending return toast and undo', () => {
+  afterEach(() => {
+    localStorage.clear();
+    vi.unstubAllGlobals();
+  });
+
+  it('names the returned volume and borrower and offers a 30 s undo action for named and account borrowers', async () => {
+    const lentSeries = {
+      ...MANGA,
+      reader_stats: [{ user_id: 2, username: 'ed' }],
+      volumes: [
+        {
+          id: 51,
+          manga_id: 5,
+          volume_number: '1',
+          type: 'volume',
+          status: 'Vorhanden',
+          owners: [{ user_id: 2, username: 'ed' }],
+          copies: [{ id: 101, owner_user_id: 2, owner: 'ed', lent_to_user_id: null, lent_to: 'Tom', lent_at: '2026-11-01' }],
+          read_users: []
+        },
+        {
+          id: 52,
+          manga_id: 5,
+          volume_number: '2',
+          type: 'volume',
+          status: 'Vorhanden',
+          owners: [{ user_id: 2, username: 'ed' }],
+          copies: [{ id: 102, owner_user_id: 2, owner: 'ed', lent_to_user_id: 7, lent_to: 'lena', lent_at: '2026-11-02' }],
+          read_users: []
+        }
+      ]
+    };
+
+    const putPayloads = [];
+    const fetchMock = vi.fn(async (url, opts) => {
+      if (url === '/api/mangas/5') return json(200, lentSeries);
+      if (url.startsWith('/api/mangas/5/gaps')) return json(200, { matched: false, gaps: [] });
+      if (url.startsWith('/api/lend/recent')) return json(200, { items: [] });
+      if (url.startsWith('/api/users/directory')) return json(200, { users: [] });
+      if (url.startsWith('/api/auth/defaults')) return json(200, {});
+      if (url.startsWith('/api/volumes/') && opts?.method === 'PUT') {
+        putPayloads.push({ url, body: JSON.parse(opts.body) });
+        return json(200, { success: true });
+      }
+      return json(404, {});
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    localStorage.setItem('mangashelf_volume_view_mode', 'grid');
+
+    renderPage();
+    fireEvent.click(await screen.findByRole('button', { name: 'Band 1: verliehen an Tom' }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /Zurückbekommen von Tom/ }));
+    });
+
+    expect(putPayloads[0]).toEqual({ url: '/api/volumes/51/copies/101', body: { lent: null } });
+    const toast1 = toasts.last();
+    expect(toast1.message).toBe('Band 1 von Tom zurückbekommen');
+    expect(toast1.duration).toBe(LEND_UNDO_MS);
+    expect(toast1.action?.label).toBe('Rückgängig');
+
+    await act(async () => {
+      await toast1.action.onClick();
+    });
+    expect(putPayloads[1]).toEqual({ url: '/api/volumes/51/copies/101', body: { lent: { name: 'Tom', at: '2026-11-01' } } });
+    expect(toasts.last().message).toBe('Rückgabe rückgängig gemacht');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Band 2: verliehen an lena' }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /Zurückbekommen von lena/ }));
+    });
+    const toast2 = toasts.last();
+    expect(toast2.message).toBe('Band 2 von lena zurückbekommen');
+    await act(async () => {
+      await toast2.action.onClick();
+    });
+    expect(putPayloads[3]).toEqual({ url: '/api/volumes/52/copies/102', body: { lent: { user_id: 7, at: '2026-11-02' } } });
+    expect(toasts.last().message).toBe('Rückgabe rückgängig gemacht');
   });
 });

@@ -72,7 +72,7 @@ describe('SoloLendButton', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('"Verliehen" is a button: it names the borrower and takes the copy back', () => {
+  it('"Verliehen" is a button: it names the borrower and takes the copy back; keeps compact single-line badge style', () => {
     const lend = lendWith();
     const v = vol([lentToTom]);
     render(<SoloLendButton vol={v} kind="badge" lend={lend} volumeLabel="Band 1" />);
@@ -80,6 +80,8 @@ describe('SoloLendButton', () => {
     expect(badge.hasAttribute('data-lent')).toBe(true);
     expect(badge.getAttribute('title')).toBe('Ausgeliehen an: Tom');
     expect(badge.textContent).toBe('Verliehen');
+    expect(badge.className).toContain('leading-none');
+    expect(badge.className).toContain('whitespace-nowrap');
     fireEvent.click(badge);
     const menu = screen.getByRole('dialog', { name: 'Verleihen' });
     // no free copy: nothing to lend, only the way back
@@ -114,16 +116,32 @@ describe('the volume views on a shelf with one person', () => {
     const pen = within(card1).getByRole('button', { name: 'Band 1 bearbeiten' });
     expect(lendButton.compareDocumentPosition(pen) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(within(card2).queryByRole('button', { name: 'Band 2 verleihen' })).toBeNull();
-    expect(within(card2).getByRole('button', { name: 'Band 2: verliehen an Tom' })).toBeTruthy();
+    const lentBadge = within(card2).getByRole('button', { name: 'Band 2: verliehen an Tom' });
+    expect(lentBadge).toBeTruthy();
+    expect(card2.firstElementChild.contains(lentBadge)).toBe(false);
     expect(document.querySelector('[data-owner-badges]')).toBeNull();
     fireEvent.click(lendButton);
     expect(screen.getByRole('dialog', { name: 'Verleihen' })).toBeTruthy();
   });
 
-  it('list rows carry the same two triggers', () => {
-    render(<VolumeListView {...props(two)} />);
+  it('list rows carry the same two triggers; actions column is sticky on small screens with keyboard-focusable scroll wrapper', () => {
+    const { container } = render(<VolumeListView {...props(two)} />);
+    const scrollWrapper = container.firstElementChild;
+    expect(scrollWrapper.getAttribute('tabindex')).toBe('0');
+    const actionHeader = screen.getByRole('columnheader', { name: 'Aktionen' });
+    expect(actionHeader.className).toContain('sticky');
+    expect(actionHeader.className).toContain('right-0');
+    expect(actionHeader.className).toContain('bg-slate-900');
+    expect(actionHeader.className).not.toContain('bg-slate-900/95');
     const rows = document.querySelectorAll('tbody tr');
     expect(within(rows[0]).getByRole('button', { name: 'Band 1 verleihen' })).toBeTruthy();
+    const editBtn = within(rows[0]).getByRole('button', { name: 'Band 1 bearbeiten' });
+    expect(editBtn.parentElement.className).toContain('[@media(pointer:coarse)]:gap-5');
+    const actionCell = editBtn.closest('td');
+    expect(actionCell.className).toContain('sticky');
+    expect(actionCell.className).toContain('right-0');
+    expect(actionCell.className).toContain('bg-slate-950');
+    expect(actionCell.className).not.toContain('bg-slate-950/95');
     expect(within(rows[1]).getByRole('button', { name: 'Band 2: verliehen an Tom' })).toBeTruthy();
   });
 
