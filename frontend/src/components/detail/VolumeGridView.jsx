@@ -275,9 +275,6 @@ export default function VolumeGridView({
                     onToggleOwner={mayToggleOthers && canToggleOwned && !selectionMode ? handleToggleVolume : null}
                     lend={selectionMode ? null : lendProps}
                   />
-                  {soloLend === 'badge'
-                    ? <SoloLendButton vol={vol} kind="badge" lend={lendProps} volumeLabel={getVolumeDisplayTitle(vol)} />
-                    : <LentBadge vol={vol} />}
                 </div>
               </div>
 
@@ -369,6 +366,10 @@ export default function VolumeGridView({
                     {t('Erscheint bald')}
                   </span>
                 ) : null}
+
+                {soloLend === 'badge'
+                  ? <SoloLendButton vol={vol} kind="badge" lend={lendProps} volumeLabel={getVolumeDisplayTitle(vol)} />
+                  : <LentBadge vol={vol} />}
 
                 {vol.release_date ? (
                   <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md font-mono text-sky-300 bg-sky-950/60 border border-sky-500/30 text-[10px]" title={t('Erscheinungsdatum: {date}', { date: formatShortDate(vol.release_date) })}>

@@ -295,12 +295,35 @@ export default function MangaDetail({ user, onUnauthorized }) {
         const res = await putLending(vol, copy, lent);
         if (!res.ok) { await notifyResponseError(res, t('Fehler beim Speichern')); return; }
         fetchManga();
+        const volume = getVolumeDisplayTitle(vol);
         if (!lent) {
-          notify.success(t('Zurückbekommen'));
+          const prev = copy.lent_to_user_id
+            ? { user_id: copy.lent_to_user_id, ...(copy.lent_at ? { at: copy.lent_at } : {}) }
+            : (copy.lent_to ? { name: copy.lent_to, ...(copy.lent_at ? { at: copy.lent_at } : {}) } : null);
+          notify.success(
+            copy.lent_to
+              ? t('{volume} von {name} zurückbekommen', { volume, name: copy.lent_to })
+              : t('{volume} zurückbekommen', { volume }),
+            prev ? {
+              duration: LEND_UNDO_MS,
+              action: {
+                label: t('Rückgängig'),
+                onClick: async () => {
+                  try {
+                    const back = await putLending(vol, copy, prev);
+                    if (!back.ok) { await notifyResponseError(back, t('Fehler beim Speichern')); return; }
+                    notify.info(t('Rückgabe rückgängig gemacht'));
+                    fetchManga();
+                  } catch (err) {
+                    notify.error(err);
+                  }
+                }
+              }
+            } : undefined
+          );
           return;
         }
         lendRecent.refresh();
-        const volume = getVolumeDisplayTitle(vol);
         notify.success(name ? t('{volume} an {name} verliehen', { volume, name }) : t('{volume} verliehen', { volume }), {
           duration: LEND_UNDO_MS,
           action: {
