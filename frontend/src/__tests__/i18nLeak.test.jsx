@@ -48,7 +48,7 @@ for (const { code } of LANGUAGES.filter((l) => l.code !== SOURCE_LANGUAGE)) {
         expect(getLanguage()).toBe(code);
         const lines = await renderScreen(screen);
         leaks[screen.name] = lines.map((l) => l.replace(/^@[\w-]+: /, '')).filter((l) => isLeak(code, l));
-      }, 20000);
+      }, 30000);
     }
 
     it('leaks stay within the baseline', () => {

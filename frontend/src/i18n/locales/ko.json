@@ -746,8 +746,12 @@
   "Datenbank ist beschädigt ({result})": "데이터베이스가 손상되었어요 ({result})",
   "Datenbank nicht erreichbar": "데이터베이스에 연결할 수 없어요",
   "Datenbank und alle Bilder in einer ZIP-Datei – dasselbe Format wie die Backups eines Servers. Ein Server übernimmt sie unter Backups → „ZIP-Datei hochladen“.": "데이터베이스와 모든 이미지를 하나의 ZIP 파일로 – 서버 백업과 같은 형식이에요. 서버에서는 백업 → “ZIP 파일 업로드”로 가져올 수 있어요.",
-  "Datenbank-Migration {numbers} ist beim Start gelaufen, die Sicherung davor liegt in „backups“.": "시작할 때 데이터베이스 마이그레이션 {numbers}이(가) 실행되었습니다. 그 전의 백업은 \"backups\"에 있습니다.",
-  "Datenbank-Migration {numbers} ist beim Start gelaufen.": "시작할 때 데이터베이스 마이그레이션 {numbers}이(가) 실행되었습니다.",
+  "Datenbank-Migration {numbers} ist beim Start gelaufen, die Sicherung davor liegt in „backups“.|Datenbank-Migrationen {numbers} sind beim Start gelaufen, die Sicherung davor liegt in „backups“.": {
+    "other": "시작할 때 데이터베이스 마이그레이션 {numbers}이(가) 실행되었습니다. 그 전의 백업은 \"backups\"에 있습니다."
+  },
+  "Datenbank-Migration {numbers} ist beim Start gelaufen.|Datenbank-Migrationen {numbers} sind beim Start gelaufen.": {
+    "other": "시작할 때 데이터베이스 마이그레이션 {numbers}이(가) 실행되었습니다."
+  },
   "Datenbank-Schema": "데이터베이스 스키마",
   "Datenverzeichnis": "데이터 디렉터리",
   "Datenverzeichnis nicht beschreibbar": "데이터 디렉터리에 쓸 수 없어요",
@@ -2093,6 +2097,7 @@
   "Neuerscheinungen für {month} nicht verfügbar": "{month} 신간을 사용할 수 없어요",
   "Neuerscheinungen konnten nicht geladen werden": "신간을 불러오지 못했어요",
   "Neuerscheinungen und Vorbestellungen werden geladen, sobald der Server wieder erreichbar ist.": "서버에 다시 연결되면 신간과 예약 구매를 불러와요.",
+  "Neuerungen ansehen": "새 소식 보기",
   "Neues Image holen und den Container neu starten:": "새 이미지를 받아서 컨테이너를 다시 시작해 주세요:",
   "Neues Passwort": "새 비밀번호",
   "Neues Passwort (mind. 8 Zeichen)": "새 비밀번호 (8자 이상)",
@@ -2348,6 +2353,7 @@
   "Regal verlassen": "책장 나가기",
   "Regal „{name}“ wird nicht mehr geteilt": "‘{name}’ 책장 공유를 중단했습니다",
   "Regal „{name}“ wirklich löschen? Was von diesem Regal noch im Papierkorb liegt, wird dabei endgültig gelöscht.": "책장 “{name}”을(를) 정말 삭제할까요? 이 책장에서 휴지통에 남아 있는 항목도 함께 영구 삭제돼요.",
+  "Regal-Einladungen ansehen": "책장 초대 보기",
   "Regal-Größe": "책장 크기",
   "Regal-Layout": "책장 레이아웃",
   "Regal: {name}": "책장: {name}",
@@ -3539,6 +3545,7 @@
   },
   "{files} entfernt ({size})": "{files} 제거됨 ({size})",
   "{free} von {total}": "{total} 중 {free}",
+  "{from} bis {to}": "{from}~{to}",
   "{gapTitle}. Klicken zum Erfassen": "{gapTitle}. 클릭하여 등록",
   "{gaps} erfasst": "{gaps} 등록됨",
   "{gap}: Band {number}": "{gap}: {number}권",
@@ -3866,7 +3873,6 @@
   "{volumes} ({total}) hat nur ein Kaufjahr und fehlt im Monatsdiagramm.|{volumes} ({total}) haben nur ein Kaufjahr und fehlen im Monatsdiagramm.": {
     "other": "{volumes} ({total})에 구매 연도만 있어 월별 차트에 포함되지 않아요."
   },
-  "{volumes} im Besitz": "보유 {volumes}",
   "{volumes} im Besitz (Ø {price}/Band)": "보유 {volumes} (권당 평균 {price})",
   "{volumes} im Besitz (Ø {price}/Band, {unpriced} ohne Preis)": "보유 {volumes} (권당 평균 {price}, 가격 없음 {unpriced})",
   "{volumes} importieren": "{volumes} 가져오기",

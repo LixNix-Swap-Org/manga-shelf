@@ -66,7 +66,7 @@ describe('ShelfInvitesBanner', () => {
     const onOpenShelves = vi.fn();
     const { unmount } = render(<ShelfInvitesBanner onOpenShelves={onOpenShelves} />);
     expect(await screen.findByRole('heading', { name: '2 Einladungen zu Regalen' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Ansehen' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Regal-Einladungen ansehen' }));
     expect(onOpenShelves).toHaveBeenCalledTimes(1);
     unmount();
 

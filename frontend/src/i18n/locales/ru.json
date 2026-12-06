@@ -824,8 +824,18 @@
   "Datenbank ist beschädigt ({result})": "База данных повреждена ({result})",
   "Datenbank nicht erreichbar": "База данных недоступна",
   "Datenbank und alle Bilder in einer ZIP-Datei – dasselbe Format wie die Backups eines Servers. Ein Server übernimmt sie unter Backups → „ZIP-Datei hochladen“.": "База данных и все изображения в одном ZIP-файле — тот же формат, что и у резервных копий сервера. Сервер принимает его в разделе «Копии» → «Загрузить ZIP-файл».",
-  "Datenbank-Migration {numbers} ist beim Start gelaufen, die Sicherung davor liegt in „backups“.": "Миграция базы данных {numbers} выполнена при запуске; резервная копия до неё лежит в «backups».",
-  "Datenbank-Migration {numbers} ist beim Start gelaufen.": "Миграция базы данных {numbers} выполнена при запуске.",
+  "Datenbank-Migration {numbers} ist beim Start gelaufen, die Sicherung davor liegt in „backups“.|Datenbank-Migrationen {numbers} sind beim Start gelaufen, die Sicherung davor liegt in „backups“.": {
+    "one": "Миграция базы данных {numbers} выполнена при запуске; резервная копия до неё лежит в «backups».",
+    "few": "Миграции базы данных {numbers} выполнены при запуске; резервная копия до неё лежит в «backups».",
+    "many": "Миграции базы данных {numbers} выполнены при запуске; резервная копия до неё лежит в «backups».",
+    "other": "Миграции базы данных {numbers} выполнены при запуске; резервная копия до неё лежит в «backups»."
+  },
+  "Datenbank-Migration {numbers} ist beim Start gelaufen.|Datenbank-Migrationen {numbers} sind beim Start gelaufen.": {
+    "one": "Миграция базы данных {numbers} выполнена при запуске.",
+    "few": "Миграции базы данных {numbers} выполнены при запуске.",
+    "many": "Миграции базы данных {numbers} выполнены при запуске.",
+    "other": "Миграции базы данных {numbers} выполнены при запуске."
+  },
   "Datenbank-Schema": "Схема базы данных",
   "Datenverzeichnis": "Каталог данных",
   "Datenverzeichnis nicht beschreibbar": "Каталог данных недоступен для записи",
@@ -2228,6 +2238,7 @@
   "Neuerscheinungen für {month} nicht verfügbar": "Новинки за {month} недоступны",
   "Neuerscheinungen konnten nicht geladen werden": "Не удалось загрузить новинки",
   "Neuerscheinungen und Vorbestellungen werden geladen, sobald der Server wieder erreichbar ist.": "Новинки и предзаказы загрузятся, как только сервер снова станет доступен.",
+  "Neuerungen ansehen": "Открыть список обновлений",
   "Neues Image holen und den Container neu starten:": "Получите новый образ и перезапустите контейнер:",
   "Neues Passwort": "Новый пароль",
   "Neues Passwort (mind. 8 Zeichen)": "Новый пароль (мин. 8 символов)",
@@ -2492,6 +2503,7 @@
   "Regal verlassen": "Покинуть полку",
   "Regal „{name}“ wird nicht mehr geteilt": "Полка «{name}» больше не доступна по ссылке",
   "Regal „{name}“ wirklich löschen? Was von diesem Regal noch im Papierkorb liegt, wird dabei endgültig gelöscht.": "Точно удалить полку «{name}»? Всё, что осталось от этой полки в корзине, тоже будет удалено безвозвратно.",
+  "Regal-Einladungen ansehen": "Открыть приглашения на полки",
   "Regal-Größe": "Размер полки",
   "Regal-Layout": "Раскладка полки",
   "Regal: {name}": "Полка: {name}",
@@ -3749,6 +3761,7 @@
   },
   "{files} entfernt ({size})": "Удалено: {files} ({size})",
   "{free} von {total}": "{free} из {total}",
+  "{from} bis {to}": "{from}–{to}",
   "{gapTitle}. Klicken zum Erfassen": "{gapTitle}. Нажмите, чтобы внести",
   "{gaps} erfasst": "Внесено: {gaps}",
   "{gap}: Band {number}": "{gap}: том {number}",
@@ -4286,7 +4299,6 @@
     "many": "{volumes} ({total}) только с годом покупки отсутствуют на диаграмме по месяцам.",
     "other": "{volumes} ({total}) только с годом покупки отсутствуют на диаграмме по месяцам."
   },
-  "{volumes} im Besitz": "{volumes} в наличии",
   "{volumes} im Besitz (Ø {price}/Band)": "{volumes} в наличии (в среднем {price}/том)",
   "{volumes} im Besitz (Ø {price}/Band, {unpriced} ohne Preis)": "{volumes} в наличии (в среднем {price}/том, без цены: {unpriced})",
   "{volumes} importieren": "Импортировать {volumes}",
