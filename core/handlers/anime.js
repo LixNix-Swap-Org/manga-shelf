@@ -14,6 +14,7 @@ const { SourceError } = require('../anime/request');
 const episodeMarks = require('../anime/episodes');
 const community = require('../anime/community');
 const animeTags = require('../anime/tags');
+const newSeasons = require('../anime/newSeasons');
 const { settings } = require('../anime/settings');
 const links = require('../watch/links');
 const { seasonLinkOf, seasonServiceOf, MAX_SEASON } = require('../watch/crunchyroll');
@@ -396,10 +397,30 @@ function insertPrepared(ctx, prepared) {
     const { meta } = prepared;
     const existing = duplicateOf(ctx, meta.anilist_id, meta.mal_id, meta.tmdb_id ? meta : null);
     if (existing) return { id: existing, created: false };
-    const id = store.insertFromMeta(ctx, meta, prepared.images || {}, { title: prepared.title ?? null });
+    const id = store.insertFromMeta(ctx, meta, prepared.images || {}, { title: prepared.title ?? null, title_de: prepared.title_de ?? null });
     if (prepared.manga_id) animeLinks.setLink(ctx, { id, work_id: null }, prepared.manga_id);
     writeProgress(ctx, id, ctx.user.id, { status: 'Geplant' });
     return { id, created: true };
+}
+
+function findPredecessorForMeta(ctx, meta) {
+    if (!meta) return null;
+    if (meta.anilist_id) {
+        const viaSequel = store.relatedEntry(ctx, meta.anilist_id, 'SEQUEL');
+        if (viaSequel && viaSequel.entry) return viaSequel.entry;
+    }
+    for (const r of meta.relations || []) {
+        if (!r || r.kind !== 'ANIME' || r.relation !== 'PREQUEL') continue;
+        if (r.anilist_id) {
+            const row = ctx.db.prepare('SELECT * FROM animes WHERE anilist_id = ?').get(r.anilist_id);
+            if (row) return row;
+        }
+        if (r.mal_id) {
+            const row = ctx.db.prepare('SELECT * FROM animes WHERE mal_id = ?').get(r.mal_id);
+            if (row) return row;
+        }
+    }
+    return null;
 }
 
 function cleanKind(value) {
@@ -450,9 +471,22 @@ async function create(ctx, { body }) {
         });
     } else {
         const prepared = await prepareExternal(ctx, tmdbRef || { anilist_id: anilistId, mal_id: malId });
-        const title = cleanTitle(body.title);
+        let title = cleanTitle(body.title);
+        let titleDe = cleanOptionalText(body.title_de, 'title_de', MAX_TITLE);
+        if (!tmdbRef && (!prepared.meta.title.english || titleDe === undefined)) {
+            const pred = findPredecessorForMeta(ctx, prepared.meta);
+            if (pred) {
+                const localized = newSeasons.localizeSequelTitle({
+                    title: prepared.meta.title.preferred,
+                    title_english: prepared.meta.title.english,
+                    title_romaji: prepared.meta.title.romaji
+                }, pred);
+                if (!title && !prepared.meta.title.english && localized.title) title = localized.title;
+                if (titleDe === undefined && localized.title_de) titleDe = localized.title_de;
+            }
+        }
         created = ctx.db.transaction(() => {
-            const inserted = insertPrepared(ctx, { ...prepared, manga_id: mangaId, title });
+            const inserted = insertPrepared(ctx, { ...prepared, manga_id: mangaId, title, title_de: titleDe ?? null });
             if (!inserted.created) return { duplicate: inserted.id };
             return { id: inserted.id, watched: watched ? applyWatched(ctx, inserted.id, userId, watched) : null };
         });
@@ -1043,7 +1077,8 @@ function remove(ctx, { params }) {
     const id = parseId(params.id);
     const userId = ctx.user.id;
     ctx.db.transaction(() => {
-        if (!ctx.db.prepare('SELECT id FROM animes WHERE id = ?').get(id)) throw notFound('Anime');
+        const row = ctx.db.prepare('SELECT id, anilist_id, mal_id FROM animes WHERE id = ?').get(id);
+        if (!row) throw notFound('Anime');
         // the entry carries everybody's list, ratings and tags: while others have it, only an admin deletes it for all
         if (!mayDeleteForAll(ctx, id)) {
             throw new HttpError(403, 'Andere haben diesen Titel auf ihrer Liste. Entferne ihn von deiner Liste; für alle löschen kann ihn nur ein Admin.', 'ANIME_IN_USE');
@@ -1054,6 +1089,7 @@ function remove(ctx, { params }) {
             const state = syncState.readWatchState(ctx, other);
             syncState.recordDecline(ctx, other, state.added.filter((p) => p.anime_id === id).map((p) => p.key));
         }
+        newSeasons.rememberDeleted(ctx, row);
         ctx.db.prepare('DELETE FROM animes WHERE id = ?').run(id);
     });
     return { body: { success: true } };

@@ -134,7 +134,10 @@ async function findEdition(ctx, row, now, signal) {
 
 /** Raises a stored total that the new volumes passed (Manga Passion is a source: the catalog takes it for everyone). */
 function raiseTotal(ctx, row, highest, editionTotal) {
-  const stored = Number(row.total_volumes) || 0;
+  const current = ctx.db.prepare('SELECT total_volumes, local_fields FROM mangas WHERE id = ?').get(row.id);
+  if (!current) return;
+  if (catalogWrite.parseLocal(current.local_fields).includes('total_volumes')) return;
+  const stored = Number(current.total_volumes) || 0;
   if (!stored || highest <= stored) return;
   const total = Math.max(highest, Number(editionTotal) || 0);
   catalogWrite.track(ctx, 'series', row.id,
@@ -198,9 +201,11 @@ async function checkSeries(ctx, row, { now, signal, today = dayKeyOf(zonedToday(
   if (!manga || !isMpLanguage(manga.language)) return result;
   const official = regularOfficialVolumes(details.volumes);
   const highestUser = highestUserVolume(ctx, manga);
+  const highestDatedOfficial = official.reduce((m, ov) => (ov.release_date && ov.num > m ? ov.num : m), 0);
+  const highestKnown = Math.max(highestUser, highestDatedOfficial);
   // the volumes already in the series follow the edition first: moved dates, covers and prices that came later, the
   // series status (core/mangaPassion/volumeRefresh.js); a series the user is behind on gets that too
-  result.refreshed = await volumeRefresh.refreshSeries(ctx, row.id, details, { today, highestUser });
+  result.refreshed = await volumeRefresh.refreshSeries(ctx, row.id, details, { today, highestUser, highestKnown });
   // a series the user is behind on stays as it is, with no saved state, so every run looks again
   if (behindAtFirstLook(row, official, highestUser)) {
     result.behind = true;
