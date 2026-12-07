@@ -289,7 +289,8 @@ export default function VolumeGridView({
                       className="hit-44 p-1.5 [@media(pointer:coarse)]:p-2.5 text-violet-300 hover:text-violet-200 hover:bg-violet-500/15 rounded-md transition-all"
                     />
                   )}
-                  {!hasCover && (
+                  {/* with the handshake the camera goes: the pen opens the same editor, and "Band 1" keeps its width */}
+                  {!hasCover && soloLend !== 'icon' && (
                     <button
                       type="button"
                       onClick={(e) => handleOpenEditVolume(vol, e)}
