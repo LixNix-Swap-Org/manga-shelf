@@ -187,7 +187,23 @@ export default function SystemModal({ isOpen, onClose, section = null }) {
     if (!el) return;
     scrolledTo.current = section;
     el.scrollIntoView?.({ block: 'start' });
-  }, [isOpen, section, info]);
+    // the cards load on their own (keys, pool, push test) and grow after this first scroll, which then stops short of
+    // the part: keep it at the top while the dialog grows, for a few seconds or until the person scrolls or types
+    const overlay = dialogRef.current;
+    const box = overlay?.firstElementChild;
+    if (!box || typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(() => el.scrollIntoView?.({ block: 'start' }));
+    observer.observe(box);
+    const USER_EVENTS = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
+    const stop = () => {
+      observer.disconnect();
+      clearTimeout(timer);
+      USER_EVENTS.forEach((type) => overlay.removeEventListener(type, stop));
+    };
+    const timer = setTimeout(stop, 3000);
+    USER_EVENTS.forEach((type) => overlay.addEventListener(type, stop, { passive: true }));
+    return stop;
+  }, [isOpen, section, info, dialogRef]);
 
   if (!isOpen) return null;
 

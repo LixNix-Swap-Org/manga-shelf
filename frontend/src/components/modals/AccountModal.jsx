@@ -687,12 +687,13 @@ export default function AccountModal({ isOpen, onClose, user, initialTab = 'gene
           </button>
         </div>
 
-        <div {...tabListProps} aria-label={t('Bereich')} className={`grid ${tabs.length === 4 ? 'grid-cols-4' : 'grid-cols-3'} sm:flex gap-1 mb-5 bg-slate-900/80 border border-slate-800 p-1 rounded-xl sm:w-fit`}>
+        <div {...tabListProps} aria-label={t('Bereich')} className={`grid ${tabs.length === 4 ? 'grid-cols-[repeat(4,auto)]' : 'grid-cols-[repeat(3,auto)]'} sm:flex gap-1 mb-5 bg-slate-900/80 border border-slate-800 p-1 rounded-xl sm:w-fit`}>
           {tabs.map(({ id, label, Icon }) => (
             <button
               key={id}
               {...tabProps(id)}
-              // phones: icon above the word, so the four tabs fit in one row
+              // phones: icon above the word, so the four tabs fit in one row (each column as wide as its word plus an
+              // equal share of the rest, so a long word such as "Privatsphäre" still fits 360 px)
               className={`min-w-0 min-h-11 sm:min-h-0 text-[11px] sm:text-xs font-semibold px-1 sm:px-3 py-1.5 rounded-lg inline-flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 ${tab === id ? 'bg-brand-700 text-white' : 'text-slate-400 hover:text-white'}`}
             >
               <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> <span className="max-w-full truncate">{t(label)}</span>

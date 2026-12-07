@@ -127,6 +127,35 @@ describe('SystemModal', () => {
     }
   });
 
+  it('opened for "Quellen" it stays there while the cards above and below still grow, until the person scrolls', async () => {
+    serve();
+    const scrolled = [];
+    const observers = [];
+    const original = Element.prototype.scrollIntoView;
+    const originalObserver = globalThis.ResizeObserver;
+    Element.prototype.scrollIntoView = function scrollIntoView() { scrolled.push(this.id); };
+    globalThis.ResizeObserver = class {
+      constructor(callback) { this.callback = callback; this.live = false; observers.push(this); }
+      observe() { this.live = true; }
+      disconnect() { this.live = false; }
+      grow() { if (this.live) this.callback([]); }
+    };
+    try {
+      render(<SystemModal isOpen onClose={vi.fn()} section="sources" />);
+      const dialog = await screen.findByRole('dialog', { name: 'System' });
+      await waitFor(() => expect(scrolled).toEqual(['system-sources-title']));
+      expect(observers).toHaveLength(1);
+      observers[0].grow();
+      expect(scrolled).toEqual(['system-sources-title', 'system-sources-title']);
+      fireEvent.wheel(dialog);
+      observers[0].grow();
+      expect(scrolled).toHaveLength(2);
+    } finally {
+      Element.prototype.scrollIntoView = original;
+      globalThis.ResizeObserver = originalObserver;
+    }
+  });
+
   it('"Backup jetzt" creates a snapshot and reloads the page data', async () => {
     let created = false;
     const fetchMock = serve({ info: () => systemInfo({ backups: { ...systemInfo().backups, count: created ? 8 : 7 } }), extra: (url) => {
