@@ -1997,6 +1997,7 @@
   "Mindestens {minPasswordLength} Zeichen. {username} wird danach auf allen Geräten abgemeldet.": "{minPasswordLength}자 이상. 이후 {username}은(는) 모든 기기에서 로그아웃돼요.",
   "Mit App verbinden": "앱과 연결",
   "Mit Crunchyroll verbinden": "Crunchyroll과 연결",
+  "Mit Fehler: {names}, bitte unter System → Quellen prüfen": "오류 있음: {names}. 시스템 → 출처에서 확인하세요",
   "Mit Lücken": "빠진 권 있음",
   "Mit Server verbinden": "서버에 연결",
   "Mit Vorbestellungen": "예약 구매 있음",

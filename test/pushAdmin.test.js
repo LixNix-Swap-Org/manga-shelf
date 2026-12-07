@@ -76,7 +76,7 @@ test('overview: every browser with account and push service, never the endpoint;
     const firefox = browser('https://updates.push.services.mozilla.com/wpush/v2/admin-2');
     const lena = browser('https://web.push.apple.com/lena-1');
     assert.equal((await admin('PUT', '/push/subscriptions', { ...mine.json, hour: 8 })).status, 200);
-    assert.equal((await admin('PUT', '/push/subscriptions', firefox.json)).status, 200);
+    assert.equal((await admin('PUT', '/push/subscriptions', firefox.json, { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0' })).status, 200);
     assert.equal((await editor('PUT', '/push/subscriptions', lena.json)).status, 200);
     const res = await admin('GET', '/push/admin');
     assert.equal(res.status, 200);
@@ -84,8 +84,8 @@ test('overview: every browser with account and push service, never the endpoint;
     assert.equal(res.body.users, 2);
     assert.equal(res.body.active, 3);
     assert.equal(res.body.reminded_today, 0);
-    assert.deepEqual(res.body.browsers.map((b) => [b.username, b.service, b.hour, b.own, b.active]),
-        [['admin', 'google', 8, true, true], ['admin', 'mozilla', 9, true, true], ['lena', 'apple', 9, false, true]]);
+    assert.deepEqual(res.body.browsers.map((b) => [b.username, b.service, b.device, b.hour, b.own, b.active]),
+        [['admin', 'google', null, 8, true, true], ['admin', 'mozilla', 'Firefox · Windows', 9, true, true], ['lena', 'apple', null, 9, false, true]]);
     assert.ok(!JSON.stringify(res.body).includes('admin-1'), 'no endpoint');
     assert.ok(!JSON.stringify(res.body).includes(mine.json.keys.p256dh), 'no key');
     // a demoted account's browser rests
@@ -98,8 +98,8 @@ test('test to all: every browser gets "Erinnerungen sind eingeschaltet" with the
     const rows = db.prepare('SELECT endpoint FROM push_subscriptions ORDER BY id').all().map((r) => r.endpoint);
     const { result, sent } = await withPushServices((url) => (url.includes('apple') ? 410 : 201), () => admin('POST', '/push/admin/test', {}));
     assert.equal(result.status, 200);
-    assert.deepEqual(result.body.results.map((r) => [r.username, r.service, r.ok, r.gone, r.status]),
-        [['admin', 'google', true, false, 201], ['admin', 'mozilla', true, false, 201], ['lena', 'apple', false, true, 410]]);
+    assert.deepEqual(result.body.results.map((r) => [r.username, r.service, r.device, r.ok, r.gone, r.status]),
+        [['admin', 'google', null, true, false, 201], ['admin', 'mozilla', 'Firefox · Windows', true, false, 201], ['lena', 'apple', null, false, true, 410]]);
     assert.deepEqual(sent.map((s) => s.url).sort(), [...rows].sort());
     assert.equal(db.prepare('SELECT count(*) AS c FROM push_subscriptions').get().c, 2, 'the forgotten one is gone');
 });

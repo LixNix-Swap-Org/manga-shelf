@@ -2042,6 +2042,7 @@
   "Mindestens {minPasswordLength} Zeichen. {username} wird danach auf allen Geräten abgemeldet.": "En az {minPasswordLength} karakter. {username} bundan sonra tüm cihazlarda oturumdan çıkarılır.",
   "Mit App verbinden": "Uygulamaya bağlan",
   "Mit Crunchyroll verbinden": "Crunchyroll'a bağlan",
+  "Mit Fehler: {names}, bitte unter System → Quellen prüfen": "Hatalı: {names}, lütfen Sistem → Kaynaklar altında kontrol et",
   "Mit Lücken": "Boşluklu",
   "Mit Server verbinden": "Sunucuya bağlan",
   "Mit Vorbestellungen": "Ön siparişli",

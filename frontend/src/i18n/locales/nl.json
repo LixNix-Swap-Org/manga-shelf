@@ -2042,6 +2042,7 @@
   "Mindestens {minPasswordLength} Zeichen. {username} wird danach auf allen Geräten abgemeldet.": "Minimaal {minPasswordLength} tekens. {username} wordt daarna op alle apparaten uitgelogd.",
   "Mit App verbinden": "Met app verbinden",
   "Mit Crunchyroll verbinden": "Verbinden met Crunchyroll",
+  "Mit Fehler: {names}, bitte unter System → Quellen prüfen": "Met fouten: {names}, controleer dit onder Systeem → Bronnen",
   "Mit Lücken": "Met hiaten",
   "Mit Server verbinden": "Met server verbinden",
   "Mit Vorbestellungen": "Met voorbestellingen",

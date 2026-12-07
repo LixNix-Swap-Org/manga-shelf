@@ -2042,6 +2042,7 @@
   "Mindestens {minPasswordLength} Zeichen. {username} wird danach auf allen Geräten abgemeldet.": "At least {minPasswordLength} characters. {username} is then signed out on all devices.",
   "Mit App verbinden": "Connect with app",
   "Mit Crunchyroll verbinden": "Connect to Crunchyroll",
+  "Mit Fehler: {names}, bitte unter System → Quellen prüfen": "With errors: {names}, please check under System → Sources",
   "Mit Lücken": "With gaps",
   "Mit Server verbinden": "Connect to server",
   "Mit Vorbestellungen": "With pre-orders",

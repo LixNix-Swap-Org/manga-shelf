@@ -1718,6 +1718,16 @@ function migrationList(log = silentLog) {
                 if (!cols.has('seasons_seen')) d.exec('ALTER TABLE push_subscriptions ADD COLUMN seasons_seen INTEGER');
                 if (!cols.has('admin_version')) d.exec('ALTER TABLE push_subscriptions ADD COLUMN admin_version TEXT');
             }
+        },
+        {
+            version: 69,
+            name: 'push_device',
+            up: (d) => {
+                // the browser and system a subscription comes from ("Chrome · Windows", services/push.js deviceOf), taken from
+                // the User-Agent of the PUT that switched it on; NULL for browsers switched on before (they show the push service)
+                const cols = new Set(d.prepare('PRAGMA table_info(push_subscriptions)').all().map(c => c.name));
+                if (!cols.has('device')) d.exec('ALTER TABLE push_subscriptions ADD COLUMN device TEXT');
+            }
         }
     ];
 }

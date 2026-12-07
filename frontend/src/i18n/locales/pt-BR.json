@@ -2087,6 +2087,7 @@
   "Mindestens {minPasswordLength} Zeichen. {username} wird danach auf allen Geräten abgemeldet.": "Pelo menos {minPasswordLength} caracteres. {username} será desconectado em todos os dispositivos depois.",
   "Mit App verbinden": "Conectar ao app",
   "Mit Crunchyroll verbinden": "Conectar ao Crunchyroll",
+  "Mit Fehler: {names}, bitte unter System → Quellen prüfen": "Com erro: {names}, verifique em Sistema → Fontes",
   "Mit Lücken": "Com lacunas",
   "Mit Server verbinden": "Conectar a um servidor",
   "Mit Vorbestellungen": "Com pré-encomendas",

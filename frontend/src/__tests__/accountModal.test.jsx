@@ -119,6 +119,7 @@ describe('AccountModal: API keys', () => {
       const instance = await screen.findByTestId('instance-keys');
       expect(screen.getByRole('heading', { name: 'Schlüssel für alle' })).toBeTruthy();
       expect(within(instance).getByTestId('instance-keys-state').textContent).toBe('Verbunden: MyAnimeList · Nicht verbunden: Google Books');
+      expect(within(instance).queryByTestId('instance-keys-failing')).toBeNull();
       // the keys themselves are no longer here, only in the system dialog
       expect(screen.queryByRole('heading', { name: 'Google Books' })).toBeNull();
       fireEvent.click(within(instance).getByRole('button', { name: 'System öffnen' }));
@@ -127,6 +128,22 @@ describe('AccountModal: API keys', () => {
     } finally {
       window.removeEventListener('mangashelf:open-system', onOpen);
     }
+  });
+
+  it('an instance key with an error is not "Verbunden" but a red line of its own', async () => {
+    serve((url) => (url === '/api/admin/api-keys'
+      ? fakeResponse(200, { keys: [
+        state('mal', { configured: true, last4: 'beef' }),
+        state('tmdb', { configured: true, last4: 'cafe', last_error: 'Schlüssel nicht mehr lesbar, bitte neu eintragen' }),
+        state('google_books')
+      ], users_with_keys: 0 })
+      : undefined));
+    await openKeys({ id: 1, role: 'admin' });
+    const instance = await screen.findByTestId('instance-keys');
+    expect(within(instance).getByTestId('instance-keys-state').textContent).toBe('Verbunden: MyAnimeList · Nicht verbunden: Google Books');
+    const failing = within(instance).getByTestId('instance-keys-failing');
+    expect(failing.textContent).toBe('Mit Fehler: TMDB, bitte unter System → Quellen prüfen');
+    expect(failing.className).toContain('text-rose-300');
   });
 
   it('card headings follow the outline (h4 under the section h3 below the dialog h2) and regions have unique names', async () => {

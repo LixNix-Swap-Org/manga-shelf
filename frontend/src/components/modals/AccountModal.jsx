@@ -276,7 +276,9 @@ function InstanceKeys({ keys, onOpenSystem }) {
     );
   }
   const names = (list) => list.map((k) => keys.guideOf(k.provider)?.name).filter(Boolean).join(', ');
-  const set = keys.instanceKeys.filter((k) => k.configured);
+  // a key with an error (unreadable after a new server secret, refused by the service) is not "Verbunden"
+  const set = keys.instanceKeys.filter((k) => k.configured && !k.last_error);
+  const failing = keys.instanceKeys.filter((k) => k.configured && k.last_error);
   const unset = keys.instanceKeys.filter((k) => !k.configured);
   return (
     <SettingsSection title={t('Schlüssel für alle')} scope="admins">
@@ -288,6 +290,11 @@ function InstanceKeys({ keys, onOpenSystem }) {
             unset.length ? t('Nicht verbunden: {names}', { names: names(unset) }) : null
           ].filter(Boolean).join(' · ')}
         </p>
+        {failing.length > 0 && (
+          <p className="text-xs text-rose-300" data-testid="instance-keys-failing">
+            {t('Mit Fehler: {names}, bitte unter System → Quellen prüfen', { names: names(failing) })}
+          </p>
+        )}
         <button type="button" id="btn-settings-open-system" onClick={onOpenSystem} className="btn-secondary text-xs inline-flex items-center gap-1.5">
           <Server className="w-3.5 h-3.5" aria-hidden="true" /> {t('System öffnen')}
         </button>
@@ -620,7 +627,7 @@ function AccountTab({ user, onClose }) {
   return (
     <div className="space-y-4">
       <SignedInAs user={user} />
-      <SettingsSection title={t('Passwort ändern')} first>
+      <SettingsSection title={t('Passwort ändern')} scope="account" first>
         <PasswordForm onClose={onClose} />
       </SettingsSection>
       {!user?.offline && <DevicesSection user={user} />}

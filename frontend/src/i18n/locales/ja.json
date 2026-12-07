@@ -1997,6 +1997,7 @@
   "Mindestens {minPasswordLength} Zeichen. {username} wird danach auf allen Geräten abgemeldet.": "{minPasswordLength}文字以上。その後、{username}は全端末でサインアウトされます。",
   "Mit App verbinden": "アプリと接続",
   "Mit Crunchyroll verbinden": "Crunchyrollに接続",
+  "Mit Fehler: {names}, bitte unter System → Quellen prüfen": "エラーあり: {names}。「システム → 情報源」で確認してください",
   "Mit Lücken": "欠番あり",
   "Mit Server verbinden": "サーバーに接続",
   "Mit Vorbestellungen": "予約あり",

@@ -1997,6 +1997,7 @@
   "Mindestens {minPasswordLength} Zeichen. {username} wird danach auf allen Geräten abgemeldet.": "至少 {minPasswordLength} 个字符。之后 {username} 将在所有设备上退出登录。",
   "Mit App verbinden": "连接应用",
   "Mit Crunchyroll verbinden": "连接 Crunchyroll",
+  "Mit Fehler: {names}, bitte unter System → Quellen prüfen": "有错误：{names}，请在“系统 → 来源”中检查",
   "Mit Lücken": "有缺口",
   "Mit Server verbinden": "连接服务器",
   "Mit Vorbestellungen": "有预订",

@@ -216,7 +216,7 @@ export function DevicesSection({ user }) {
   };
 
   return (
-    <SettingsSection title={t('Geräte')}>
+    <SettingsSection title={t('Geräte')} scope="account">
       {canConnect && (
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <p className="text-xs text-slate-400 min-w-0 flex-1 basis-56">{t('Die Manga-Shelf-App auf Handy oder Desktop mit diesem Server verbinden.')}</p>

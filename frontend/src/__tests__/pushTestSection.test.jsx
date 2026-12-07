@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { fakeResponse } from './fakeResponse';
 import { recordToasts } from './toastLog';
-import PushTestSection, { serviceName } from '../components/system/PushTestSection';
+import PushTestSection, { serviceName, browserName } from '../components/system/PushTestSection';
 
 const overview = (over = {}) => ({
   key: true,
@@ -15,7 +15,7 @@ const overview = (over = {}) => ({
   last_run: { at: '2026-12-02T08:00:00Z', day: '2026-12-02', sent: 2, gone: 0, skipped: 0 },
   browsers: [
     { id: 1, username: 'max', own: true, active: true, service: 'google', hour: 9, mode: 'day', last_day: '2026-12-02' },
-    { id: 2, username: 'max', own: true, active: true, service: 'mozilla', hour: 8, mode: 'day', last_day: '2026-12-02' },
+    { id: 2, username: 'max', own: true, active: true, service: 'mozilla', device: 'Firefox · Windows', hour: 8, mode: 'day', last_day: '2026-12-02' },
     { id: 3, username: 'lena', own: false, active: true, service: 'apple', hour: 11, mode: 'day', last_day: '2026-11-28' }
   ],
   ...over
@@ -52,11 +52,13 @@ describe('PushTestSection', () => {
     expect(region.textContent).toContain('2 gesendet');
     const rows = within(screen.getByTestId('push-browsers')).getAllByRole('listitem');
     expect(rows.map((r) => r.textContent)).toEqual([
-      'maxChrome / Android9:00 · zuletzt heute',
-      'maxFirefox8:00 · zuletzt heute',
-      'lenaSafari / Apple11:00 · zuletzt 28.11.2026'
+      'maxChrome9:00 · zuletzt heute',
+      'maxFirefox · Windows8:00 · zuletzt heute',
+      'lenaSafari11:00 · zuletzt 28.11.2026'
     ]);
     expect(serviceName('other')).toBe('anderer Push-Dienst');
+    expect(browserName({ service: 'google', device: 'Chrome · Windows' })).toBe('Chrome · Windows');
+    expect(browserName({ service: 'microsoft', device: null })).toBe('Edge');
   });
 
   it('without HTTPS, without browsers and with a resting account it says so; no own browser, no preview', async () => {
@@ -77,7 +79,7 @@ describe('PushTestSection', () => {
       info: () => { loads++; return overview(); },
       test: () => fakeResponse(200, { results: [
         { id: 1, username: 'max', service: 'google', ok: true, gone: false, status: 201 },
-        { id: 2, username: 'max', service: 'mozilla', ok: false, gone: false, status: 403 },
+        { id: 2, username: 'max', service: 'mozilla', device: 'Firefox · Windows', ok: false, gone: false, status: 403 },
         { id: 3, username: 'lena', service: 'apple', ok: false, gone: true, status: 410 },
         { id: 4, username: 'tom', service: 'other', ok: false, gone: false, status: null }
       ] })
@@ -89,9 +91,9 @@ describe('PushTestSection', () => {
     expect(result.textContent).toContain('Ergebnis „Test an alle Browser“');
     const lines = [...result.querySelectorAll('p')].slice(1).map((p) => [p.textContent, p.className.match(/text-(\w+)-300/)[1]]);
     expect(lines).toEqual([
-      ['max · Chrome / Android – zugestellt', 'emerald'],
-      ['max · Firefox – Push-Dienst antwortet 403', 'rose'],
-      ['lena · Safari / Apple – Push-Dienst kennt den Browser nicht mehr, entfernt', 'amber'],
+      ['max · Chrome – zugestellt', 'emerald'],
+      ['max · Firefox · Windows – Push-Dienst antwortet 403', 'rose'],
+      ['lena · Safari – Push-Dienst kennt den Browser nicht mehr, entfernt', 'amber'],
       ['tom · anderer Push-Dienst – Push-Dienst nicht erreichbar', 'rose']
     ]);
     expect(JSON.parse(fetchMock.mock.calls.find(([u]) => u === '/api/push/admin/test')[1].body)).toEqual({});
@@ -101,17 +103,17 @@ describe('PushTestSection', () => {
   it('a test per browser sends its id; the preview names how many notifications went out', async () => {
     const bodies = [];
     serve({
-      test: (body) => { bodies.push(body); return fakeResponse(200, { results: [{ id: 3, username: 'lena', service: 'apple', ok: true, gone: false, status: 201 }] }); },
+      test: (body) => { bodies.push(body); return fakeResponse(200, { results: [{ id: 3, username: 'lena', service: 'apple', device: 'Safari · iOS', ok: true, gone: false, status: 201 }] }); },
       preview: () => fakeResponse(200, { results: [{ id: 1, username: 'max', service: 'google', ok: true, gone: false, status: 201, messages: 2 }] })
     });
     render(<PushTestSection env={{ isSecureContext: true }} />);
     await screen.findByTestId('push-browsers');
-    fireEvent.click(screen.getByRole('button', { name: 'Test an lena · Safari / Apple' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Test an lena · Safari' }));
     let result = await screen.findByTestId('push-result');
-    await waitFor(() => expect(result.textContent).toContain('lena · Safari / Apple – zugestellt'));
+    await waitFor(() => expect(result.textContent).toContain('lena · Safari · iOS – zugestellt'));
     expect(bodies).toEqual([{ id: 3 }]);
     fireEvent.click(screen.getAllByRole('button', { name: 'Heutige Erinnerung an mich' })[0]);
-    await waitFor(() => expect(screen.getByTestId('push-result').textContent).toContain('max · Chrome / Android – zugestellt (2 Mitteilungen)'));
+    await waitFor(() => expect(screen.getByTestId('push-result').textContent).toContain('max · Chrome – zugestellt (2 Mitteilungen)'));
     result = screen.getByTestId('push-result');
     expect(result.textContent).toContain('Ergebnis „Heutige Erinnerung an mich“');
   });

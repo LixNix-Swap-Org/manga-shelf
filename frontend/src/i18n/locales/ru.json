@@ -2132,6 +2132,7 @@
   "Mindestens {minPasswordLength} Zeichen. {username} wird danach auf allen Geräten abgemeldet.": "Не менее {minPasswordLength} символов. После этого {username} будет выведен из системы на всех устройствах.",
   "Mit App verbinden": "Подключить приложение",
   "Mit Crunchyroll verbinden": "Подключить Crunchyroll",
+  "Mit Fehler: {names}, bitte unter System → Quellen prüfen": "С ошибкой: {names}, проверьте в разделе Система → Источники",
   "Mit Lücken": "С пропусками",
   "Mit Server verbinden": "Подключиться к серверу",
   "Mit Vorbestellungen": "С предзаказами",
