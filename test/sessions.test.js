@@ -92,6 +92,10 @@ test('"Abmelden" of another sign-in refuses its token and drops its push subscri
     const firefox = sessions.find((s) => s.device === 'Firefox · Linux');
     const own = sessions.find((s) => s.current);
     assert.equal((await pc('DELETE', '/auth/sessions/abc')).status, 400);
+    for (const odd of [`${firefox.id}.0`, `${firefox.id}e0`, `0x${firefox.id.toString(16)}`]) {
+        assert.equal((await pc('DELETE', `/auth/sessions/${odd}`)).status, 400, `${odd} is no sign-in id`);
+    }
+    assert.equal((await laptop('GET', '/auth/me')).status, 200, 'none of them ended it');
     assert.equal((await pc('DELETE', `/auth/sessions/${own.id}`)).status, 404, 'the own sign-in uses the logout');
     assert.equal((await lena('DELETE', `/auth/sessions/${firefox.id}`)).status, 404, 'not her sign-in');
     assert.equal((await laptop('GET', '/auth/me')).status, 200);
@@ -137,12 +141,27 @@ test('logout drops the sign-in; "Auf anderen Geräten abmelden" leaves only this
     assert.equal((await second('POST', '/auth/logout', {})).status, 200);
     assert.deepEqual((await listOf(pc)).sessions.map((s) => s.device).sort(), ['App · Android', 'Chrome · Windows']);
 
+    // push of another sign-in goes with it, this browser's own stays and moves to the new token; one from before
+    // migration 70 (no sign-in) stays listed apart
+    const third = device(UA.firefox);
+    assert.equal((await third('POST', '/auth/login', { username: 'admin', password: 'password123' })).status, 200);
+    assert.equal((await third('PUT', '/push/subscriptions', subscription('https://updates.push.services.mozilla.com/wpush/v2/other'))).status, 200);
+    assert.equal((await pc('PUT', '/push/subscriptions', subscription('https://fcm.googleapis.com/fcm/send/mine'))).status, 200);
+    assert.equal((await pc('PUT', '/push/subscriptions', subscription('https://fcm.googleapis.com/fcm/send/older'))).status, 200);
+    db.prepare("UPDATE push_subscriptions SET session = NULL WHERE endpoint LIKE '%/older'").run();
+    assert.equal((await pc('PUT', '/push/subscriptions', subscription('https://fcm.googleapis.com/fcm/send/mine'))).status, 200);
+
     const before = (await listOf(pc)).sessions.find((s) => s.current);
     assert.equal((await pc('POST', '/auth/logout-others', {})).status, 200);
-    const after = (await listOf(pc)).sessions;
+    const { sessions: after, push_only: pushOnly } = await listOf(pc);
     assert.deepEqual(after.map((s) => [s.device, s.current]), [['Chrome · Windows', true]]);
     assert.equal(after[0].created_at, before.created_at);
+    assert.deepEqual(after[0].push, { hour: 9, mode: 'day' }, 'this browser keeps its push');
     assert.equal((await app('GET', '/auth/me')).status, 401);
+    assert.equal(db.prepare("SELECT count(*) AS c FROM push_subscriptions WHERE endpoint LIKE '%/other'").get().c, 0, 'the other browser stops');
+    assert.equal(pushOnly.length, 1, 'the one without a sign-in stays listed apart');
+    assert.equal((await pc('DELETE', `/push/subscriptions/${pushOnly[0].id}`)).status, 200);
+    assert.equal((await pc('DELETE', '/push/subscriptions', { endpoint: 'https://fcm.googleapis.com/fcm/send/mine' })).status, 200);
 });
 
 test('push subscriptions of no live sign-in are listed apart and can be removed, only by their account', async () => {
@@ -157,8 +176,21 @@ test('push subscriptions of no live sign-in are listed apart and can be removed,
     assert.deepEqual(pushOnly, [{ id: sub.id, device: 'Chrome · Windows', hour: 9, mode: 'day', last_day: null }]);
     assert.equal((await lena('DELETE', `/push/subscriptions/${sub.id}`)).status, 404);
     assert.equal((await pc('DELETE', '/push/subscriptions/x')).status, 400);
+    assert.equal((await pc('DELETE', `/push/subscriptions/${sub.id}.0`)).status, 400);
     assert.equal((await pc('DELETE', `/push/subscriptions/${sub.id}`)).status, 200);
     assert.deepEqual((await listOf(pc)).push_only, []);
+});
+
+test('a browser that renewed its push subscription shows its newest one', async () => {
+    const browser = device(UA.firefox);
+    assert.equal((await browser('POST', '/auth/login', { username: 'admin', password: 'password123' })).status, 200);
+    assert.equal((await browser('PUT', '/push/subscriptions', { ...subscription('https://updates.push.services.mozilla.com/wpush/v2/first'), hour: 8 })).status, 200);
+    assert.equal((await browser('PUT', '/push/subscriptions', { ...subscription('https://updates.push.services.mozilla.com/wpush/v2/renewed'), hour: 20, mode: 'eve' })).status, 200);
+    const { sessions, push_only: pushOnly } = await listOf(pc);
+    assert.deepEqual(sessions.find((s) => s.device === 'Firefox · Linux').push, { hour: 20, mode: 'eve' });
+    assert.deepEqual(pushOnly, []);
+    assert.equal((await browser('POST', '/auth/logout', {})).status, 200);
+    db.prepare("DELETE FROM push_subscriptions WHERE endpoint LIKE '%/wpush/v2/%'").run();
 });
 
 test('a guest sees and ends own sign-ins too; deleting the account takes its rows along', async () => {

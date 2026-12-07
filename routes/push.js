@@ -8,6 +8,7 @@ const { requireAuth, requireEditor } = require('../middleware/auth');
 const { createRateLimiter } = require('../middleware/rateLimit');
 const { badRequest, notFound } = require('../utils/httpError');
 const push = require('../services/push');
+const access = require('../core/lib/access');
 
 const router = express.Router();
 // a browser keeps one subscription; more per account only from many browsers
@@ -121,8 +122,8 @@ router.delete('/push/subscriptions', requireAuth, (req, res) => {
 
 // "Entfernen" of a browser that still gets reminders but is no longer signed in ("Wo du angemeldet bist"): only the caller's own
 router.delete('/push/subscriptions/:id', requireAuth, (req, res) => {
-    const id = Number(req.params.id);
-    if (!Number.isInteger(id) || id <= 0) throw badRequest('Push-Abo fehlt', 'PUSH_ID');
+    const id = access.parseId(req.params.id);
+    if (!id) throw badRequest('Push-Abo fehlt', 'PUSH_ID');
     const removed = db.prepare('DELETE FROM push_subscriptions WHERE id = ? AND user_id = ?').run(id, req.user.id).changes;
     if (!removed) throw notFound('Push-Abo');
     res.json({ success: true });

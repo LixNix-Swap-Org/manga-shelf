@@ -3,7 +3,7 @@
   "newChunkLimit": 20480,
   "minSlack": 512,
   "chunks": {
-    "_AccountModal.js": 11655,
+    "_AccountModal.js": 13396,
     "_arrow-left.js": 183,
     "_arrow-right.js": 183,
     "_backupHelpers.js": 1385,

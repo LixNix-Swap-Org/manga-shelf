@@ -111,7 +111,9 @@ function list(db, { userId, currentJti = null, now = Date.now() }) {
     const subs = db.prepare('SELECT id, session, device, hour, mode, last_day FROM push_subscriptions WHERE user_id = ? ORDER BY id').all(userId);
     const live = new Set(rows.map((r) => r.jti));
     const sessions = rows.map((r) => {
-        const sub = subs.find((s) => s.session === r.jti);
+        // a browser that renewed its subscription has a newer row for the same sign-in (the old endpoint goes at its
+        // next send with 404/410): the newest one is what the browser uses now
+        const sub = subs.findLast((s) => s.session === r.jti);
         return {
             id: r.id,
             current: r.jti === currentJti,
@@ -141,10 +143,18 @@ function end(db, { id, userId, currentJti = null }) {
     return true;
 }
 
+/**
+ * "Auf anderen Geräten abmelden": the push subscriptions the account's other sign-ins switched on go with them. Rows
+ * without a sign-in (switched on before migration 70) stay: they may be this browser's own, and are listed apart.
+ */
+function dropOthersPush(db, { userId, keepJti = null }) {
+    return db.prepare('DELETE FROM push_subscriptions WHERE user_id = ? AND session IS NOT NULL AND session IS NOT ?').run(userId, keepJti).changes;
+}
+
 /** The app reports whether its release-day reminders are on (they are planned on the device). False without a row. */
 function setReminders(db, { jti, userId, on }) {
     if (!jti) return false;
     return db.prepare('UPDATE user_sessions SET reminders = ? WHERE jti = ? AND user_id = ? AND ended = 0').run(on ? 1 : 0, jti, userId).changes > 0;
 }
 
-module.exports = { TOUCH_MS, describe, record, touch, forget, forgetAll, prune, list, end, setReminders };
+module.exports = { TOUCH_MS, describe, record, touch, forget, forgetAll, prune, list, end, dropOthersPush, setReminders };

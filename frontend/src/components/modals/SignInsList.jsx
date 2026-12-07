@@ -145,7 +145,7 @@ export default function SignInsList({ now }) {
                 </div>
                 {s.current
                   // phones: its own line below, so name and date keep the width
-                  ? <span className="w-full pl-7 text-[11px] text-slate-500 sm:w-auto sm:pl-0 sm:shrink-0 sm:max-w-[9rem] sm:text-right sm:text-slate-400">{t('Abmelden über das Menü')}</span>
+                  ? <span className="w-full pl-7 text-[11px] text-slate-400 sm:w-auto sm:pl-0 sm:shrink-0 sm:max-w-[9rem] sm:text-right">{t('Abmelden über das Menü')}</span>
                   : asking !== s.id && (
                     <button type="button" onClick={() => setAsking(s.id)} disabled={busy} aria-label={t('{device} abmelden', { device: deviceName(s.device) })} className="btn-secondary text-xs inline-flex items-center gap-1.5 shrink-0">
                       <LogOut className="w-3.5 h-3.5" aria-hidden="true" /> {t('Abmelden')}

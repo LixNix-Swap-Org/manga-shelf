@@ -215,6 +215,8 @@ router.put('/auth/password', requireAuth, passwordChangeLimiter, async (req, res
 router.post('/auth/logout-others', requireAuth, passwordChangeLimiter, (req, res) => {
     const row = runTransaction(() => {
         if (bumpSessionVersion(req.user.id) === null) return null;
+        // the other sign-ins stop their push too, like "Abmelden" of one of them (this one's moves to the new token)
+        sessions.dropOthersPush(db, { userId: req.user.id, keepJti: req.sessionJti });
         return db.prepare('SELECT id, username, role, password_changed_at FROM users WHERE id = ?').get(req.user.id);
     });
     if (!row) return authGone(res);
@@ -230,8 +232,9 @@ router.get('/auth/sessions', requireAuth, (req, res) => {
 
 // "Abmelden" of another sign-in: its token is refused from now on, its push subscription goes. The own one: POST /auth/logout.
 router.delete('/auth/sessions/:id', requireAuth, (req, res) => {
-    const id = Number(req.params.id);
-    if (!Number.isInteger(id) || id <= 0) throw badRequest('Ungültige Anmeldung', 'SESSION_ID');
+    // digits only, like every id route: "0x2" or "2.0" is no sign-in 2
+    const id = access.parseId(req.params.id);
+    if (!id) throw badRequest('Ungültige Anmeldung', 'SESSION_ID');
     if (!sessions.end(db, { id, userId: req.user.id, currentJti: req.sessionJti })) throw notFound('Anmeldung');
     log.info('Anmeldung auf einem anderen Gerät beendet', { user: req.user.username, ip: clientIp(req) });
     res.json({ success: true });
