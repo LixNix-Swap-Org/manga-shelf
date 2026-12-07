@@ -59,6 +59,22 @@ describe('quickAccessEntries', () => {
     expect(quickAccessEntries({ query: 'seite', mangas, actions }).items.map((i) => i.label)).toEqual(['Statistiken']);
     expect(quickAccessEntries({ query: 'zzz', mangas, actions }).sections).toEqual([]);
   });
+
+  it('finds series like the collection filter: accents, umlauts written out, words in any order, title hits first', () => {
+    const list = [
+      { id: 1, title: 'Ōkami – Ärger über Übermut', author: 'Mika Abe', publisher: 'Kazé Manga' },
+      { id: 2, title: 'Vagabond – Master Edition', author: 'Takehiko Inoue', publisher: 'Egmont Manga' },
+      { id: 3, title: 'Real', author: 'Takehiko Inoue', publisher: 'Carlsen Manga', tags: 'Vagabond-Autor' },
+      { id: 4, title: 'Vagabond', author: 'Takehiko Inoue', publisher: 'Egmont Manga' }
+    ];
+    const labels = (query) => quickAccessEntries({ query, mangas: list }).items.map((i) => i.label);
+    expect(labels('okami')).toEqual(['Ōkami – Ärger über Übermut']);
+    expect(labels('aerger')).toEqual(['Ōkami – Ärger über Übermut']);
+    expect(labels('vagabond master')).toEqual(['Vagabond – Master Edition']);
+    expect(labels('master vagabond')).toEqual(['Vagabond – Master Edition']);
+    expect(labels('vagabond')).toEqual(['Vagabond – Master Edition', 'Vagabond', 'Real']);
+    expect(labels('🐉')).toEqual([]);
+  });
 });
 
 describe('recent series', () => {
