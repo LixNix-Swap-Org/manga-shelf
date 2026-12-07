@@ -769,6 +769,23 @@ test('shopping list and radar order volumes by number ("Band 3" as 3, 12.5 betwe
     assert.deepEqual(radarItems.map(i => i.volume_number), ['2', 'Band 3', '12', '12.5', '13', 'Collectors Edition', 'Fanbook', 'Schuber 1']);
 });
 
+test('shopping list: every missing volume carries its own cover (vol_cover) beside the series cover', async () => {
+    const { db } = require('../db');
+    const m = Number(db.prepare("INSERT INTO mangas (title, publisher, cover_image) VALUES ('Cover Reihe', 'Coververlag', '/uploads/reihe.jpg')").run().lastInsertRowid);
+    const ins = db.prepare("INSERT INTO volumes (manga_id, volume_number, status, cover_image) VALUES (?, ?, 'Fehlt', ?)");
+    ins.run(m, '3', 'https://media.manga-passion.de/cover/band-3.jpg');
+    ins.run(m, '4', '/uploads/band-4.jpg');
+    ins.run(m, '5', null);
+    ins.run(m, '6', '  ');
+    const items = (await editor('GET', '/shopping-list')).body.items.filter(i => i.manga_id === m);
+    assert.deepEqual(items.map(i => [i.volume_number, i.vol_cover, i.manga_cover]), [
+        ['3', 'https://media.manga-passion.de/cover/band-3.jpg', '/uploads/reihe.jpg'],
+        ['4', '/uploads/band-4.jpg', '/uploads/reihe.jpg'],
+        ['5', null, '/uploads/reihe.jpg'],
+        ['6', null, '/uploads/reihe.jpg']
+    ]);
+});
+
 test('radar: zonedToday follows APP_TIMEZONE through utils/config.js; an unknown zone means the server day', () => {
     const { zonedToday } = require('../services/radar');
     const saved = process.env.APP_TIMEZONE;
