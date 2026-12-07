@@ -29,6 +29,7 @@ const { revokeFeedTokens } = require('../core/handlers/radar');
 const listSync = require('../core/anime/listSync');
 const { parseProfileBody, saveProfile, readProfile } = require('../core/lib/locales');
 const access = require('../core/lib/access');
+const sessions = require('../services/sessions');
 
 const ROLES = ['admin', 'editor', 'visitor', 'guest'];
 const ROLE_ERROR = msg('Ungültige Rolle (erlaubt: {allowed})', { allowed: ROLES.join(', ') });
@@ -104,7 +105,7 @@ const wantsTokenInBody = (req) => String(req.get('X-Client') || '').trim().toLow
 
 /** Signs a session for `user`, sets the cookie and returns the body fields ({ token } for app clients). */
 function issueSession(req, res, user) {
-    const token = signSessionToken(user);
+    const token = signSessionToken(user, req);
     setAuthCookie(req, res, token);
     return wantsTokenInBody(req) ? { token } : {};
 }
@@ -219,6 +220,27 @@ router.post('/auth/logout-others', requireAuth, passwordChangeLimiter, (req, res
     if (!row) return authGone(res);
     log.info('Andere Sitzungen beendet', { user: row.username, auth_scheme: req.authScheme, ip: clientIp(req) });
     res.json({ success: true, ...issueSession(req, res, row) });
+});
+
+// "Wo du angemeldet bist" (Konto → Geräte): the caller's sign-ins with their push subscription or app reminders, and
+// push subscriptions of no live sign-in (services/sessions.js)
+router.get('/auth/sessions', requireAuth, (req, res) => {
+    res.json(sessions.list(db, { userId: req.user.id, currentJti: req.sessionJti }));
+});
+
+// "Abmelden" of another sign-in: its token is refused from now on, its push subscription goes. The own one: POST /auth/logout.
+router.delete('/auth/sessions/:id', requireAuth, (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) throw badRequest('Ungültige Anmeldung', 'SESSION_ID');
+    if (!sessions.end(db, { id, userId: req.user.id, currentJti: req.sessionJti })) throw notFound('Anmeldung');
+    log.info('Anmeldung auf einem anderen Gerät beendet', { user: req.user.username, ip: clientIp(req) });
+    res.json({ success: true });
+});
+
+// the app says whether its release-day reminders are on (they are planned on the device; shown with the bell)
+router.put('/auth/sessions/current', requireAuth, (req, res) => {
+    if (typeof req.body?.reminders !== 'boolean') throw badRequest('Ungültige Auswahl', 'SESSION_REMINDERS');
+    res.json({ success: true, stored: sessions.setReminders(db, { jti: req.sessionJti, userId: req.user.id, on: req.body.reminders }) });
 });
 
 // Ends this session for good (also copies of the token); works without a valid token and always clears the cookie

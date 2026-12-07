@@ -15,6 +15,7 @@ import { roleBadgeClass, roleLabel } from '../dashboard/dashboardShell';
 import { CalendarFeedPanel } from '../dashboard/radar/PersonalSummary';
 import ConnectQr from '../common/ConnectQr';
 import SettingsHelp from './SettingsHelp';
+import SignInsList from './SignInsList';
 
 export { SettingsHelp };
 
@@ -190,11 +191,13 @@ export function SignedInAs({ user }) {
 }
 
 /**
- * "Geräte": the QR code for the app (browser build, editors and admins: the footer entry) and "Auf anderen Geräten
- * abmelden" (POST /api/auth/logout-others; this device stays signed in, the app takes its new token from the answer).
+ * "Geräte": the QR code for the app (browser build, editors and admins: the footer entry), "Wo du angemeldet bist"
+ * (SignInsList.jsx) and "Auf anderen Geräten abmelden" (POST /api/auth/logout-others; this device stays signed in, the
+ * app takes its new token from the answer).
  */
 export function DevicesSection({ user }) {
   const [busy, setBusy] = useState(false);
+  const [listKey, setListKey] = useState(0);
   const canConnect = !isAppMode() && (user?.role === 'admin' || user?.role === 'editor');
 
   const logoutOthers = async () => {
@@ -208,6 +211,7 @@ export function DevicesSection({ user }) {
       }
       rememberToken(data, { rotate: true });
       notify.success(t('Alle anderen Geräte sind abgemeldet.'));
+      setListKey((k) => k + 1);
     } catch (_) {
       notify.error(t('Netzwerkfehler – bitte erneut versuchen.'));
     } finally {
@@ -223,6 +227,7 @@ export function DevicesSection({ user }) {
           <ConnectQr id="settings-connect-app" buttonClass="btn-secondary text-xs inline-flex items-center gap-1.5" />
         </div>
       )}
+      <SignInsList key={listKey} />
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <p className="text-xs text-slate-400 min-w-0 flex-1 basis-56">{t('Beendet deine Anmeldung auf allen anderen Geräten. Dieses Gerät bleibt angemeldet.')}</p>
         <button type="button" id="btn-logout-others" onClick={logoutOthers} disabled={busy} className="btn-secondary text-xs inline-flex items-center gap-1.5">

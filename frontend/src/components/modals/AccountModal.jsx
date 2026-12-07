@@ -565,7 +565,7 @@ function LentReminderField({ offline }) {
  * language of new editions, what the collection shows, "Benachrichtigungen" (apps: the reminder switch, browsers: Web
  * Push; the calendar addresses) and the view of this device. Every section carries the mark of where it is stored.
  */
-function GeneralTab({ user = null, offline = false }) {
+function GeneralTab({ user = null, offline = false, onShowDevices = null }) {
   const reminders = ReminderSwitch && canRemind(user) && remindersAvailable();
   const webPush = WebPushSwitch && !offline && canWebPush(user);
   const feeds = !offline && !isLocalMode();
@@ -602,6 +602,12 @@ function GeneralTab({ user = null, offline = false }) {
             </div>
           )}
           {feeds && <CalendarFeeds />}
+          {onShowDevices && feeds && (reminders || webPush) && (
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2" data-testid="settings-devices-hint">
+              <p className="text-xs text-slate-400 min-w-0 flex-1 basis-56">{t('Welche Geräte Mitteilungen bekommen, siehst du unter Konto → Geräte.')}</p>
+              <button type="button" onClick={onShowDevices} className="btn-secondary text-xs">{t('Zu den Geräten')}</button>
+            </div>
+          )}
         </SettingsSection>
       )}
       <ResetViewField />
@@ -712,7 +718,7 @@ export default function AccountModal({ isOpen, onClose, user, initialTab = 'gene
           {tab === 'account' ? <AccountTab user={user} onClose={onClose} />
             : tab === 'privacy' ? <PrivacyTab offline={offline} />
               : tab === 'services' ? <KeyCards isAdmin={user?.role === 'admin'} canEdit={!offline && (user?.role === 'admin' || user?.role === 'editor')} onOpenSystem={openSystem} />
-                : <GeneralTab user={user} offline={offline} />}
+                : <GeneralTab user={user} offline={offline} onShowDevices={tabs.some((x) => x.id === 'account') ? () => setTab('account') : null} />}
         </div>
       </div>
     </div>

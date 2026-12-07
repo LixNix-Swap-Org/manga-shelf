@@ -10,6 +10,7 @@ const log = require('../utils/logger').child('auth');
 const { bearerToken } = require('./originCheck');
 const { loginGuard, accountKey, clientIp } = require('./rateLimit');
 const { AUTH_TEXTS, HttpError, badRequest } = require('../core/errors');
+const sessions = require('../services/sessions');
 
 // An explicit JWT_SECRET is only accepted if it is long enough and not a well-known placeholder from the repo;
 // otherwise a random secret is kept in <DATA_DIR>/secret.key. Never in the database: backups would carry it.
@@ -119,16 +120,47 @@ function bumpSessionVersion(userId, passwordHash, expected) {
 function endAllSessions() {
     db.prepare(`UPDATE users SET password_changed_at = ${NEXT_SESSION_VERSION}`).run(Date.now());
     db.prepare('DELETE FROM app_settings WHERE key = ?').run(REVOKED_SESSIONS_KEY);
+    try {
+        sessions.forgetAll(db);
+    } catch (e) {
+        log.warn('[Auth] Liste der Anmeldungen nicht geleert:', e);
+    }
     // reloaded from whichever database is current, so a rolled-back restore gets its own list back
     revoked = null;
 }
 
 const TOKEN_LIFETIME = '7d';
 
-/** `user` needs id, username, role and password_changed_at as read together with the password hash. */
-function signSessionToken(user) {
+/** The jti of the token this request came with when it belongs to `userId` (the sign-in a new token follows), else null. */
+function previousJti(req, userId) {
+    if (!req) return null;
+    if (req.sessionJti && req.user?.id === userId) return req.sessionJti;
+    const token = tokenFromRequest(req);
+    if (!token) return null;
+    try {
+        const decoded = jwt.verify(token, JWT_SECRET);
+        return decoded.id === userId && typeof decoded.jti === 'string' ? decoded.jti : null;
+    } catch (e) {
+        return null;
+    }
+}
+
+/**
+ * `user` needs id, username, role and password_changed_at as read together with the password hash. With `req` the
+ * sign-in is recorded for "Wo du angemeldet bist" (services/sessions.js): its browser or app, and the sign-in of the
+ * same device it follows.
+ */
+function signSessionToken(user, req = null) {
     // jwtid: two logins in the same second must not produce the same token (a logout would end both)
-    return jwt.sign({ id: user.id, username: user.username, role: user.role, pv: sessionVersion(user) }, JWT_SECRET, { expiresIn: TOKEN_LIFETIME, jwtid: crypto.randomUUID() });
+    const jti = crypto.randomUUID();
+    const token = jwt.sign({ id: user.id, username: user.username, role: user.role, pv: sessionVersion(user) }, JWT_SECRET, { expiresIn: TOKEN_LIFETIME, jwtid: jti });
+    try {
+        sessions.record(db, { jti, userId: user.id, pv: sessionVersion(user), exp: jwt.decode(token).exp, req, replaces: previousJti(req, user.id) });
+    } catch (e) {
+        // the list of sign-ins is a view; a failed write never stops a sign-in
+        log.warn('[Auth] Anmeldung nicht in die Geräteliste übernommen:', e);
+    }
+    return token;
 }
 
 // Tokens ended by a logout, until they expire (sha256 of the token -> exp). Kept in app_settings so a restart does not
@@ -186,6 +218,11 @@ function endSession(token) {
     if (list.has(digest)) return;
     const user = userForToken(decoded);
     if (!tokenMatchesUser(decoded, user)) return;
+    try {
+        sessions.forget(db, decoded.jti);
+    } catch (e) {
+        log.warn('[Auth] Anmeldung nicht aus der Geräteliste entfernt:', e);
+    }
     const now = Math.floor(Date.now() / 1000);
     for (const [key, exp] of list) {
         if (exp <= now) list.delete(key);
@@ -269,8 +306,17 @@ const requireAuth = (req, res, next) => {
     }
     // The username check catches a token whose id now belongs to someone else (restored or recreated user)
     if (!tokenMatchesUser(decoded, user)) return authError(res, 401, 'SESSION_INVALID');
-    req.user = { id: user.id, username: user.username, role: user.role };
     req.authScheme = scheme;
+    // signed out from another device ("Wo du angemeldet bist"); a failed lookup lets the valid token pass
+    let live = true;
+    try {
+        live = sessions.touch(db, { decoded, userId: user.id, req });
+    } catch (e) {
+        log.warn('[Auth] Geräteliste nicht lesbar:', e);
+    }
+    if (!live) return authError(res, 401, 'SESSION_INVALID');
+    req.user = { id: user.id, username: user.username, role: user.role };
+    req.sessionJti = typeof decoded.jti === 'string' ? decoded.jti : null;
     next();
 };
 

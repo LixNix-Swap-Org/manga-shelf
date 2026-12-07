@@ -246,35 +246,8 @@ function cleanTexts(texts) {
     return Object.keys(out).length ? JSON.stringify(out) : null;
 }
 
-// browser and system names for deviceOf, first match wins (Edge, Opera and Samsung also say "Chrome", Chrome also says "Safari")
-const UA_BROWSERS = [
-    [/\bEdg(e|A|iOS)?\//, 'Edge'],
-    [/\b(OPR|Opera)\//, 'Opera'],
-    [/\bSamsungBrowser\//, 'Samsung Internet'],
-    [/\b(Firefox|FxiOS)\//, 'Firefox'],
-    [/\b(Chrome|CriOS|Chromium)\//, 'Chrome'],
-    [/\bVersion\/[\d.]+.*\bSafari\//, 'Safari']
-];
-const UA_SYSTEMS = [
-    [/\bWindows\b/, 'Windows'],
-    [/\bAndroid\b/, 'Android'],
-    [/\b(iPhone|iPad|iPod)\b/, 'iOS'],
-    [/\bCrOS\b/, 'ChromeOS'],
-    [/\bMac OS X\b|\bMacintosh\b/, 'macOS'],
-    [/\bLinux\b/, 'Linux']
-];
-
-/**
- * A short name of the browser that switched push on, from its User-Agent header: "Chrome · Windows", "Firefox", "Android".
- * Only these names are stored, never the header itself; null when neither part is known.
- */
-function deviceOf(userAgent) {
-    const ua = typeof userAgent === 'string' ? userAgent.slice(0, 512) : '';
-    if (!ua) return null;
-    const browser = UA_BROWSERS.find(([re]) => re.test(ua))?.[1] || null;
-    const system = UA_SYSTEMS.find(([re]) => re.test(ua))?.[1] || null;
-    return [browser, system].filter(Boolean).join(' · ') || null;
-}
+// A short name of the browser that switched push on ("Chrome · Windows"), utils/userAgent.js
+const { deviceOf } = require('../utils/userAgent');
 
 /** "Band 3", "Schuber 2" or the number as typed ("Vollschuber 1-5", "Special 2") in the subscription's language. */
 function volumeLabel(item, texts) {

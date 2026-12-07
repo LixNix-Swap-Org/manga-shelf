@@ -1,6 +1,7 @@
 // Release-day reminders (opt-in, per device): reads the release radar and the anime list through utils/api.js (the device
-// core in local mode) and schedules local notifications on this device. No server change, no push service.
-import api from '../../utils/api';
+// core in local mode) and schedules local notifications on this device. No push service: the server only learns whether
+// they are on, for the bell in "Wo du angemeldet bist" (reportReminders).
+import api, { isLocalMode } from '../../utils/api';
 import { PURCHASE_RECORDED_EVENT } from '../../appShell';
 import { t } from '../../i18n/index.js';
 import { planReminders } from './reminderPlan';
@@ -44,11 +45,25 @@ async function ensureChannel(native) {
   } catch (_) { /* Android 7 or an older plugin: no channels */ }
 }
 
+/**
+ * "Wo du angemeldet bist" (settings, Konto → Geräte) shows a bell for this app while its reminders are on: tells the server
+ * (PUT /api/auth/sessions/current) once per session and change. Only with a server; a failure is tried again next run.
+ */
+export async function reportReminders(mine, on) {
+  if (!mine || isLocalMode() || mine.reported === on) return;
+  try {
+    await api.put('/api/auth/sessions/current', { reminders: on });
+    mine.reported = on;
+  } catch (_) { /* offline: the next run tells it */ }
+}
+
 async function run(mine, now) {
   const { native } = mine;
   // the writes this run covers: a later one keeps its replan pending
   const seen = mine.changes;
-  if (!(await readEnabled(native))) {
+  const enabled = await readEnabled(native);
+  reportReminders(mine, enabled);
+  if (!enabled) {
     mine.planned = seen;
     return { ran: false, reason: 'off' };
   }
@@ -115,7 +130,8 @@ export function refreshReleaseReminders({ force = true, now = () => new Date() }
  */
 export function startReleaseReminders({ user, native = reminderBridge(), now = () => new Date(), win = globalThis.window } = {}) {
   if (!native || !canRemind(user)) return () => {};
-  const mine = { native, session: beginSession(), running: null, again: false, lastOk: 0, changes: 0, planned: 0 };
+  // reported: a new sign-in starts without a bell on the server, so "off" needs no request
+  const mine = { native, session: beginSession(), running: null, again: false, lastOk: 0, changes: 0, planned: 0, reported: false };
   active = mine;
   let stopped = false;
   const trigger = (force) => {
@@ -149,6 +165,7 @@ export async function setReleaseReminders(on, { native = reminderBridge(), now =
   if (!native) return { enabled: false };
   if (!on) {
     await writeEnabled(native, false);
+    reportReminders(active, false);
     await serial(() => clearOwn(native)).catch(() => {});
     return { enabled: false };
   }
