@@ -70,12 +70,14 @@ function overview(db, { now = new Date(), timeZone, userId } = {}) {
 
 /**
  * What `sub` would get on `day` ("Heutige Erinnerung an mich"): its kinds and window, every lending and pre-order that
- * is overdue now, no "Neu angekündigt" (that one only knows what is new since its last look). Nothing is stored.
+ * is overdue now, every logged new anime season, the admin notices (backups, new version), no "Neu angekündigt" (that
+ * one only knows what is new since its last look). Nothing is stored.
  * Titles start with "Vorschau ·"; with nothing to say, one message says so.
  */
 function previewMessages(ctx, sub, day) {
     const texts = push.textsOf(sub.texts);
-    const { mode, found } = push.findFor(ctx, { ...sub, last_day: null }, day, { preview: true });
+    const admin = () => require('./adminNotices').adminNotices();
+    const { mode, found } = push.findFor(ctx, { ...sub, last_day: null }, day, { preview: true, admin });
     const messages = push.buildMessages(found, texts, day, mode);
     if (!messages.length) return [{ title: texts.preview, body: texts.previewEmpty, url: '/', tag: `preview-${day}` }];
     return messages.map((m, i) => ({ ...m, title: `${texts.preview} · ${m.title}`, tag: `preview-${day}-${i}` }));

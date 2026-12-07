@@ -484,7 +484,8 @@ describe('AnimeView', () => {
     const add = document.getElementById('btn-add-anime');
     expect(add.className).toContain('whitespace-nowrap');
     expect(add.className).toContain('shrink-0');
-    expect(screen.getByText('Sortierung').className).toContain('sr-only sm:not-sr-only');
+    // the label stays visible: on phones it sits inside the sorting box of its own row (Gemini audit BUG-08.2)
+    expect(screen.getByText('Sortierung').className).not.toContain('sr-only');
     expect(screen.getByLabelText('Sortierung').className).toContain('min-w-0');
   });
 

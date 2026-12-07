@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, Handshake, Undo2, Users } from 'lucide-react';
+import { Check, ChevronDown, Handshake, Undo2, Users } from 'lucide-react';
 import { t, tn } from '../../i18n/index.js';
 import { formatNumber } from '../../utils/format';
 import useDialogA11y from '../../hooks/useDialogA11y';
@@ -483,6 +483,89 @@ export default function OwnerBadges({ vol, multiUser, people = null, onToggleOwn
   );
 }
 
+/**
+ * Lending on a shelf with one person, where there is no owner pill (Gemini audit BUG-06): 'badge' when a copy of the
+ * user is lent (the "Verliehen" badge itself opens the menu), 'icon' when the user has a free copy and none lent (a
+ * handshake button beside the edit button), else null. Shelves with several people keep the owner pill and its menu.
+ */
+export function soloLendKind(vol, { multiUser, lend }) {
+  if (multiUser || !lend?.onLend) return null;
+  const lending = lendChoices(vol, lend.userId);
+  if (!lending) return null;
+  if (lending.lent.length > 0) return 'badge';
+  return lending.free ? 'icon' : null;
+}
+
+/**
+ * The trigger soloLendKind asks for, with the menu of the owner pill minus its owners part: "An <last person>
+ * verleihen", "Zurückbekommen von …", "Verleihen an" (`lend.people` = the accounts the user can see) and "Andere
+ * Person …". `volumeLabel` names the volume for screen readers; `className` styles the icon button like its neighbours.
+ */
+export function SoloLendButton({ vol, kind, lend, volumeLabel, className = '' }) {
+  const [open, setOpen] = useState(false);
+  const anchorRef = useRef(null);
+  const close = useCallback(() => setOpen(false), []);
+  const lending = kind && lend?.onLend ? lendChoices(vol, lend.userId) : null;
+  if (!lending) return null;
+  const { entries: lendTargets, quick } = lending.free
+    ? lendEntries({ userId: lend.userId, people: lend.people, recent: lend.recent })
+    : { entries: [], quick: null };
+  const names = lending.lent.map((c) => c.lent_to).join(', ');
+  const label = kind === 'badge'
+    ? t('{volume}: verliehen an {names}', { volume: volumeLabel, names })
+    : t('{volume} verleihen', { volume: volumeLabel });
+  const doLend = (copy, lent, name) => {
+    setOpen(false);
+    lend.onLend(vol, copy, lent, name);
+  };
+  return (
+    <>
+      <button
+        ref={anchorRef}
+        type="button"
+        aria-label={label}
+        title={kind === 'badge' ? t('Ausgeliehen an: {names}', { names }) : t('Verleihen')}
+        aria-expanded={open}
+        aria-haspopup="dialog"
+        data-solo-lend={kind}
+        data-lent={kind === 'badge' ? '' : undefined}
+        onClick={(e) => {
+          e.stopPropagation();
+          setOpen((v) => !v);
+        }}
+        className={kind === 'badge'
+          ? `hit-44 inline-flex items-center gap-0.5 whitespace-nowrap shrink-0 text-[10px] leading-none font-bold px-1.5 py-[3px] rounded-md bg-violet-500/20 text-violet-200 border border-violet-500/40 hover:bg-violet-500/30 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 ${className}`
+          : className}
+      >
+        <Handshake className={kind === 'badge' ? 'w-2.5 h-2.5' : 'w-3.5 h-3.5'} aria-hidden="true" />
+        {kind === 'badge' && (
+          <>
+            <span>{t('Verliehen')}</span>
+            <ChevronDown className="w-2.5 h-2.5" aria-hidden="true" />
+          </>
+        )}
+      </button>
+      {open && typeof document !== 'undefined' && (
+        <OwnerMenu
+          vol={vol}
+          anchorRef={anchorRef}
+          onClose={close}
+          label={t('Verleihen')}
+          members={[]}
+          owners={[]}
+          canToggle={false}
+          onToggleOwner={null}
+          lending={lending}
+          lendTargets={lendTargets}
+          quick={quick}
+          reminderDays={lend.reminderDays || DEFAULT_REMINDER_DAYS}
+          onLend={doLend}
+        />
+      )}
+    </>
+  );
+}
+
 /** "Verliehen" when a copy of the volume is lent out; the title names who has it. */
 export function LentBadge({ vol, className = '' }) {
   const lent = (vol?.copies || []).filter(c => c.lent_to);
@@ -490,7 +573,7 @@ export function LentBadge({ vol, className = '' }) {
   const names = lent.map(c => c.lent_to).join(', ');
   return (
     <span
-      className={`inline-flex items-center gap-1 shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-violet-500/20 text-violet-200 border border-violet-500/40 ${className}`}
+      className={`inline-flex items-center gap-1 shrink-0 text-[10px] leading-none font-bold px-1.5 py-[3px] rounded-md bg-violet-500/20 text-violet-200 border border-violet-500/40 ${className}`}
       title={t('Ausgeliehen an: {names}', { names })}
       data-lent
     >

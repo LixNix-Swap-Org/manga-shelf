@@ -56,7 +56,7 @@ vi.mock('../components/dashboard/ShoppingListView', () => ({
 }));
 vi.mock('../components/dashboard/ReleaseRadarView', () => ({ default: () => <div>Radar-Ansicht</div> }));
 
-import Dashboard from '../Dashboard';
+import Dashboard, { ANIME_COUNT_DELAY_MS } from '../Dashboard';
 import Toaster from '../components/common/Toaster';
 import { fakeResponse, htmlResponse } from './fakeResponse';
 import { buildShareLink, receiveDeepLink } from '../app/deepLink';
@@ -472,6 +472,29 @@ describe('Dashboard: local scan and share target', () => {
     expect(await screen.findByText('Nur Bearbeiter können ihren Fortschritt speichern.')).toBeTruthy();
     expect(calls).not.toContain('POST /api/anime/resolve-link');
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('the Anime tab count catches up without opening the tab: the list loads once in the background (Gemini audit BUG-09)', async () => {
+    const calls = [];
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    vi.stubGlobal('fetch', animeApi(calls));
+    try {
+      renderDashboard('/');
+      const animeGets = () => calls.filter((c) => c === 'GET /api/anime').length;
+      expect(animeGets()).toBe(0);
+      expect(document.getElementById('btn-nav-anime').textContent).toBe('Anime');
+      await act(async () => { vi.advanceTimersByTime(ANIME_COUNT_DELAY_MS - 1); });
+      expect(animeGets()).toBe(0);
+      await act(async () => { vi.advanceTimersByTime(1); });
+      expect(animeGets()).toBe(1);
+      vi.useRealTimers();
+      await waitFor(() => expect(document.getElementById('btn-nav-anime').textContent).toBe('Anime1'));
+      // opening the tab afterwards does not need a second background load
+      expect(animeGets()).toBe(1);
+    } finally {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    }
   });
 
   it('a share from the app shell (deep link) reaches the mounted dashboard; a share without a streaming link is read for an ISBN', async () => {

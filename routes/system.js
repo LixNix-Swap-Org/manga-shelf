@@ -192,6 +192,24 @@ function latestState() {
     return { latest: cached.version, available: compareVersions(cached.version, pkg.version) > 0, url: cached.html_url, checked_at: cached.fetched_at };
 }
 
+/** The newer version for the start page of admins and their reminder (services/adminNotices.js), or null. */
+function updateNotice() {
+    if (!updateCheckEnabled()) return null;
+    const state = latestState();
+    return state.available && state.latest ? { latest: state.latest, url: state.url || null } : null;
+}
+require('../services/adminNotices').setUpdateSource(updateNotice);
+
+/**
+ * The daily look for a new version without anyone opening the system page (services/scheduler.js): the same cached
+ * check (once a day, an hour after a failure); resolves when it is done. Nothing while UPDATE_CHECK is off.
+ */
+function backgroundUpdateCheck(now = Date.now()) {
+    if (!updateCheckEnabled()) return Promise.resolve(null);
+    refreshInBackground(now);
+    return update.running || Promise.resolve(null);
+}
+
 const releaseSummary = (r) => ({
     version: r.version, tag: r.tag, published_at: r.published_at, url: r.html_url,
     signed: r.signed, installable: r.installable, reason: r.reason, has_admin_notes: r.has_admin_notes,
@@ -350,6 +368,12 @@ router.get('/system', requireAdmin, (req, res) => {
         sources: { users_with_keys: usersWithKeys() },
         update: updateState()
     });
+});
+
+// what an admin should know on the start page: backup problems and a newer version (services/adminNotices.js)
+router.get('/system/notices', requireAdmin, (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    res.json(require('../services/adminNotices').adminNotices());
 });
 
 // one text per job that blocks the cleanup (names of lifecycle.trackJob(); the job name is German, so no parameter)
@@ -548,10 +572,11 @@ const SHARED_SHELF_PATH = '/api/shelves/shared';
 const shelfSharePath = (token) => `${SHARED_SHELF_PATH}?token=${encodeURIComponent(token)}`;
 
 function shareShelfId(req) {
-    const id = Number.parseInt(String(req.params.id || ''), 10);
+    // a plain id only: "4abc" is no shelf 4 (like every core route, access.parseId)
+    const id = access.parseId(req.params.id);
     const ctx = createCtx({ user: req.user });
     // a shelf the caller is not in answers like a missing one; a member without the Verwalter role gets 403
-    if (!Number.isInteger(id) || id < 1 || !access.shelfRole(ctx, id)) throw new HttpError(404, 'Regal nicht gefunden', 'NOT_FOUND');
+    if (!id || !access.shelfRole(ctx, id)) throw new HttpError(404, 'Regal nicht gefunden', 'NOT_FOUND');
     if (access.shelfRole(ctx, id) !== 'owner') throw new HttpError(403, 'Nur ein Verwalter des Regals kann den Ansichtslink ändern', 'FORBIDDEN');
     return id;
 }
@@ -600,6 +625,8 @@ router.delete('/shelves/:id/share-link', requireAuth, (req, res) => {
 
 module.exports = router;
 module.exports.checkForUpdate = checkForUpdate;
+module.exports.backgroundUpdateCheck = backgroundUpdateCheck;
+module.exports.updateNotice = updateNotice;
 module.exports.compareVersions = compareVersions;
 module.exports.startOptions = startOptions;
 module.exports.resetSystemState = () => {

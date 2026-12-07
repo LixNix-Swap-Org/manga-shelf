@@ -1,6 +1,8 @@
 import { lazy, Suspense, useCallback, useMemo, useState, useEffect } from 'react';
 import { ClipboardPaste, History, KeyRound, Plus, RefreshCw, Search, Tv, X } from 'lucide-react';
 import AnimeCard from './AnimeCard';
+import NewSeasonsNotice from './NewSeasonsNotice';
+import { isLocalMode } from '../../utils/api';
 import { formatCount, formatRelative } from '../../utils/format';
 import { WATCH_BUILD, useWatchUnmatched } from '../../app/watch/watchState';
 import {
@@ -112,7 +114,7 @@ function SourceHints({ sources, listSync, onOpenAccount }) {
  */
 export default function AnimeView({
   list, loaded, loading, error, fromCache, cacheAt, sources, listSync, canEdit, user, onAdd, onPasteLink, onOpen, onPlusOne, onStatusChange, onRetry,
-  onOpenAccount, onRefresh, watchLast, onSearchAnime
+  onOpenAccount, onRefresh, watchLast, onSearchAnime, onAddEntry, onOpenId
 }) {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState(ANIME_FILTERS[0]);
@@ -173,41 +175,57 @@ export default function AnimeView({
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
-        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 min-w-0">
-          <label htmlFor="anime-sort" className="sr-only sm:not-sr-only text-xs text-slate-400 whitespace-nowrap">{t('Sortierung')}</label>
-          <select id="anime-sort" className="input-field text-base sm:text-xs py-1.5 min-w-0 flex-1 sm:flex-initial w-full sm:w-auto" value={sort} onChange={(e) => setSort(e.target.value)}>
-            {ANIME_SORTS.map((s) => <option key={s.id} value={s.id}>{t(s.label)}</option>)}
-          </select>
-          {!offline && onRefresh && (
-            <button
-              id="btn-anime-refresh"
-              type="button"
-              onClick={refresh}
-              title={t('Aktualisieren')}
-              aria-disabled={refreshing || undefined}
-              className="hit-44 btn-secondary text-xs py-2 px-2.5 sm:px-3 flex items-center gap-1.5 whitespace-nowrap shrink-0 aria-disabled:opacity-60"
+        {/* phones: the sorting in a row of its own (label inside the box), the buttons below with "Anime hinzufügen"
+            filling the rest; tablets and PCs keep one row */}
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2 min-w-0">
+          <div
+            data-anime-sort
+            className="flex items-center gap-2 min-w-0 max-sm:h-11 max-sm:px-3 max-sm:gap-2.5 max-sm:rounded-xl max-sm:bg-slate-950/70 max-sm:border max-sm:border-slate-700/80 max-sm:focus-within:ring-2 max-sm:focus-within:ring-brand-400"
+          >
+            <label htmlFor="anime-sort" className="text-xs max-sm:text-[13px] text-slate-400 whitespace-nowrap">{t('Sortierung')}</label>
+            <select
+              id="anime-sort"
+              className="input-field text-base sm:text-xs py-1.5 min-w-0 flex-1 sm:flex-initial sm:w-auto max-sm:!border-0 max-sm:!bg-transparent max-sm:!px-0 max-sm:!py-0 max-sm:!ring-0 max-sm:h-full"
+              value={sort}
+              onChange={(e) => setSort(e.target.value)}
             >
-              <RefreshCw className={`w-4 h-4${refreshing ? ' animate-spin' : ''}`} aria-hidden="true" /> <span className="sr-only sm:not-sr-only">{t('Aktualisieren')}</span>
-            </button>
-          )}
-          {canEdit && !offline && onPasteLink && (
-            <button
-              id="btn-anime-paste-link"
-              type="button"
-              onClick={() => onPasteLink()}
-              title={t('Link einfügen')}
-              className="hit-44 btn-secondary text-xs py-2 px-2.5 sm:px-3 flex items-center gap-1.5 whitespace-nowrap shrink-0"
-            >
-              <ClipboardPaste className="w-4 h-4" aria-hidden="true" /> <span className="sr-only sm:not-sr-only">{t('Link einfügen')}</span>
-            </button>
-          )}
-          {canEdit && !offline && (
-            <button id="btn-add-anime" type="button" onClick={() => onAdd()} className="btn-primary text-xs py-2 px-3 flex items-center gap-1.5 whitespace-nowrap shrink-0">
-              <Plus className="w-4 h-4" aria-hidden="true" /> {t('Anime hinzufügen')}
-            </button>
-          )}
+              {ANIME_SORTS.map((s) => <option key={s.id} value={s.id}>{t(s.label)}</option>)}
+            </select>
+          </div>
+          <div className="flex items-center gap-2 min-w-0">
+            {!offline && onRefresh && (
+              <button
+                id="btn-anime-refresh"
+                type="button"
+                onClick={refresh}
+                title={t('Aktualisieren')}
+                aria-disabled={refreshing || undefined}
+                className="hit-44 btn-secondary text-xs py-2 px-2.5 sm:px-3 max-sm:w-12 max-sm:h-11 flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 aria-disabled:opacity-60"
+              >
+                <RefreshCw className={`w-4 h-4${refreshing ? ' animate-spin' : ''}`} aria-hidden="true" /> <span className="sr-only sm:not-sr-only">{t('Aktualisieren')}</span>
+              </button>
+            )}
+            {canEdit && !offline && onPasteLink && (
+              <button
+                id="btn-anime-paste-link"
+                type="button"
+                onClick={() => onPasteLink()}
+                title={t('Link einfügen')}
+                className="hit-44 btn-secondary text-xs py-2 px-2.5 sm:px-3 max-sm:w-12 max-sm:h-11 flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
+              >
+                <ClipboardPaste className="w-4 h-4" aria-hidden="true" /> <span className="sr-only sm:not-sr-only">{t('Link einfügen')}</span>
+              </button>
+            )}
+            {canEdit && !offline && (
+              <button id="btn-add-anime" type="button" onClick={() => onAdd()} className="btn-primary text-xs py-2 px-3 max-sm:flex-1 max-sm:h-11 max-sm:text-[15px] flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0">
+                <Plus className="w-4 h-4" aria-hidden="true" /> {t('Anime hinzufügen')}
+              </button>
+            )}
+          </div>
         </div>
       </div>
+
+      <NewSeasonsNotice enabled={!offline && Boolean(user) && !isLocalMode()} canEdit={canEdit && !fromCache} onAdd={onAddEntry} onOpenId={onOpenId} />
 
       {(showKinds || languages.length > 0) && (
         <div className="flex flex-wrap items-center gap-2 mb-2">

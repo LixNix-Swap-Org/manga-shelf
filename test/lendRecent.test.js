@@ -1,4 +1,4 @@
-// 1-click lending: whom an account lent to last (lend_recent, migration 64, GET /lend/recent) and lending several
+// 1-click lending: whom an account lent to last (lend_recent, migration 65, GET /lend/recent) and lending several
 // volumes at once (POST /volumes/bulk { lend }) with its undo.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -127,7 +127,7 @@ test('bulk lending refuses mixed changes, lending to oneself and a future date; 
     assert.equal(none.body.undo_token, undefined);
 });
 
-test('migration 64 starts each owner\'s list from the lendings there are, latest first', () => {
+test('migration 65 starts each owner\'s list from the lendings there are, latest first', () => {
     const conn = new DatabaseSync(':memory:');
     schema.applySchema(conn);
     conn.exec('DELETE FROM lend_recent');

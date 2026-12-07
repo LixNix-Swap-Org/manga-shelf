@@ -367,6 +367,8 @@ async function autofillMangaVolumes(ctx, mangaId, options = {}) {
 }
 
 module.exports = {
+  matchOfficialVolume,
+  linkedOfficialVolume,
   lookupVolumeMetadata,
   autofillMangaVolumes,
   applyAutofillUpdates

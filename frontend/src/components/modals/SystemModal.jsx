@@ -345,7 +345,7 @@ export default function SystemModal({ isOpen, onClose }) {
                     : `${backups.copy.dir}${backups.copy.ok_at ? ` · ${t('Letzte Kopie: {when}', { when: formatDateTime(backups.copy.ok_at) })}` : ''}`],
                 info.jobs?.running?.length > 0 && [t('Läuft gerade'), info.jobs.running.join(', ')]
               ]} />
-              {backups?.copy?.same_disk_hint && <SameDiskHint className="mt-3" />}
+              {backups?.copy?.same_disk_hint && <SameDiskHint className="mt-3" elsewhere />}
             </Section>
 
             <Section

@@ -553,7 +553,7 @@ function GeneralTab({ user = null, offline = false }) {
         )}
         {webPush && (
           <Suspense fallback={null}>
-            <WebPushSwitch />
+            <WebPushSwitch isAdmin={user?.role === 'admin'} />
           </Suspense>
         )}
       </SettingsSection>

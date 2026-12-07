@@ -10,6 +10,7 @@ import CollectionStats from './components/dashboard/CollectionStats';
 import ContinueReading from './components/dashboard/ContinueReading';
 import ShelfInvitesBanner from './components/dashboard/ShelfInvitesBanner';
 import NewVolumesNotice from './components/dashboard/NewVolumesNotice';
+import AdminNotices from './components/dashboard/AdminNotices';
 import TodoList from './components/dashboard/TodoList';
 import WhatsNewHint from './components/whatsNew/WhatsNewHint';
 import useWhatsNew from './hooks/useWhatsNew';
@@ -68,6 +69,9 @@ const ConfirmDialog = lazy(() => import('./components/modals/ConfirmDialog'));
 // i18n
 const VIEW_TITLES = { shelf: 'Sammlung', shopping: 'Einkaufsliste', radar: 'Release-Radar', anime: 'Anime', episodes: 'Anime-Radar' };
 const ANIME_VIEW = 'anime';
+// The Anime tab's count comes from the device cache until /api/anime ran once; load it in the
+// background a little after the page is up, so the count is current without opening the tab.
+export const ANIME_COUNT_DELAY_MS = 3000;
 const savedShelfScroll = () => {
   try { return Number(window.sessionStorage.getItem(SHELF_SCROLL_KEY)) || 0; } catch (_) { return 0; }
 };
@@ -389,6 +393,21 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
     anime.fetchAnime();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- fetchAnime is stable; one load per page
   }, [activeMainView, shelfQuery, user, isOfflineMode, anime.loaded, anime.loading]);
+  // the count on the Anime tab starts from this device's cached copy: entries added elsewhere since would only show once
+  // the tab opens, so the list loads once in the background after the page's own requests (Gemini audit BUG-09)
+  const animeNow = useRef(anime);
+  animeNow.current = anime;
+  useEffect(() => {
+    if (!user || isOfflineMode) return undefined;
+    const timer = setTimeout(() => {
+      const now = animeNow.current;
+      if (animeLoadAsked.current || now.loaded || now.loading) return;
+      animeLoadAsked.current = true;
+      now.fetchAnime();
+    }, ANIME_COUNT_DELAY_MS);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per page and account; fetchAnime is stable
+  }, [user?.id, isOfflineMode]);
   const showOnline = lookupAvailable && (onlineQuery !== '' || (onlinePending && searchScope.scope === 'online'));
   // the quick access below the header search shows the online hits too (on phones it covers the list below)
   const typedQuery = search.trim();
@@ -611,6 +630,7 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
           <>
             <h2 className="sr-only">{t('Sammlung')}</h2>
             <WhatsNewHint whatsNew={whatsNew} isAdmin={user?.role === 'admin'} onOpen={openWhatsNew} />
+            <AdminNotices enabled={user?.role === 'admin' && !isOfflineMode && !user?.offline && !isLocalMode()} onOpenBackups={handleOpenRestoreModal} />
             <CollectionStats
               totalSeries={totalSeries}
               totalOwnedVolumes={totalOwnedVolumes}
@@ -783,6 +803,8 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
         onRefresh={anime.refreshList}
         watchLast={anime.watchLast}
         onSearchAnime={searchAnimeForMatch}
+        onAddEntry={anime.add}
+        onOpenId={setAnimeDetailId}
       />
     )}
 
