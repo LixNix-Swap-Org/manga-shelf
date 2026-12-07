@@ -125,7 +125,7 @@ describe('web push helpers', () => {
 describe('settings switch', () => {
   it('is greyed out with the reason on plain http', () => {
     render(<WebPushSwitch env={{ navigator: { serviceWorker: {} }, isSecureContext: false }} />);
-    expect(screen.getByRole('checkbox', { name: 'Erinnerungen am Erscheinungstag' }).disabled).toBe(true);
+    expect(screen.getByRole('checkbox', { name: 'Push-Mitteilungen in diesem Browser' }).disabled).toBe(true);
     expect(screen.getByText('Geht nur, wenn Manga Shelf über HTTPS aufgerufen wird.')).toBeTruthy();
   });
 
@@ -134,7 +134,7 @@ describe('settings switch', () => {
     const sub = fakeSubscription();
     vi.stubGlobal('navigator', { ...globalThis.navigator, ...fakeNav(sub) });
     render(<WebPushSwitch isAdmin env={{ navigator: { serviceWorker: {} }, isSecureContext: true, PushManager: {}, Notification: {} }} />);
-    expect((await screen.findByRole('checkbox', { name: 'Hinweise für Admins' })).checked).toBe(true);
+    expect((await screen.findByRole('checkbox', { name: /^Hinweise für Admins/ })).checked).toBe(true);
   });
 
   it('shows the server state and the choices while on, and stores a change', async () => {
@@ -142,7 +142,7 @@ describe('settings switch', () => {
     const sub = fakeSubscription();
     vi.stubGlobal('navigator', { ...globalThis.navigator, ...fakeNav(sub) });
     render(<WebPushSwitch env={{ navigator: { serviceWorker: {} }, isSecureContext: true, PushManager: {}, Notification: {} }} />);
-    const box = screen.getByRole('checkbox', { name: 'Erinnerungen am Erscheinungstag' });
+    const box = screen.getByRole('checkbox', { name: 'Push-Mitteilungen in diesem Browser' });
     await waitFor(() => expect(box.checked).toBe(true));
     expect(calls[0]).toEqual(['POST', '/api/push/subscriptions/status', { endpoint: sub.endpoint }]);
     const hour = screen.getByRole('combobox', { name: 'Uhrzeit' });
@@ -166,7 +166,7 @@ describe('settings switch', () => {
     expect(screen.getByRole('checkbox', { name: 'Vorbestellung überfällig' }).checked).toBe(false);
     expect(screen.getByRole('checkbox', { name: 'Neue Anime-Staffeln' }).checked).toBe(false);
     // only admins get backup problems and new versions
-    expect(screen.queryByRole('checkbox', { name: 'Hinweise für Admins' })).toBeNull();
+    expect(screen.queryByRole('checkbox', { name: /^Hinweise für Admins/ })).toBeNull();
     fireEvent.click(screen.getByRole('checkbox', { name: 'Neu angekündigte Bände' }));
     await waitFor(() => expect(calls.some(([m, , b]) => m === 'PUT' && b?.announced === false)).toBe(true));
     // the last one left cannot be switched off
@@ -186,7 +186,7 @@ describe('settings switch: answers of the browser and the push service', () => {
     vi.stubGlobal('Notification', { permission: 'default', requestPermission: vi.fn(async () => answers.shift()) });
     // nothing subscribed yet: the switch starts off
     render(<WebPushSwitch env={env} />);
-    const box = screen.getByRole('checkbox', { name: 'Erinnerungen am Erscheinungstag' });
+    const box = screen.getByRole('checkbox', { name: 'Push-Mitteilungen in diesem Browser' });
     await waitFor(() => expect(box.disabled).toBe(false));
     expect(box.checked).toBe(false);
     fireEvent.click(box);
@@ -207,7 +207,7 @@ describe('settings switch: answers of the browser and the push service', () => {
     const fetchStub = globalThis.fetch;
     vi.stubGlobal('fetch', vi.fn(async (url, init) => (String(url) === '/api/push/test' ? fakeResponse(200, { success: false, gone: true }) : fetchStub(url, init))));
     render(<WebPushSwitch env={env} />);
-    const box = screen.getByRole('checkbox', { name: 'Erinnerungen am Erscheinungstag' });
+    const box = screen.getByRole('checkbox', { name: 'Push-Mitteilungen in diesem Browser' });
     await waitFor(() => expect(box.checked).toBe(true));
     fireEvent.click(screen.getByRole('button', { name: 'Test senden' }));
     await waitFor(() => expect(box.checked).toBe(false));

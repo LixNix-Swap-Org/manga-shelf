@@ -212,9 +212,14 @@ export default function DashboardHeader({
   // the system page lives here so the admin menu needs no new prop; rendered into body (the header's backdrop filter
   // would anchor a fixed dialog)
   const [systemOpen, setSystemOpen] = useState(false);
-  // the start page's update card ("Ansehen", components/dashboard/AdminNotices.jsx) opens the system dialog
+  const [systemSection, setSystemSection] = useState(null);
+  // the start page's update card ("Ansehen", components/dashboard/AdminNotices.jsx) opens the system dialog; "System
+  // öffnen" in Einstellungen → Dienste opens it at "Quellen" (detail.section)
   useEffect(() => {
-    const open = () => setSystemOpen(true);
+    const open = (e) => {
+      setSystemSection(e?.detail?.section || null);
+      setSystemOpen(true);
+    };
     window.addEventListener(OPEN_SYSTEM_EVENT, open);
     return () => window.removeEventListener(OPEN_SYSTEM_EVENT, open);
   }, []);
@@ -796,7 +801,7 @@ export default function DashboardHeader({
       )}
       {systemOpen && createPortal(
         <Suspense fallback={null}>
-          <SystemModal isOpen onClose={() => setSystemOpen(false)} />
+          <SystemModal isOpen section={systemSection} onClose={() => { setSystemOpen(false); setSystemSection(null); }} />
         </Suspense>,
         document.body
       )}

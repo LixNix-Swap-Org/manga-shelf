@@ -104,6 +104,29 @@ describe('SystemModal', () => {
     expect(within(sources).getByTestId('tmdb-attribution').textContent).toContain('Dieses Produkt verwendet die TMDB-API, ist aber nicht von TMDB unterstützt oder zertifiziert.');
   });
 
+  it('instance keys are closed rows under "Schlüssel für alle"; opened for "Quellen" the dialog scrolls there', async () => {
+    serve();
+    const scrolled = [];
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function scrollIntoView() { scrolled.push(this.id); };
+    try {
+      render(<SystemModal isOpen onClose={vi.fn()} section="sources" />);
+      const dialog = await screen.findByRole('dialog', { name: 'System' });
+      const cards = await within(dialog).findByTestId('system-instance-keys');
+      expect(within(cards).getByRole('heading', { name: 'Schlüssel für alle' })).toBeTruthy();
+      expect(within(cards).getByText('Gilt für alle ohne eigenen Schlüssel')).toBeTruthy();
+      const heading = within(cards).getByRole('heading', { name: 'Google Books' });
+      const toggle = within(heading).getByRole('button', { name: 'Google Books' });
+      expect(toggle.getAttribute('aria-expanded')).toBe('false');
+      expect(within(cards).queryByRole('button', { name: 'Prüfen & speichern' })).toBeNull();
+      fireEvent.click(toggle);
+      expect(within(heading.closest('section')).getByRole('button', { name: 'Prüfen & speichern' })).toBeTruthy();
+      await waitFor(() => expect(scrolled).toEqual(['system-sources-title']));
+    } finally {
+      Element.prototype.scrollIntoView = original;
+    }
+  });
+
   it('"Backup jetzt" creates a snapshot and reloads the page data', async () => {
     let created = false;
     const fetchMock = serve({ info: () => systemInfo({ backups: { ...systemInfo().backups, count: created ? 8 : 7 } }), extra: (url) => {

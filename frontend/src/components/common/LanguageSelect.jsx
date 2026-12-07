@@ -13,8 +13,8 @@ const STEP_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'H
 
 // UI language: native select with every language in its own name plus "follow the device". `beforeChange(code)` runs only when
 // the choice really switches the language (the account dialog marks itself for reopening; the switch remounts the page).
-// Focus returns to the select after that remount.
-export default function LanguageSelect({ className = '', beforeChange, showLabel = true }) {
+// Focus returns to the select after that remount. `stacked` (the settings): `label` above a full-width select, no icon.
+export default function LanguageSelect({ className = '', beforeChange, showLabel = true, stacked = false, label = '' }) {
   useLanguage();
   const id = useId();
   const selectRef = useRef(null);
@@ -91,29 +91,43 @@ export default function LanguageSelect({ className = '', beforeChange, showLabel
     if (timer.current) apply(e.currentTarget.value, { keepFocus: false });
   };
 
+  const select = (
+    <select
+      ref={selectRef}
+      id={id}
+      className={stacked ? 'input-field bg-slate-950' : 'input-field py-1 text-sm w-auto'}
+      value={value}
+      disabled={busy}
+      aria-busy={busy || undefined}
+      onKeyDown={onKeyDown}
+      onMouseDown={() => { keyboard.current = false; }}
+      onChange={onChange}
+      onBlur={onBlur}
+    >
+      <option value="">{t('Gerätesprache ({name})', { name: nameOf(deviceLanguage()) })}</option>
+      {LANGUAGES.map((l) => (
+        // i18n-ignore: every language in its own name
+        <option key={l.code} value={l.code} lang={l.code}>{l.name}</option>
+      ))}
+    </select>
+  );
+  const offline = failed && <p role="alert" className="basis-full text-amber-300">{t('Sprache offline nicht verfügbar')}</p>;
+
+  if (stacked) {
+    return (
+      <div className={`text-xs ${className}`}>
+        <label htmlFor={id} className="block text-xs font-semibold text-slate-300 mb-1.5">{label || t('Sprache')}</label>
+        {select}
+        {offline}
+      </div>
+    );
+  }
   return (
     <div className={`flex items-center gap-2 text-xs text-slate-300 ${failed ? 'flex-wrap' : ''} ${className}`}>
       <Languages className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
-      <label htmlFor={id} className={showLabel ? 'font-semibold' : 'sr-only'}>{t('Sprache')}</label>
-      <select
-        ref={selectRef}
-        id={id}
-        className="input-field py-1 text-sm w-auto"
-        value={value}
-        disabled={busy}
-        aria-busy={busy || undefined}
-        onKeyDown={onKeyDown}
-        onMouseDown={() => { keyboard.current = false; }}
-        onChange={onChange}
-        onBlur={onBlur}
-      >
-        <option value="">{t('Gerätesprache ({name})', { name: nameOf(deviceLanguage()) })}</option>
-        {LANGUAGES.map((l) => (
-          // i18n-ignore: every language in its own name
-          <option key={l.code} value={l.code} lang={l.code}>{l.name}</option>
-        ))}
-      </select>
-      {failed && <p role="alert" className="basis-full text-amber-300">{t('Sprache offline nicht verfügbar')}</p>}
+      <label htmlFor={id} className={showLabel ? 'font-semibold' : 'sr-only'}>{label || t('Sprache')}</label>
+      {select}
+      {offline}
     </div>
   );
 }

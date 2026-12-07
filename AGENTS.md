@@ -372,14 +372,14 @@ manga-shelf/
 │       │   │   ├── reminderPlan.js # pure: planReminders (radar volumes with an exact day and confirmed airings of "Schaue"/"Geplant" entries → one notification per day at 9:00 local time, next 14 calendar days; reminderIdFor gives each calendar day a fixed id)
 │       │   │   ├── reminderScheduler.js # startReleaseReminders (start, appStateChange both ways with a 15 min floor, at once after a write event; stop cancels), refreshReleaseReminders, setReleaseReminders (permission, setting, clear), the Android channel 'release-day'
 │       │   │   ├── useReleaseReminders.js # App.jsx: starts/stops the scheduler per user, role and server (lazy); for a signed-in guest it clears leftover reminders
-│       │   │   └── ReminderSwitch.jsx # switch "Erinnerungen am Erscheinungstag" (AccountModal tab "Allgemein", LocalScreen)
+│       │   │   └── ReminderSwitch.jsx # switch "Erinnerungen am Erscheinungstag" (AccountModal tab "Allgemein", section "Benachrichtigungen"; LocalScreen)
 │       │   ├── watch/            # Crunchyroll history (apps and desktop app, opt-in, foreground, silent); every import behind WATCH_BUILD
 │       │   │   ├── watchState.js # WATCH_BUILD, watchBridge/watchAvailable (feature detection, one object per bridge), desktopCall, state (with the stored throttle) and unmatched/skipped series in Preferences or the desktop prefs
 │       │   │   ├── crunchyrollSecret.js # 'watch-secret:crunchyroll' in SecureStorage (whenUnlockedThisDeviceOnly, sync false); apps only
 │       │   │   ├── crunchyrollSync.js # login, sync (apps: createFlow over WebLogin.request; desktop: the bridge; both → POST /api/anime/watch-sync), runWatchSync/refreshWatch/watchConnected, added toast with undo, foreground scheduler, disconnect fence
 │       │   │   ├── useWatchSync.js # App.jsx: starts/stops the scheduler per user and server (lazy)
 │       │   │   ├── useCrunchyroll.js # state and actions of the settings card (+ platform, available/reason, autoAdd)
-│       │   │   ├── CrunchyrollCard.jsx # card "Crunchyroll-Verlauf (experimentell)" with the auto-add switch (AccountModal tab "Dienste", SourcesPanel)
+│       │   │   ├── CrunchyrollCard.jsx # card "Crunchyroll-Verlauf (experimentell)" with the auto-add switch (AccountModal tab "Dienste" under "Deine Schlüssel", SourcesPanel)
 │       │   │   └── WatchMatchDialog.jsx # "Crunchyroll-Verlauf zuordnen" from the anime tab (candidates, external "Anlegen: …", "Anderen Anime suchen…", "Anderer Eintrag…", "Überspringen")
 │       │   └── shell/            # shells of the native apps
 │       │       ├── electron.js   # Electron: storage adapter (safeStorage), openExternal, deep links, recheck after sleep
@@ -561,11 +561,12 @@ manga-shelf/
 │           └── modals/           # dialogs of the dashboard
 │               ├── AddMangaModal.jsx # create a series in three steps (Finden: title, Auto-Fill, hits, "Aus deinen Regalen"; Edition & Regal: the series fields; Bände: AddVolumesStep, wishlist, scanned volume; every step stays mounted and "Manga anlegen" works from each; picked volumes go to POST /volumes/batch in runs after the series exists) (Manga Passion + AniList/MAL in parallel, Manga Passion only for de; edition fields, work_key of a picked AniList/MAL hit; scan prefill, wishlist; with a second shelf the section "Aus deinen Regalen" (GET /mangas/copy-candidates, POST /mangas/copy)); parts in addManga/ (addMangaForm.js: defaults, texts, sameTitleSeries; CopyHitsSection.jsx; LookupResultsPanel.jsx)
 │               ├── AddVolumesStep.jsx # step "Bände" of "Neuer Manga": count, Alle/Keine/"Band 1 bis X", tap = owned, Shift-click range, the rest as "Fehlt" on request (helpers in utils/volumePicker.js)
-│               ├── AccountModal.jsx # settings dialog "Einstellungen" (useTabList, tab ids general/privacy/services/account): Allgemein (UI language, language of new editions, "Zu erledigen", in the apps the release-day reminder, "Ansicht zurücksetzen"), Privatsphäre (default visibility of anime ratings, sharing the anime list, "Wer sieht was"), Dienste (API keys, AniList sync, Crunchyroll, calendar addresses), Konto (signed-in user, password, devices; not without a server); exports useApiKeys/listSyncProps
-│               ├── WebPushSwitch.jsx # browser switch "Erinnerungen am Erscheinungstag" (Web Push, greyed out without HTTPS or push support, "Test senden")
-│               ├── SettingsExtras.jsx # parts of the settings dialog: SettingsSection, ResetViewField (utils/viewReset.js, reload, reopens on "Allgemein"), WhoSeesWhat (follows useAccountDefaults), CalendarFeeds (the CalendarFeedPanel of the radar), SignedInAs, DevicesSection (ConnectQr, POST /api/auth/logout-others)
+│               ├── AccountModal.jsx # settings dialog "Einstellungen" (useTabList, tab ids general/privacy/services/account): Allgemein (sections Sprache, Sammlung, Benachrichtigungen = release-day reminder in the apps + WebPushSwitch + CalendarFeeds, Ansicht), Privatsphäre (default visibility of anime ratings, sharing the anime list, "Wer sieht was"), Dienste (`KeyCards`: "Deine Schlüssel" as collapsed ApiKeyCard rows, AniList sync, Crunchyroll; admins get "Schlüssel für alle" with "System öffnen" = OPEN_SYSTEM_EVENT `{ section: 'sources' }`; in device mode the instance keys stay here), Konto (signed-in user, password, devices; not without a server); exports useApiKeys/listSyncProps
+│               ├── WebPushSwitch.jsx # browser switch "Push-Mitteilungen in diesem Browser" (Web Push, greyed out without HTTPS or push support; Wann/Uhrzeit/Wochenende, kinds stacked under "Melden", admin kind apart, "Test senden" last)
+│               ├── SettingsHelp.jsx # help text of a settings field: below 640 px the first sentence + "Mehr", null when "Erklärtexte anzeigen" is off (useHelpTexts)
+│               ├── SettingsExtras.jsx # parts of the settings dialog: SCOPE_LABELS/ScopePill (scope pill per section), SettingsSection (h3 + pill), SettingsSubheading (h4 + pill), ResetViewField (utils/viewReset.js, reload, reopens on "Allgemein"), WhoSeesWhat (follows useAccountDefaults), CalendarFeeds (the CalendarFeedPanel of the radar), SignedInAs, DevicesSection (ConnectQr, POST /api/auth/logout-others)
 │               ├── ChangePasswordModal.jsx # only a re-export of AccountModal
-│               ├── ApiKeyCard.jsx # card per provider (useApiKeys); personal AniList card with ListSync (toggle, state, "Jetzt abgleichen")
+│               ├── ApiKeyCard.jsx # card per provider (useApiKeys; `collapsible` = row with status dot that opens the card, used in the settings and in SystemModal); personal AniList card with ListSync (toggle, state, "Jetzt abgleichen")
 │               ├── UserManagementModal.jsx # create users (role, shelf mode household/personal/share_same/share_mutual with a text each), role, password reset, delete
 │               ├── BackupRestoreModal.jsx # snapshots, ZIP upload, two-step restore, undo, CSV tab
 │               ├── backup/       # parts of the backup dialog (SnapshotList, RestoreConfirm, CsvImportPanel, DownloadLink, SecondLocation)
@@ -577,7 +578,7 @@ manga-shelf/
 │               ├── SpendingCard.jsx # spending by purchase date
 │               ├── ShelvesModal.jsx # shelves (Verwaltung → Regale): list, create, rename, colour, members and roles (read-only accounts viewer only, no role select for a sole owner), remove and leave with the marks named
 │               ├── OwnerStatsCard.jsx # ownership per user
-│               ├── SystemModal.jsx # admin "System" (the Updates card is components/system/UpdateSection.jsx)
+│               ├── SystemModal.jsx # admin "System" (prop `section` scrolls to `system-<section>-title`; instance keys as collapsed rows under "Schlüssel für alle"; the Updates card is components/system/UpdateSection.jsx)
 │               ├── ToolDialog.jsx # wrapper of the tool dialogs
 │               ├── ConfirmDialog.jsx # confirmation in place of window.confirm(): portal over the whole screen, one at a time, its own history entry (Back cancels), data-confirm on the root
 │               ├── askConfirm.jsx # awaitable askConfirm(text, options) and ConfirmHost (mounted in App.jsx); a second question, Back or a navigation answer false
