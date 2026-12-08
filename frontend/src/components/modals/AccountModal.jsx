@@ -662,7 +662,16 @@ export default function AccountModal({ isOpen, onClose, user, initialTab = 'gene
   const [chosen, setTab] = useState(initialTab);
   const tab = tabs.some((t) => t.id === chosen) ? chosen : tabs[0].id;
   const dialogRef = useDialogA11y(isOpen);
-  const { tabListProps, tabProps, panelProps } = useTabList({ tabs: tabs.map((t) => t.id), selected: tab, onSelect: setTab, prefix: 'account' });
+  // the head (title and tabs) stays at the top while the overlay scrolls; once content runs under it, it turns opaque
+  // with a shadow (at rest it stays see-through, so it matches the glass panel)
+  const [scrolled, setScrolled] = useState(false);
+  // another tab starts at its beginning: a long tab scrolled down would otherwise open the next one in the middle
+  const selectTab = useCallback((key) => {
+    setTab(key);
+    const overlay = dialogRef.current;
+    if (overlay && overlay.scrollTop > 0) overlay.scrollTop = 0;
+  }, [dialogRef]);
+  const { tabListProps, tabProps, panelProps } = useTabList({ tabs: tabs.map((t) => t.id), selected: tab, onSelect: selectTab, prefix: 'account' });
 
   useEffect(() => {
     if (isOpen) setTab(initialTab);
@@ -685,9 +694,16 @@ export default function AccountModal({ isOpen, onClose, user, initialTab = 'gene
       tabIndex={-1}
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
       onKeyDown={(e) => { if (e.key === 'Escape') onClose(); }}
+      onScroll={(e) => { if (e.target === e.currentTarget) setScrolled(e.currentTarget.scrollTop > 0); }}
       className="outline-none dialog-overlay z-50 bg-black/75 backdrop-blur-sm animate-fade-in"
     >
-      <div className="dialog-box glass-panel max-w-xl rounded-2xl sm:rounded-3xl p-5 sm:p-8 short:p-4 border border-slate-700/80 shadow-2xl">
+      {/* always at the top (not centred like other dialogs): the tabs differ in height, so a centred box moved its head
+          and tabs with every switch. Phones right under the safe area, larger screens 2rem lower. */}
+      <div className="dialog-box mt-0 sm:mt-8 short:mt-0 glass-panel max-w-xl rounded-2xl sm:rounded-3xl px-5 pb-5 sm:px-8 sm:pb-8 short:px-4 short:pb-4 border border-slate-700/80 shadow-2xl">
+        <div
+          data-testid="settings-head"
+          className={`dialog-sticky-head short:static z-10 -mx-5 px-5 sm:-mx-8 sm:px-8 short:-mx-4 short:px-4 pt-5 sm:pt-8 short:pt-4 pb-5 short:pb-3 rounded-t-2xl sm:rounded-t-3xl transition-shadow ${scrolled ? 'bg-slate-900 shadow-[0_10px_18px_-8px_rgba(0,0,0,0.85)]' : ''}`}
+        >
         <div className="flex items-center justify-between mb-4 pb-4 border-b border-slate-800">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-brand-500/20 border border-brand-500/40 text-brand-400 flex items-center justify-center">
@@ -700,7 +716,7 @@ export default function AccountModal({ isOpen, onClose, user, initialTab = 'gene
           </button>
         </div>
 
-        <div {...tabListProps} aria-label={t('Bereich')} className={`grid ${tabs.length === 4 ? 'grid-cols-[repeat(4,auto)]' : 'grid-cols-[repeat(3,auto)]'} sm:flex gap-1 mb-5 bg-slate-900/80 border border-slate-800 p-1 rounded-xl sm:w-fit`}>
+        <div {...tabListProps} aria-label={t('Bereich')} className={`grid ${tabs.length === 4 ? 'grid-cols-[repeat(4,auto)]' : 'grid-cols-[repeat(3,auto)]'} sm:flex gap-1 bg-slate-900/80 border border-slate-800 p-1 rounded-xl sm:w-fit`}>
           {tabs.map(({ id, label, Icon }) => (
             <button
               key={id}
@@ -712,6 +728,7 @@ export default function AccountModal({ isOpen, onClose, user, initialTab = 'gene
               <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> <span className="max-w-full truncate">{t(label)}</span>
             </button>
           ))}
+        </div>
         </div>
 
         <div {...panelProps}>
