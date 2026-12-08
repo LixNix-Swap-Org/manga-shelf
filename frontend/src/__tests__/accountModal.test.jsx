@@ -346,6 +346,27 @@ describe('AccountModal: tabs', () => {
     fireEvent.keyDown(services, { key: 'Enter' });
     expect(services.getAttribute('aria-selected')).toBe('true');
   });
+
+  it('stands at the top with a head that stays put; another tab starts at its beginning, the head casts a shadow once scrolled', () => {
+    serve();
+    render(<AccountModal isOpen onClose={vi.fn()} user={{ id: 2, role: 'editor' }} />);
+    const overlay = screen.getByRole('dialog', { name: 'Einstellungen' });
+    const head = screen.getByTestId('settings-head');
+    // not centred: the box starts at the top on every tab, title and tabs inside the sticky head
+    expect(overlay.firstElementChild.className).toMatch(/(^|\s)mt-0(\s|$)/);
+    expect(head.className).toContain('dialog-sticky-head');
+    expect(within(head).getByRole('heading', { name: 'Einstellungen' })).toBeTruthy();
+    expect(within(head).getByRole('tablist')).toBeTruthy();
+    expect(head.className).not.toContain('shadow-');
+
+    overlay.scrollTop = 400;
+    fireEvent.scroll(overlay);
+    expect(head.className).toContain('shadow-');
+    fireEvent.click(screen.getByRole('tab', { name: 'Konto' }));
+    expect(overlay.scrollTop).toBe(0);
+    fireEvent.scroll(overlay);
+    expect(head.className).not.toContain('shadow-');
+  });
 });
 
 describe('AccountModal without a server (local mode)', () => {
