@@ -29,6 +29,7 @@ import useVolumeFilters from '../hooks/useVolumeFilters';
 import { fakeResponse } from './fakeResponse';
 import { resetOutbox, getOutbox, outboxScope } from '../utils/outbox';
 import { recordToasts } from './toastLog';
+import { noteCoverFill, coverFillUntil, coverFillWindow, resetCoverFills, RELOAD_EVERY_MS } from '../utils/coverFill';
 
 let toasts;
 beforeEach(() => {
@@ -866,6 +867,58 @@ describe('useMangaData: loading and errors', () => {
     act(() => { result.current.fetchManga(); });
     unmount();
     expect(fetchMock.mock.calls[2][1].signal.aborted).toBe(true);
+  });
+});
+
+describe('useMangaData: volume covers on their way (covers_pending)', () => {
+  beforeEach(() => {
+    resetCoverFills();
+    offlineStore.loadMangaDetail.mockReset().mockResolvedValue(null);
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it('reloads quietly every few seconds while the server fetches the covers, then stops', async () => {
+    vi.useFakeTimers();
+    const fetchMock = vi.fn(async () => res(200, SERVER));
+    vi.stubGlobal('fetch', fetchMock);
+    const { result } = renderData();
+    await act(() => result.current.fetchManga());
+    const loads = () => fetchMock.mock.calls.filter(([url]) => String(url) === '/api/mangas/7').length;
+    expect(loads()).toBe(1);
+
+    // another series: nothing happens here
+    act(() => noteCoverFill('8', { covers_pending: 4 }));
+    await act(async () => { await vi.advanceTimersByTimeAsync(RELOAD_EVERY_MS * 2); });
+    expect(loads()).toBe(1);
+
+    act(() => noteCoverFill('7', { covers_pending: 2 }));
+    await act(async () => { await vi.advanceTimersByTimeAsync(RELOAD_EVERY_MS); });
+    expect(loads()).toBe(2);
+    expect(result.current.loading).toBe(false);
+    await act(async () => { await vi.advanceTimersByTimeAsync(60000); });
+    const after = loads();
+    expect(after).toBeLessThanOrEqual(1 + Math.ceil(coverFillWindow(2) / RELOAD_EVERY_MS) + 1);
+    await act(async () => { await vi.advanceTimersByTimeAsync(60000); });
+    expect(loads()).toBe(after);
+  });
+
+  it('a page opened after the answer still picks the covers up; nothing pending means no reloads', async () => {
+    vi.useFakeTimers();
+    noteCoverFill(7, { covers_pending: 3 });
+    noteCoverFill(9, { covers_pending: 0 });
+    noteCoverFill(9, null);
+    expect(coverFillUntil('9')).toBe(0);
+    const fetchMock = vi.fn(async () => res(200, SERVER));
+    vi.stubGlobal('fetch', fetchMock);
+    renderData();
+    await act(async () => { await vi.advanceTimersByTimeAsync(RELOAD_EVERY_MS); });
+    expect(fetchMock.mock.calls.filter(([url]) => String(url) === '/api/mangas/7').length).toBe(1);
+  });
+
+  it('the reload window grows with the number of covers, within bounds', () => {
+    expect(coverFillWindow(1)).toBe(6000);
+    expect(coverFillWindow(20)).toBe(15000);
+    expect(coverFillWindow(500)).toBe(30000);
   });
 });
 

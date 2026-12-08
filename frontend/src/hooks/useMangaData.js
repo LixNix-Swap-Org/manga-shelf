@@ -16,6 +16,7 @@ import { editionCurrency, editionLanguage, editionRegion, isMpEdition } from '..
 import { formatCount } from '../utils/format';
 import { invalidateShelves } from '../utils/shelfScope';
 import { rememberRecentSeries } from '../utils/recentSeries';
+import { COVER_FILL_EVENT, RELOAD_EVERY_MS, coverFillUntil } from '../utils/coverFill';
 
 const MOVE_UNDO_MS = UNDO_MS;
 
@@ -390,6 +391,29 @@ export default function useMangaData({ id, user, canEdit, onUnauthorized }) {
       if (isLatest()) setLoading(false);
     }
   };
+
+  // volume covers the server is still fetching (utils/coverFill.js): quiet reloads (no spinner, ETag) until they are in
+  const fetchMangaRef = useRef(fetchManga);
+  fetchMangaRef.current = fetchManga;
+  useEffect(() => {
+    if (user?.offline) return undefined;
+    let timer = null;
+    const schedule = () => {
+      if (timer !== null || !coverFillUntil(id)) return;
+      timer = setTimeout(() => {
+        timer = null;
+        fetchMangaRef.current();
+        schedule();
+      }, RELOAD_EVERY_MS);
+    };
+    const onFill = (e) => { if (String(e?.detail?.mangaId) === String(id)) schedule(); };
+    schedule();
+    window.addEventListener(COVER_FILL_EVENT, onFill);
+    return () => {
+      window.removeEventListener(COVER_FILL_EVENT, onFill);
+      if (timer !== null) clearTimeout(timer);
+    };
+  }, [id, user?.offline]);
 
   // a move drops the copies of people who are no members of the new shelf: the toast names them and takes it back
   const notifyRemovedOwners = (data) => {
