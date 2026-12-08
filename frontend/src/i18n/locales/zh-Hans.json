@@ -3700,9 +3700,6 @@
   "{n} Folge offen|{n} Folgen offen": {
     "other": "还有 {n} 集"
   },
-  "{n} Folgen|{n} Folgen": {
-    "other": "{n} 集"
-  },
   "{n} Folge|{n} Folgen": {
     "other": "{n} 集"
   },

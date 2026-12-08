@@ -3890,11 +3890,6 @@
     "one": "{n} episódio pendente",
     "other": "{n} episódios pendentes"
   },
-  "{n} Folgen|{n} Folgen": {
-    "one": "{n} episódio",
-    "many": "{n} episódios",
-    "other": "{n} episódios"
-  },
   "{n} Folge|{n} Folgen": {
     "one": "{n} episódio",
     "many": "{n} de episódios",

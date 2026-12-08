@@ -3795,10 +3795,6 @@
     "one": "{n} bölüm kaldı",
     "other": "{n} bölüm kaldı"
   },
-  "{n} Folgen|{n} Folgen": {
-    "one": "{n} bölüm",
-    "other": "{n} bölüm"
-  },
   "{n} Folge|{n} Folgen": {
     "one": "{n} bölüm",
     "other": "{n} bölüm"

@@ -3795,10 +3795,6 @@
     "one": "{n} episode left",
     "other": "{n} episodes left"
   },
-  "{n} Folgen|{n} Folgen": {
-    "one": "{n} episode",
-    "other": "{n} episodes"
-  },
   "{n} Folge|{n} Folgen": {
     "one": "{n} episode",
     "other": "{n} episodes"

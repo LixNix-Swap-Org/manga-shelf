@@ -3890,11 +3890,6 @@
     "one": "{n} episodio pendiente",
     "other": "{n} episodios pendientes"
   },
-  "{n} Folgen|{n} Folgen": {
-    "one": "{n} episodio",
-    "many": "{n} episodios",
-    "other": "{n} episodios"
-  },
   "{n} Folge|{n} Folgen": {
     "one": "{n} episodio",
     "many": "{n} episodios",
