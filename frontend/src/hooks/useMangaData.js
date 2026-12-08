@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { loadMangaDetail, updateCachedManga, syncOfflineCopy } from '../utils/offlineStore';
 import { prefillTotalVolumes } from '../utils/scanHelpers';
 import { readApiError, UPLOAD_CANCELLED, notifyTrashed } from './useVolumeActions';
-import { apiFetch, errorFromResponse, isAbortError, readJson, TIMEOUTS } from '../utils/api';
+import { apiFetch, isAbortError, MESSAGES, readJson, TIMEOUTS } from '../utils/api';
 import { notify, notifyResponseError, UNDO_MS } from '../utils/notify';
 import {
   readCache, writeCache, touchCache, dropCache, revalidateHeaders, cacheOwner, detailKey, LIST_KEY
@@ -248,7 +248,7 @@ export default function useMangaData({ id, user, canEdit, onUnauthorized }) {
       if (session !== editSessionRef.current) return;
       if (res.ok) {
         const data = await readJson(res);
-        if (data === null) throw new Error(t('Antwort ist kein JSON'));
+        if (data === null) throw new Error(t(MESSAGES.notJson));
         if (session !== editSessionRef.current) return;
         if (data && data.length > 0) {
           if (data.length === 1) {
@@ -482,7 +482,7 @@ export default function useMangaData({ id, user, canEdit, onUnauthorized }) {
     try {
       const res = await apiFetch(`/api/mangas/${id}`, { method: 'DELETE' });
       if (res.ok || res.status === 404) {
-        if (res.status === 404) notify.info((await errorFromResponse(res, t('Die Reihe wurde bereits gelöscht'))).message);
+        if (res.status === 404) notify.info(t('Die Reihe wurde bereits gelöscht'));
         const trashId = res.ok ? (await readJson(res))?.trash_id : null;
         forgetSeries();
         // the offline copy would otherwise list the deleted series until the next throttled sync

@@ -46,7 +46,7 @@ describe('notify', () => {
   it('a failed response uses the server text, or the fallback with the status for a proxy page', async () => {
     await notifyResponseError(json(409, { error: 'Band 5 gibt es schon' }), 'Fehler beim Speichern');
     await notifyResponseError(htmlResponse(502), 'Fehler beim Speichern');
-    expect(toasts.messages('error')).toEqual(['Band 5 gibt es schon', 'Fehler beim Speichern (HTTP 502)']);
+    expect(toasts.messages('error')).toEqual(['Band 5 gibt es schon', 'Fehler beim Speichern: Server nicht erreichbar']);
   });
 
   it('every undo toast stays 30 s; other actions and plain toasts keep their own time', () => {

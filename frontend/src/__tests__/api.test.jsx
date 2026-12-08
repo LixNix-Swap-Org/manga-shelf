@@ -4,7 +4,7 @@ import { renderHook, render, screen, act } from '@testing-library/react';
 import api, {
   apiFetch, request, get, post, put, del, upload, ApiError, TIMEOUTS, SESSION_EXPIRED_EVENT, MESSAGES,
   getApiBase, setServer, apiUrl, assetUrl, assetImgProps, rememberToken, readJson, errorFromResponse, isAbortError, isAppMode,
-  sessionEndAnnounced, uploadTimeout, downloadFile, downloadName
+  sessionEndAnnounced, uploadTimeout, downloadFile, downloadName, failureText, statusMessage
 } from '../utils/api';
 import useDownload from '../app/useDownload';
 import { APP_CSP, appCspPlugin } from '../app/csp.js';
@@ -253,16 +253,28 @@ describe('utils/api', () => {
       expect(err).toMatchObject({ status: 502, code: null, message: 'Server nicht erreichbar' });
 
       const withFallback = await get('/api/stats', { fallback: 'Statistiken konnten nicht geladen werden' }).catch((e) => e);
-      expect(withFallback.message).toBe('Statistiken konnten nicht geladen werden (HTTP 502)');
+      expect(withFallback.message).toBe('Statistiken konnten nicht geladen werden: Server nicht erreichbar');
 
       vi.stubGlobal('fetch', vi.fn(async () => html(413)));
       expect((await post('/api/upload', {}).catch((e) => e)).message).toBe(MESSAGES[413]);
     });
 
+    it('failureText names the reason of a status in words, never a bare HTTP code for a known status', () => {
+      expect(failureText('Fehler beim Speichern', 429)).toBe('Fehler beim Speichern: Zu viele Anfragen – bitte kurz warten.');
+      expect(failureText('Fehler beim Speichern', 504)).toBe('Fehler beim Speichern: Server nicht erreichbar');
+      expect(failureText('Fehler beim Speichern', 507)).toBe('Fehler beim Speichern: Der Server hat gerade ein Problem – bitte später erneut versuchen.');
+      expect(failureText('Fehler beim Speichern', 401)).toBe('Fehler beim Speichern: Sitzung abgelaufen – bitte neu anmelden.');
+      expect(failureText('Fehler beim Speichern', 409)).toBe('Fehler beim Speichern (HTTP 409)');
+      expect(failureText('Fehler beim Speichern', 0)).toBe('Fehler beim Speichern');
+      expect(failureText(MESSAGES[401], 401)).toBe(MESSAGES[401]);
+      expect(statusMessage(408)).toBe(MESSAGES.timeout);
+      expect(statusMessage(418)).toBe('Anfrage fehlgeschlagen (HTTP 418)');
+    });
+
     it('errorFromResponse parses JSON error bodies whatever their content type', async () => {
       const err = await errorFromResponse(new Response('{"error":"Kaputt","code":"X"}', { status: 409 }), 'Fallback');
       expect(err).toMatchObject({ status: 409, code: 'X', message: 'Kaputt' });
-      expect((await errorFromResponse(new Response('', { status: 500 }), 'Fehler')).message).toBe('Fehler (HTTP 500)');
+      expect((await errorFromResponse(new Response('', { status: 500 }), 'Fehler')).message).toBe('Fehler: Der Server hat gerade ein Problem – bitte später erneut versuchen.');
     });
 
     it('a network failure is ApiError NETWORK with status 0', async () => {

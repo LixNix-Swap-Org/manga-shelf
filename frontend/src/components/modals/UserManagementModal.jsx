@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useId } from 'react';
 import { Users, UserPlus, Shield, User, Lock, X, Trash, KeyRound, RefreshCw, Library } from 'lucide-react';
 import useDialogA11y from '../../hooks/useDialogA11y';
-import { apiFetch, rememberToken } from '../../utils/api';
+import { apiFetch, failureText, rememberToken } from '../../utils/api';
 import { formatDay } from '../../utils/format';
 import { parseUtcTimestamp } from './statsFormat';
 import { t, tn } from '../../i18n/index.js';
@@ -64,7 +64,7 @@ function errorMessage(res, data, fallback) {
   if (res.status === 401) return t(SESSION_EXPIRED);
   const server = serverText(data);
   if (server) return server;
-  return t('{message} (HTTP {status})', { message: fallback, status: res.status });
+  return failureText(fallback, res.status);
 }
 
 function ConfirmPasswordField({ id, username, value, onChange, error, inputRef, autoFocus = false, labelClassName }) {

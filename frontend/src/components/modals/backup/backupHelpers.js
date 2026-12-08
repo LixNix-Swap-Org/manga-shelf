@@ -1,4 +1,5 @@
 import { formatCount, formatMegabytes, formatTime } from '../../../utils/format';
+import { failureText } from '../../../utils/api';
 import { t } from '../../../i18n/index.js';
 import { serverText } from '../../../i18n/serverText.js';
 
@@ -40,7 +41,7 @@ export function httpErrorMessage(status, data, fallback, { tooLarge, timeout } =
     // i18n-dynamic: as above
     return timeout ? t(timeout) : t('Der Server hat nicht rechtzeitig geantwortet. Bitte später erneut versuchen.');
   }
-  return t('{message} (HTTP {status})', { message: fallback, status });
+  return failureText(fallback, status);
 }
 
 const PASSWORD_MISSING = /^Bitte das aktuelle Passwort eingeben$/;

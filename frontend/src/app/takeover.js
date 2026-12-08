@@ -6,6 +6,7 @@ import { normalizeBase, isSecureEnough, INSECURE_URL_TEXT } from './serverStore.
 import { buildBackupZip, readBackupZip, restorableUploadName } from '../local/backupZip.js';
 import { LOCAL_PASSWORD_HASH } from '../local/sanitize.js';
 import { uploadAndInspectBackup } from '../utils/backupUpload.js';
+import { statusMessage } from '../utils/api.js';
 import imageCheck from '../../../core/lib/imageCheck.js';
 import owners from '../../../core/lib/owners.js';
 import marks from '../../../core/lib/marks.js';
@@ -61,7 +62,7 @@ async function callResponse(session, path, { method = 'GET', body, rawBody, form
 
 function toTakeoverError({ status, data }) {
   return new TakeoverError(
-    serverText(data) || t('Anfrage fehlgeschlagen (HTTP {status})', { status }),
+    serverText(data) || statusMessage(status),
     { status, code: data?.code || null, data }
   );
 }

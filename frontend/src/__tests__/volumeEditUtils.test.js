@@ -126,7 +126,7 @@ describe('deleteVolumeRequest', () => {
     [reply(200, '{"success":true,"trash_id":17}'), { ok: true, gone: false, trash_id: 17 }],
     [reply(404, '{"error":"Band nicht gefunden"}'), { ok: true, gone: true }],
     [reply(503, '{"error":"Wiederherstellung läuft"}'), { ok: false, error: 'Wiederherstellung läuft' }],
-    [reply(502, '<html>Bad Gateway</html>', 'text/html'), { ok: false, error: 'Fehler beim Löschen des Bands (HTTP 502)' }],
+    [reply(502, '<html>Bad Gateway</html>', 'text/html'), { ok: false, error: 'Fehler beim Löschen des Bands: Server nicht erreichbar' }],
     [async () => { throw new TypeError('Failed to fetch'); }, { ok: false, error: 'Netzwerkfehler beim Löschen des Bands' }]
   ])('outcome %#', async (impl, expected) => {
     vi.stubGlobal('fetch', vi.fn(impl));

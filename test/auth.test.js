@@ -547,3 +547,24 @@ test('profile: the loan period of "Zu erledigen" is chosen per account', async (
     assert.equal((await app('PUT', '/auth/profile', { lent_reminder_days: 90 })).body.user.lent_reminder_days, 90);
     assert.deepEqual(await lentTitles(), []);
 });
+
+test('todo: a long lending carries its copies, so "Zurückbekommen" and its undo work from the list', async () => {
+    const app = await loggedIn('ed');
+    const daysAgo = (n) => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
+    const series = await app('POST', '/mangas', { title: 'Rückgabe Liste Reihe' });
+    const volume = await app('POST', '/volumes', { manga_id: series.body.id, volume_number: '3', status: 'Vorhanden' });
+    const copy = (await app('GET', `/mangas/${series.body.id}`)).body.volumes[0].copies[0];
+    const at = daysAgo(200);
+    assert.equal((await app('PUT', `/volumes/${volume.body.id}/copies/${copy.id}`, { lent: { name: 'Mia', at } })).status, 200);
+    const entry = async () => (await app('GET', '/todo')).body.items.find(i => i.kind === 'lent' && i.title === 'Rückgabe Liste Reihe');
+
+    const item = await entry();
+    assert.deepEqual(item.copies, [{ volume_id: volume.body.id, copy_id: copy.id, lent: { name: 'Mia', at } }]);
+    const back = await app('PUT', `/volumes/${item.copies[0].volume_id}/copies/${item.copies[0].copy_id}`, { lent: null });
+    assert.equal(back.status, 200);
+    assert.equal(await entry(), undefined, 'given back: gone from the list');
+    assert.equal((await app('PUT', `/volumes/${volume.body.id}/copies/${copy.id}`, { lent: item.copies[0].lent })).status, 200);
+    const again = await entry();
+    assert.deepEqual([again.lent_to, again.lent_at, again.copies.length], ['Mia', at, 1], 'the undo lends it again with its date');
+    assert.equal((await app('PUT', `/volumes/${volume.body.id}/copies/${copy.id}`, { lent: null })).status, 200);
+});

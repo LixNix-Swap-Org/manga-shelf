@@ -299,7 +299,6 @@
   "Anteil jedes Verlags am Wert aller vorhandenen Bände": "보유 중인 모든 권의 가치에서 각 출판사가 차지하는 비율",
   "Anteil:": "비율:",
   "Anthologie": "앤솔러지",
-  "Antwort ist kein JSON": "응답이 JSON이 아니에요",
   "Antwort ohne Bild-URL": "이미지 URL이 없는 응답",
   "Anwenden": "적용",
   "App Name „Manga Shelf“, App Type „other“ (Client Secret bleibt optional), App Description frei.": "App Name은 “Manga Shelf”, App Type은 “other”(Client Secret은 선택 사항), App Description은 자유롭게 입력해요.",
@@ -565,7 +564,7 @@
   "Bezeichnung": "이름",
   "Bild": "이미지",
   "Bild ist größer als 15 MB": "이미지가 15MB보다 커요",
-  "Bild konnte nicht geladen werden (HTTP {status})": "이미지를 불러오지 못했어요 (HTTP {status})",
+  "Bild konnte nicht geladen werden": "이미지를 불러오지 못했어요",
   "Bild löschen": "이미지 삭제",
   "Bild {current} von {total}": "이미지 {current} / {total}",
   "Bild {number} anzeigen": "이미지 {number} 보기",
@@ -824,6 +823,7 @@
   "Der Schlüssel gilt, bis er in der Cloud Console gelöscht wird.": "키는 Cloud Console에서 삭제할 때까지 유효해요.",
   "Der Schlüssel muss {min} bis {max} Zeichen lang sein": "키는 {min}자에서 {max}자 사이여야 해요",
   "Der Server braucht länger als erwartet. Der Snapshot wird eventuell noch geschrieben – die Liste wurde neu geladen. Bitte nicht erneut erstellen, sondern die Liste in ein paar Minuten prüfen.": "서버가 예상보다 오래 걸리고 있어요. 스냅샷이 아직 기록 중일 수 있어요 – 목록을 새로고침했어요. 다시 만들지 말고 몇 분 뒤에 목록을 확인해 주세요.",
+  "Der Server hat gerade ein Problem – bitte später erneut versuchen.": "지금 서버에 문제가 있어요 – 나중에 다시 시도해 주세요.",
   "Der Server hat keine Sitzung für die App ausgegeben (Version zu alt?).": "서버가 앱용 세션을 발급하지 않았어요 (버전이 너무 오래됐을까요?).",
   "Der Server hat keine vollständige Offline-Kopie geliefert.": "서버가 완전한 오프라인 사본을 보내지 않았어요.",
   "Der Server hat nicht geantwortet und auf diesem Gerät ist noch keine Offline-Kopie gespeichert.": "서버가 응답하지 않았고 이 기기에는 아직 오프라인 사본이 저장되어 있지 않아요.",
@@ -864,6 +864,7 @@
   "Die Adresse lässt sich nicht mehr anzeigen (der Server-Schlüssel hat sich geändert). Bitte neu erzeugen und im Kalender ersetzen.": "주소를 더 이상 표시할 수 없어요 (서버 키가 변경되었어요). 새로 만들어 캘린더에서 교체해 주세요.",
   "Die Anfrage ist zu groß für den Server oder Proxy.": "요청이 서버나 프록시에 비해 너무 커요.",
   "Die Anmeldung bleibt im sicheren Speicher dieses Geräts, auch beim Wechsel des Servers. An die Sammlung gehen nur Serien, Folgennummern und der Gerätetyp; für neue Serien sucht der Server die Titel bei AniList/MyAnimeList. Abgeglichen wird nur, während die App geöffnet ist.": "로그인 정보는 서버를 바꿔도 이 기기의 보안 저장소에 그대로 남아요. 컬렉션으로는 작품, 에피소드 번호, 기기 종류만 전송돼요. 새 작품의 제목은 서버가 AniList/MyAnimeList에서 찾아요. 대조는 앱이 열려 있는 동안에만 이뤄져요.",
+  "Die Anmeldung wurde nicht erkannt – bitte die Seite neu laden oder neu anmelden.": "로그인을 확인할 수 없어요 – 페이지를 새로 고치거나 다시 로그인해 주세요.",
   "Die Antwort des Servers war unlesbar. Die Reihe wurde eventuell trotzdem angelegt – bitte die Sammlung prüfen, bevor du es erneut versuchst.": "서버의 응답을 읽을 수 없었어요. 시리즈가 만들어졌을 수도 있어요 – 다시 시도하기 전에 컬렉션을 확인해 주세요.",
   "Die App nimmt die erste Adresse, die antwortet – zum Beispiel die LAN-Adresse zu Hause und die öffentliche unterwegs.": "앱은 응답하는 첫 번째 주소를 사용해요 – 예를 들어 집에서는 LAN 주소, 외출 중에는 공개 주소예요.",
   "Die Art kommt von der Quelle und lässt sich nur bei manuellen Einträgen ändern": "종류는 출처에서 가져오므로 직접 입력한 항목에서만 바꿀 수 있어요",
@@ -1101,6 +1102,7 @@
   "Einkaufsliste konnte nicht geladen werden": "쇼핑 목록을 불러오지 못했어요",
   "Einkaufsliste konnte nicht weitergegeben werden": "쇼핑 목록을 공유하지 못했어요",
   "Einkaufsliste wird geladen...": "쇼핑 목록을 불러오는 중...",
+  "Einkaufsliste öffnen": "쇼핑 목록 열기",
   "Einkaufsliste – Manga Shelf ({date})": "쇼핑 목록 – Manga Shelf ({date})",
   "Einkaufsliste – Manga Shelf ({date}), gefiltert": "쇼핑 목록 – Manga Shelf ({date}), 필터 적용",
   "Einladen": "초대",
@@ -1218,7 +1220,7 @@
   "Fehler bei der Suche": "검색 중 오류가 발생했어요",
   "Fehler beim Abgleich": "대조 중 오류가 발생했어요",
   "Fehler beim Abrufen der Manga-Passion-Neuerscheinungen": "Manga Passion 신간을 가져오는 중 오류가 발생했어요",
-  "Fehler beim Abrufen der Metadaten (HTTP {status}).": "메타데이터를 가져오는 중 오류가 발생했어요 (HTTP {status}).",
+  "Fehler beim Abrufen der Metadaten": "메타데이터를 가져오는 중 오류가 발생했어요",
   "Fehler beim Abrufen der Metadaten.": "메타데이터를 가져오는 중 오류가 발생했어요.",
   "Fehler beim Aktualisieren des Bands": "권을 업데이트하는 중 오류가 발생했어요",
   "Fehler beim Aktualisieren des Lesestatus": "읽음 상태를 업데이트하는 중 오류가 발생했어요",
@@ -1234,18 +1236,17 @@
   "Fehler beim Hinzufügen": "추가하는 중 오류가 발생했어요",
   "Fehler beim Hinzufügen mehrerer Bände": "여러 권을 추가하는 중 오류가 발생했어요",
   "Fehler beim Hochladen": "업로드 중 오류가 발생했어요",
-  "Fehler beim Hochladen der Bilder (HTTP {status})": "이미지를 업로드하는 중 오류가 발생했어요 (HTTP {status})",
+  "Fehler beim Hochladen der Bilder": "이미지를 업로드하는 중 오류가 발생했어요",
   "Fehler beim Hochladen des Covers": "표지를 업로드하는 중 오류가 발생했어요",
   "Fehler beim Laden der Leser-Details": "독자 상세 정보를 불러오는 중 오류가 발생했어요",
   "Fehler beim Löschen": "삭제 중 오류가 발생했어요",
   "Fehler beim Löschen des Bands": "권을 삭제하는 중 오류가 발생했어요",
-  "Fehler beim Löschen des Bands (HTTP {status})": "권을 삭제하는 중 오류가 발생했어요 (HTTP {status})",
   "Fehler beim Löschen des Benutzers": "사용자를 삭제하는 중 오류가 발생했어요",
   "Fehler beim Löschen des Snapshots": "스냅샷을 삭제하는 중 오류가 발생했어요",
   "Fehler beim Markieren als erhalten": "수령함으로 표시하는 중 오류가 발생했어요",
   "Fehler beim Speichern": "저장 중 오류가 발생했어요",
   "Fehler beim Speichern des Backup-Uploads": "백업 업로드를 저장하는 중 오류가 발생했어요",
-  "Fehler beim Speichern des Bands (HTTP {status})": "권을 저장하는 중 오류가 발생했어요 (HTTP {status})",
+  "Fehler beim Speichern des Bands": "권을 저장하는 중 오류가 발생했어요",
   "Fehler beim Wiederherstellen (Details im Server-Log)": "복원 중 오류가 발생했어요 (자세한 내용은 서버 로그 참고)",
   "Fehler beim Wiederherstellen des Backups": "백업을 복원하는 중 오류가 발생했어요",
   "Fehler beim Wiederherstellen des Backups (Details im Server-Log)": "백업을 복원하는 중 오류가 발생했어요 (자세한 내용은 서버 로그 참고)",
@@ -1387,6 +1388,7 @@
   "Gelesen von allen Bänden im Regal": "책장의 모든 권 중 읽음",
   "Gelesen von den eigenen Bänden": "본인 소유 권 중 읽음",
   "Gelesen ✓": "읽음 ✓",
+  "Gelesen, Besitz und Käufe werden gemerkt und gesendet, sobald die Verbindung zurück ist.": "읽음, 소유, 구매는 기억해 두었다가 연결되면 전송해요.",
   "Gelesen: {count}": "읽음: {count}",
   "Gelesen: {name} – {volume}": "읽음: {name} – {volume}",
   "Gelesen: {read} von {owned}": "읽음: {owned}권 중 {read}권",
@@ -1544,7 +1546,7 @@
   "ISBN „{isbn}“ ist keine gültige ISBN (wird trotzdem übernommen)": "ISBN “{isbn}”은(는) 올바른 ISBN이 아니에요 (그대로 가져와요)",
   "ISBN „{isbn}“ wurde von Excel als Zahl gespeichert (Spalte als Text formatieren)": "ISBN “{isbn}”이(가) Excel에서 숫자로 저장되었어요 (열을 텍스트 형식으로 지정해 주세요)",
   "ISBN-Abfrage bei Google Books mit dem Schlüssel; Antwort 200 bedeutet gültig.": "키로 Google Books에 ISBN을 조회해요. 응답 200이면 유효해요.",
-  "ISBN-Abfrage fehlgeschlagen (HTTP {status})": "ISBN 조회에 실패했어요 (HTTP {status})",
+  "ISBN-Abfrage fehlgeschlagen": "ISBN 조회에 실패했어요",
   "ISBN-Nummer": "ISBN 번호",
   "ISBN-Suche fehlgeschlagen (Server nicht erreichbar).": "ISBN 검색에 실패했어요 (서버에 연결할 수 없어요).",
   "Ich": "나",
@@ -2130,7 +2132,6 @@
   "Nicht angemeldet": "로그인되지 않았어요",
   "Nicht auf Einkaufsliste, Radar-Budget und Lückenhinweisen; im Kalender ausgegraut.": "쇼핑 목록, 레이더 예산, 빠진 권 알림에 표시되지 않고, 캘린더에서는 회색으로 표시돼요.",
   "Nicht auf meiner Liste": "내 목록에 없음",
-  "Nicht autorisiert (HTTP 401) – bitte die Seite neu laden oder neu anmelden.": "인증되지 않았어요 (HTTP 401) – 페이지를 새로고침하거나 다시 로그인해 주세요.",
   "Nicht erreichbar": "연결할 수 없음",
   "Nicht erreichbar – {lastError}": "연결할 수 없음 – {lastError}",
   "Nicht gefunden": "찾을 수 없어요",
@@ -2865,7 +2866,6 @@
   "Ungültige Lese-Änderung": "올바르지 않은 읽음 변경이에요",
   "Ungültige MAL-ID": "올바르지 않은 MAL ID예요",
   "Ungültige MP-Band-ID „{value}“": "올바르지 않은 MP 권 ID “{value}”",
-  "Ungültige Outbox-Änderung": "올바르지 않은 Outbox 변경이에요",
   "Ungültige Papierkorb-ID": "올바르지 않은 휴지통 ID예요",
   "Ungültige Parameter": "올바르지 않은 매개변수예요",
   "Ungültige Position (Bandnummer von 0 bis 5000)": "잘못된 위치(권 번호 0~5000)",
@@ -2896,6 +2896,7 @@
   "Ungültige edition_id": "올바르지 않은 edition_id예요",
   "Ungültige share_with_user_id": "share_with_user_id가 올바르지 않아요",
   "Ungültige user_id": "올바르지 않은 user_id예요",
+  "Ungültige vorgemerkte Änderung": "잘못된 대기 중인 변경 사항",
   "Ungültige weitere Exemplare": "추가 사본이 잘못되었습니다",
   "Ungültiger Alias": "올바르지 않은 별칭이에요",
   "Ungültiger Bereich (maximal {max_volumes} Bände, positive Zahlen)": "올바르지 않은 범위예요 (최대 {max_volumes}권, 양수)",
@@ -3208,6 +3209,7 @@
   "Zu den Manga-Details": "만화 상세로 이동",
   "Zu den Manga-Details: {title}": "만화 상세로 이동: {title}",
   "Zu den deutschen Neuheiten": "독일 신간으로 이동",
+  "Zu erledigen": "할 일",
   "Zu erledigen ({count})": "할 일 ({count})",
   "Zu viele Anfragen – bitte kurz warten.": "요청이 너무 많아요 – 잠시 기다려 주세요.",
   "Zu viele Einträge (maximal {max_entries})": "항목이 너무 많아요 (최대 {max_entries}개)",
@@ -3258,7 +3260,9 @@
   "Zurück zu v{version} und neu starten": "v{version} 버전으로 되돌리고 다시 시작",
   "Zurück zur Sammlung": "컬렉션으로 돌아가기",
   "Zurück zur Übersicht": "개요로 돌아가기",
+  "Zurückbekommen": "반납받음",
   "Zurückbekommen von {name}": "{name}에게서 돌려받음",
+  "Zurückbekommen: „{title}“ von {name}": "반납받음: 「{title}」, {name}",
   "Zurückgesetzt: v{from} → v{to} ({at})": "이전 버전으로 되돌렸어요: v{from} → v{to} ({at})",
   "Zurücksetzen": "초기화",
   "Zurücksetzen auf v{to} fehlgeschlagen ({at}); v{from} läuft weiter.": "v{to} 버전으로 되돌리지 못했어요 ({at}). v{from} 버전은 계속 실행 중이에요.",
@@ -3592,6 +3596,7 @@
   "{language}: {title}": "{language}: {title}",
   "{made}, übersprungen (schon vorhanden): {shown}": "{made}, 건너뜀 (이미 있음): {shown}",
   "{message} (HTTP {status})": "{message} (HTTP {status})",
+  "{message}: {reason}": "{message}: {reason}",
   "{minutes} Min.": "{minutes}분",
   "{min} bis {max}": "{min}~{max}",
   "{month} {year}": "{year}년 {month}",
@@ -3742,6 +3747,9 @@
   "{n} Neuerung seit {seen}|{n} Neuerungen seit {seen}": {
     "other": "{seen} 이후 새로운 기능 {n}개"
   },
+  "{n} Reihe mit fehlenden Bänden|{n} Reihen mit fehlenden Bänden": {
+    "other": "빠진 권이 있는 시리즈 {n}개"
+  },
   "{n} Reihen|{n} Reihen": {
     "other": "시리즈 {n}개"
   },
@@ -3824,6 +3832,9 @@
   "{n} zu Ende gelesen|{n} zu Ende gelesen": {
     "other": "{n}개 완독"
   },
+  "{n} Änderung wartet.|{n} Änderungen warten.": {
+    "other": "변경 사항 {n}개가 대기 중이에요."
+  },
   "{official} statt {stored}": "{stored} 대신 {official}",
   "{owned} im Besitz": "{owned}권 보유",
   "{owned} von {count}": "{count}권 중 {owned}권",
@@ -3878,6 +3889,7 @@
   },
   "{title}: Band {volume} sollte erschienen sein": "{title}: {volume}권이 이미 출간되었을 것입니다",
   "{title}: Band {volume} steht schon im Regal „{shelf}“": "{title}: {volume}권은 이미 「{shelf}」 책장에 있습니다",
+  "{title}: Band {volume} von {name} zurückbekommen": "{title}: {name}에게서 {volume}권 반납됨",
   "{title}: Bände {volumes} seit {n} Monat an {name} verliehen|{title}: Bände {volumes} seit {n} Monaten an {name} verliehen": {
     "other": "{title}: {volumes}권을 {name}님에게 {n}개월째 빌려주었습니다"
   },
@@ -3896,6 +3908,9 @@
   "{title}: zugeordnet": "{title}: 연결됨",
   "{title}: {n} Band fehlt ({volumes})|{title}: {n} Bände fehlen ({volumes})": {
     "other": "{title}: {n}권이 없습니다 ({volumes})"
+  },
+  "{title}: {n} Band von {name} zurückbekommen|{title}: {n} Bände von {name} zurückbekommen": {
+    "other": "{title}: {name}에게서 {n}권 반납됨"
   },
   "{title}: {n} gesehene Folge zurückgesetzt|{title}: {n} gesehene Folgen zurückgesetzt": {
     "other": "{title}: 시청한 {n}화를 초기화했습니다"

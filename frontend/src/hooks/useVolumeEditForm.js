@@ -4,7 +4,7 @@ import {
   buildEditorForm, readJsonSafe, isAbortError, validateVolumeForm, buildSaveBody, rebaseForm, priceForQuery, isAllowedImageUrl,
   filterUploadFiles, chunk, addImages, removeImage, moveImage, deleteVolumeRequest, MAX_UPLOAD_FILES, FIELD_NAMES, statusLossText
 } from '../components/detail/volumeEdit/editorUtils';
-import { apiFetch, TIMEOUTS } from '../utils/api';
+import { apiFetch, failureText, TIMEOUTS } from '../utils/api';
 import { prepareImagesForUpload } from '../utils/imageResize';
 import { UPLOAD_CANCELLED, notifyTrashed, volumeDeleteConfirmText } from './useVolumeActions';
 import { getVolumeDisplayTitle } from '../utils/volumeHelpers';
@@ -87,7 +87,7 @@ export default function useVolumeEditForm({ activeVolume, mangaId, canEdit, onCl
           const res = await apiFetch('/api/upload/multiple', { method: 'POST', body: fd, signal: upload.signal });
           const data = await readJsonSafe(res);
           if (!res.ok) {
-            failure = serverText(data) || t('Fehler beim Hochladen der Bilder (HTTP {status})', { status: res.status });
+            failure = serverText(data) || failureText(t('Fehler beim Hochladen der Bilder'), res.status);
             break;
           }
           const urls = data.urls || [];
@@ -157,7 +157,7 @@ export default function useVolumeEditForm({ activeVolume, mangaId, canEdit, onCl
         setShowUrlInput(false);
         return;
       }
-      error = serverText(upData) || t('Bild konnte nicht geladen werden (HTTP {status})', { status: upRes.status });
+      error = serverText(upData) || failureText(t('Bild konnte nicht geladen werden'), upRes.status);
     } catch (e) {
       if (isAbortError(e)) return;
       error = t('Netzwerkfehler beim Laden des Bildes');
@@ -228,7 +228,7 @@ export default function useVolumeEditForm({ activeVolume, mangaId, canEdit, onCl
       } else if (!res.ok) {
         setAutofillMessage({
           type: 'warning',
-          text: serverText(result) || payloadText(result, 'message') || t('Fehler beim Abrufen der Metadaten (HTTP {status}).', { status: res.status })
+          text: serverText(result) || payloadText(result, 'message') || failureText(t('Fehler beim Abrufen der Metadaten'), res.status)
         });
       } else {
         setAutofillMessage({
@@ -294,7 +294,7 @@ export default function useVolumeEditForm({ activeVolume, mangaId, canEdit, onCl
         return;
       }
       const err = await readJsonSafe(res);
-      setFormError(serverText(err) || t('Fehler beim Speichern des Bands (HTTP {status})', { status: res.status }));
+      setFormError(serverText(err) || failureText(t('Fehler beim Speichern des Bands'), res.status));
     } catch (err) {
       if (isAbortError(err)) return;
       setFormError(t('Netzwerkfehler beim Speichern'));

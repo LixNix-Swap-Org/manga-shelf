@@ -9,7 +9,7 @@ import {
 } from '../utils/outbox';
 import { useOutboxPending } from '../app/useOutbox';
 import { PURCHASE_RECORDED_EVENT } from '../appShell';
-import { apiFetch, readJson, sessionEndAnnounced } from '../utils/api';
+import { apiFetch, readJson, MESSAGES, sessionEndAnnounced } from '../utils/api';
 import { notify } from '../utils/notify';
 import { haptic } from '../utils/haptics';
 import { t } from '../i18n/index.js';
@@ -170,7 +170,7 @@ export default function useShoppingList({ user, setNetworkOffline, fetchMangas, 
         return;
       }
       const data = await readJson(res);
-      if (data === null) throw new Error(t('Antwort ist kein JSON'));
+      if (data === null) throw new Error(t(MESSAGES.notJson));
       if (generation !== getClearGeneration()) return; // logged out meanwhile: keep nothing of it
       await getOutbox().load();
       if (generation !== getClearGeneration()) return;

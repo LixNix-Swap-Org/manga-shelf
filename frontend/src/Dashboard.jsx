@@ -647,7 +647,7 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
             />
             <NewVolumesNotice enabled={showNewVolumes && !isOfflineMode && Boolean(user) && !isLocalMode()} onShowShopping={() => setView('shopping')} />
             <ContinueReading userId={user?.id} enabled={!isOfflineMode} canMark={canEdit} onChanged={fetchMangas} />
-            <TodoList enabled={showTodo && !isOfflineMode && Boolean(user)} shelfId={scopedShelfId} reloadKey={dataAt} onCount={setTodoCount} />
+            <TodoList enabled={showTodo && !isOfflineMode && Boolean(user)} shelfId={scopedShelfId} reloadKey={dataAt} onCount={setTodoCount} canEdit={canEdit} onShowShopping={() => setView('shopping')} onChanged={fetchMangas} />
 
         {/* Filter & Sort Toolbar */}
         <CollectionToolbar

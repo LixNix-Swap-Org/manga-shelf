@@ -55,8 +55,10 @@ export const MESSAGES = {
   401: 'Sitzung abgelaufen – bitte neu anmelden.',
   403: 'Keine Berechtigung für diese Aktion.',
   404: 'Nicht gefunden.',
+  408: 'Zeitüberschreitung – der Server antwortet nicht.',
   413: 'Die Datei ist zu groß.',
-  429: 'Zu viele Anfragen – bitte kurz warten.'
+  429: 'Zu viele Anfragen – bitte kurz warten.',
+  server: 'Der Server hat gerade ein Problem – bitte später erneut versuchen.'
 };
 
 export class ApiError extends Error {
@@ -149,14 +151,32 @@ export async function readJson(res) {
   try { return await res.json(); } catch (_) { return null; }
 }
 
-function statusMessage(status) {
+/** The reason of a failed status in plain words ("Zu viele Anfragen – bitte kurz warten."), null for an unusual one. */
+export function statusReason(status) {
   if (GATEWAY.has(status)) return t(MESSAGES.gateway);
-  return MESSAGES[status] ? t(MESSAGES[status]) : t('Anfrage fehlgeschlagen (HTTP {status})', { status });
+  if (MESSAGES[status]) return t(MESSAGES[status]);
+  return status >= 500 ? t(MESSAGES.server) : null;
+}
+
+/** A text for a failed status alone; only an unusual status keeps its number, for whoever has to look into it. */
+export function statusMessage(status) {
+  return statusReason(status) || t('Anfrage fehlgeschlagen (HTTP {status})', { status });
 }
 
 /**
- * ApiError for a failed response: the server's `error` and `code`, else the fallback with the status
- * ('Fehler beim Speichern (HTTP 502)'), else a German text for the status. Proxies answer with HTML, which is ignored.
+ * "<what failed>: <why>" for a failed response without a server text ('Fehler beim Speichern: Server nicht erreichbar'):
+ * users read a reason instead of an HTTP code; only an unusual status keeps its number ('… (HTTP 418)').
+ */
+export function failureText(fallback, status) {
+  if (!status) return fallback;
+  const reason = statusReason(status);
+  if (reason === fallback) return fallback;
+  return reason ? t('{message}: {reason}', { message: fallback, reason }) : t('{message} (HTTP {status})', { message: fallback, status });
+}
+
+/**
+ * ApiError for a failed response: the server's `error` and `code`, else the fallback with the reason of the status
+ * ('Fehler beim Speichern: Server nicht erreichbar'), else a text for the status. Proxies answer with HTML, which is ignored.
  */
 export async function errorFromResponse(res, fallback) {
   let data = null;
@@ -166,7 +186,7 @@ export async function errorFromResponse(res, fallback) {
     if (parsed && typeof parsed === 'object') data = parsed;
   } catch (_) { /* not JSON */ }
   const text = serverText(data);
-  const message = text || (fallback ? (res.status ? `${fallback} (HTTP ${res.status})` : fallback) : statusMessage(res.status));
+  const message = text || (fallback ? failureText(fallback, res.status) : statusMessage(res.status));
   return new ApiError(message, {
     status: res.status,
     code: typeof data?.code === 'string' ? data.code : null,

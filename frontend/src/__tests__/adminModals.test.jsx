@@ -75,7 +75,8 @@ describe('decodeCsvBytes / httpErrorMessage', () => {
     expect(httpErrorMessage(504, {}, 'x')).toMatch(/nicht rechtzeitig geantwortet/);
     expect(httpErrorMessage(503, { error: 'Rollback fehlgeschlagen' }, 'x')).toBe('Rollback fehlgeschlagen');
     expect(httpErrorMessage(401, { error: 'egal' }, 'x')).toMatch(/Sitzung ist abgelaufen/);
-    expect(httpErrorMessage(500, {}, 'Fehler')).toBe('Fehler (HTTP 500)');
+    expect(httpErrorMessage(500, {}, 'Fehler')).toBe('Fehler: Der Server hat gerade ein Problem – bitte später erneut versuchen.');
+    expect(httpErrorMessage(418, {}, 'Fehler')).toBe('Fehler (HTTP 418)');
   });
 });
 

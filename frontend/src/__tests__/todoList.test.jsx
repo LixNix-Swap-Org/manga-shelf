@@ -1,8 +1,9 @@
 // "Zu erledigen" on the shelf: GET /api/todo as a short list with links to the series.
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within, act } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import TodoList, { compactVolumes, todoText } from '../components/dashboard/TodoList';
+import TodoList, { compactVolumes, splitTodo, todoText } from '../components/dashboard/TodoList';
+import { recordToasts } from './toastLog';
 import { fakeResponse } from './fakeResponse';
 
 afterEach(() => { vi.unstubAllGlobals(); });
@@ -48,19 +49,93 @@ describe('compactVolumes', () => {
   });
 });
 
+describe('splitTodo', () => {
+  it('keeps the tasks and counts the series that only have gaps', () => {
+    expect(splitTodo({ total: 4, items })).toMatchObject({ taskCount: 2, gapSeries: 2 });
+    expect(splitTodo({ total: 2, items: items.slice(0, 2) })).toMatchObject({ taskCount: 2, gapSeries: 0 });
+    // more than 100 tasks: the answer holds no gap, every entry counts
+    expect(splitTodo({ total: 140, items: items.slice(0, 2) })).toMatchObject({ taskCount: 140, gapSeries: 0 });
+    expect(splitTodo({ total: 60, items: [items[0], ...Array.from({ length: 50 }, (_, i) => ({ ...items[2], manga_id: 100 + i }))] }))
+      .toMatchObject({ taskCount: 1, gapSeries: 59 });
+  });
+});
+
 describe('TodoList', () => {
-  it('shows the first three with links, the rest on demand, and reports the count', async () => {
+  afterEach(() => { cleanupToasts?.(); cleanupToasts = null; });
+  let cleanupToasts = null;
+
+  it('shows the tasks, the gaps as one line with the shopping list, and counts only the tasks', async () => {
     const fetchMock = vi.fn(async () => fakeResponse(200, { total: 4, items }));
     vi.stubGlobal('fetch', fetchMock);
     const onCount = vi.fn();
-    render(<MemoryRouter><TodoList shelfId="5" onCount={onCount} /></MemoryRouter>);
-    const region = await screen.findByRole('region', { name: 'Zu erledigen (4)' });
+    const onShowShopping = vi.fn();
+    render(<MemoryRouter><TodoList shelfId="5" onCount={onCount} onShowShopping={onShowShopping} /></MemoryRouter>);
+    const region = await screen.findByRole('region', { name: 'Zu erledigen (2)' });
     expect(String(fetchMock.mock.calls[0][0])).toBe('/api/todo?shelf_id=5');
-    expect(onCount).toHaveBeenCalledWith(4);
-    expect(within(region).getAllByRole('listitem')).toHaveLength(3);
+    expect(onCount).toHaveBeenCalledWith(2);
+    const rows = within(region).getAllByRole('listitem');
+    expect(rows).toHaveLength(3);
+    expect(rows[2].textContent).toContain('2 Reihen mit fehlenden Bänden');
     expect(within(region).getByRole('link', { name: '„One Piece“ öffnen' }).getAttribute('href')).toBe('/manga/1');
+    fireEvent.click(within(region).getByRole('button', { name: 'Einkaufsliste öffnen' }));
+    expect(onShowShopping).toHaveBeenCalledTimes(1);
     fireEvent.click(within(region).getByRole('button', { name: 'Alle 4 zeigen' }));
-    expect(within(region).getAllByRole('listitem')).toHaveLength(4);
+    expect(within(region).getAllByRole('listitem').map((li) => li.textContent)).toEqual([
+      expect.stringContaining('One Piece'), expect.stringContaining('Frieren'), expect.stringContaining('Blue Lock'), expect.stringContaining('Dandadan')
+    ]);
+    fireEvent.click(within(region).getByRole('button', { name: 'Weniger zeigen' }));
+    expect(within(region).getAllByRole('listitem')).toHaveLength(3);
+  });
+
+  it('with only gaps the heading has no count and the menu gets none', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => fakeResponse(200, { total: 2, items: items.slice(2) })));
+    const onCount = vi.fn();
+    render(<MemoryRouter><TodoList onCount={onCount} /></MemoryRouter>);
+    const region = await screen.findByRole('region', { name: 'Zu erledigen' });
+    expect(onCount).toHaveBeenLastCalledWith(0);
+    expect(within(region).getAllByRole('listitem')).toHaveLength(1);
+    expect(within(region).queryByRole('button', { name: 'Einkaufsliste öffnen' })).toBeNull();
+  });
+
+  it('gives a long lending back right in the list, with undo', async () => {
+    const lent = {
+      kind: 'lent', manga_id: 7, title: 'Naruto', count: 1, volumes: ['4'], lent_to: 'Mia', days: 120,
+      copies: [{ volume_id: 70, copy_id: 700, lent: { name: 'Mia', at: '2026-08-01' } }]
+    };
+    let answers = [{ total: 1, items: [lent] }, { total: 0, items: [] }, { total: 1, items: [lent] }];
+    const fetchMock = vi.fn(async (url, init = {}) => {
+      if (String(url).startsWith('/api/todo')) return fakeResponse(200, answers.length > 1 ? answers.shift() : answers[0]);
+      if (init.method === 'PUT') return fakeResponse(200, { success: true });
+      throw new Error(`unexpected ${url}`);
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const toasts = recordToasts();
+    cleanupToasts = toasts.stop;
+    const onChanged = vi.fn();
+    render(<MemoryRouter><TodoList canEdit onChanged={onChanged} /></MemoryRouter>);
+    const button = await screen.findByRole('button', { name: 'Zurückbekommen: „Naruto“ von Mia' });
+    expect(button.textContent).toBe('Zurückbekommen');
+    fireEvent.click(button);
+    await waitFor(() => expect(toasts.messages('success')).toEqual(['Naruto: Band 4 von Mia zurückbekommen']));
+    const put = fetchMock.mock.calls.find(([, init]) => init?.method === 'PUT');
+    expect(put[0]).toBe('/api/volumes/70/copies/700');
+    expect(JSON.parse(put[1].body)).toEqual({ lent: null });
+    expect(onChanged).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(screen.queryByRole('region')).toBeNull());
+
+    await act(async () => { await toasts.last().action.onClick(); });
+    const undo = fetchMock.mock.calls.filter(([, init]) => init?.method === 'PUT')[1];
+    expect(JSON.parse(undo[1].body)).toEqual({ lent: { name: 'Mia', at: '2026-08-01' } });
+    await waitFor(() => expect(toasts.messages('info')).toEqual(['Rückgabe rückgängig gemacht']));
+    expect(await screen.findByRole('button', { name: 'Zurückbekommen: „Naruto“ von Mia' })).toBeTruthy();
+  });
+
+  it('offers no giving back without edit rights or without copies', async () => {
+    const lent = { kind: 'lent', manga_id: 7, title: 'Naruto', count: 1, volumes: ['4'], lent_to: 'Mia', days: 120 };
+    vi.stubGlobal('fetch', vi.fn(async () => fakeResponse(200, { total: 1, items: [lent, { ...lent, manga_id: 8, title: 'Bleach', copies: [{ volume_id: 1, copy_id: 2, lent: { name: 'Mia', at: '2026-01-01' } }] }] })));
+    render(<MemoryRouter><TodoList /></MemoryRouter>);
+    await screen.findByRole('region');
+    expect(screen.queryByRole('button', { name: /^Zurückbekommen/ })).toBeNull();
   });
 
   it('stays hidden offline, when nothing is open and on an error', async () => {

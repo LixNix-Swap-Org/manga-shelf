@@ -10,6 +10,9 @@
 - **Für Admins:** Klappt das tägliche Backup nicht, fehlt es seit zwei Tagen, scheitert die Kopie an den zweiten Ort oder wird der Platz knapp, steht ein Hinweis auf der Startseite und auf Wunsch in der Mitteilung. Eine neue Version zeigt die Startseite ebenfalls an, ohne dass jemand die System-Seite öffnen muss.
 - **Verleihen in Regalen nur für dich:** Wo du allein im Regal bist, steht neben dem Stift eines Bandes jetzt ein Verleihen-Symbol, und „Verliehen“ lässt sich antippen, um den Band zurückzubekommen. Angeboten werden die Namen, denen du zuletzt etwas geliehen hast, und die Konten, die du sehen kannst.
 - **Anime-Tab auf dem Handy:** Die Sortierung hat eine eigene Zeile, und auf den Karten heißt die Auswahl kurz „Status“, damit nichts mehr abgeschnitten ist.
+- **„Zu erledigen“ zeigt, was wirklich zu tun ist:** Fehlende Bände stehen dort nur noch als eine Zeile („12 Reihen mit fehlenden Bänden“) mit dem Weg zur Einkaufsliste; die Zahl zählt nur noch die Aufgaben. Einen lange verliehenen Band bekommst du direkt in der Liste zurück, mit Rückgängig.
+- **Offline klarer:** Das Offline-Banner sagt jetzt, dass Gelesen, Besitz und Käufe gemerkt werden, und zählt, wie viele Änderungen noch warten (auch auf dem Handy).
+- **Verständlichere Fehlermeldungen:** Statt „(HTTP 502)“ steht der Grund da, zum Beispiel „Server nicht erreichbar“ oder „Zu viele Anfragen – bitte kurz warten.“
 
 ### Before updating
 - **Database migration 68** runs at the first start, after the usual backup: it adds the reminder kinds `seasons` and `admin` to `push_subscriptions` (both on for existing browsers). The version before cannot open the migrated database; going back restores that backup.
@@ -31,6 +34,9 @@
 ### Changes
 - **Lending on a shelf with one person:** such a shelf shows no owner pill, so its lending menu had no way in. A handshake button beside the pen (own free copy, none lent) and a clickable "Verliehen" badge (own copy lent) open the same menu without its owners part (`soloLendKind`, `SoloLendButton` in `OwnerBadges.jsx`, card and list view). "Verleihen an" and "Verleihen…" of the selection offer the accounts of `GET /api/users/directory` there (`hooks/useUserDirectory.js`, asked once per 10 min). Shared shelves are unchanged.
 - **Anime tab below 640 px:** the sorting sits in a box of its own row with its label, the buttons share the row below; the status select of a card is laid invisibly over a short "Status" face (the card names the status above it). Tablets and PCs are unchanged.
+- **"Zu erledigen":** gaps are one line ("N Reihen mit fehlenden Bänden", button "Einkaufsliste") until "Alle … zeigen"; the heading and the menu entry count only the other entries (`splitTodo` in `TodoList.jsx`). A long lending in a shelf where the caller is an editor carries `copies` in `GET /api/todo` and gets "Zurückbekommen" with a 30 s undo (`PUT /api/volumes/:id/copies/:copyId`).
+- **Offline banner:** editors and admins read that reading state, ownership and purchases are kept and sent later, and every account with queued changes sees "N Änderungen warten." (on phones too; `useOfflinePending` in `App.jsx` loads the outbox lazily).
+- **Error texts:** a failed request without a server text names the reason of its status (`failureText`/`statusReason` in `utils/api.js`: 401, 403, 404, 408, 413, 429, 5xx) instead of "(HTTP n)"; only an unusual status keeps its number. "Antwort ist kein JSON" is "Unerwartete Antwort vom Server.", the proxy 401 text no longer names the status.
 
 ### Fixes
 - **Returning a lent volume:** the message names the volume and the borrower and can be undone for 30 s, like lending.
