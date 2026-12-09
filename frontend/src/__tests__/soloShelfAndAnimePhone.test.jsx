@@ -116,9 +116,10 @@ describe('the volume views on a shelf with one person', () => {
     const pen = within(card1).getByRole('button', { name: 'Band 1 bearbeiten' });
     expect(lendButton.compareDocumentPosition(pen) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(within(card2).queryByRole('button', { name: 'Band 2 verleihen' })).toBeNull();
-    // the camera opens the same editor as the pen: it gives way to the handshake, so the title is not cut
+    // no camera of its own beside the pen (both opened the same editor), so the title is not cut
     expect(within(card1).queryByRole('button', { name: 'Foto für Band 1 hochladen' })).toBeNull();
-    expect(within(card2).getByRole('button', { name: 'Foto für Band 2 hochladen' })).toBeTruthy();
+    expect(within(card2).queryByRole('button', { name: 'Foto für Band 2 hochladen' })).toBeNull();
+    expect(within(card2).getByRole('button', { name: 'Band 2 bearbeiten' }).title).toBe('Band-Details & Fotos bearbeiten');
     const lentBadge = within(card2).getByRole('button', { name: 'Band 2: verliehen an Tom' });
     expect(lentBadge).toBeTruthy();
     expect(card2.firstElementChild.contains(lentBadge)).toBe(false);
