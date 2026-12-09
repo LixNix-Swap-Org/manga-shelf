@@ -343,7 +343,7 @@ export default function AddAnimeModal({
                     const key = hitKey(hit);
                     const name = typeof hit.title === 'string' ? hit.title : (hit.title?.preferred || hit.title?.romaji || hit.title?.english || hit.title?.native);
                     const original = typeof hit.title === 'string' ? null : (hit.tmdb_id ? hit.title?.native : hit.title?.romaji);
-                    const movie = hit.tmdb_kind === 'movie';
+                    const movie = hit.tmdb_kind === 'movie' || hit.format === 'MOVIE';
                     return (
                       <li key={key} className="flex gap-3 items-center bg-slate-900/70 border border-slate-800 rounded-xl p-2">
                         <div className="w-12 h-16 shrink-0 rounded-lg overflow-hidden bg-slate-950">
@@ -353,7 +353,7 @@ export default function AddAnimeModal({
                           <p className="text-sm font-semibold text-white truncate">{name}</p>
                           {original && original !== name && <p className="text-[11px] text-slate-400 truncate">{original}</p>}
                           <p className="text-[11px] text-slate-400">
-                            {[formatLabel(hit.format), hit.season_year, hit.episodes && !movie ? tn('{n} Folgen', '{n} Folgen', hit.episodes, { n: hit.episodes }) : null].filter(Boolean).join(' · ')}
+                            {[formatLabel(hit.format), hit.season_year, hit.episodes && !movie ? tn('{n} Folge', '{n} Folgen', hit.episodes) : null].filter(Boolean).join(' · ')}
                           </p>
                           <p className="flex gap-1 mt-1">
                             {hit.anilist_id && <span className="text-[10px] px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">AniList</span>}

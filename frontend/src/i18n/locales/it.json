@@ -3888,11 +3888,6 @@
     "one": "{n} episodio da vedere",
     "other": "{n} episodi da vedere"
   },
-  "{n} Folgen|{n} Folgen": {
-    "one": "{n} episodio",
-    "many": "{n} episodi",
-    "other": "{n} episodi"
-  },
   "{n} Folge|{n} Folgen": {
     "one": "{n} episodio",
     "many": "{n} episodi",

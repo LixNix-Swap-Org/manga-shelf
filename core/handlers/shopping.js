@@ -1,4 +1,5 @@
 // Shopping list (GET /shopping-list): missing volumes, wished series and, on request, what other users own.
+// Each volume row carries its own cover (vol_cover) besides the series cover (manga_cover): the list shows the first one that loads.
 const { qstr } = require('../lib/query');
 const { volumeOrderSql } = require('../lib/volumeNumber');
 const { buildShoppingList } = require('../radar');
@@ -17,6 +18,7 @@ function shoppingList(ctx, { query }) {
             v.id, v.manga_id, v.volume_number, v.isbn, v.price, 
             v.release_year, v.condition, v.publisher as vol_publisher, 
             v.notes, v.status, v.type, v.priority, v.target_price,
+            NULLIF(TRIM(v.cover_image), '') as vol_cover,
             m.title as manga_title, 
             m.cover_image as manga_cover,
             COALESCE(v.language, m.language) as language, m.currency as currency,

@@ -3793,10 +3793,6 @@
     "one": "{n} aflevering open",
     "other": "{n} afleveringen open"
   },
-  "{n} Folgen|{n} Folgen": {
-    "one": "{n} aflevering",
-    "other": "{n} afleveringen"
-  },
   "{n} Folge|{n} Folgen": {
     "one": "{n} aflevering",
     "other": "{n} afleveringen"

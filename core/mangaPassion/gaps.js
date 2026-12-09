@@ -335,6 +335,7 @@ async function batchImportGaps(ctx, mangaId, gapVolumeNumbers, targetStatus = 'F
     SET status = ?,
         price = COALESCE(price, ?),
         release_date = COALESCE(release_date, ?),
+        release_year = COALESCE(release_year, ?),
         cover_image = COALESCE(cover_image, ?),
         type = COALESCE(type, ?),
         notes = COALESCE(notes, ?),
@@ -344,10 +345,10 @@ async function batchImportGaps(ctx, mangaId, gapVolumeNumbers, targetStatus = 'F
 
   const insertStmt = ctx.db.prepare(`
     INSERT INTO volumes (
-      manga_id, volume_number, status, price, release_date, 
+      manga_id, volume_number, status, price, release_date, release_year,
       publisher, cover_image, type, notes, manga_passion_volume_id, created_at
     )
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
   `);
 
   ctx.db.transaction(() => {
@@ -366,6 +367,8 @@ async function batchImportGaps(ctx, mangaId, gapVolumeNumbers, targetStatus = 'F
 
       const price = matchedOfficial && matchedOfficial.price !== null ? matchedOfficial.price : null;
       const releaseDate = matchedOfficial && matchedOfficial.release_date ? matchedOfficial.release_date : null;
+      // the year chip of the volume card reads release_year, as for volumes added any other way
+      const releaseYear = /^\d{4}/.test(String(releaseDate || '')) ? Number(String(releaseDate).slice(0, 4)) : null;
       const remoteCover = matchedOfficial && matchedOfficial.cover_image ? matchedOfficial.cover_image : null;
       const coverImage = remoteCover ? (localCovers.get(remoteCover) || remoteCover) : null;
       const mpVolId = matchedOfficial ? matchedOfficial.id : null;
@@ -383,10 +386,10 @@ async function batchImportGaps(ctx, mangaId, gapVolumeNumbers, targetStatus = 'F
           continue;
         }
         // Manga Passion is a source: its volume data goes to the catalog for everyone (core/lib/catalogWrite.js)
-        catalogWrite.track(ctx, 'volume', existing.id, () => updateStmt.run(status, price, releaseDate, coverImage, targetType, notes, mpVolId, existing.id), { source: true });
+        catalogWrite.track(ctx, 'volume', existing.id, () => updateStmt.run(status, price, releaseDate, releaseYear, coverImage, targetType, notes, mpVolId, existing.id), { source: true });
         updatedIds.push(existing.id);
       } else {
-        const ins = insertStmt.run(mangaId, volNumber, status, price, releaseDate, publisher, coverImage, targetType, notes, mpVolId);
+        const ins = insertStmt.run(mangaId, volNumber, status, price, releaseDate, releaseYear, publisher, coverImage, targetType, notes, mpVolId);
         importedIds.push(Number(ins.lastInsertRowid));
       }
     }

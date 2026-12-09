@@ -10,6 +10,7 @@
 - **Für Admins:** Klappt das tägliche Backup nicht, fehlt es seit zwei Tagen, scheitert die Kopie an den zweiten Ort oder wird der Platz knapp, steht ein Hinweis auf der Startseite und auf Wunsch in der Mitteilung. Eine neue Version zeigt die Startseite ebenfalls an, ohne dass jemand die System-Seite öffnen muss.
 - **Verleihen in Regalen nur für dich:** Wo du allein im Regal bist, steht neben dem Stift eines Bandes jetzt ein Verleihen-Symbol, und „Verliehen“ lässt sich antippen, um den Band zurückzubekommen. Angeboten werden die Namen, denen du zuletzt etwas geliehen hast, und die Konten, die du sehen kannst.
 - **Anime-Tab auf dem Handy:** Die Sortierung hat eine eigene Zeile, und auf den Karten heißt die Auswahl kurz „Status“, damit nichts mehr abgeschnitten ist.
+- **Richtige Cover in der Einkaufsliste:** Jeder Band zeigt sein eigenes Cover statt immer das Cover von Band 1. Hat ein Band noch keins, steht dort weiter das Cover der Reihe. [Zur Einkaufsliste](app:einkauf)
 
 ### Before updating
 - **Database migration 68** runs at the first start, after the usual backup: it adds the reminder kinds `seasons` and `admin` to `push_subscriptions` (both on for existing browsers). The version before cannot open the migrated database; going back restores that backup.
@@ -40,6 +41,10 @@
 - **Volume cards:** a volume without a cover no longer shows a camera next to the pen (both opened the same editor; the pen is "Band-Details & Fotos bearbeiten"), so on a shelf with one person the handshake fits and "Band 2" is not cut to "Ba…" at 1280 px.
 - **Anime tab count:** the count next to "Anime" came from this device's cached list until the tab was opened once, so entries added on another device were missing from it. The dashboard now loads the anime list once in the background 3 s after the page is up (`ANIME_COUNT_DELAY_MS` in `Dashboard.jsx`; not offline, not when the search or the tab loaded it already).
 - **Same-disk hint in System:** the hint "Alle Backups liegen auf derselben Platte …" in the System dialog pointed to a field "unten" that is only in the Backups dialog; there it now names the Backups dialog (`SAME_DISK_HINT_ELSEWHERE` in `SecondLocation.jsx`).
+- **Covers in the shopping list:** every card showed the series cover (usually volume 1), so Vagabond 15–19 all looked alike. `GET /shopping-list` now also sends each volume's own cover as `vol_cover`; the card shows it and falls back to the series cover when the volume has none or its image fails. The offline copy keeps it. The "Verschoben" tab of the start page notice shows the volume's cover the same way.
+- **Quick search on phones and in the header panel:** the series list of the panel used a plain substring match, so "okami" did not find "Ōkami", "aerger" not "Ärger" and "vagabond master" not "Vagabond – Master Edition", while the collection below found them and the panel offered "Den Treffer in der Sammlung zeigen" next to "Keine Treffer". It now uses the collection's search (`seriesSearch`), title hits first.
+- **Release year of added volumes:** volumes created by the gap import and the daily new-volumes run (`batchImportGaps`) now get `release_year` from their date, so their card shows the year chip like every other volume.
+- **Anime search hits:** "1 Folgen" reads "1 Folge"; AniList films no longer show an episode count.
 - **Shelf view link ids:** `GET/POST/DELETE /api/shelves/:id/share-link` read the id with `parseInt`, so `/shelves/4abc/share-link` worked like shelf 4 for its Verwalter. It takes only a plain number now (`access.parseId`) and answers 404 otherwise. No other shelf was reachable that way.
 
 ### Development

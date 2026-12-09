@@ -3983,12 +3983,6 @@
     "one": "{n} odcinek do obejrzenia",
     "other": "{n} odcinków do obejrzenia"
   },
-  "{n} Folgen|{n} Folgen": {
-    "one": "{n} odcinek",
-    "few": "{n} odcinki",
-    "many": "{n} odcinków",
-    "other": "{n} odcinka"
-  },
   "{n} Folge|{n} Folgen": {
     "one": "{n} odcinek",
     "few": "{n} odcinki",

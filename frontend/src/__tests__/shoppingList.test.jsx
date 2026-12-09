@@ -829,6 +829,28 @@ describe('ShoppingListView long lists', () => {
   });
 });
 
+describe('ShoppingListView covers', () => {
+  it('each card shows its own volume cover, the series cover only when the volume has none or its cover fails', () => {
+    const items = [
+      row({ id: 1, volume_number: '15', isbn: '', vol_cover: '/uploads/band-15.jpg', manga_cover: '/uploads/reihe.jpg' }),
+      row({ id: 2, volume_number: '16', isbn: '', vol_cover: '/uploads/band-16.jpg', manga_cover: '/uploads/reihe.jpg' }),
+      row({ id: 3, volume_number: '17', isbn: '', vol_cover: null, manga_cover: '/uploads/reihe.jpg' })
+    ];
+    renderView(props({ shoppingData: list(items) }));
+    const srcs = () => Array.from(document.querySelectorAll('img')).map((img) => img.getAttribute('src'));
+    expect(srcs()).toEqual(['/uploads/band-15.jpg', '/uploads/band-16.jpg', '/uploads/reihe.jpg']);
+    fireEvent.error(document.querySelector('img[src="/uploads/band-16.jpg"]'));
+    expect(srcs()).toEqual(['/uploads/band-15.jpg', '/uploads/reihe.jpg', '/uploads/reihe.jpg']);
+  });
+
+  it('the offline copy keeps the volume cover', async () => {
+    const { slimShoppingList } = await import('../utils/offlineStore');
+    const slim = slimShoppingList(list([row({ vol_cover: '/uploads/band-1.jpg', manga_cover: '/uploads/reihe.jpg' })]));
+    expect(slim.items[0].vol_cover).toBe('/uploads/band-1.jpg');
+    expect(slim.items[0].manga_cover).toBe('/uploads/reihe.jpg');
+  });
+});
+
 describe('ShoppingListView provisional scans', () => {
   it('a buy found only in the offline copy cannot be booked until the server answered', async () => {
     const item = row({ id: 40, isbn: null, manga_title: 'Naruto', volume_number: '3' });
