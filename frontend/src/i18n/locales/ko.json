@@ -373,6 +373,7 @@
   "Ausgaben verknüpft": "판을 연결했어요",
   "Ausgaben, die in mehreren Regalen stehen, zählen hier einmal.": "여러 책장에 있는 판은 여기서 한 번만 셉니다.",
   "Ausgaben: „Sprache“ steht als Sprachcode in der Datei (de, en, ja …; beim Import werden auch Namen wie „Englisch“ erkannt), direkt danach „Region“ (z. B. US), „Währung“ (z. B. EUR) und „Werk“ (verknüpft die Sprachausgaben einer Reihe). „Bandsprache“ vor „Gelesen von“ gilt nur für Bände in einer anderen Sprache als ihre Reihe.": "판: Sprache(언어) 열에는 언어 코드가 들어가요 (de, en, ja …; 가져올 때 “영어” 같은 이름도 인식해요). 바로 뒤에 Region(지역, 예: US), 통화 열(예: EUR), Werk(작품: 한 시리즈의 언어별 판을 연결)가 와요. 읽은 사람 열 앞의 Bandsprache(권 언어)는 시리즈와 다른 언어의 권에만 사용해요.",
+  "Ausgeblendet über Einstellungen → Einkaufsliste": "설정 → 쇼핑 목록에서 숨김",
   "Ausgeliehen an": "빌려준 사람",
   "Ausgeliehen an {name}": "{name}에게 빌려줌",
   "Ausgeliehen an {name} seit {date}": "{date}부터 {name}에게 빌려줌",
@@ -380,6 +381,7 @@
   "Ausgeschaltet ist die Seite vor allem auf dem Handy kompakter.": "끄면 특히 휴대폰에서 페이지가 더 간결해집니다.",
   "Ausgeschaltet kommt dazu kein Hinweis mehr auf der Startseite; die Bände stehen trotzdem in Radar und Einkaufsliste.": "끄면 시작 페이지에 알림이 더 이상 나오지 않지만, 권은 레이더와 쇼핑 목록에는 그대로 있습니다.",
   "Ausgeschaltet sieht das niemand außer dir, auch Admins nicht; deine Noten zählen trotzdem ohne Namen im Schnitt mit.": "끄면 관리자를 포함해 나 외에는 아무도 볼 수 없습니다. 내 점수는 이름 없이 평균에 포함됩니다.",
+  "Ausgeschaltet stehen sie bei dir unter „Nicht kaufen“, zählen nicht zur Summe, und der Lücken-Hinweis bietet sie nicht mehr an. Schuber bleiben; mit „Doch kaufen“ holst du eine einzelne zurück.": "끄면 내 목록에서는 “구매 안 함”으로 옮겨지고, 합계에 들어가지 않으며, 빠진 권 알림에도 나오지 않습니다. 박스 세트는 그대로입니다. “그래도 구매”로 하나씩 되돌릴 수 있습니다.",
   "Ausleihe überfällig": "대여 기한 초과",
   "Ausleihfrist": "대여 기간",
   "Ausstehend: {changes}": "대기 중: {changes}",
@@ -1147,6 +1149,7 @@
   "Einsortieren nach Band": "다음 권 뒤에 배치",
   "Einspielen": "복원",
   "Einspielen fehlgeschlagen": "복원에 실패했어요",
+  "Einstellung": "설정",
   "Einstellungen": "설정",
   "Eintrag \"{name}\" ist beschädigt": "항목 “{name}”이(가) 손상되었어요",
   "Eintrag \"{name}\" ist unvollständig": "항목 “{name}”이(가) 불완전해요",
@@ -2676,6 +2679,7 @@
   "Sonderausgabe/Schuber|Sonderausgaben/Schuber": {
     "other": "특별판/박스 세트"
   },
+  "Sonderausgaben auf die Einkaufsliste": "특별판을 쇼핑 목록에 넣기",
   "Sonderband": "특별권",
   "Sonstige ({count})": "기타 ({count})",
   "Sonstiges": "기타",
@@ -2690,6 +2694,7 @@
   "Special Editions ({count})": "Special Edition ({count})",
   "Special {number} existiert bereits ({status}). Bitte den vorhandenen Eintrag bearbeiten.": "스페셜 {number}이(가) 이미 있어요 ({status}). 기존 항목을 편집해 주세요.",
   "Special {num}": "스페셜 {num}",
+  "Special, Limited und Collector’s Editions.": "특별판, 한정판, 컬렉터스 에디션.",
   "Specials ({count})": "스페셜 ({count})",
   "Speicher": "저장 공간",
   "Speichern": "저장",
@@ -2901,6 +2906,7 @@
   "Ungespeicherte Änderungen verwerfen?": "저장하지 않은 변경 사항을 버릴까요?",
   "Ungültige Adresse": "올바르지 않은 주소예요",
   "Ungültige Anfrage": "잘못된 요청이에요",
+  "Ungültige Angabe zu Sonderausgaben auf der Einkaufsliste (true oder false)": "쇼핑 목록의 특별판 값이 올바르지 않습니다(true 또는 false)",
   "Ungültige Angabe zu „Zu erledigen“ (true oder false)": "‘할 일’ 값이 잘못되었습니다 (true 또는 false)",
   "Ungültige Angabe zum Hinweis „Neue Bände“ (true oder false)": "새 권 알림 값이 잘못되었습니다 (true 또는 false)",
   "Ungültige Angabe zum Teilen der Anime-Liste (true oder false)": "애니 목록 공유 값이 잘못되었습니다 (true 또는 false)",
@@ -3835,6 +3841,9 @@
   "{n} Seiten|{n} Seiten": {
     "other": "{n}쪽"
   },
+  "{n} Sonderausgabe ausgeblendet (Einstellungen → Einkaufsliste)|{n} Sonderausgaben ausgeblendet (Einstellungen → Einkaufsliste)": {
+    "other": "특별판 {n}개 숨김(설정 → 쇼핑 목록)"
+  },
   "{n} Sonderausgabe/Schuber auf Status '{status}' erfassen?|{n} Sonderausgaben/Schuber auf Status '{status}' erfassen?": {
     "other": "특별판/박스 세트 {n}개를 상태 ‘{status}’(으)로 등록할까요?"
   },
@@ -4089,6 +4098,7 @@
   "„Band {number}“": "“{number}권”",
   "„Create New Client“: Name „Manga Shelf“, Redirect URL genau so eintragen:": "“Create New Client”: 이름은 “Manga Shelf”, Redirect URL은 정확히 이렇게 입력해요:",
   "„Deutsche Neuheiten“": "“독일 신간”",
+  "„Doch kaufen“ holt eine einzelne Sonderausgabe zurück auf die Liste, auch wenn der Haken in den Einstellungen aus bleibt.": "“그래도 구매”를 누르면 설정의 체크를 끈 채로도 그 특별판 하나만 목록으로 돌아옵니다.",
   "„Erscheint bald“": "“발매 예정”",
   "„Gerätesprache“ folgt dem Gerät, auf dem du gerade bist.": "‘기기 언어’는 지금 사용 중인 기기를 따릅니다.",
   "„Test an alle Browser“ schickt jedem angemeldeten Browser die Mitteilung „Erinnerungen sind eingeschaltet“ und zeigt, ob sie beim Push-Dienst ankam. „Heutige Erinnerung an mich“ schickt nur an deine eigenen Browser, was heute in deiner Erinnerung stünde, auch wenn sie heute schon kam. Am Ablauf der echten Erinnerungen ändert beides nichts.": "“모든 브라우저에 테스트”는 등록된 모든 브라우저에 “알림이 켜져 있습니다” 알림을 보내고 푸시 서비스가 받았는지 보여 줍니다. “오늘의 알림을 나에게”는 오늘 알림에 들어갈 내용을 내 브라우저에만 보냅니다(오늘 이미 받았더라도). 둘 다 실제 알림에는 영향을 주지 않습니다.",

@@ -19,6 +19,7 @@ const { fillTagsFromEdition } = require('../mangaPassion/tags');
 const { loadUserMangas, loadUserVolumes } = require('./radar');
 const { isMpLanguage, MP_LANGUAGE, DEFAULT_LANGUAGE } = require('../lib/language');
 const { findDuplicate } = require('./volumes');
+const { shopsSpecialEditions } = require('./shopping');
 
 const { toEditionId } = client;
 const { GAP_IMPORT_STATUSES: IMPORT_STATUSES } = gapsLib;
@@ -66,7 +67,9 @@ async function gaps(ctx, { params, query }) {
         edition_id: editionId,
         force_refresh: forceRefresh,
         persist: canEdit,
-        signal: ctx.signal
+        signal: ctx.signal,
+        // the caller's own setting: special editions switched off are no gaps for them (users.shop_special_editions)
+        special_editions: shopsSpecialEditions(ctx)
     });
     return { body: result };
 }

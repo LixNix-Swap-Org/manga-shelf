@@ -1,5 +1,6 @@
 // "Nicht kaufen" at the end of the shopping list: missing volumes kept off the list and its sum (volumes.buy_choice 'skip',
-// migration 71). Folded by default; "Doch kaufen" brings one back.
+// migration 71), and special editions the account's setting hides (users.shop_special_editions, tag "Einstellung").
+// Folded by default; "Doch kaufen" brings one back.
 import { useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Ban, ChevronDown, RefreshCw } from 'lucide-react';
@@ -47,6 +48,15 @@ export default function NotBuyingSection({ items, canEdit, isOfflineMode, restor
                     <Link to={`/manga/${item.manga_id}`} state={FROM_SHOPPING} className="font-semibold text-slate-100 hover:text-brand-300 break-words">
                       {item.manga_title} · {volume}
                     </Link>
+                    {item.reason === 'setting' && (
+                      <span
+                        data-setting-tag
+                        title={t('Ausgeblendet über Einstellungen → Einkaufsliste')}
+                        className="ml-1.5 inline-block align-middle px-1.5 py-px rounded border border-slate-600/70 bg-slate-800/80 text-[10px] font-medium text-slate-300"
+                      >
+                        {t('Einstellung')}
+                      </span>
+                    )}
                     <span className="block text-slate-400 truncate">
                       {publisherLabel(item.effective_publisher)}{price ? ` · ${price}` : ''}
                     </span>
@@ -69,6 +79,11 @@ export default function NotBuyingSection({ items, canEdit, isOfflineMode, restor
               );
             })}
           </ul>
+          {items.some((item) => item.reason === 'setting') && (
+            <p className="text-xs text-slate-400 mt-2" data-setting-note>
+              {t('„Doch kaufen“ holt eine einzelne Sonderausgabe zurück auf die Liste, auch wenn der Haken in den Einstellungen aus bleibt.')}
+            </p>
+          )}
         </>
       )}
     </section>

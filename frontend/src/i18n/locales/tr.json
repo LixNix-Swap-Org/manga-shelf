@@ -384,6 +384,7 @@
   "Ausgaben verknüpft": "Baskılar bağlandı",
   "Ausgaben, die in mehreren Regalen stehen, zählen hier einmal.": "Birden fazla rafta bulunan baskılar burada bir kez sayılır.",
   "Ausgaben: „Sprache“ steht als Sprachcode in der Datei (de, en, ja …; beim Import werden auch Namen wie „Englisch“ erkannt), direkt danach „Region“ (z. B. US), „Währung“ (z. B. EUR) und „Werk“ (verknüpft die Sprachausgaben einer Reihe). „Bandsprache“ vor „Gelesen von“ gilt nur für Bände in einer anderen Sprache als ihre Reihe.": "Baskılar: Dosyada Sprache (dil) sütunu bir dil kodu içerir (de, en, ja …; içe aktarmada “İngilizce” gibi adlar da tanınır); hemen ardından Region (bölge, örn. US), para birimi sütunu (örn. EUR) ve Werk (eser: bir serinin dil baskılarını bağlar) gelir. Okuyan sütunundan önceki Bandsprache (cilt dili) yalnızca serisinden farklı bir dildeki ciltler için geçerlidir.",
+  "Ausgeblendet über Einstellungen → Einkaufsliste": "Ayarlar → Alışveriş listesi ile gizlendi",
   "Ausgeliehen an": "Ödünç verilen kişi",
   "Ausgeliehen an {name}": "{name} kişisine ödünç verildi",
   "Ausgeliehen an {name} seit {date}": "{date} tarihinden beri {name} kişisinde",
@@ -391,6 +392,7 @@
   "Ausgeschaltet ist die Seite vor allem auf dem Handy kompakter.": "Kapalıyken sayfa, özellikle telefonda daha derli topludur.",
   "Ausgeschaltet kommt dazu kein Hinweis mehr auf der Startseite; die Bände stehen trotzdem in Radar und Einkaufsliste.": "Kapalıyken başlangıç sayfasında artık bildirim çıkmaz; ciltler yine de radarda ve alışveriş listesinde durur.",
   "Ausgeschaltet sieht das niemand außer dir, auch Admins nicht; deine Noten zählen trotzdem ohne Namen im Schnitt mit.": "Kapalıyken bunu senden başka kimse görmez, yöneticiler de; puanların yine de isimsiz olarak ortalamaya katılır.",
+  "Ausgeschaltet stehen sie bei dir unter „Nicht kaufen“, zählen nicht zur Summe, und der Lücken-Hinweis bietet sie nicht mehr an. Schuber bleiben; mit „Doch kaufen“ holst du eine einzelne zurück.": "Kapalıyken senin listende “Satın alınmayacak” altına geçer, toplama sayılmaz ve eksik cilt uyarısı onları artık önermez. Kutu setleri kalır; “Yine de satın al” ile tek bir tanesini geri getirirsin.",
   "Ausleihe überfällig": "Ödünç süresi geçti",
   "Ausleihfrist": "Ödünç süresi",
   "Ausstehend: {changes}": "Bekleyen: {changes}",
@@ -1180,6 +1182,7 @@
   "Einsortieren nach Band": "Şu ciltten sonra yerleştir",
   "Einspielen": "Geri yükle",
   "Einspielen fehlgeschlagen": "Geri yükleme başarısız oldu",
+  "Einstellung": "Ayar",
   "Einstellungen": "Ayarlar",
   "Eintrag \"{name}\" ist beschädigt": "“{name}” kaydı bozuk",
   "Eintrag \"{name}\" ist unvollständig": "“{name}” kaydı eksik",
@@ -2731,6 +2734,7 @@
     "one": "özel baskı/kutu seti",
     "other": "özel baskı/kutu seti"
   },
+  "Sonderausgaben auf die Einkaufsliste": "Özel baskılar alışveriş listesinde",
   "Sonderband": "Özel cilt",
   "Sonstige ({count})": "Diğer ({count})",
   "Sonstiges": "Diğer",
@@ -2745,6 +2749,7 @@
   "Special Editions ({count})": "Special Edition ({count})",
   "Special {number} existiert bereits ({status}). Bitte den vorhandenen Eintrag bearbeiten.": "Special {number} zaten var ({status}). Lütfen mevcut kaydı düzenle.",
   "Special {num}": "Special {num}",
+  "Special, Limited und Collector’s Editions.": "Özel, sınırlı ve koleksiyoncu baskıları.",
   "Specials ({count})": "Special ({count})",
   "Speicher": "Depolama",
   "Speichern": "Kaydet",
@@ -2957,6 +2962,7 @@
   "Ungespeicherte Änderungen verwerfen?": "Kaydedilmemiş değişiklikler silinsin mi?",
   "Ungültige Adresse": "Geçersiz adres",
   "Ungültige Anfrage": "Geçersiz istek",
+  "Ungültige Angabe zu Sonderausgaben auf der Einkaufsliste (true oder false)": "Alışveriş listesindeki özel baskılar için geçersiz değer (true veya false)",
   "Ungültige Angabe zu „Zu erledigen“ (true oder false)": "“Yapılacaklar” için geçersiz değer (true veya false)",
   "Ungültige Angabe zum Hinweis „Neue Bände“ (true oder false)": "Yeni ciltler bildirimi için geçersiz değer (true veya false)",
   "Ungültige Angabe zum Teilen der Anime-Liste (true oder false)": "Geçersiz anime listesi paylaşım değeri (true veya false)",
@@ -3948,6 +3954,10 @@
     "one": "{n} sayfa",
     "other": "{n} sayfa"
   },
+  "{n} Sonderausgabe ausgeblendet (Einstellungen → Einkaufsliste)|{n} Sonderausgaben ausgeblendet (Einstellungen → Einkaufsliste)": {
+    "one": "{n} özel baskı gizlendi (Ayarlar → Alışveriş listesi)",
+    "other": "{n} özel baskı gizlendi (Ayarlar → Alışveriş listesi)"
+  },
   "{n} Sonderausgabe/Schuber auf Status '{status}' erfassen?|{n} Sonderausgaben/Schuber auf Status '{status}' erfassen?": {
     "one": "{n} özel baskı/kutu seti “{status}” durumuyla eklensin mi?",
     "other": "{n} özel baskı/kutu seti “{status}” durumuyla eklensin mi?"
@@ -4243,6 +4253,7 @@
   "„Band {number}“": "“Cilt {number}”",
   "„Create New Client“: Name „Manga Shelf“, Redirect URL genau so eintragen:": "“Create New Client”: Name “Manga Shelf”, Redirect URL'yi tam olarak şöyle gir:",
   "„Deutsche Neuheiten“": "“Almanca yeni çıkanlar”",
+  "„Doch kaufen“ holt eine einzelne Sonderausgabe zurück auf die Liste, auch wenn der Haken in den Einstellungen aus bleibt.": "“Yine de satın al”, ayarlardaki kutu işaretsiz kalsa bile tek bir özel baskıyı listeye geri getirir.",
   "„Erscheint bald“": "“Yakında çıkıyor”",
   "„Gerätesprache“ folgt dem Gerät, auf dem du gerade bist.": "“Cihaz dili”, şu an kullandığın cihazı izler.",
   "„Test an alle Browser“ schickt jedem angemeldeten Browser die Mitteilung „Erinnerungen sind eingeschaltet“ und zeigt, ob sie beim Push-Dienst ankam. „Heutige Erinnerung an mich“ schickt nur an deine eigenen Browser, was heute in deiner Erinnerung stünde, auch wenn sie heute schon kam. Am Ablauf der echten Erinnerungen ändert beides nichts.": "“Tüm tarayıcılara test” her kayıtlı tarayıcıya “Hatırlatmalar açık” bildirimini gönderir ve push hizmetinin kabul edip etmediğini gösterir. “Bugünkü hatırlatma bana” yalnızca kendi tarayıcılarına bugünkü hatırlatmada ne yazacağını gönderir, bugün zaten gelmiş olsa bile. İkisi de gerçek hatırlatmaları değiştirmez.",

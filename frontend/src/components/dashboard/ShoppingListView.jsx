@@ -58,6 +58,13 @@ const withoutId = (set, id) => {
   return next;
 };
 
+/**
+ * The choice that puts a volume back on the list ("Doch kaufen", the undo of the ⊘): 'buy' while the account's setting
+ * hides special editions (users.shop_special_editions, the list's `special_editions` false), else the default (null).
+ */
+export const buyAgainChoice = (item, specialEditions) =>
+  (item?.reason === 'setting' || (item?.type === 'special_edition' && specialEditions === false) ? 'buy' : null);
+
 
 export default function ShoppingListView({
   shoppingData,
@@ -413,11 +420,11 @@ export default function ShoppingListView({
     fetchShoppingList();
     if (fetchMangas) fetchMangas();
   };
-  /** "Doch kaufen" and the undo of "Nicht kaufen": back to the default, or 'buy' against a setting that hides the volume. */
+  /** "Doch kaufen" and the undo of "Nicht kaufen": back to the default, or 'buy' against the setting that hides special editions. */
   const restoreItem = async (item) => {
     if (restoring.has(item.id) || isOfflineMode) return;
     setRestoring((prev) => new Set(prev).add(item.id));
-    const error = await saveBuyChoice(item.id, item.reason === 'setting' ? 'buy' : null);
+    const error = await saveBuyChoice(item.id, buyAgainChoice(item, shoppingData?.special_editions));
     setRestoring((prev) => withoutId(prev, item.id));
     if (error !== null) {
       if (error) notify.error(error);
@@ -437,7 +444,7 @@ export default function ShoppingListView({
     }
     notify.success(t('„{title} {volume}“ kommt nicht mehr auf die Einkaufsliste', { title: item.manga_title, volume: getVolumeDisplayTitle(item) }), {
       duration: UNDO_MS,
-      action: { label: t('Rückgängig'), onClick: () => restoreItem({ id: item.id }) }
+      action: { label: t('Rückgängig'), onClick: () => restoreItem({ id: item.id, type: item.type }) }
     });
     refreshAfterChoice();
   };

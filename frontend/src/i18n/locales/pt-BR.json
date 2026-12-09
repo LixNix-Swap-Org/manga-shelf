@@ -395,6 +395,7 @@
   "Ausgaben verknüpft": "Edições vinculadas",
   "Ausgaben, die in mehreren Regalen stehen, zählen hier einmal.": "Edições que estão em várias estantes contam uma vez aqui.",
   "Ausgaben: „Sprache“ steht als Sprachcode in der Datei (de, en, ja …; beim Import werden auch Namen wie „Englisch“ erkannt), direkt danach „Region“ (z. B. US), „Währung“ (z. B. EUR) und „Werk“ (verknüpft die Sprachausgaben einer Reihe). „Bandsprache“ vor „Gelesen von“ gilt nur für Bände in einer anderen Sprache als ihre Reihe.": "Edições: a coluna Sprache (idioma) traz um código de idioma no arquivo (de, en, ja …; na importação também são reconhecidos nomes como English), seguida de Region (p. ex. US), da coluna de moeda (p. ex. EUR) e de Werk (obra: vincula as edições em diferentes idiomas de uma série). Bandsprache (idioma do volume), antes da coluna de leitura, só vale para volumes em um idioma diferente do da série.",
+  "Ausgeblendet über Einstellungen → Einkaufsliste": "Oculta em Configurações → Lista de compras",
   "Ausgeliehen an": "Emprestado a",
   "Ausgeliehen an {name}": "Emprestado a {name}",
   "Ausgeliehen an {name} seit {date}": "Emprestado a {name} desde {date}",
@@ -402,6 +403,7 @@
   "Ausgeschaltet ist die Seite vor allem auf dem Handy kompakter.": "Desligado, a página fica mais compacta, principalmente no celular.",
   "Ausgeschaltet kommt dazu kein Hinweis mehr auf der Startseite; die Bände stehen trotzdem in Radar und Einkaufsliste.": "Desligado, não aparece mais aviso na página inicial; os volumes continuam no radar e na lista de compras.",
   "Ausgeschaltet sieht das niemand außer dir, auch Admins nicht; deine Noten zählen trotzdem ohne Namen im Schnitt mit.": "Desligado, ninguém além de você vê isso, nem os administradores; suas notas continuam contando na média sem nome.",
+  "Ausgeschaltet stehen sie bei dir unter „Nicht kaufen“, zählen nicht zur Summe, und der Lücken-Hinweis bietet sie nicht mehr an. Schuber bleiben; mit „Doch kaufen“ holst du eine einzelne zurück.": "Desativado, para você elas vão para “Não comprar”, não contam no total e o aviso de lacunas não as oferece mais. Os boxes ficam; com “Comprar mesmo assim” você traz uma de volta.",
   "Ausleihe überfällig": "Empréstimo atrasado",
   "Ausleihfrist": "Prazo de empréstimo",
   "Ausstehend: {changes}": "Pendente: {changes}",
@@ -1213,6 +1215,7 @@
   "Einsortieren nach Band": "Posicionar após o volume",
   "Einspielen": "Restaurar",
   "Einspielen fehlgeschlagen": "Falha na restauração",
+  "Einstellung": "Configuração",
   "Einstellungen": "Configurações",
   "Eintrag \"{name}\" ist beschädigt": "O item \"{name}\" está corrompido",
   "Eintrag \"{name}\" ist unvollständig": "O item \"{name}\" está incompleto",
@@ -2786,6 +2789,7 @@
     "many": "edições especiais/box sets",
     "other": "edições especiais/box sets"
   },
+  "Sonderausgaben auf die Einkaufsliste": "Edições especiais na lista de compras",
   "Sonderband": "Volume especial",
   "Sonstige ({count})": "Outras ({count})",
   "Sonstiges": "Outros",
@@ -2800,6 +2804,7 @@
   "Special Editions ({count})": "Special Editions ({count})",
   "Special {number} existiert bereits ({status}). Bitte den vorhandenen Eintrag bearbeiten.": "O Special {number} já existe ({status}). Edite o registro existente.",
   "Special {num}": "Special {num}",
+  "Special, Limited und Collector’s Editions.": "Edições especiais, limitadas e de colecionador.",
   "Specials ({count})": "Specials ({count})",
   "Speicher": "Armazenamento",
   "Speichern": "Salvar",
@@ -3013,6 +3018,7 @@
   "Ungespeicherte Änderungen verwerfen?": "Descartar alterações não salvas?",
   "Ungültige Adresse": "Endereço inválido",
   "Ungültige Anfrage": "Requisição inválida",
+  "Ungültige Angabe zu Sonderausgaben auf der Einkaufsliste (true oder false)": "Valor inválido para edições especiais na lista de compras (true ou false)",
   "Ungültige Angabe zu „Zu erledigen“ (true oder false)": "Valor inválido para “A fazer” (true ou false)",
   "Ungültige Angabe zum Hinweis „Neue Bände“ (true oder false)": "Valor inválido para o aviso de volumes novos (true ou false)",
   "Ungültige Angabe zum Teilen der Anime-Liste (true oder false)": "Valor inválido para compartilhar a lista de animes (true ou false)",
@@ -4061,6 +4067,11 @@
     "many": "{n} páginas",
     "other": "{n} páginas"
   },
+  "{n} Sonderausgabe ausgeblendet (Einstellungen → Einkaufsliste)|{n} Sonderausgaben ausgeblendet (Einstellungen → Einkaufsliste)": {
+    "one": "{n} edição especial oculta (Configurações → Lista de compras)",
+    "many": "{n} de edições especiais ocultas (Configurações → Lista de compras)",
+    "other": "{n} edições especiais ocultas (Configurações → Lista de compras)"
+  },
   "{n} Sonderausgabe/Schuber auf Status '{status}' erfassen?|{n} Sonderausgaben/Schuber auf Status '{status}' erfassen?": {
     "one": "Registrar {n} edição especial/box set com o status “{status}”?",
     "many": "Registrar {n} edições especiais/box sets com o status “{status}”?",
@@ -4397,6 +4408,7 @@
   "„Band {number}“": "“Volume {number}”",
   "„Create New Client“: Name „Manga Shelf“, Redirect URL genau so eintragen:": "“Create New Client”: nome “Manga Shelf”, informe a Redirect URL exatamente assim:",
   "„Deutsche Neuheiten“": "“Lançamentos alemães”",
+  "„Doch kaufen“ holt eine einzelne Sonderausgabe zurück auf die Liste, auch wenn der Haken in den Einstellungen aus bleibt.": "“Comprar mesmo assim” devolve uma única edição especial à lista, mesmo com a caixa desmarcada nas configurações.",
   "„Erscheint bald“": "“Em breve”",
   "„Gerätesprache“ folgt dem Gerät, auf dem du gerade bist.": "“Idioma do dispositivo” segue o dispositivo em que você está agora.",
   "„Test an alle Browser“ schickt jedem angemeldeten Browser die Mitteilung „Erinnerungen sind eingeschaltet“ und zeigt, ob sie beim Push-Dienst ankam. „Heutige Erinnerung an mich“ schickt nur an deine eigenen Browser, was heute in deiner Erinnerung stünde, auch wenn sie heute schon kam. Am Ablauf der echten Erinnerungen ändert beides nichts.": "“Teste para todos os navegadores” envia a cada navegador inscrito a notificação “Os lembretes estão ativados” e mostra se o serviço push a aceitou. “O lembrete de hoje para mim” envia só para os seus navegadores o que o lembrete de hoje diria, mesmo que ele já tenha chegado. Nenhum dos dois muda os lembretes reais.",

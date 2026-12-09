@@ -24,7 +24,10 @@ const gapLabel = (g) => {
   return /^\d+/.test(s) ? t('Band {number}', { number: s }) : s;
 };
 
-/** Banners above the volume list: edition confirmation, duplicate entries, Manga-Passion discrepancy and the detected gaps. */
+/**
+ * Banners above the volume list: edition confirmation, duplicate entries, Manga-Passion discrepancy, the detected gaps
+ * and the special editions the account's setting leaves out of them.
+ */
 export default function GapNotices({
   duplicateEntries = [], canEdit, isOffline = false, showGaps, detectedGaps = [], detectedGapEntries = [],
   announcedGapCount = 0, volumeFilter, volumeSearch = '', gapsAllowedByFilters, volumeViewMode,
@@ -38,6 +41,9 @@ export default function GapNotices({
   // a series the household no longer collects offers no gap imports
   const dropped = collecting === 'abgebrochen';
   const showGapBanner = gapsFound && !dropped;
+  // special editions the account's setting keeps off the shopping list are no gaps (users.shop_special_editions)
+  const hiddenSpecials = Number(mpGapData?.hidden_special_editions) || 0;
+  const showHiddenSpecials = hiddenSpecials > 0 && showGaps && gapsVisible && !dropped;
   const unconfirmed = gapEditionUnconfirmed ?? Boolean(mpGapData?.matched && mpGapData.link_confirmed === false);
   // a guessed edition shows only the confirm banner: confirming already takes over its volume count
   const showDiscrepancy = Boolean(canEdit && !isOffline && canSyncVolumeCount && mpGapData?.discrepancy && !searching);
@@ -191,6 +197,13 @@ export default function GapNotices({
             )}
           </div>
         </div>
+      )}
+
+      {showHiddenSpecials && (
+        <p id="gap-notice-hidden-specials" className={`mb-4 ${showGapBanner ? '-mt-2' : ''} text-[11px] text-slate-400 flex items-center gap-1.5`}>
+          <CircleExclamationPoint className="w-3.5 h-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+          <span>{tn('{n} Sonderausgabe ausgeblendet (Einstellungen → Einkaufsliste)', '{n} Sonderausgaben ausgeblendet (Einstellungen → Einkaufsliste)', hiddenSpecials)}</span>
+        </p>
       )}
 
       {gapsFound && dropped && (

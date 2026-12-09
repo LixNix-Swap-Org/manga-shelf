@@ -6,20 +6,38 @@ const { buildShoppingList } = require('../radar');
 const { wishedSeries } = require('./wishlist');
 const access = require('../lib/access');
 const { ownedElsewhere } = require('../lib/ownedElsewhere');
+const { readProfile } = require('../lib/locales');
 
 // paused and dropped series (mangas.collecting) keep their missing volumes off the list
 const SHOPPING_SERIES = "COALESCE(m.collecting, 'aktiv') NOT IN ('pausiert', 'abgebrochen')";
 // "Nicht kaufen" (volumes.buy_choice, migration 71): such a volume stays missing in its series but is no purchase
 const NOT_SKIPPED = "(v.buy_choice IS NULL OR v.buy_choice <> 'skip')";
+const SPECIAL_EDITION = "COALESCE(v.type, 'volume') = 'special_edition'";
 
-/** A volume set to "Nicht kaufen", for the folded section at the end of the list. */
-const skippedEntry = (v) => ({
+/** Whether the caller wants special editions on the shopping list (users.shop_special_editions, migration 72; on by default). */
+const shopsSpecialEditions = (ctx) => !ctx.user || readProfile(ctx.db, ctx.user.id).shop_special_editions;
+
+/**
+ * SQL on `v`: a missing volume the caller would buy. Not "Nicht kaufen" and, with special editions switched off in the
+ * caller's settings, a special edition only after "Doch kaufen" (buy_choice 'buy'). The dashboard count and the gap
+ * items of "Zu erledigen" use it too.
+ */
+const wantedSql = (ctx) => (shopsSpecialEditions(ctx)
+    ? NOT_SKIPPED
+    : `(${NOT_SKIPPED} AND (NOT ${SPECIAL_EDITION} OR v.buy_choice = 'buy'))`);
+
+/**
+ * A volume kept off the list, for the folded section at the end: `reason` 'manual' for "Nicht kaufen", 'setting' for a
+ * special edition that the caller's setting hides.
+ */
+const skippedEntry = (v, reason) => ({
     id: v.id, manga_id: v.manga_id, volume_number: v.volume_number, type: v.type, notes: v.notes, price: v.price,
     currency: v.currency, language: v.language, manga_title: v.manga_title, vol_cover: v.vol_cover, manga_cover: v.manga_cover,
-    effective_publisher: v.effective_publisher, reason: 'manual'
+    effective_publisher: v.effective_publisher, reason
 });
 
 function shoppingList(ctx, { query }) {
+    const specialEditions = shopsSpecialEditions(ctx);
     const shelfIds = access.requestedShelfIds(ctx, query.shelf_id);
     const scope = access.inShelves('m.shelf_id', shelfIds);
     const missingRows = ctx.db.prepare(`
@@ -43,7 +61,8 @@ function shoppingList(ctx, { query }) {
     const missingVols = [];
     const skipped = [];
     for (const { buy_choice: choice, ...v } of missingRows) {
-        if (choice === 'skip') skipped.push(skippedEntry(v));
+        if (choice === 'skip') skipped.push(skippedEntry(v, 'manual'));
+        else if (!specialEditions && v.type === 'special_edition' && choice !== 'buy') skipped.push(skippedEntry(v, 'setting'));
         else missingVols.push(v);
     }
     // the same edition volume owned or ordered in another of the caller's shelves: a warning against buying it twice
@@ -74,10 +93,10 @@ function shoppingList(ctx, { query }) {
             ORDER BY m.title ASC, COALESCE(v.number_sort, 0) ASC, v.volume_number ASC
         `).all(...scope.params, ctx.user.id, ctx.user.id);
         const result = buildShoppingList(missingVols, wishedSeries(ctx, shelfIds));
-        return { body: { ...result, skipped, others: others.map(o => ({ ...o, owned_by_others: o.owned_by_others || '' })) } };
+        return { body: { ...result, skipped, special_editions: specialEditions, others: others.map(o => ({ ...o, owned_by_others: o.owned_by_others || '' })) } };
     }
 
-    return { body: { ...buildShoppingList(missingVols, wishedSeries(ctx, shelfIds)), skipped } };
+    return { body: { ...buildShoppingList(missingVols, wishedSeries(ctx, shelfIds)), skipped, special_editions: specialEditions } };
 }
 
-module.exports = { shoppingList, SHOPPING_SERIES, NOT_SKIPPED };
+module.exports = { shoppingList, SHOPPING_SERIES, NOT_SKIPPED, shopsSpecialEditions, wantedSql };

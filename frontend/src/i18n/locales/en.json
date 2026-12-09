@@ -384,6 +384,7 @@
   "Ausgaben verknüpft": "Editions linked",
   "Ausgaben, die in mehreren Regalen stehen, zählen hier einmal.": "Editions that stand in several shelves count once here.",
   "Ausgaben: „Sprache“ steht als Sprachcode in der Datei (de, en, ja …; beim Import werden auch Namen wie „Englisch“ erkannt), direkt danach „Region“ (z. B. US), „Währung“ (z. B. EUR) und „Werk“ (verknüpft die Sprachausgaben einer Reihe). „Bandsprache“ vor „Gelesen von“ gilt nur für Bände in einer anderen Sprache als ihre Reihe.": "Editions: the column Sprache (language) holds a language code (de, en, ja …; the import also understands names such as English), followed by Region (e.g. US), the currency column (e.g. EUR) and Werk (work: links the language editions of a series). Bandsprache (volume language) before the read-by column is only for volumes in another language than their series.",
+  "Ausgeblendet über Einstellungen → Einkaufsliste": "Hidden by Settings → Shopping list",
   "Ausgeliehen an": "Lent to",
   "Ausgeliehen an {name}": "Lent to {name}",
   "Ausgeliehen an {name} seit {date}": "Lent to {name} since {date}",
@@ -391,6 +392,7 @@
   "Ausgeschaltet ist die Seite vor allem auf dem Handy kompakter.": "Switched off, the page is more compact, especially on a phone.",
   "Ausgeschaltet kommt dazu kein Hinweis mehr auf der Startseite; die Bände stehen trotzdem in Radar und Einkaufsliste.": "Switched off, there is no notice about them on the start page any more; the volumes still show in the radar and the shopping list.",
   "Ausgeschaltet sieht das niemand außer dir, auch Admins nicht; deine Noten zählen trotzdem ohne Namen im Schnitt mit.": "Switched off, nobody but you sees it, not even admins; your scores still count in the average without your name.",
+  "Ausgeschaltet stehen sie bei dir unter „Nicht kaufen“, zählen nicht zur Summe, und der Lücken-Hinweis bietet sie nicht mehr an. Schuber bleiben; mit „Doch kaufen“ holst du eine einzelne zurück.": "When off, they go under “Don't buy” for you, don't count toward the total, and the gap notice no longer offers them. Box sets stay; “Buy after all” brings a single one back.",
   "Ausleihe überfällig": "Loan overdue",
   "Ausleihfrist": "Loan period",
   "Ausstehend: {changes}": "Pending: {changes}",
@@ -1180,6 +1182,7 @@
   "Einsortieren nach Band": "Place after volume",
   "Einspielen": "Restore",
   "Einspielen fehlgeschlagen": "Restore failed",
+  "Einstellung": "Setting",
   "Einstellungen": "Settings",
   "Eintrag \"{name}\" ist beschädigt": "Entry \"{name}\" is corrupted",
   "Eintrag \"{name}\" ist unvollständig": "Entry \"{name}\" is incomplete",
@@ -2731,6 +2734,7 @@
     "one": "special edition/box set",
     "other": "special editions/box sets"
   },
+  "Sonderausgaben auf die Einkaufsliste": "Special editions on the shopping list",
   "Sonderband": "Special volume",
   "Sonstige ({count})": "Other ({count})",
   "Sonstiges": "Other",
@@ -2745,6 +2749,7 @@
   "Special Editions ({count})": "Special Editions ({count})",
   "Special {number} existiert bereits ({status}). Bitte den vorhandenen Eintrag bearbeiten.": "Special {number} already exists ({status}). Please edit the existing entry.",
   "Special {num}": "Special {num}",
+  "Special, Limited und Collector’s Editions.": "Special, limited and collector’s editions.",
   "Specials ({count})": "Specials ({count})",
   "Speicher": "Storage",
   "Speichern": "Save",
@@ -2957,6 +2962,7 @@
   "Ungespeicherte Änderungen verwerfen?": "Discard unsaved changes?",
   "Ungültige Adresse": "Invalid address",
   "Ungültige Anfrage": "Invalid request",
+  "Ungültige Angabe zu Sonderausgaben auf der Einkaufsliste (true oder false)": "Invalid value for special editions on the shopping list (true or false)",
   "Ungültige Angabe zu „Zu erledigen“ (true oder false)": "Invalid value for “To do” (true or false)",
   "Ungültige Angabe zum Hinweis „Neue Bände“ (true oder false)": "Invalid value for the \"new volumes\" notice (true or false)",
   "Ungültige Angabe zum Teilen der Anime-Liste (true oder false)": "Invalid anime list sharing value (true or false)",
@@ -3948,6 +3954,10 @@
     "one": "{n} page",
     "other": "{n} pages"
   },
+  "{n} Sonderausgabe ausgeblendet (Einstellungen → Einkaufsliste)|{n} Sonderausgaben ausgeblendet (Einstellungen → Einkaufsliste)": {
+    "one": "{n} special edition hidden (Settings → Shopping list)",
+    "other": "{n} special editions hidden (Settings → Shopping list)"
+  },
   "{n} Sonderausgabe/Schuber auf Status '{status}' erfassen?|{n} Sonderausgaben/Schuber auf Status '{status}' erfassen?": {
     "one": "Add {n} special edition/box set with status '{status}'?",
     "other": "Add {n} special editions/box sets with status '{status}'?"
@@ -4243,6 +4253,7 @@
   "„Band {number}“": "“Volume {number}”",
   "„Create New Client“: Name „Manga Shelf“, Redirect URL genau so eintragen:": "“Create New Client”: name “Manga Shelf”, enter the Redirect URL exactly like this:",
   "„Deutsche Neuheiten“": "“German new releases”",
+  "„Doch kaufen“ holt eine einzelne Sonderausgabe zurück auf die Liste, auch wenn der Haken in den Einstellungen aus bleibt.": "“Buy after all” brings a single special edition back onto the list, even while the box in the settings stays unchecked.",
   "„Erscheint bald“": "“Coming soon”",
   "„Gerätesprache“ folgt dem Gerät, auf dem du gerade bist.": "“Device language” follows the device you are on right now.",
   "„Test an alle Browser“ schickt jedem angemeldeten Browser die Mitteilung „Erinnerungen sind eingeschaltet“ und zeigt, ob sie beim Push-Dienst ankam. „Heutige Erinnerung an mich“ schickt nur an deine eigenen Browser, was heute in deiner Erinnerung stünde, auch wenn sie heute schon kam. Am Ablauf der echten Erinnerungen ändert beides nichts.": "“Test to all browsers” sends every subscribed browser the notification “Reminders are on” and shows whether the push service accepted it. “Today’s reminder to me” sends only to your own browsers what today’s reminder would say, even if it already came today. Neither changes the real reminders.",

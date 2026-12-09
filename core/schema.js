@@ -1784,6 +1784,17 @@ function migrationList(log = silentLog) {
                     END;
                 `);
             }
+        },
+        {
+            version: 72,
+            name: 'add_shop_special_editions',
+            up: (d) => {
+                // whether special editions stand on this account's shopping list (core/handlers/shopping.js); 0 = they go under
+                // "Nicht kaufen" with the reason "Einstellung" and are no gaps for this account, unless volumes.buy_choice is
+                // 'buy' ("Doch kaufen"). 1 = on, as before (each person decides, like show_todo)
+                const cols = new Set(d.prepare('PRAGMA table_info(users)').all().map(c => c.name));
+                if (!cols.has('shop_special_editions')) d.exec('ALTER TABLE users ADD COLUMN shop_special_editions INTEGER NOT NULL DEFAULT 1;');
+            }
         }
     ];
 }

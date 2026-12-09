@@ -406,6 +406,7 @@
   "Ausgaben verknüpft": "Wydania powiązane",
   "Ausgaben, die in mehreren Regalen stehen, zählen hier einmal.": "Wydania, które stoją na kilku półkach, liczą się tutaj raz.",
   "Ausgaben: „Sprache“ steht als Sprachcode in der Datei (de, en, ja …; beim Import werden auch Namen wie „Englisch“ erkannt), direkt danach „Region“ (z. B. US), „Währung“ (z. B. EUR) und „Werk“ (verknüpft die Sprachausgaben einer Reihe). „Bandsprache“ vor „Gelesen von“ gilt nur für Bände in einer anderen Sprache als ihre Reihe.": "Wydania: kolumna Sprache (język) zawiera kod języka (de, en, ja …; przy imporcie rozpoznawane są też nazwy, np. English), zaraz po niej Region (np. US), kolumna waluty (np. EUR) i Werk (dzieło: łączy wydania jednej serii w różnych językach). Bandsprache (język tomu) przed kolumną „przeczytane przez” dotyczy tylko tomów w innym języku niż ich seria.",
+  "Ausgeblendet über Einstellungen → Einkaufsliste": "Ukryte w Ustawienia → Lista zakupów",
   "Ausgeliehen an": "Pożyczone dla",
   "Ausgeliehen an {name}": "Pożyczone dla: {name}",
   "Ausgeliehen an {name} seit {date}": "Pożyczone dla: {name} od {date}",
@@ -413,6 +414,7 @@
   "Ausgeschaltet ist die Seite vor allem auf dem Handy kompakter.": "Po wyłączeniu strona jest bardziej zwarta, zwłaszcza na telefonie.",
   "Ausgeschaltet kommt dazu kein Hinweis mehr auf der Startseite; die Bände stehen trotzdem in Radar und Einkaufsliste.": "Po wyłączeniu na stronie startowej nie ma już powiadomienia; tomy nadal są w radarze i na liście zakupów.",
   "Ausgeschaltet sieht das niemand außer dir, auch Admins nicht; deine Noten zählen trotzdem ohne Namen im Schnitt mit.": "Po wyłączeniu nikt poza tobą tego nie widzi, nawet administratorzy; twoje oceny nadal liczą się w średniej bez nazwy.",
+  "Ausgeschaltet stehen sie bei dir unter „Nicht kaufen“, zählen nicht zur Summe, und der Lücken-Hinweis bietet sie nicht mehr an. Schuber bleiben; mit „Doch kaufen“ holst du eine einzelne zurück.": "Po wyłączeniu trafiają u ciebie do „Nie kupuj”, nie liczą się do sumy, a informacja o lukach już ich nie proponuje. Boxy zostają; „Jednak kup” przywraca pojedyncze wydanie.",
   "Ausleihe überfällig": "Wypożyczenie po terminie",
   "Ausleihfrist": "Okres wypożyczenia",
   "Ausstehend: {changes}": "Oczekuje: {changes}",
@@ -1246,6 +1248,7 @@
   "Einsortieren nach Band": "Umieść po tomie",
   "Einspielen": "Przywróć",
   "Einspielen fehlgeschlagen": "Przywracanie nie powiodło się",
+  "Einstellung": "Ustawienie",
   "Einstellungen": "Ustawienia",
   "Eintrag \"{name}\" ist beschädigt": "Wpis „{name}” jest uszkodzony",
   "Eintrag \"{name}\" ist unvollständig": "Wpis „{name}” jest niekompletny",
@@ -2841,6 +2844,7 @@
     "many": "wydań specjalnych/boxów",
     "other": "wydania specjalnego/boxu"
   },
+  "Sonderausgaben auf die Einkaufsliste": "Wydania specjalne na liście zakupów",
   "Sonderband": "Tom specjalny",
   "Sonstige ({count})": "Pozostałe ({count})",
   "Sonstiges": "Inne",
@@ -2855,6 +2859,7 @@
   "Special Editions ({count})": "Special Edition ({count})",
   "Special {number} existiert bereits ({status}). Bitte den vorhandenen Eintrag bearbeiten.": "Special {number} już istnieje ({status}). Edytuj istniejący wpis.",
   "Special {num}": "Special {num}",
+  "Special, Limited und Collector’s Editions.": "Wydania specjalne, limitowane i kolekcjonerskie.",
   "Specials ({count})": "Specials ({count})",
   "Speicher": "Pamięć",
   "Speichern": "Zapisz",
@@ -3069,6 +3074,7 @@
   "Ungespeicherte Änderungen verwerfen?": "Odrzucić niezapisane zmiany?",
   "Ungültige Adresse": "Nieprawidłowy adres",
   "Ungültige Anfrage": "Nieprawidłowe żądanie",
+  "Ungültige Angabe zu Sonderausgaben auf der Einkaufsliste (true oder false)": "Nieprawidłowa wartość dla wydań specjalnych na liście zakupów (true lub false)",
   "Ungültige Angabe zu „Zu erledigen“ (true oder false)": "Nieprawidłowa wartość dla „Do zrobienia” (true lub false)",
   "Ungültige Angabe zum Hinweis „Neue Bände“ (true oder false)": "Nieprawidłowa wartość powiadomienia o nowych tomach (true lub false)",
   "Ungültige Angabe zum Teilen der Anime-Liste (true oder false)": "Nieprawidłowa wartość udostępniania listy anime (true lub false)",
@@ -4174,6 +4180,12 @@
     "many": "{n} stron",
     "other": "{n} strony"
   },
+  "{n} Sonderausgabe ausgeblendet (Einstellungen → Einkaufsliste)|{n} Sonderausgaben ausgeblendet (Einstellungen → Einkaufsliste)": {
+    "one": "{n} wydanie specjalne ukryte (Ustawienia → Lista zakupów)",
+    "few": "{n} wydania specjalne ukryte (Ustawienia → Lista zakupów)",
+    "many": "{n} wydań specjalnych ukrytych (Ustawienia → Lista zakupów)",
+    "other": "{n} wydania specjalnego ukrytego (Ustawienia → Lista zakupów)"
+  },
   "{n} Sonderausgabe/Schuber auf Status '{status}' erfassen?|{n} Sonderausgaben/Schuber auf Status '{status}' erfassen?": {
     "one": "Dodać {n} wydanie specjalne/box ze statusem „{status}”?",
     "few": "Dodać {n} wydania specjalne/boxy ze statusem „{status}”?",
@@ -4551,6 +4563,7 @@
   "„Band {number}“": "„Tom {number}”",
   "„Create New Client“: Name „Manga Shelf“, Redirect URL genau so eintragen:": "„Create New Client”: nazwa „Manga Shelf”, wpisz Redirect URL dokładnie tak:",
   "„Deutsche Neuheiten“": "„Niemieckie nowości”",
+  "„Doch kaufen“ holt eine einzelne Sonderausgabe zurück auf die Liste, auch wenn der Haken in den Einstellungen aus bleibt.": "„Jednak kup” przywraca na listę jedno wydanie specjalne, nawet jeśli pole w ustawieniach pozostaje odznaczone.",
   "„Erscheint bald“": "„Wkrótce”",
   "„Gerätesprache“ folgt dem Gerät, auf dem du gerade bist.": "„Język urządzenia” podąża za urządzeniem, na którym właśnie jesteś.",
   "„Test an alle Browser“ schickt jedem angemeldeten Browser die Mitteilung „Erinnerungen sind eingeschaltet“ und zeigt, ob sie beim Push-Dienst ankam. „Heutige Erinnerung an mich“ schickt nur an deine eigenen Browser, was heute in deiner Erinnerung stünde, auch wenn sie heute schon kam. Am Ablauf der echten Erinnerungen ändert beides nichts.": "„Test do wszystkich przeglądarek” wysyła do każdej zapisanej przeglądarki powiadomienie „Przypomnienia są włączone” i pokazuje, czy usługa push je przyjęła. „Dzisiejsze przypomnienie do mnie” wysyła tylko do twoich przeglądarek to, co zawierałoby dzisiejsze przypomnienie, nawet jeśli już dziś przyszło. Żadne z nich nie zmienia prawdziwych przypomnień.",

@@ -395,6 +395,7 @@
   "Ausgaben verknüpft": "Edizioni collegate",
   "Ausgaben, die in mehreren Regalen stehen, zählen hier einmal.": "Le edizioni presenti in più scaffali qui contano una sola volta.",
   "Ausgaben: „Sprache“ steht als Sprachcode in der Datei (de, en, ja …; beim Import werden auch Namen wie „Englisch“ erkannt), direkt danach „Region“ (z. B. US), „Währung“ (z. B. EUR) und „Werk“ (verknüpft die Sprachausgaben einer Reihe). „Bandsprache“ vor „Gelesen von“ gilt nur für Bände in einer anderen Sprache als ihre Reihe.": "Edizioni: la colonna Sprache (lingua) contiene un codice lingua (de, en, ja …; l’importazione riconosce anche nomi come “Englisch”), seguita da Region (ad es. US), dalla colonna della valuta (ad es. EUR) e da Werk (opera: collega le edizioni in lingue diverse di una serie). Bandsprache (lingua del volume) prima della colonna di lettura vale solo per i volumi in una lingua diversa da quella della serie.",
+  "Ausgeblendet über Einstellungen → Einkaufsliste": "Nascosta da Impostazioni → Lista della spesa",
   "Ausgeliehen an": "Prestato a",
   "Ausgeliehen an {name}": "Prestato a {name}",
   "Ausgeliehen an {name} seit {date}": "Prestato a {name} dal {date}",
@@ -402,6 +403,7 @@
   "Ausgeschaltet ist die Seite vor allem auf dem Handy kompakter.": "Disattivato, la pagina è più compatta, soprattutto sul telefono.",
   "Ausgeschaltet kommt dazu kein Hinweis mehr auf der Startseite; die Bände stehen trotzdem in Radar und Einkaufsliste.": "Disattivato, sulla pagina iniziale non compare più alcun avviso; i volumi restano comunque nel radar e nella lista della spesa.",
   "Ausgeschaltet sieht das niemand außer dir, auch Admins nicht; deine Noten zählen trotzdem ohne Namen im Schnitt mit.": "Disattivato, nessuno tranne te lo vede, nemmeno gli amministratori; i tuoi voti contano comunque nella media senza nome.",
+  "Ausgeschaltet stehen sie bei dir unter „Nicht kaufen“, zählen nicht zur Summe, und der Lücken-Hinweis bietet sie nicht mehr an. Schuber bleiben; mit „Doch kaufen“ holst du eine einzelne zurück.": "Se disattivato, per te finiscono sotto “Non comprare”, non contano nel totale e l’avviso delle lacune non le propone più. I cofanetti restano; con “Compra comunque” ne riporti una singola.",
   "Ausleihe überfällig": "Prestito scaduto",
   "Ausleihfrist": "Durata del prestito",
   "Ausstehend: {changes}": "In sospeso: {changes}",
@@ -1213,6 +1215,7 @@
   "Einsortieren nach Band": "Posiziona dopo il volume",
   "Einspielen": "Ripristina",
   "Einspielen fehlgeschlagen": "Ripristino non riuscito",
+  "Einstellung": "Impostazione",
   "Einstellungen": "Impostazioni",
   "Eintrag \"{name}\" ist beschädigt": "La voce “{name}” è danneggiata",
   "Eintrag \"{name}\" ist unvollständig": "La voce “{name}” è incompleta",
@@ -2786,6 +2789,7 @@
     "many": "edizioni speciali/cofanetti",
     "other": "edizioni speciali/cofanetti"
   },
+  "Sonderausgaben auf die Einkaufsliste": "Edizioni speciali nella lista della spesa",
   "Sonderband": "Volume speciale",
   "Sonstige ({count})": "Altri ({count})",
   "Sonstiges": "Altro",
@@ -2800,6 +2804,7 @@
   "Special Editions ({count})": "Special Edition ({count})",
   "Special {number} existiert bereits ({status}). Bitte den vorhandenen Eintrag bearbeiten.": "Lo Special {number} esiste già ({status}). Modifica la voce esistente.",
   "Special {num}": "Special {num}",
+  "Special, Limited und Collector’s Editions.": "Edizioni speciali, limitate e da collezione.",
   "Specials ({count})": "Special ({count})",
   "Speicher": "Archiviazione",
   "Speichern": "Salva",
@@ -3013,6 +3018,7 @@
   "Ungespeicherte Änderungen verwerfen?": "Scartare le modifiche non salvate?",
   "Ungültige Adresse": "Indirizzo non valido",
   "Ungültige Anfrage": "Richiesta non valida",
+  "Ungültige Angabe zu Sonderausgaben auf der Einkaufsliste (true oder false)": "Valore non valido per le edizioni speciali nella lista della spesa (true o false)",
   "Ungültige Angabe zu „Zu erledigen“ (true oder false)": "Valore non valido per «Da fare» (true o false)",
   "Ungültige Angabe zum Hinweis „Neue Bände“ (true oder false)": "Valore non valido per l’avviso sui nuovi volumi (true o false)",
   "Ungültige Angabe zum Teilen der Anime-Liste (true oder false)": "Valore di condivisione della lista anime non valido (true o false)",
@@ -4061,6 +4067,11 @@
     "many": "{n} pagine",
     "other": "{n} pagine"
   },
+  "{n} Sonderausgabe ausgeblendet (Einstellungen → Einkaufsliste)|{n} Sonderausgaben ausgeblendet (Einstellungen → Einkaufsliste)": {
+    "one": "{n} edizione speciale nascosta (Impostazioni → Lista della spesa)",
+    "many": "{n} di edizioni speciali nascoste (Impostazioni → Lista della spesa)",
+    "other": "{n} edizioni speciali nascoste (Impostazioni → Lista della spesa)"
+  },
   "{n} Sonderausgabe/Schuber auf Status '{status}' erfassen?|{n} Sonderausgaben/Schuber auf Status '{status}' erfassen?": {
     "one": "Registrare {n} edizione speciale/cofanetto con lo stato “{status}”?",
     "many": "Registrare {n} edizioni speciali/cofanetti con lo stato “{status}”?",
@@ -4397,6 +4408,7 @@
   "„Band {number}“": "“Volume {number}”",
   "„Create New Client“: Name „Manga Shelf“, Redirect URL genau so eintragen:": "“Create New Client”: nome “Manga Shelf”, inserisci il Redirect URL esattamente così:",
   "„Deutsche Neuheiten“": "“Novità tedesche”",
+  "„Doch kaufen“ holt eine einzelne Sonderausgabe zurück auf die Liste, auch wenn der Haken in den Einstellungen aus bleibt.": "“Compra comunque” riporta una singola edizione speciale nella lista, anche se la casella nelle impostazioni resta disattivata.",
   "„Erscheint bald“": "“In arrivo”",
   "„Gerätesprache“ folgt dem Gerät, auf dem du gerade bist.": "«Lingua del dispositivo» segue il dispositivo che stai usando ora.",
   "„Test an alle Browser“ schickt jedem angemeldeten Browser die Mitteilung „Erinnerungen sind eingeschaltet“ und zeigt, ob sie beim Push-Dienst ankam. „Heutige Erinnerung an mich“ schickt nur an deine eigenen Browser, was heute in deiner Erinnerung stünde, auch wenn sie heute schon kam. Am Ablauf der echten Erinnerungen ändert beides nichts.": "«Test a tutti i browser» invia a ogni browser iscritto la notifica «I promemoria sono attivi» e mostra se il servizio push l’ha accettata. «Il promemoria di oggi a me» invia solo ai tuoi browser ciò che direbbe il promemoria di oggi, anche se è già arrivato. Nessuno dei due cambia i promemoria reali.",

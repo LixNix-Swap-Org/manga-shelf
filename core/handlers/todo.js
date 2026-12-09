@@ -10,7 +10,7 @@ const { zonedToday } = require('../radar');
 const { ownedElsewhere } = require('../lib/ownedElsewhere');
 const { volumeOrderSql } = require('../lib/volumeNumber');
 const { readProfile, DEFAULT_LENT_REMINDER_DAYS } = require('../lib/locales');
-const { NOT_SKIPPED } = require('./shopping');
+const { wantedSql } = require('./shopping');
 
 const LIMIT = 100;
 // a lending this old is worth a reminder ("seit 3 Monaten an Mia verliehen"); each account picks its own period
@@ -29,7 +29,7 @@ function todo(ctx, { query }) {
     const missing = ctx.db.prepare(`
         SELECT v.id, v.manga_id, v.volume_number, m.title, m.cover_image
         FROM volumes v JOIN mangas m ON m.id = v.manga_id
-        WHERE v.status = 'Fehlt' AND COALESCE(m.collecting, 'aktiv') <> 'abgebrochen' AND ${NOT_SKIPPED} AND ${scope.sql}
+        WHERE v.status = 'Fehlt' AND COALESCE(m.collecting, 'aktiv') <> 'abgebrochen' AND ${wantedSql(ctx)} AND ${scope.sql}
           AND EXISTS (SELECT 1 FROM volumes o WHERE o.manga_id = m.id AND o.status = 'Vorhanden')
         ORDER BY m.title COLLATE NOCASE, m.id, ${volumeOrderSql('v')}
     `).all(...scope.params);

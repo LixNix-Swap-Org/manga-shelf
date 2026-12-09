@@ -511,6 +511,21 @@ const ShowNewVolumesField = ({ offline }) => (
 );
 
 /**
+ * Whether special editions stand on the own shopping list (users.shop_special_editions, on by default); off, they go under
+ * "Nicht kaufen" and are no gaps for this account. Schuber stay; "Doch kaufen" brings a single one back.
+ */
+const ShopSpecialEditionsField = ({ offline }) => (
+  <ProfileSwitch
+    offline={offline}
+    field="shop_special_editions"
+    storedKey="shopSpecialEditions"
+    label={t('Sonderausgaben auf die Einkaufsliste')}
+    hint={t('Special, Limited und Collector’s Editions.')}
+    more={t('Ausgeschaltet stehen sie bei dir unter „Nicht kaufen“, zählen nicht zur Summe, und der Lücken-Hinweis bietet sie nicht mehr an. Schuber bleiben; mit „Doch kaufen“ holst du eine einzelne zurück.')}
+  />
+);
+
+/**
  * After how many days a lent copy shows up in "Zu erledigen" (users.lent_reminder_days, 90 by default); only for this
  * account. Disabled while the list itself is switched off.
  */
@@ -562,7 +577,7 @@ function LentReminderField({ offline }) {
 
 /**
  * "Allgemein": the UI language of this account (the switch remounts the page, the dialog reopens on this tab), the
- * language of new editions, what the collection shows, "Benachrichtigungen" (apps: the reminder switch, browsers: Web
+ * language of new editions, what the collection and the shopping list show, "Benachrichtigungen" (apps: the reminder switch, browsers: Web
  * Push; the calendar addresses) and the view of this device. Every section carries the mark of where it is stored.
  */
 function GeneralTab({ user = null, offline = false, onShowDevices = null }) {
@@ -582,6 +597,9 @@ function GeneralTab({ user = null, offline = false, onShowDevices = null }) {
         <ShowTodoField offline={offline} />
         <LentReminderField offline={offline} />
         {!isLocalMode() && <ShowNewVolumesField offline={offline} />}
+      </SettingsSection>
+      <SettingsSection title={t('Einkaufsliste')} scope="account">
+        <ShopSpecialEditionsField offline={offline} />
       </SettingsSection>
       {(reminders || webPush || feeds) && (
         <SettingsSection title={t('Benachrichtigungen')} Icon={BellRing}>

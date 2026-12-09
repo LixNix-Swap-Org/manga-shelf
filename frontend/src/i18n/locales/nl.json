@@ -384,6 +384,7 @@
   "Ausgaben verknüpft": "Edities gekoppeld",
   "Ausgaben, die in mehreren Regalen stehen, zählen hier einmal.": "Edities die op meerdere planken staan, tellen hier één keer.",
   "Ausgaben: „Sprache“ steht als Sprachcode in der Datei (de, en, ja …; beim Import werden auch Namen wie „Englisch“ erkannt), direkt danach „Region“ (z. B. US), „Währung“ (z. B. EUR) und „Werk“ (verknüpft die Sprachausgaben einer Reihe). „Bandsprache“ vor „Gelesen von“ gilt nur für Bände in einer anderen Sprache als ihre Reihe.": "Edities: de kolom Sprache (taal) bevat een taalcode (de, en, ja …; bij het importeren worden ook namen zoals “Engels” herkend), direct daarna Region (regio, bijv. US), de valutakolom (bijv. EUR) en Werk (koppelt de taaledities van een reeks). Bandsprache (taal van het deel) vóór de kolom gelezen-door is alleen bedoeld voor delen in een andere taal dan hun reeks.",
+  "Ausgeblendet über Einstellungen → Einkaufsliste": "Verborgen via Instellingen → Kooplijst",
   "Ausgeliehen an": "Uitgeleend aan",
   "Ausgeliehen an {name}": "Uitgeleend aan {name}",
   "Ausgeliehen an {name} seit {date}": "Uitgeleend aan {name} sinds {date}",
@@ -391,6 +392,7 @@
   "Ausgeschaltet ist die Seite vor allem auf dem Handy kompakter.": "Uitgeschakeld is de pagina compacter, vooral op een telefoon.",
   "Ausgeschaltet kommt dazu kein Hinweis mehr auf der Startseite; die Bände stehen trotzdem in Radar und Einkaufsliste.": "Uitgeschakeld komt er geen melding meer op de startpagina; de delen staan nog steeds in de radar en de kooplijst.",
   "Ausgeschaltet sieht das niemand außer dir, auch Admins nicht; deine Noten zählen trotzdem ohne Namen im Schnitt mit.": "Uitgeschakeld ziet niemand behalve jij het, ook beheerders niet; je cijfers tellen zonder naam mee in het gemiddelde.",
+  "Ausgeschaltet stehen sie bei dir unter „Nicht kaufen“, zählen nicht zur Summe, und der Lücken-Hinweis bietet sie nicht mehr an. Schuber bleiben; mit „Doch kaufen“ holst du eine einzelne zurück.": "Uitgeschakeld staan ze bij jou onder “Niet kopen”, tellen ze niet mee in het totaal en biedt de melding over gaten ze niet meer aan. Boxsets blijven; met “Toch kopen” haal je er één terug.",
   "Ausleihe überfällig": "Uitlening te lang",
   "Ausleihfrist": "Uitleentermijn",
   "Ausstehend: {changes}": "In afwachting: {changes}",
@@ -1180,6 +1182,7 @@
   "Einsortieren nach Band": "Plaatsen na volume",
   "Einspielen": "Terugzetten",
   "Einspielen fehlgeschlagen": "Terugzetten mislukt",
+  "Einstellung": "Instelling",
   "Einstellungen": "Instellingen",
   "Eintrag \"{name}\" ist beschädigt": "Item “{name}” is beschadigd",
   "Eintrag \"{name}\" ist unvollständig": "Item “{name}” is onvolledig",
@@ -2731,6 +2734,7 @@
     "one": "speciale uitgave/box set",
     "other": "speciale uitgaven/box sets"
   },
+  "Sonderausgaben auf die Einkaufsliste": "Speciale edities op de kooplijst",
   "Sonderband": "Speciaal volume",
   "Sonstige ({count})": "Overig ({count})",
   "Sonstiges": "Overig",
@@ -2745,6 +2749,7 @@
   "Special Editions ({count})": "Special Editions ({count})",
   "Special {number} existiert bereits ({status}). Bitte den vorhandenen Eintrag bearbeiten.": "Special {number} bestaat al ({status}). Bewerk het bestaande item.",
   "Special {num}": "Special {num}",
+  "Special, Limited und Collector’s Editions.": "Speciale, gelimiteerde en verzameledities.",
   "Specials ({count})": "Specials ({count})",
   "Speicher": "Opslag",
   "Speichern": "Opslaan",
@@ -2957,6 +2962,7 @@
   "Ungespeicherte Änderungen verwerfen?": "Niet-opgeslagen wijzigingen negeren?",
   "Ungültige Adresse": "Ongeldig adres",
   "Ungültige Anfrage": "Ongeldig verzoek",
+  "Ungültige Angabe zu Sonderausgaben auf der Einkaufsliste (true oder false)": "Ongeldige waarde voor speciale edities op de kooplijst (true of false)",
   "Ungültige Angabe zu „Zu erledigen“ (true oder false)": "Ongeldige waarde voor ‘Te doen’ (true of false)",
   "Ungültige Angabe zum Hinweis „Neue Bände“ (true oder false)": "Ongeldige waarde voor de melding over nieuwe delen (true of false)",
   "Ungültige Angabe zum Teilen der Anime-Liste (true oder false)": "Ongeldige waarde voor het delen van de animelijst (true of false)",
@@ -3948,6 +3954,10 @@
     "one": "{n} pagina",
     "other": "{n} pagina's"
   },
+  "{n} Sonderausgabe ausgeblendet (Einstellungen → Einkaufsliste)|{n} Sonderausgaben ausgeblendet (Einstellungen → Einkaufsliste)": {
+    "one": "{n} speciale editie verborgen (Instellingen → Kooplijst)",
+    "other": "{n} speciale edities verborgen (Instellingen → Kooplijst)"
+  },
   "{n} Sonderausgabe/Schuber auf Status '{status}' erfassen?|{n} Sonderausgaben/Schuber auf Status '{status}' erfassen?": {
     "one": "{n} speciale uitgave/box set registreren met status '{status}'?",
     "other": "{n} speciale uitgaven/box sets registreren met status '{status}'?"
@@ -4243,6 +4253,7 @@
   "„Band {number}“": "“Deel {number}”",
   "„Create New Client“: Name „Manga Shelf“, Redirect URL genau so eintragen:": "“Create New Client”: naam “Manga Shelf”, voer de Redirect URL precies zo in:",
   "„Deutsche Neuheiten“": "“Duitse nieuwe uitgaven”",
+  "„Doch kaufen“ holt eine einzelne Sonderausgabe zurück auf die Liste, auch wenn der Haken in den Einstellungen aus bleibt.": "“Toch kopen” zet één speciale editie terug op de lijst, ook als het vinkje in de instellingen uit blijft.",
   "„Erscheint bald“": "“Binnenkort”",
   "„Gerätesprache“ folgt dem Gerät, auf dem du gerade bist.": "‘Apparaattaal’ volgt het apparaat waarop je nu bent.",
   "„Test an alle Browser“ schickt jedem angemeldeten Browser die Mitteilung „Erinnerungen sind eingeschaltet“ und zeigt, ob sie beim Push-Dienst ankam. „Heutige Erinnerung an mich“ schickt nur an deine eigenen Browser, was heute in deiner Erinnerung stünde, auch wenn sie heute schon kam. Am Ablauf der echten Erinnerungen ändert beides nichts.": "‘Test naar alle browsers’ stuurt elke aangemelde browser de melding ‘Herinneringen staan aan’ en toont of de pushdienst die aannam. ‘Herinnering van vandaag naar mij’ stuurt alleen naar je eigen browsers wat er vandaag in je herinnering zou staan, ook als die vandaag al kwam. Geen van beide verandert de echte herinneringen.",

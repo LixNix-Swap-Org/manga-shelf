@@ -406,6 +406,7 @@
   "Ausgaben verknüpft": "Издания связаны",
   "Ausgaben, die in mehreren Regalen stehen, zählen hier einmal.": "Издания, стоящие на нескольких полках, здесь считаются один раз.",
   "Ausgaben: „Sprache“ steht als Sprachcode in der Datei (de, en, ja …; beim Import werden auch Namen wie „Englisch“ erkannt), direkt danach „Region“ (z. B. US), „Währung“ (z. B. EUR) und „Werk“ (verknüpft die Sprachausgaben einer Reihe). „Bandsprache“ vor „Gelesen von“ gilt nur für Bände in einer anderen Sprache als ihre Reihe.": "Издания: в столбце «Sprache» (язык) указан код языка (de, en, ja …; при импорте распознаются и названия, например «Englisch»), сразу после него идут «Region» (регион, например US), столбец валюты (например, EUR) и «Werk» (произведение: связывает издания серии на разных языках). Столбец «Bandsprache» (язык тома) перед столбцом «прочитали» нужен только для томов на другом языке, чем их серия.",
+  "Ausgeblendet über Einstellungen → Einkaufsliste": "Скрыто в Настройки → Список покупок",
   "Ausgeliehen an": "Одолжено",
   "Ausgeliehen an {name}": "Одолжено: {name}",
   "Ausgeliehen an {name} seit {date}": "Одолжено: {name} с {date}",
@@ -413,6 +414,7 @@
   "Ausgeschaltet ist die Seite vor allem auf dem Handy kompakter.": "Когда выключено, страница компактнее, особенно на телефоне.",
   "Ausgeschaltet kommt dazu kein Hinweis mehr auf der Startseite; die Bände stehen trotzdem in Radar und Einkaufsliste.": "Когда выключено, на стартовой странице больше нет уведомления; тома всё равно остаются в радаре и в списке покупок.",
   "Ausgeschaltet sieht das niemand außer dir, auch Admins nicht; deine Noten zählen trotzdem ohne Namen im Schnitt mit.": "Когда выключено, это не видит никто, кроме тебя, даже администраторы; твои оценки всё равно учитываются в среднем без имени.",
+  "Ausgeschaltet stehen sie bei dir unter „Nicht kaufen“, zählen nicht zur Summe, und der Lücken-Hinweis bietet sie nicht mehr an. Schuber bleiben; mit „Doch kaufen“ holst du eine einzelne zurück.": "Если выключить, у вас они попадут в «Не покупать», не войдут в сумму, и подсказка о пропусках их больше не предложит. Бокс-сеты остаются; «Всё же купить» возвращает одно издание.",
   "Ausleihe überfällig": "Просрочен возврат",
   "Ausleihfrist": "Срок выдачи",
   "Ausstehend: {changes}": "В ожидании: {changes}",
@@ -1246,6 +1248,7 @@
   "Einsortieren nach Band": "Поставить после тома",
   "Einspielen": "Загрузить",
   "Einspielen fehlgeschlagen": "Не удалось загрузить",
+  "Einstellung": "Настройка",
   "Einstellungen": "Настройки",
   "Eintrag \"{name}\" ist beschädigt": "Запись «{name}» повреждена",
   "Eintrag \"{name}\" ist unvollständig": "Запись «{name}» неполная",
@@ -2841,6 +2844,7 @@
     "many": "особых изданий/бокс-сетов",
     "other": "особых издания/бокс-сета"
   },
+  "Sonderausgaben auf die Einkaufsliste": "Особые издания в списке покупок",
   "Sonderband": "Специальный том",
   "Sonstige ({count})": "Прочие ({count})",
   "Sonstiges": "Прочее",
@@ -2855,6 +2859,7 @@
   "Special Editions ({count})": "Special Edition ({count})",
   "Special {number} existiert bereits ({status}). Bitte den vorhandenen Eintrag bearbeiten.": "Спешл {number} уже существует ({status}). Отредактируйте имеющуюся запись.",
   "Special {num}": "Спешл {num}",
+  "Special, Limited und Collector’s Editions.": "Особые, лимитированные и коллекционные издания.",
   "Specials ({count})": "Спешлы ({count})",
   "Speicher": "Память",
   "Speichern": "Сохранить",
@@ -3069,6 +3074,7 @@
   "Ungespeicherte Änderungen verwerfen?": "Отменить несохранённые изменения?",
   "Ungültige Adresse": "Недопустимый адрес",
   "Ungültige Anfrage": "Недопустимый запрос",
+  "Ungültige Angabe zu Sonderausgaben auf der Einkaufsliste (true oder false)": "Недопустимое значение для особых изданий в списке покупок (true или false)",
   "Ungültige Angabe zu „Zu erledigen“ (true oder false)": "Недопустимое значение для «Нужно сделать» (true или false)",
   "Ungültige Angabe zum Hinweis „Neue Bände“ (true oder false)": "Недопустимое значение для уведомления о новых томах (true или false)",
   "Ungültige Angabe zum Teilen der Anime-Liste (true oder false)": "Неверное значение общего доступа к списку аниме (true или false)",
@@ -4174,6 +4180,12 @@
     "many": "{n} страниц",
     "other": "{n} страницы"
   },
+  "{n} Sonderausgabe ausgeblendet (Einstellungen → Einkaufsliste)|{n} Sonderausgaben ausgeblendet (Einstellungen → Einkaufsliste)": {
+    "one": "{n} особое издание скрыто (Настройки → Список покупок)",
+    "few": "{n} особых издания скрыто (Настройки → Список покупок)",
+    "many": "{n} особых изданий скрыто (Настройки → Список покупок)",
+    "other": "{n} особого издания скрыто (Настройки → Список покупок)"
+  },
   "{n} Sonderausgabe/Schuber auf Status '{status}' erfassen?|{n} Sonderausgaben/Schuber auf Status '{status}' erfassen?": {
     "one": "Внести {n} особое издание/бокс-сет со статусом «{status}»?",
     "few": "Внести {n} особых издания/бокс-сета со статусом «{status}»?",
@@ -4551,6 +4563,7 @@
   "„Band {number}“": "«Том {number}»",
   "„Create New Client“: Name „Manga Shelf“, Redirect URL genau so eintragen:": "«Create New Client»: Name «Manga Shelf», Redirect URL указать в точности так:",
   "„Deutsche Neuheiten“": "«Немецкие новинки»",
+  "„Doch kaufen“ holt eine einzelne Sonderausgabe zurück auf die Liste, auch wenn der Haken in den Einstellungen aus bleibt.": "«Всё же купить» возвращает в список одно особое издание, даже если флажок в настройках остаётся снятым.",
   "„Erscheint bald“": "«Скоро выйдет»",
   "„Gerätesprache“ folgt dem Gerät, auf dem du gerade bist.": "«Язык устройства» следует за устройством, на котором ты сейчас.",
   "„Test an alle Browser“ schickt jedem angemeldeten Browser die Mitteilung „Erinnerungen sind eingeschaltet“ und zeigt, ob sie beim Push-Dienst ankam. „Heutige Erinnerung an mich“ schickt nur an deine eigenen Browser, was heute in deiner Erinnerung stünde, auch wenn sie heute schon kam. Am Ablauf der echten Erinnerungen ändert beides nichts.": "«Тест всем браузерам» отправляет каждому подписанному браузеру уведомление «Напоминания включены» и показывает, принял ли его push-сервис. «Сегодняшнее напоминание мне» отправляет только в твои браузеры то, что было бы в сегодняшнем напоминании, даже если оно уже пришло. Ни то, ни другое не меняет настоящие напоминания.",

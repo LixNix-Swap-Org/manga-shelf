@@ -373,6 +373,7 @@
   "Ausgaben verknüpft": "版本已关联",
   "Ausgaben, die in mehreren Regalen stehen, zählen hier einmal.": "同时在多个书架上的版本在此只计一次。",
   "Ausgaben: „Sprache“ steht als Sprachcode in der Datei (de, en, ja …; beim Import werden auch Namen wie „Englisch“ erkannt), direkt danach „Region“ (z. B. US), „Währung“ (z. B. EUR) und „Werk“ (verknüpft die Sprachausgaben einer Reihe). „Bandsprache“ vor „Gelesen von“ gilt nur für Bände in einer anderen Sprache als ihre Reihe.": "版本：列 Sprache（语言）填写语言代码（de、en、ja …；导入时也能识别“英语”之类的名称），其后依次是 Region（地区，如 US）、货币列（如 EUR）和 Werk（作品：关联同一系列的各语言版本）。位于“阅读者”列之前的 Bandsprache（卷的语言）仅用于语言与所属系列不同的卷。",
+  "Ausgeblendet über Einstellungen → Einkaufsliste": "已在 设置 → 购物清单 中隐藏",
   "Ausgeliehen an": "借给",
   "Ausgeliehen an {name}": "已借给 {name}",
   "Ausgeliehen an {name} seit {date}": "自 {date} 起借给 {name}",
@@ -380,6 +381,7 @@
   "Ausgeschaltet ist die Seite vor allem auf dem Handy kompakter.": "关闭后页面更紧凑，在手机上尤其明显。",
   "Ausgeschaltet kommt dazu kein Hinweis mehr auf der Startseite; die Bände stehen trotzdem in Radar und Einkaufsliste.": "关闭后首页不再提示；这些卷仍会出现在雷达和购物清单中。",
   "Ausgeschaltet sieht das niemand außer dir, auch Admins nicht; deine Noten zählen trotzdem ohne Namen im Schnitt mit.": "关闭后除你之外没人能看到，管理员也不能；你的评分仍会匿名计入平均分。",
+  "Ausgeschaltet stehen sie bei dir unter „Nicht kaufen“, zählen nicht zur Summe, und der Lücken-Hinweis bietet sie nicht mehr an. Schuber bleiben; mit „Doch kaufen“ holst du eine einzelne zurück.": "关闭后，它们在你的清单里会移到“不买”，不计入合计，缺卷提示也不再推荐。套装盒不受影响；用“还是要买”可以单独放回一本。",
   "Ausleihe überfällig": "借出逾期",
   "Ausleihfrist": "借出期限",
   "Ausstehend: {changes}": "待处理：{changes}",
@@ -1147,6 +1149,7 @@
   "Einsortieren nach Band": "排在此卷之后",
   "Einspielen": "恢复",
   "Einspielen fehlgeschlagen": "恢复失败",
+  "Einstellung": "设置",
   "Einstellungen": "设置",
   "Eintrag \"{name}\" ist beschädigt": "条目“{name}”已损坏",
   "Eintrag \"{name}\" ist unvollständig": "条目“{name}”不完整",
@@ -2676,6 +2679,7 @@
   "Sonderausgabe/Schuber|Sonderausgaben/Schuber": {
     "other": "个Special Edition/套盒"
   },
+  "Sonderausgaben auf die Einkaufsliste": "在购物清单中显示特别版",
   "Sonderband": "特别卷",
   "Sonstige ({count})": "其他（{count}）",
   "Sonstiges": "其他",
@@ -2690,6 +2694,7 @@
   "Special Editions ({count})": "Special Edition（{count}）",
   "Special {number} existiert bereits ({status}). Bitte den vorhandenen Eintrag bearbeiten.": "特别篇 {number} 已存在（{status}）。请编辑现有条目。",
   "Special {num}": "特别篇 {num}",
+  "Special, Limited und Collector’s Editions.": "特别版、限定版和收藏版。",
   "Specials ({count})": "特别篇（{count}）",
   "Speicher": "存储",
   "Speichern": "保存",
@@ -2901,6 +2906,7 @@
   "Ungespeicherte Änderungen verwerfen?": "要放弃未保存的更改吗？",
   "Ungültige Adresse": "无效的地址",
   "Ungültige Anfrage": "无效的请求",
+  "Ungültige Angabe zu Sonderausgaben auf der Einkaufsliste (true oder false)": "购物清单中特别版的值无效（true 或 false）",
   "Ungültige Angabe zu „Zu erledigen“ (true oder false)": "“待办”的值无效（true 或 false）",
   "Ungültige Angabe zum Hinweis „Neue Bände“ (true oder false)": "新卷提醒的值无效（true 或 false）",
   "Ungültige Angabe zum Teilen der Anime-Liste (true oder false)": "动画列表共享值无效（true 或 false）",
@@ -3835,6 +3841,9 @@
   "{n} Seiten|{n} Seiten": {
     "other": "{n} 页"
   },
+  "{n} Sonderausgabe ausgeblendet (Einstellungen → Einkaufsliste)|{n} Sonderausgaben ausgeblendet (Einstellungen → Einkaufsliste)": {
+    "other": "已隐藏 {n} 本特别版（设置 → 购物清单）"
+  },
   "{n} Sonderausgabe/Schuber auf Status '{status}' erfassen?|{n} Sonderausgaben/Schuber auf Status '{status}' erfassen?": {
     "other": "要将 {n} 个Special Edition/套盒登记为“{status}”状态吗？"
   },
@@ -4089,6 +4098,7 @@
   "„Band {number}“": "“第 {number} 卷”",
   "„Create New Client“: Name „Manga Shelf“, Redirect URL genau so eintragen:": "“Create New Client”：名称填“Manga Shelf”，请按原样填写 Redirect URL：",
   "„Deutsche Neuheiten“": "“德文版新刊”",
+  "„Doch kaufen“ holt eine einzelne Sonderausgabe zurück auf die Liste, auch wenn der Haken in den Einstellungen aus bleibt.": "即使设置里的勾选保持关闭，“还是要买”也会把这一本特别版放回清单。",
   "„Erscheint bald“": "“即将发售”",
   "„Gerätesprache“ folgt dem Gerät, auf dem du gerade bist.": "“设备语言”跟随你当前使用的设备。",
   "„Test an alle Browser“ schickt jedem angemeldeten Browser die Mitteilung „Erinnerungen sind eingeschaltet“ und zeigt, ob sie beim Push-Dienst ankam. „Heutige Erinnerung an mich“ schickt nur an deine eigenen Browser, was heute in deiner Erinnerung stünde, auch wenn sie heute schon kam. Am Ablauf der echten Erinnerungen ändert beides nichts.": "“测试所有浏览器”会向每个已订阅的浏览器发送“提醒已开启”通知,并显示推送服务是否已接收。“把今天的提醒发给我”只向你自己的浏览器发送今天提醒的内容,即使今天已经收到过。两者都不会改变真正的提醒。",

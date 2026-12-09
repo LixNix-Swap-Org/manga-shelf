@@ -2,7 +2,7 @@
 // (GET /dashboard-summary) and pre-orders whose date moved in the Manga Passion calendar (GET /release-radar/changes).
 const { buildReleaseRadar, zonedToday, monthKeyOf } = require('../radar');
 const releases = require('../mangaPassion/releases');
-const { SHOPPING_SERIES, NOT_SKIPPED } = require('./shopping');
+const { SHOPPING_SERIES, wantedSql } = require('./shopping');
 const { sha256Hex, buildCalendar } = require('../ical');
 const { inferVolumeType } = require('../lib/volumeType');
 const { qstr } = require('../lib/query');
@@ -60,7 +60,7 @@ function releaseRadar(ctx, { query = {} } = {}) {
 // total_missing, total_releases and preordered_count.
 function dashboardSummary(ctx, { query = {} } = {}) {
     const scope = access.inShelves('m.shelf_id', access.requestedShelfIds(ctx, query.shelf_id));
-    const missing = ctx.db.prepare(`SELECT count(*) AS c FROM volumes v JOIN mangas m ON v.manga_id = m.id WHERE v.status = 'Fehlt' AND ${SHOPPING_SERIES} AND ${NOT_SKIPPED} AND ${scope.sql}`).get(...scope.params).c;
+    const missing = ctx.db.prepare(`SELECT count(*) AS c FROM volumes v JOIN mangas m ON v.manga_id = m.id WHERE v.status = 'Fehlt' AND ${SHOPPING_SERIES} AND ${wantedSql(ctx)} AND ${scope.sql}`).get(...scope.params).c;
     const radar = ctx.db.prepare(`
         SELECT count(*) AS total, sum(CASE WHEN v.status IN ('Vorbestellt', 'Bestellt') THEN 1 ELSE 0 END) AS preordered
         FROM volumes v JOIN mangas m ON v.manga_id = m.id WHERE ${RADAR_WHERE} AND ${scope.sql}

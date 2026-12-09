@@ -1253,4 +1253,36 @@ describe('ShoppingListView "Nicht kaufen"', () => {
     fireEvent.click(screen.getByRole('button', { name: /Nicht kaufen\s*\(1\)/ }));
     expect(screen.getByRole('button', { name: /^Doch kaufen/ }).disabled).toBe(true);
   });
+
+  it('special editions hidden by the setting carry the tag "Einstellung" and a note; "Doch kaufen" keeps a manual one with "buy" too', async () => {
+    const fetchMock = vi.fn(async () => response(200, { success: true }));
+    vi.stubGlobal('fetch', fetchMock);
+    const p = props({ shoppingData: list(undefined, { special_editions: false, skipped: [skipped(), skipped({ id: 6, volume_number: '6', reason: 'setting' }), skipped({ id: 7, volume_number: '7', type: 'volume' })] }) });
+    renderView(p);
+    fireEvent.click(screen.getByRole('button', { name: /Nicht kaufen\s*\(3\)/ }));
+    const tags = Array.from(document.querySelectorAll('[data-setting-tag]'));
+    expect(tags.map((n) => [n.textContent, n.closest('li').textContent.includes('Band 6')])).toEqual([['Einstellung', true]]);
+    expect(document.querySelector('[data-setting-note]').textContent).toBe('„Doch kaufen“ holt eine einzelne Sonderausgabe zurück auf die Liste, auch wenn der Haken in den Einstellungen aus bleibt.');
+    for (const name of ['Doch kaufen: Berserk Band 5 (Special Edition)', 'Doch kaufen: Berserk Band 6 (Special Edition)', 'Doch kaufen: Berserk Band 7']) {
+      fireEvent.click(screen.getByRole('button', { name }));
+      await flush();
+    }
+    expect(sent(fetchMock).map(([url, , body]) => [url, body.choice])).toEqual([
+      ['/api/volumes/5/buy-choice', 'buy'],
+      ['/api/volumes/6/buy-choice', 'buy'],
+      ['/api/volumes/7/buy-choice', null]
+    ]);
+  });
+
+  it('with the setting off, the undo of ⊘ on a special edition keeps it with "buy"', async () => {
+    const fetchMock = vi.fn(async () => response(200, { success: true }));
+    vi.stubGlobal('fetch', fetchMock);
+    renderView(props({ shoppingData: list([row(), special()], { special_editions: false }) }));
+    fireEvent.click(screen.getByRole('button', { name: 'Nicht kaufen: Berserk Band 1 (Special Edition)' }));
+    await flush();
+    fireEvent.click(screen.getByRole('button', { name: 'Rückgängig' }));
+    await flush();
+    expect(sent(fetchMock)).toEqual([['/api/volumes/3/buy-choice', 'PUT', { choice: 'skip' }], ['/api/volumes/3/buy-choice', 'PUT', { choice: 'buy' }]]);
+    expect(document.querySelector('[data-setting-note]')).toBeNull();
+  });
 });

@@ -373,6 +373,7 @@
   "Ausgaben verknüpft": "版をリンクしました",
   "Ausgaben, die in mehreren Regalen stehen, zählen hier einmal.": "複数の本棚にある版はここでは1回だけ数えます。",
   "Ausgaben: „Sprache“ steht als Sprachcode in der Datei (de, en, ja …; beim Import werden auch Namen wie „Englisch“ erkannt), direkt danach „Region“ (z. B. US), „Währung“ (z. B. EUR) und „Werk“ (verknüpft die Sprachausgaben einer Reihe). „Bandsprache“ vor „Gelesen von“ gilt nur für Bände in einer anderen Sprache als ihre Reihe.": "版: 列「Sprache」(言語)にはファイル内で言語コード(de、en、ja など。インポート時は「English」のような名前も認識されます)を入れ、その直後に列「Region」(例: US)、通貨の列(例: EUR)、「Werk」(作品: シリーズの各言語版をリンク)が続きます。「読んだ人」の列の前にある「Bandsprache」(巻の言語)は、シリーズと異なる言語の巻にのみ使います。",
+  "Ausgeblendet über Einstellungen → Einkaufsliste": "設定 → 買い物リストで非表示",
   "Ausgeliehen an": "貸出先",
   "Ausgeliehen an {name}": "{name}に貸し出し中",
   "Ausgeliehen an {name} seit {date}": "{date}から{name}に貸し出し中",
@@ -380,6 +381,7 @@
   "Ausgeschaltet ist die Seite vor allem auf dem Handy kompakter.": "オフにすると、特にスマートフォンでページがコンパクトになります。",
   "Ausgeschaltet kommt dazu kein Hinweis mehr auf der Startseite; die Bände stehen trotzdem in Radar und Einkaufsliste.": "オフにするとスタートページにお知らせは出ませんが、巻はレーダーと買い物リストには表示されます。",
   "Ausgeschaltet sieht das niemand außer dir, auch Admins nicht; deine Noten zählen trotzdem ohne Namen im Schnitt mit.": "オフにするとあなた以外は誰も見られません(管理者も)。評価は名前なしで平均に含まれます。",
+  "Ausgeschaltet stehen sie bei dir unter „Nicht kaufen“, zählen nicht zur Summe, und der Lücken-Hinweis bietet sie nicht mehr an. Schuber bleiben; mit „Doch kaufen“ holst du eine einzelne zurück.": "オフにすると、あなたのリストでは「買わない」に入り、合計に含まれず、欠巻の案内にも出なくなります。ボックスセットはそのままです。「やっぱり買う」で1点ずつ戻せます。",
   "Ausleihe überfällig": "貸出期限切れ",
   "Ausleihfrist": "貸出期間",
   "Ausstehend: {changes}": "保留中: {changes}",
@@ -1147,6 +1149,7 @@
   "Einsortieren nach Band": "この巻の後に並べる",
   "Einspielen": "復元",
   "Einspielen fehlgeschlagen": "復元に失敗しました",
+  "Einstellung": "設定",
   "Einstellungen": "設定",
   "Eintrag \"{name}\" ist beschädigt": "項目「{name}」が破損しています",
   "Eintrag \"{name}\" ist unvollständig": "項目「{name}」が不完全です",
@@ -2676,6 +2679,7 @@
   "Sonderausgabe/Schuber|Sonderausgaben/Schuber": {
     "other": "特別版/ボックスセット"
   },
+  "Sonderausgaben auf die Einkaufsliste": "特別版を買い物リストに載せる",
   "Sonderband": "特別巻",
   "Sonstige ({count})": "その他({count})",
   "Sonstiges": "その他",
@@ -2690,6 +2694,7 @@
   "Special Editions ({count})": "Special Edition({count})",
   "Special {number} existiert bereits ({status}). Bitte den vorhandenen Eintrag bearbeiten.": "Special {number}はすでに登録されています({status})。既存の項目を編集してください。",
   "Special {num}": "Special {num}",
+  "Special, Limited und Collector’s Editions.": "特別版・限定版・コレクターズ版。",
   "Specials ({count})": "Special({count})",
   "Speicher": "ストレージ",
   "Speichern": "保存",
@@ -2901,6 +2906,7 @@
   "Ungespeicherte Änderungen verwerfen?": "未保存の変更を破棄しますか？",
   "Ungültige Adresse": "無効なアドレス",
   "Ungültige Anfrage": "無効なリクエスト",
+  "Ungültige Angabe zu Sonderausgaben auf der Einkaufsliste (true oder false)": "買い物リストの特別版の値が無効です（true または false）",
   "Ungültige Angabe zu „Zu erledigen“ (true oder false)": "「やること」の値が無効です（true または false）",
   "Ungültige Angabe zum Hinweis „Neue Bände“ (true oder false)": "新刊のお知らせの値が無効です（true または false）",
   "Ungültige Angabe zum Teilen der Anime-Liste (true oder false)": "アニメリスト共有の値が無効です（true または false）",
@@ -3835,6 +3841,9 @@
   "{n} Seiten|{n} Seiten": {
     "other": "{n}ページ"
   },
+  "{n} Sonderausgabe ausgeblendet (Einstellungen → Einkaufsliste)|{n} Sonderausgaben ausgeblendet (Einstellungen → Einkaufsliste)": {
+    "other": "特別版{n}点を非表示（設定 → 買い物リスト）"
+  },
   "{n} Sonderausgabe/Schuber auf Status '{status}' erfassen?|{n} Sonderausgaben/Schuber auf Status '{status}' erfassen?": {
     "other": "特別版/ボックスセット{n}点をステータス「{status}」で登録しますか？"
   },
@@ -4089,6 +4098,7 @@
   "„Band {number}“": "「{number}巻」",
   "„Create New Client“: Name „Manga Shelf“, Redirect URL genau so eintragen:": "「Create New Client」: 名前は「Manga Shelf」、Redirect URLは次のとおりに入力します:",
   "„Deutsche Neuheiten“": "「ドイツの新刊」",
+  "„Doch kaufen“ holt eine einzelne Sonderausgabe zurück auf die Liste, auch wenn der Haken in den Einstellungen aus bleibt.": "「やっぱり買う」を押すと、設定のチェックを外したままでも、その特別版だけがリストに戻ります。",
   "„Erscheint bald“": "「近日発売」",
   "„Gerätesprache“ folgt dem Gerät, auf dem du gerade bist.": "「端末の言語」は今使っている端末の言語に従います。",
   "„Test an alle Browser“ schickt jedem angemeldeten Browser die Mitteilung „Erinnerungen sind eingeschaltet“ und zeigt, ob sie beim Push-Dienst ankam. „Heutige Erinnerung an mich“ schickt nur an deine eigenen Browser, was heute in deiner Erinnerung stünde, auch wenn sie heute schon kam. Am Ablauf der echten Erinnerungen ändert beides nichts.": "「すべてのブラウザにテスト」は登録済みのすべてのブラウザに「リマインダーはオンです」という通知を送り、プッシュサービスが受け付けたかを表示します。「今日のリマインダーを自分に」は、今日のリマインダーの内容を自分のブラウザだけに送ります(今日すでに届いていても送ります)。どちらも実際のリマインダーには影響しません。",

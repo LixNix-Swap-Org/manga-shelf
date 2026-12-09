@@ -395,6 +395,7 @@
   "Ausgaben verknüpft": "Ediciones vinculadas",
   "Ausgaben, die in mehreren Regalen stehen, zählen hier einmal.": "Las ediciones que están en varias estanterías cuentan aquí una sola vez.",
   "Ausgaben: „Sprache“ steht als Sprachcode in der Datei (de, en, ja …; beim Import werden auch Namen wie „Englisch“ erkannt), direkt danach „Region“ (z. B. US), „Währung“ (z. B. EUR) und „Werk“ (verknüpft die Sprachausgaben einer Reihe). „Bandsprache“ vor „Gelesen von“ gilt nur für Bände in einer anderen Sprache als ihre Reihe.": "Ediciones: la columna Sprache (idioma) contiene un código de idioma (de, en, ja …; al importar también se reconocen nombres como «Englisch»), seguida de Region (p. ej. US), la columna de moneda (p. ej. EUR) y Werk (obra: vincula las ediciones en distintos idiomas de una serie). Bandsprache (idioma del tomo), antes de la columna de lectores, solo se usa para tomos en un idioma distinto al de su serie.",
+  "Ausgeblendet über Einstellungen → Einkaufsliste": "Ocultada en Ajustes → Lista de la compra",
   "Ausgeliehen an": "Prestado a",
   "Ausgeliehen an {name}": "Prestado a {name}",
   "Ausgeliehen an {name} seit {date}": "Prestado a {name} desde el {date}",
@@ -402,6 +403,7 @@
   "Ausgeschaltet ist die Seite vor allem auf dem Handy kompakter.": "Desactivado, la página es más compacta, sobre todo en el móvil.",
   "Ausgeschaltet kommt dazu kein Hinweis mehr auf der Startseite; die Bände stehen trotzdem in Radar und Einkaufsliste.": "Desactivado, ya no aparece ningún aviso en la página de inicio; los tomos siguen en el radar y en la lista de la compra.",
   "Ausgeschaltet sieht das niemand außer dir, auch Admins nicht; deine Noten zählen trotzdem ohne Namen im Schnitt mit.": "Desactivado, nadie más que tú lo ve, ni siquiera los administradores; tus notas siguen contando en la media sin tu nombre.",
+  "Ausgeschaltet stehen sie bei dir unter „Nicht kaufen“, zählen nicht zur Summe, und der Lücken-Hinweis bietet sie nicht mehr an. Schuber bleiben; mit „Doch kaufen“ holst du eine einzelne zurück.": "Desactivado, para ti pasan a «No comprar», no cuentan para el total y el aviso de huecos ya no las ofrece. Los cofres se quedan; con «Comprar igualmente» recuperas una sola.",
   "Ausleihe überfällig": "Préstamo vencido",
   "Ausleihfrist": "Plazo de préstamo",
   "Ausstehend: {changes}": "Pendiente: {changes}",
@@ -1213,6 +1215,7 @@
   "Einsortieren nach Band": "Colocar después del tomo",
   "Einspielen": "Restaurar",
   "Einspielen fehlgeschlagen": "La restauración ha fallado",
+  "Einstellung": "Ajuste",
   "Einstellungen": "Ajustes",
   "Eintrag \"{name}\" ist beschädigt": "La entrada «{name}» está dañada",
   "Eintrag \"{name}\" ist unvollständig": "La entrada «{name}» está incompleta",
@@ -2786,6 +2789,7 @@
     "many": "ediciones especiales/estuches",
     "other": "ediciones especiales/estuches"
   },
+  "Sonderausgaben auf die Einkaufsliste": "Ediciones especiales en la lista de la compra",
   "Sonderband": "Tomo especial",
   "Sonstige ({count})": "Otras ({count})",
   "Sonstiges": "Otros",
@@ -2800,6 +2804,7 @@
   "Special Editions ({count})": "Ediciones especiales ({count})",
   "Special {number} existiert bereits ({status}). Bitte den vorhandenen Eintrag bearbeiten.": "El especial {number} ya existe ({status}). Edita la entrada existente.",
   "Special {num}": "Especial {num}",
+  "Special, Limited und Collector’s Editions.": "Ediciones especiales, limitadas y de coleccionista.",
   "Specials ({count})": "Especiales ({count})",
   "Speicher": "Almacenamiento",
   "Speichern": "Guardar",
@@ -3013,6 +3018,7 @@
   "Ungespeicherte Änderungen verwerfen?": "¿Descartar los cambios sin guardar?",
   "Ungültige Adresse": "Dirección no válida",
   "Ungültige Anfrage": "Solicitud no válida",
+  "Ungültige Angabe zu Sonderausgaben auf der Einkaufsliste (true oder false)": "Valor no válido para ediciones especiales en la lista de la compra (true o false)",
   "Ungültige Angabe zu „Zu erledigen“ (true oder false)": "Valor no válido para «Pendiente» (true o false)",
   "Ungültige Angabe zum Hinweis „Neue Bände“ (true oder false)": "Valor no válido para el aviso de tomos nuevos (true o false)",
   "Ungültige Angabe zum Teilen der Anime-Liste (true oder false)": "Valor no válido para compartir la lista de anime (true o false)",
@@ -4061,6 +4067,11 @@
     "many": "{n} páginas",
     "other": "{n} páginas"
   },
+  "{n} Sonderausgabe ausgeblendet (Einstellungen → Einkaufsliste)|{n} Sonderausgaben ausgeblendet (Einstellungen → Einkaufsliste)": {
+    "one": "{n} edición especial ocultada (Ajustes → Lista de la compra)",
+    "many": "{n} de ediciones especiales ocultadas (Ajustes → Lista de la compra)",
+    "other": "{n} ediciones especiales ocultadas (Ajustes → Lista de la compra)"
+  },
   "{n} Sonderausgabe/Schuber auf Status '{status}' erfassen?|{n} Sonderausgaben/Schuber auf Status '{status}' erfassen?": {
     "one": "¿Registrar {n} Special Edition/estuche con el estado «{status}»?",
     "many": "¿Registrar {n} ediciones especiales/estuches con el estado «{status}»?",
@@ -4397,6 +4408,7 @@
   "„Band {number}“": "«Tomo {number}»",
   "„Create New Client“: Name „Manga Shelf“, Redirect URL genau so eintragen:": "«Create New Client»: nombre «Manga Shelf»; introduce la Redirect URL exactamente así:",
   "„Deutsche Neuheiten“": "«Novedades alemanas»",
+  "„Doch kaufen“ holt eine einzelne Sonderausgabe zurück auf die Liste, auch wenn der Haken in den Einstellungen aus bleibt.": "«Comprar igualmente» devuelve una sola edición especial a la lista, aunque la casilla de los ajustes siga desmarcada.",
   "„Erscheint bald“": "«Próximamente»",
   "„Gerätesprache“ folgt dem Gerät, auf dem du gerade bist.": "«Idioma del dispositivo» sigue al dispositivo en el que estás ahora.",
   "„Test an alle Browser“ schickt jedem angemeldeten Browser die Mitteilung „Erinnerungen sind eingeschaltet“ und zeigt, ob sie beim Push-Dienst ankam. „Heutige Erinnerung an mich“ schickt nur an deine eigenen Browser, was heute in deiner Erinnerung stünde, auch wenn sie heute schon kam. Am Ablauf der echten Erinnerungen ändert beides nichts.": "«Prueba a todos los navegadores» envía a cada navegador suscrito la notificación «Los recordatorios están activados» y muestra si el servicio push la aceptó. «El recordatorio de hoy para mí» envía solo a tus navegadores lo que diría el recordatorio de hoy, aunque ya haya llegado. Ninguna de las dos cambia los recordatorios reales.",

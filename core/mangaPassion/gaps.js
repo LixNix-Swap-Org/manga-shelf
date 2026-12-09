@@ -114,6 +114,10 @@ async function reconcileMangaGaps(ctx, mangaId, options = {}) {
   });
 
   const gaps = [];
+  // special editions switched off in the caller's settings (users.shop_special_editions): none is offered as a gap, unless
+  // "Doch kaufen" (buy_choice 'buy') chose a stored one; the released ones are counted for the hint under the banner
+  const hideSpecials = options.special_editions === false;
+  let hiddenSpecials = 0;
 
   officialVolumes.forEach(ov => {
     const key = String(ov.volume_number || '').trim().toLowerCase();
@@ -193,13 +197,19 @@ async function reconcileMangaGaps(ctx, mangaId, options = {}) {
         return;
       }
 
+      if (hideSpecials && enrichedOv.type === 'special_edition') {
+        if (ov.is_released !== false) hiddenSpecials += 1;
+        return;
+      }
+
       gaps.push({
         ...enrichedOv,
         in_collection: false,
         user_status: null,
         user_volume_id: null
       });
-    } else if (existing.status === 'Fehlt' && existing.buy_choice !== 'skip') {
+    } else if (existing.status === 'Fehlt' && existing.buy_choice !== 'skip'
+      && !(hideSpecials && enrichedOv.type === 'special_edition' && existing.buy_choice !== 'buy')) {
       // a volume set to "Nicht kaufen" (volumes.buy_choice) is a known, wanted gap: no hint for it
       gaps.push({
         ...enrichedOv,
@@ -236,6 +246,7 @@ async function reconcileMangaGaps(ctx, mangaId, options = {}) {
     discrepancy,
     total_official_volumes: officialTotal,
     gaps,
+    ...(hiddenSpecials ? { hidden_special_editions: hiddenSpecials } : {}),
     incomplete: Boolean(details.incomplete),
     stale: Boolean(details.stale),
     link_confirmed: linkConfirmed,

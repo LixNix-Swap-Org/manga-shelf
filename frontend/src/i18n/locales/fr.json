@@ -395,6 +395,7 @@
   "Ausgaben verknüpft": "Éditions liées",
   "Ausgaben, die in mehreren Regalen stehen, zählen hier einmal.": "Les éditions présentes dans plusieurs étagères ne comptent qu’une fois ici.",
   "Ausgaben: „Sprache“ steht als Sprachcode in der Datei (de, en, ja …; beim Import werden auch Namen wie „Englisch“ erkannt), direkt danach „Region“ (z. B. US), „Währung“ (z. B. EUR) und „Werk“ (verknüpft die Sprachausgaben einer Reihe). „Bandsprache“ vor „Gelesen von“ gilt nur für Bände in einer anderen Sprache als ihre Reihe.": "Éditions : la colonne « Sprache » (langue) contient un code de langue (de, en, ja …; à l'import, les noms comme « anglais » sont aussi reconnus), suivie de « Region » (par ex. US), de la colonne de la devise (par ex. EUR) et de « Werk » (œuvre : lie les éditions linguistiques d'une série). « Bandsprache » (langue du tome), placée avant la colonne des lecteurs, ne concerne que les tomes dans une autre langue que leur série.",
+  "Ausgeblendet über Einstellungen → Einkaufsliste": "Masquée via Paramètres → Liste d'achats",
   "Ausgeliehen an": "Prêté à",
   "Ausgeliehen an {name}": "Prêté à {name}",
   "Ausgeliehen an {name} seit {date}": "Prêté à {name} depuis le {date}",
@@ -402,6 +403,7 @@
   "Ausgeschaltet ist die Seite vor allem auf dem Handy kompakter.": "Désactivé, la page est plus compacte, surtout sur téléphone.",
   "Ausgeschaltet kommt dazu kein Hinweis mehr auf der Startseite; die Bände stehen trotzdem in Radar und Einkaufsliste.": "Désactivé, plus aucun avis n’apparaît sur la page d’accueil ; les tomes restent dans le radar et la liste d’achats.",
   "Ausgeschaltet sieht das niemand außer dir, auch Admins nicht; deine Noten zählen trotzdem ohne Namen im Schnitt mit.": "Désactivé, personne d’autre que toi ne le voit, pas même les administrateurs ; tes notes comptent quand même sans nom dans la moyenne.",
+  "Ausgeschaltet stehen sie bei dir unter „Nicht kaufen“, zählen nicht zur Summe, und der Lücken-Hinweis bietet sie nicht mehr an. Schuber bleiben; mit „Doch kaufen“ holst du eine einzelne zurück.": "Désactivé, elles passent pour toi sous « Ne pas acheter », ne comptent pas dans le total et l'avis de trous ne les propose plus. Les coffrets restent ; « Acheter quand même » en remet une seule.",
   "Ausleihe überfällig": "Prêt en retard",
   "Ausleihfrist": "Durée de prêt",
   "Ausstehend: {changes}": "En attente : {changes}",
@@ -1213,6 +1215,7 @@
   "Einsortieren nach Band": "Placer après le tome",
   "Einspielen": "Restaurer",
   "Einspielen fehlgeschlagen": "Échec de la restauration",
+  "Einstellung": "Paramètre",
   "Einstellungen": "Paramètres",
   "Eintrag \"{name}\" ist beschädigt": "L'entrée « {name} » est endommagée",
   "Eintrag \"{name}\" ist unvollständig": "L'entrée « {name} » est incomplète",
@@ -2786,6 +2789,7 @@
     "many": "éditions spéciales/coffrets",
     "other": "éditions spéciales/coffrets"
   },
+  "Sonderausgaben auf die Einkaufsliste": "Éditions spéciales sur la liste d'achats",
   "Sonderband": "Volume spécial",
   "Sonstige ({count})": "Autres ({count})",
   "Sonstiges": "Autre",
@@ -2800,6 +2804,7 @@
   "Special Editions ({count})": "Special Editions ({count})",
   "Special {number} existiert bereits ({status}). Bitte den vorhandenen Eintrag bearbeiten.": "Le Special {number} existe déjà ({status}). Modifie l'entrée existante.",
   "Special {num}": "Special {num}",
+  "Special, Limited und Collector’s Editions.": "Éditions spéciales, limitées et collector.",
   "Specials ({count})": "Specials ({count})",
   "Speicher": "Stockage",
   "Speichern": "Enregistrer",
@@ -3013,6 +3018,7 @@
   "Ungespeicherte Änderungen verwerfen?": "Abandonner les modifications non enregistrées ?",
   "Ungültige Adresse": "Adresse non valide",
   "Ungültige Anfrage": "Requête non valide",
+  "Ungültige Angabe zu Sonderausgaben auf der Einkaufsliste (true oder false)": "Valeur invalide pour les éditions spéciales sur la liste d'achats (true ou false)",
   "Ungültige Angabe zu „Zu erledigen“ (true oder false)": "Valeur invalide pour « À faire » (true ou false)",
   "Ungültige Angabe zum Hinweis „Neue Bände“ (true oder false)": "Valeur non valide pour l'avis sur les nouveaux tomes (true ou false)",
   "Ungültige Angabe zum Teilen der Anime-Liste (true oder false)": "Valeur de partage de la liste d’anime non valide (true ou false)",
@@ -4061,6 +4067,11 @@
     "many": "{n} pages",
     "other": "{n} pages"
   },
+  "{n} Sonderausgabe ausgeblendet (Einstellungen → Einkaufsliste)|{n} Sonderausgaben ausgeblendet (Einstellungen → Einkaufsliste)": {
+    "one": "{n} édition spéciale masquée (Paramètres → Liste d'achats)",
+    "many": "{n} d'éditions spéciales masquées (Paramètres → Liste d'achats)",
+    "other": "{n} éditions spéciales masquées (Paramètres → Liste d'achats)"
+  },
   "{n} Sonderausgabe/Schuber auf Status '{status}' erfassen?|{n} Sonderausgaben/Schuber auf Status '{status}' erfassen?": {
     "one": "Enregistrer {n} édition spéciale/coffret avec le statut « {status} » ?",
     "many": "Enregistrer {n} éditions spéciales/coffrets avec le statut « {status} » ?",
@@ -4397,6 +4408,7 @@
   "„Band {number}“": "« Tome {number} »",
   "„Create New Client“: Name „Manga Shelf“, Redirect URL genau so eintragen:": "« Create New Client » : nom « Manga Shelf », saisis la Redirect URL exactement ainsi :",
   "„Deutsche Neuheiten“": "« Nouveautés allemandes »",
+  "„Doch kaufen“ holt eine einzelne Sonderausgabe zurück auf die Liste, auch wenn der Haken in den Einstellungen aus bleibt.": "« Acheter quand même » remet une seule édition spéciale sur la liste, même si la case des paramètres reste décochée.",
   "„Erscheint bald“": "« Bientôt disponible »",
   "„Gerätesprache“ folgt dem Gerät, auf dem du gerade bist.": "« Langue de l’appareil » suit l’appareil sur lequel tu es en ce moment.",
   "„Test an alle Browser“ schickt jedem angemeldeten Browser die Mitteilung „Erinnerungen sind eingeschaltet“ und zeigt, ob sie beim Push-Dienst ankam. „Heutige Erinnerung an mich“ schickt nur an deine eigenen Browser, was heute in deiner Erinnerung stünde, auch wenn sie heute schon kam. Am Ablauf der echten Erinnerungen ändert beides nichts.": "« Test à tous les navigateurs » envoie à chaque navigateur abonné la notification « Les rappels sont activés » et indique si le service push l’a acceptée. « Le rappel du jour pour moi » envoie uniquement à tes propres navigateurs ce que dirait le rappel du jour, même s’il est déjà arrivé. Aucun des deux ne change les vrais rappels.",
