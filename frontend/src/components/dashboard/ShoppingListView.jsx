@@ -1063,7 +1063,7 @@ export default function ShoppingListView({
                     )}
                   </div>
 
-                  {/* Quick Buy and "Nicht kaufen": one row, 36 px high on touch screens; the ⊘ takes 50×48 px around it */}
+                  {/* Quick Buy and "Nicht kaufen": one row, 36 px high on touch screens; the ⊘ takes 50×48 px around it (its ::before reaches 7 px past the padding box, inside the 1 px border) */}
                   {canEdit && (
                     <div className="mt-2.5 flex items-stretch gap-2.5">
                       <button
@@ -1089,7 +1089,7 @@ export default function ShoppingListView({
                         disabled={busy || isOfflineMode}
                         aria-label={t('Nicht kaufen: {title} {volume}', { title: item.manga_title, volume: getVolumeDisplayTitle(item) })}
                         title={isOfflineMode ? t('Nur online möglich') : t('Nicht kaufen')}
-                        className="relative before:absolute before:content-[''] before:-top-1.5 before:-bottom-1.5 before:left-0 before:-right-1.5 shrink-0 w-11 flex items-center justify-center rounded-xl border border-slate-700 text-slate-400 hover:text-slate-200 hover:border-slate-500 hover:bg-slate-800/70 transition-all active:scale-95 disabled:opacity-50 disabled:hover:bg-transparent"
+                        className="relative before:absolute before:content-[''] before:-top-[7px] before:-bottom-[7px] before:left-0 before:-right-[7px] shrink-0 w-11 flex items-center justify-center rounded-xl border border-slate-700 text-slate-400 hover:text-slate-200 hover:border-slate-500 hover:bg-slate-800/70 transition-all active:scale-95 disabled:opacity-50 disabled:hover:bg-transparent"
                       >
                         <Ban className="w-4 h-4" aria-hidden="true" />
                       </button>

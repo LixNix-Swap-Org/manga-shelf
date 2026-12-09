@@ -1207,7 +1207,7 @@ describe('ShoppingListView "Nicht kaufen"', () => {
     const skip = screen.getByRole('button', { name: 'Nicht kaufen: Berserk Band 1' });
     const buy = screen.getByRole('button', { name: 'Gekauft: Berserk Band 1' });
     expect(skip.parentElement).toBe(buy.parentElement);
-    expect(skip.className.split(' ')).toEqual(expect.arrayContaining(['w-11', 'shrink-0', 'before:-top-1.5', 'before:-bottom-1.5', 'before:-right-1.5', 'before:left-0']));
+    expect(skip.className.split(' ')).toEqual(expect.arrayContaining(['w-11', 'shrink-0', 'before:-top-[7px]', 'before:-bottom-[7px]', 'before:-right-[7px]', 'before:left-0']));
     expect(buy.className.split(' ')).toEqual(expect.arrayContaining(['flex-1', 'hit-44', '[@media(pointer:coarse)]:h-9']));
     expect(skip.disabled).toBe(false);
     view.rerenderWith(props({ isOfflineMode: true }));
