@@ -1,7 +1,7 @@
 // Parts of the settings dialog (AccountModal) that are not account fields of their own: the section heading with its
 // scope mark, the help sentences, "Ansicht zurücksetzen", the overview "Wer sieht was", the calendar addresses and the
 // devices of the account.
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { CalendarPlus, LogOut, RotateCcw } from 'lucide-react';
 import useAccountDefaults from '../../hooks/useAccountDefaults';
 import { apiFetch, isAppMode, isLocalMode, readJson, rememberToken } from '../../utils/api';
@@ -15,6 +15,7 @@ import { roleBadgeClass, roleLabel } from '../dashboard/dashboardShell';
 import { CalendarFeedPanel } from '../dashboard/radar/PersonalSummary';
 import ConnectQr from '../common/ConnectQr';
 import SettingsHelp from './SettingsHelp';
+import SignInsList from './SignInsList';
 
 export { SettingsHelp };
 
@@ -190,14 +191,26 @@ export function SignedInAs({ user }) {
 }
 
 /**
- * "Geräte": the QR code for the app (browser build, editors and admins: the footer entry) and "Auf anderen Geräten
- * abmelden" (POST /api/auth/logout-others; this device stays signed in, the app takes its new token from the answer).
+ * "Geräte": the QR code for the app (browser build, editors and admins: the footer entry), "Wo du angemeldet bist"
+ * (SignInsList.jsx) and "Auf anderen Geräten abmelden" (asks first, like a single device in the list; POST
+ * /api/auth/logout-others; this device stays signed in, the app takes its new token from the answer).
  */
 export function DevicesSection({ user }) {
   const [busy, setBusy] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const [listKey, setListKey] = useState(0);
   const canConnect = !isAppMode() && (user?.role === 'admin' || user?.role === 'editor');
+  const triggerRef = useRef(null);
+  const cancelRef = useRef(null);
+  const askedOnce = useRef(false);
+  // the question takes the focus; "Abbrechen" or the answer hands it back to the button
+  useEffect(() => {
+    if (asking) { askedOnce.current = true; cancelRef.current?.focus(); }
+    else if (askedOnce.current) triggerRef.current?.focus();
+  }, [asking]);
 
   const logoutOthers = async () => {
+    setAsking(false);
     setBusy(true);
     try {
       const res = await apiFetch('/api/auth/logout-others', { method: 'POST', body: {} });
@@ -208,6 +221,7 @@ export function DevicesSection({ user }) {
       }
       rememberToken(data, { rotate: true });
       notify.success(t('Alle anderen Geräte sind abgemeldet.'));
+      setListKey((k) => k + 1);
     } catch (_) {
       notify.error(t('Netzwerkfehler – bitte erneut versuchen.'));
     } finally {
@@ -223,12 +237,23 @@ export function DevicesSection({ user }) {
           <ConnectQr id="settings-connect-app" buttonClass="btn-secondary text-xs inline-flex items-center gap-1.5" />
         </div>
       )}
+      <SignInsList key={listKey} />
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <p className="text-xs text-slate-400 min-w-0 flex-1 basis-56">{t('Beendet deine Anmeldung auf allen anderen Geräten. Dieses Gerät bleibt angemeldet.')}</p>
-        <button type="button" id="btn-logout-others" onClick={logoutOthers} disabled={busy} className="btn-secondary text-xs inline-flex items-center gap-1.5">
+        <button ref={triggerRef} type="button" id="btn-logout-others" onClick={() => setAsking(true)} disabled={busy || asking} aria-expanded={asking} className="btn-secondary text-xs inline-flex items-center gap-1.5">
           <LogOut className="w-3.5 h-3.5" aria-hidden="true" /> {t('Auf anderen Geräten abmelden')}
         </button>
       </div>
+      {asking && (
+        <div role="group" aria-label={t('Alle anderen Geräte abmelden?')} className="space-y-2 rounded-lg border border-amber-700/50 bg-amber-950/30 p-3">
+          <p className="text-sm font-semibold text-slate-100">{t('Alle anderen Geräte abmelden?')}</p>
+          <p className="text-xs text-slate-300">{t('Dort musst du dich neu anmelden, und Mitteilungen an diese Geräte hören auf. Dieses Gerät bleibt angemeldet.')}</p>
+          <div className="grid grid-cols-2 gap-2">
+            <button ref={cancelRef} type="button" onClick={() => setAsking(false)} className="btn-secondary text-xs">{t('Abbrechen')}</button>
+            <button type="button" id="btn-logout-others-confirm" onClick={logoutOthers} className="btn-danger text-xs">{t('Abmelden')}</button>
+          </div>
+        </div>
+      )}
     </SettingsSection>
   );
 }

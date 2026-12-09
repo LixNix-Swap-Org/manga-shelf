@@ -174,10 +174,21 @@ describe('Geräte on "Konto"', () => {
     open('account', { id: 4, username: 'gast', role: 'visitor' });
     expect(document.getElementById('settings-connect-app')).toBeNull();
     const button = screen.getByRole('button', { name: 'Auf anderen Geräten abmelden' });
+    const posts = () => fetchMock.mock.calls.filter(([url, init]) => url === '/api/auth/logout-others' && init?.method === 'POST');
+    // it asks first: "Abbrechen" sends nothing and gives the focus back
     fireEvent.click(button);
+    const question = screen.getByRole('group', { name: 'Alle anderen Geräte abmelden?' });
+    expect(document.activeElement).toBe(within(question).getByRole('button', { name: 'Abbrechen' }));
+    fireEvent.click(within(question).getByRole('button', { name: 'Abbrechen' }));
+    expect(screen.queryByRole('group', { name: 'Alle anderen Geräte abmelden?' })).toBeNull();
+    expect(document.activeElement).toBe(button);
+    expect(posts()).toHaveLength(0);
+
+    fireEvent.click(button);
+    fireEvent.click(within(screen.getByRole('group', { name: 'Alle anderen Geräte abmelden?' })).getByRole('button', { name: 'Abmelden' }));
     expect(button.disabled).toBe(true);
     await waitFor(() => expect(button.disabled).toBe(false));
-    expect(fetchMock.mock.calls.filter(([url, init]) => url === '/api/auth/logout-others' && init?.method === 'POST')).toHaveLength(1);
+    expect(posts()).toHaveLength(1);
     expect(toasts.messages()).toContain('Alle anderen Geräte sind abgemeldet.');
     toasts.stop();
   });
@@ -188,6 +199,7 @@ describe('Geräte on "Konto"', () => {
     open('account');
     const button = screen.getByRole('button', { name: 'Auf anderen Geräten abmelden' });
     fireEvent.click(button);
+    fireEvent.click(document.getElementById('btn-logout-others-confirm'));
     await waitFor(() => expect(button.disabled).toBe(false));
     expect(toasts.messages().join(' ')).toMatch(/Zu viele Versuche/);
     expect(toasts.messages()).not.toContain('Alle anderen Geräte sind abgemeldet.');

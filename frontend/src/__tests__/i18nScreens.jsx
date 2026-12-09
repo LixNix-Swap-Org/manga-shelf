@@ -20,6 +20,14 @@ const EXTRA = {
     status: 200,
     body: { success: false, matched: false, unavailable: true, message: 'Manga Passion ist gerade nicht erreichbar. Bitte später erneut versuchen.', candidate_editions: [] }
   },
+  // Konto → Geräte "Wo du angemeldet bist": only rows whose texts do not depend on the clock
+  'GET /api/auth/sessions': {
+    status: 200,
+    body: {
+      sessions: [{ id: 2, current: true, device: 'Chrome · Windows', app: false, created_at: Date.UTC(2026, 11, 2, 9), last_seen_at: Date.UTC(2026, 11, 7, 9), push: { hour: 9, mode: 'day' }, reminders: null }],
+      push_only: [{ id: 1, device: null, hour: 18, mode: 'eve', last_day: null }]
+    }
+  },
   'GET /api/manga-passion/releases': { status: 503, body: { error: 'Fehler beim Abrufen der Manga-Passion-Neuerscheinungen', code: 'MP_UNAVAILABLE' } }
 };
 
