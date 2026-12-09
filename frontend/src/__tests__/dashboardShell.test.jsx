@@ -126,7 +126,14 @@ describe('scanDashboardAction', () => {
 
   it('opens the matched series', () => {
     const manga = { id: 3, title: 'Naruto' };
-    expect(scanDashboardAction({ ok: true, data: { found: true, book, matched_manga: manga }, canEdit: false })).toEqual({ type: 'navigate', manga });
+    expect(scanDashboardAction({ ok: true, data: { found: true, book, matched_manga: manga }, canEdit: false })).toEqual({ type: 'navigate', manga, volume: null });
+  });
+
+  it('passes the scanned volume along, so the series opens right at it', () => {
+    const manga = { id: 3, title: 'Naruto' };
+    const volume = { id: 30, volume_number: '2' };
+    expect(scanDashboardAction({ ok: true, data: { found: true, book, matched_manga: manga, matched_volume: volume }, canEdit: true }))
+      .toEqual({ type: 'navigate', manga, volume });
   });
 
   it('lets the user choose between near-tied candidates instead of searching for the volume title', () => {
@@ -433,11 +440,31 @@ describe('DashboardHeader', () => {
     expect(document.activeElement).toBe(input);
   });
 
-  it('typing in the header search on another view shows the shelf', () => {
-    const { props } = renderHeader({ activeMainView: 'shopping' });
-    fireEvent.change(document.getElementById('main-search-input'), { target: { value: 'Berserk' } });
-    expect(props.setView).toHaveBeenCalledWith('shelf');
+  it('typing in the header search on another view stays there; the list or Enter shows the shelf with the search', () => {
+    const { props, rerender } = renderHeader({ activeMainView: 'shopping' });
+    const input = document.getElementById('main-search-input');
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: 'Berserk' } });
+    expect(props.setView).not.toHaveBeenCalled();
     expect(props.setSearch).toHaveBeenCalledWith('Berserk');
+
+    rerender(<DashboardHeader {...props} search="Berserk" />);
+    const entry = screen.getByText('„Berserk“ in der Sammlung zeigen');
+    expect(entry.closest('[role="option"]')).toBeTruthy();
+    fireEvent.click(entry.closest('[role="option"]'));
+    expect(props.setView).toHaveBeenCalledWith('shelf');
+    expect(props.setSearch).toHaveBeenLastCalledWith('Berserk');
+
+    props.setView.mockClear();
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(props.setView).toHaveBeenCalledWith('shelf');
+  });
+
+  it('on the shelf the list offers no „in der Sammlung zeigen“', () => {
+    const { props, rerender } = renderHeader({ activeMainView: 'shelf' });
+    fireEvent.focus(document.getElementById('main-search-input'));
+    rerender(<DashboardHeader {...props} search="Berserk" />);
+    expect(screen.queryByText('„Berserk“ in der Sammlung zeigen')).toBeNull();
   });
 
   it('shows German role labels in both header variants', () => {

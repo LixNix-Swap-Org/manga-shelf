@@ -1,4 +1,4 @@
-// Scans and shares on the dashboard (split from Dashboard.jsx): a scanned ISBN opens its series, offers a choice, prefills
+// Scans and shares on the dashboard (split from Dashboard.jsx): a scanned ISBN opens its series at the scanned volume, offers a choice, prefills
 // "Neuer Manga" or says why not; a shared text goes to the anime share dialog or is looked up like a scan. Returns the
 // scan handler for the header.
 import { useEffect, useRef } from 'react';
@@ -38,7 +38,7 @@ export default function useDashboardScan({ isOfflineMode, canEdit, openSeries, o
     if (!isLatest()) return;
     if (local?.manga) {
       showScanToast(null);
-      openSeries(local.manga);
+      openSeries(local.manga, local.volume);
       return;
     }
     if (isOfflineMode) {
@@ -61,7 +61,7 @@ export default function useDashboardScan({ isOfflineMode, canEdit, openSeries, o
     switch (action.type) {
       case 'navigate':
         showScanToast(null);
-        openSeries(action.manga);
+        openSeries(action.manga, action.volume);
         break;
       case 'choose':
         showScanToast(null);

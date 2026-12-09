@@ -2073,7 +2073,7 @@
     "one": "Met de nieuwe status is het deel niet meer in bezit: het exemplaar wordt verwijderd, met eigenaar, aankoopprijs, aankoopdatum en staat.",
     "other": "Met de nieuwe status is het deel niet meer in bezit: de {n} exemplaren worden verwijderd, met eigenaren, aankoopprijzen, aankoopdata en staat."
   },
-  "Mit eigenen Schlüsseln bekommt dieser Server ein eigenes Limit bei MyAnimeList und Google Books, statt sich das anonyme mit allen zu teilen. Alles funktioniert auch ohne; später geht es im Konto-Dialog (Schloss-Symbol).": "Met eigen sleutels krijgt deze server een eigen limiet bij MyAnimeList en Google Books, in plaats van de anonieme met iedereen te delen. Alles werkt ook zonder; later kan het in het accountvenster (slotsymbool).",
+  "Mit eigenen Schlüsseln bekommt dieser Server ein eigenes Limit bei MyAnimeList und Google Books, statt sich das anonyme mit allen zu teilen. Alles funktioniert auch ohne; später geht es unter Verwaltung → System → Quellen.": "Met eigen sleutels krijgt deze server een eigen limiet bij MyAnimeList en Google Books, in plaats van de anonieme met iedereen te delen. Alles werkt ook zonder; later kan het onder Beheer → Systeem → Bronnen.",
   "Mit einem Server verbinden? Die Sammlung ohne Server bleibt auf diesem Gerät gespeichert und lässt sich hier jederzeit wieder öffnen.": "Met een server verbinden? De collectie zonder server blijft op dit apparaat opgeslagen en kan hier altijd weer worden geopend.",
   "Mit einem eigenen Manga-Shelf-Server verbinden. Die Sammlung auf diesem Gerät bleibt erhalten.": "Met een eigen Manga Shelf-server verbinden. De collectie op dit apparaat blijft behouden.",
   "Mit welchem Manga-Shelf-Server sich die App verbindet": "Met welke Manga Shelf-server de app verbinding maakt",
@@ -4241,6 +4241,7 @@
   "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "“{name}” van deze plank verwijderen? De bezitsmarkeringen van {name} op deze plank worden verwijderd. Delen die daarna niemand meer bezit, gelden als “Ontbreekt”. De leesmarkeringen blijven bewaard. Direct daarna kun je het 30 seconden lang ongedaan maken.",
   "„{name}“ aus diesem Regal entfernen? {name} besitzt hier keine Bände; die Lesemarkierungen bleiben erhalten.": "“{name}” van deze plank verwijderen? {name} bezit hier geen delen; de leesmarkeringen blijven bewaard.",
   "„{name}“ entfernt": "“{name}” verwijderd",
+  "„{query}“ in der Sammlung zeigen": "“{query}” in de collectie tonen",
   "„{title} {volume}“ als gekauft markiert": "“{title} {volume}” als gekocht gemarkeerd",
   "„{title}“ Band {volume} als gelesen markiert": "‘{title}’ deel {volume} als gelezen gemarkeerd",
   "„{title}“ als gelesen markiert": "“{title}” als gelezen gemarkeerd",

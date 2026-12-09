@@ -2165,7 +2165,7 @@
     "one": "С новым статусом том больше не в собственности: его {n} экземпляр будет удалён вместе с владельцем, ценой и датой покупки и состоянием.",
     "other": "С новым статусом том больше не в собственности: его {n} экземпляра будут удалены вместе с владельцами, ценами и датами покупки и состоянием."
   },
-  "Mit eigenen Schlüsseln bekommt dieser Server ein eigenes Limit bei MyAnimeList und Google Books, statt sich das anonyme mit allen zu teilen. Alles funktioniert auch ohne; später geht es im Konto-Dialog (Schloss-Symbol).": "С собственными ключами этот сервер получает собственный лимит в MyAnimeList и Google Books вместо анонимного, общего для всех. Всё работает и без них; позже это можно сделать в окне аккаунта (значок замка).",
+  "Mit eigenen Schlüsseln bekommt dieser Server ein eigenes Limit bei MyAnimeList und Google Books, statt sich das anonyme mit allen zu teilen. Alles funktioniert auch ohne; später geht es unter Verwaltung → System → Quellen.": "С собственными ключами этот сервер получает собственный лимит в MyAnimeList и Google Books вместо анонимного, общего для всех. Всё работает и без них; позже это можно сделать в разделе Управление → Система → Источники.",
   "Mit einem Server verbinden? Die Sammlung ohne Server bleibt auf diesem Gerät gespeichert und lässt sich hier jederzeit wieder öffnen.": "Подключиться к серверу? Коллекция без сервера остаётся на этом устройстве, и её всегда можно снова открыть здесь.",
   "Mit einem eigenen Manga-Shelf-Server verbinden. Die Sammlung auf diesem Gerät bleibt erhalten.": "Подключиться к собственному серверу Manga Shelf. Коллекция на этом устройстве сохранится.",
   "Mit welchem Manga-Shelf-Server sich die App verbindet": "К какому серверу Manga Shelf подключается приложение",
@@ -4549,6 +4549,7 @@
   "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "Удалить «{name}» с этой полки? Отметки о наличии пользователя {name} на этой полке будут удалены. Тома, которых после этого ни у кого нет, получат статус «Нет в наличии». Отметки о прочтении сохранятся. Сразу после этого действие можно отменить в течение 30 секунд.",
   "„{name}“ aus diesem Regal entfernen? {name} besitzt hier keine Bände; die Lesemarkierungen bleiben erhalten.": "Удалить «{name}» с этой полки? У {name} здесь нет томов в наличии; отметки о прочтении сохранятся.",
   "„{name}“ entfernt": "«{name}» удалён",
+  "„{query}“ in der Sammlung zeigen": "Показать «{query}» в коллекции",
   "„{title} {volume}“ als gekauft markiert": "«{title} {volume}» отмечен купленным",
   "„{title}“ Band {volume} als gelesen markiert": "«{title}», том {volume} отмечен как прочитанный",
   "„{title}“ als gelesen markiert": "«{title}» отмечено прочитанным",

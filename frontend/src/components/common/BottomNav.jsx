@@ -109,7 +109,7 @@ export default function BottomNav({
           <BarcodeScannerButton
             id={id('btn-bottom-scan')}
             buttonText={t('Scannen')}
-            scannerTitle={t('Barcode scannen')}
+            scannerTitle={activeMainView === 'shopping' ? t('Laden-Scan') : t('Barcode scannen')}
             onDetected={onScan}
             className="-mt-5 w-14 h-14 rounded-full bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white shadow-lg shadow-indigo-950/60 border-4 border-slate-950 flex items-center justify-center active:scale-95 transition disabled:opacity-60"
           >

@@ -306,6 +306,16 @@ export default function DashboardHeader({
     list.push({ id: 'view-shopping', label: t('Einkaufsliste'), hint: t('Ansicht'), run: () => setView('shopping') });
     list.push({ id: 'view-anime', label: t('Anime'), hint: t('Ansicht'), run: () => setView('anime') });
     list.push({ id: 'view-radar', label: t('Radar'), hint: t('Ansicht'), run: () => setView('radar') });
+    // typed on another view: the shelf with this search is one choice of the list (or Enter), not a forced switch
+    const typed = search.trim();
+    if (typed && activeMainView !== 'shelf') {
+      list.unshift({
+        id: 'search-shelf',
+        label: t('„{query}“ in der Sammlung zeigen', { query: typed }),
+        hint: t('Suche'),
+        run: () => { setView('shelf'); setSearch(search); }
+      });
+    }
     if (todoCount > 0) {
       list.push({
         id: 'todo',
@@ -326,7 +336,7 @@ export default function DashboardHeader({
       for (const entry of section.entries) list.push({ id: entry.id, label: entry.label, hint: section.title, run: entry.run });
     }
     return list;
-  }, [canEdit, handleOpenModal, handleOpenStats, setView, adminEntries, todoCount]);
+  }, [canEdit, handleOpenModal, handleOpenStats, setView, adminEntries, todoCount, search, activeMainView, setSearch]);
   // in the Verwaltung every entry that opens a dialog of its own returns there; "App installieren" opens none
   const hubEntries = adminEntries.map((section) => ({
     ...section,
@@ -504,8 +514,8 @@ export default function DashboardHeader({
             onChange={e => {
               searchTypedRef.current = true;
               if (!quickOpen) setQuickOpen(true);
-              // the header search always searches the collection: typing on another view shows the shelf
-              if (activeMainView !== 'shelf') setView('shelf');
+              // the header search searches the collection; on another view the list offers its series and „… in der
+              // Sammlung zeigen“ (or Enter) instead of leaving the view at the first letter
               setSearch(e.target.value);
               searchScope?.onTyped(e.target.value);
             }} 
@@ -529,6 +539,12 @@ export default function DashboardHeader({
               if (e.key === 'Enter' && quickOpen && activeQuick >= 0) {
                 e.preventDefault();
                 chooseQuick(quick.items[activeQuick]);
+                return;
+              }
+              if (e.key === 'Enter' && activeMainView !== 'shelf' && !searchOnline && search.trim()) {
+                e.preventDefault();
+                setQuickOpen(false);
+                setView('shelf');
                 return;
               }
               if (e.key !== 'Enter' || !searchOnline) return;

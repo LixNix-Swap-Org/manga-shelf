@@ -34,7 +34,7 @@ function SourcesStep({ onDone }) {
         </div>
         <h1 ref={headingRef} tabIndex={-1} className="text-xl font-extrabold text-white focus:outline-none">{tr('Quellen verbinden (später möglich)')}</h1>
         <p className="text-sm text-slate-400 mt-1">
-          {tr('Mit eigenen Schlüsseln bekommt dieser Server ein eigenes Limit bei MyAnimeList und Google Books, statt sich das anonyme mit allen zu teilen. Alles funktioniert auch ohne; später geht es im Konto-Dialog (Schloss-Symbol).')}
+          {tr('Mit eigenen Schlüsseln bekommt dieser Server ein eigenes Limit bei MyAnimeList und Google Books, statt sich das anonyme mit allen zu teilen. Alles funktioniert auch ohne; später geht es unter Verwaltung → System → Quellen.')}
         </p>
       </div>
       {keys.error && <p className="text-sm text-amber-300" role="status">{keys.error}</p>}

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useImperativeHandle, useRef, useState } from 'react';
 import { Handshake, Package, Pencil, Plus, Trash } from 'lucide-react';
 import { ApiError, apiFetch, readJson } from '../../../utils/api';
 import { formatDate, formatMoney, currencySymbol } from '../../../utils/format';
@@ -70,8 +70,10 @@ export function followsVolume(copies, volume) {
  * it. A copy the user may change opens a small form; it saves with PUT /api/volumes/:id/copies/:copyId. `ownersVersion`
  * changes after an owners toggle: the copies are then read again from the series. `volume` (its saved price, purchase_date
  * and condition) lets the form of a copy that follows the volume fields leave them out (followsVolume).
+ * `draftRef.current.save()` stores an open copy form with input of its own (the editor's outer "Speichern"): resolves
+ * true when nothing is left to store, false when the form shows an error and stays open.
  */
-export default function CopiesField({ volumeId, mangaId, copies: initialCopies, currentUser, canEdit, currency = 'EUR', ownersVersion = 0, onChanged, volume = null, onDraftChange }) {
+export default function CopiesField({ volumeId, mangaId, copies: initialCopies, currentUser, canEdit, currency = 'EUR', ownersVersion = 0, onChanged, volume = null, onDraftChange, draftRef }) {
   const [copies, setCopies] = useState(initialCopies || []);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(null);
@@ -122,6 +124,10 @@ export default function CopiesField({ volumeId, mangaId, copies: initialCopies, 
   const draftChanged = Boolean(editedCopy && form && JSON.stringify(form) !== JSON.stringify(formOf(editedCopy)));
   useEffect(() => { onDraftChange?.(draftChanged); }, [draftChanged, onDraftChange]);
   useEffect(() => () => onDraftChange?.(false), [onDraftChange]);
+  // the outer "Speichern" stores an open form with changes first, instead of dropping its input
+  const saveRef = useRef(null);
+  saveRef.current = () => (draftChanged ? save(editedCopy) : Promise.resolve(true));
+  useImperativeHandle(draftRef, () => ({ save: () => saveRef.current() }), []);
 
   if (!volumeId || copies.length === 0) return null;
 
@@ -133,20 +139,23 @@ export default function CopiesField({ volumeId, mangaId, copies: initialCopies, 
   const close = () => { returnTo.current = editing; setEditing(null); setForm(null); setError(''); };
   const setField = (key) => (e) => { const value = e.target.value; setForm(prev => ({ ...prev, [key]: value })); };
 
+  /** Stores the open form; true when it was stored, false when it shows an error. */
   const save = async (copy) => {
-    if (!isValidPriceInput(form.price)) { setError(t('Ungültiger Preis')); return; }
-    if (form.lend === OTHER_PERSON && !form.lend_name.trim()) { setError(t('Bitte einen Namen eingeben')); return; }
+    if (!isValidPriceInput(form.price)) { setError(t('Ungültiger Preis')); return false; }
+    if (form.lend === OTHER_PERSON && !form.lend_name.trim()) { setError(t('Bitte einen Namen eingeben')); return false; }
     setBusy(true);
     setError('');
     try {
-      const res = await apiFetch(`/api/volumes/${volumeId}/copies/${copy.id}`, { method: 'PUT', body: copyBody(form, copy, { purchase: !mirrored }) });
+      const res = await apiFetch(`/api/volumes/${volumeId}/copies/${copy.id}`, { method: 'PUT', body: copyBody(form, copy, { purchase: !followsVolume(copies, volume) }) });
       const data = (await readJson(res)) ?? {};
       if (!res.ok) throw new ApiError(serverText(data) || t('Fehler beim Speichern'), { status: res.status, ref: data.ref ?? null });
       setCopies(data.copies || []);
       close();
       if (onChanged) onChanged(data);
+      return true;
     } catch (e) {
       setError(e.message);
+      return false;
     } finally {
       setBusy(false);
     }

@@ -38,6 +38,7 @@ import { apiFetch, readJson, TIMEOUTS } from './utils/api';
 import { readCache, cacheOwner, LIST_KEY } from './utils/dataCache';
 import { OUTBOX_SYNCED_EVENT } from './utils/outbox';
 import { useDetailScroll, findDuplicateEntries, backLinkTarget } from './components/detail/detailPage';
+import { SCAN_VOLUME_STATE } from './utils/scanHelpers';
 import { inferVolumeType, normalizePubName, getSeriesProgress, getVolumeProgressCounts, buildDisplayVolumeItems, hasUserRead, groupGapRuns, gapVolumeNumber, getVolumeDisplayTitle } from './utils/volumeHelpers';
 import { t } from './i18n/index.js';
 import { notify, notifyResponseError } from './utils/notify';
@@ -396,6 +397,19 @@ export default function MangaDetail({ user, onUnauthorized }) {
     }
     showVolumes(() => document.querySelector(`[data-volume-id="${vol.id}"]`)?.scrollIntoView?.({ block: 'center' }));
   };
+  // a volume scanned on the dashboard (SCAN_VOLUME_STATE): opened once the series is loaded, like a scan here; the key
+  // leaves the history entry at once, so "Zurück" and a reload do not open it again
+  const scanVolumeId = location.state?.[SCAN_VOLUME_STATE];
+  const openScannedRef = useRef(null);
+  openScannedRef.current = openScannedVolume;
+  useEffect(() => {
+    if (scanVolumeId === undefined || scanVolumeId === null || loading || !manga) return;
+    const { [SCAN_VOLUME_STATE]: _done, ...rest } = location.state || {};
+    navigate({ search: location.search }, { replace: true, state: Object.keys(rest).length ? rest : null });
+    const vol = volumes.find((v) => String(v.id) === String(scanVolumeId));
+    if (vol) openScannedRef.current(vol);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per scanned volume, after loading
+  }, [scanVolumeId, loading, manga]);
   const scanLookupSeqRef = useRef(0);
   const newVolumeNumRef = useRef(newVolumeNum);
   newVolumeNumRef.current = newVolumeNum;

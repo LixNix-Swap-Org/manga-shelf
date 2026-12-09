@@ -5,6 +5,9 @@ import { createSearch, prepareQuery } from './search.js';
 import { t } from '../i18n/index.js';
 import { statusLabel } from './enumLabels.js';
 
+/** History state key of /manga/:id: the id of a volume scanned on the dashboard, which the series page opens once. */
+export const SCAN_VOLUME_STATE = 'scanVolume'; // i18n-ignore: history state key
+
 /** Series name of a catalogue hit: the catalogue's series if known, else the book title (the DNB title is often just the volume title). */
 export const scanSeriesTitle = (book) => String(book?.series || book?.title || '').trim();
 

@@ -2165,7 +2165,7 @@
     "one": "Przy nowym statusie tom nie jest już w posiadaniu: jego egzemplarz zostanie usunięty razem z właścicielem, ceną zakupu, datą zakupu i stanem.",
     "other": "Przy nowym statusie tom nie jest już w posiadaniu: jego {n} egzemplarza zostanie usuniętych razem z właścicielami, cenami zakupu, datami zakupu i stanem."
   },
-  "Mit eigenen Schlüsseln bekommt dieser Server ein eigenes Limit bei MyAnimeList und Google Books, statt sich das anonyme mit allen zu teilen. Alles funktioniert auch ohne; später geht es im Konto-Dialog (Schloss-Symbol).": "Z własnymi kluczami ten serwer dostaje własny limit w MyAnimeList i Google Books, zamiast dzielić anonimowy ze wszystkimi. Wszystko działa też bez nich; później możesz je dodać w oknie konta (ikona kłódki).",
+  "Mit eigenen Schlüsseln bekommt dieser Server ein eigenes Limit bei MyAnimeList und Google Books, statt sich das anonyme mit allen zu teilen. Alles funktioniert auch ohne; später geht es unter Verwaltung → System → Quellen.": "Z własnymi kluczami ten serwer dostaje własny limit w MyAnimeList i Google Books, zamiast dzielić anonimowy ze wszystkimi. Wszystko działa też bez nich; później możesz je dodać w Zarządzanie → System → Źródła.",
   "Mit einem Server verbinden? Die Sammlung ohne Server bleibt auf diesem Gerät gespeichert und lässt sich hier jederzeit wieder öffnen.": "Połączyć z serwerem? Kolekcja bez serwera pozostaje zapisana na tym urządzeniu i można ją tu w każdej chwili otworzyć ponownie.",
   "Mit einem eigenen Manga-Shelf-Server verbinden. Die Sammlung auf diesem Gerät bleibt erhalten.": "Połącz z własnym serwerem Manga Shelf. Kolekcja na tym urządzeniu zostaje zachowana.",
   "Mit welchem Manga-Shelf-Server sich die App verbindet": "Z którym serwerem Manga Shelf łączy się aplikacja",
@@ -4549,6 +4549,7 @@
   "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "Usunąć „{name}” z tej półki? Oznaczenia posiadania użytkownika {name} na tej półce zostaną usunięte. Tomy, których potem nikt nie posiada, będą miały status „Brakuje”. Oznaczenia przeczytania zostają. Zaraz potem można to cofnąć przez 30 sekund.",
   "„{name}“ aus diesem Regal entfernen? {name} besitzt hier keine Bände; die Lesemarkierungen bleiben erhalten.": "Usunąć „{name}” z tej półki? {name} nie posiada tu żadnych tomów; oznaczenia przeczytania zostają.",
   "„{name}“ entfernt": "Usunięto „{name}”",
+  "„{query}“ in der Sammlung zeigen": "Pokaż „{query}” w kolekcji",
   "„{title} {volume}“ als gekauft markiert": "„{title} {volume}” oznaczono jako kupione",
   "„{title}“ Band {volume} als gelesen markiert": "„{title}” tom {volume} oznaczony jako przeczytany",
   "„{title}“ als gelesen markiert": "„{title}” oznaczono jako przeczytane",

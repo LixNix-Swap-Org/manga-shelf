@@ -79,7 +79,8 @@ export const scanDashboardAction = ({ ok, data, canEdit }) => {
   if (!ok || !data) {
     return { type: 'error', message: serverText(data) || t(SCAN_FAILED_MESSAGE) };
   }
-  if (data.found && data.matched_manga) return { type: 'navigate', manga: data.matched_manga };
+  // the scanned volume itself (matched_volume) lets the series open right at it
+  if (data.found && data.matched_manga) return { type: 'navigate', manga: data.matched_manga, volume: data.matched_volume || null };
   const candidates = Array.isArray(data.matched_candidates) ? data.matched_candidates.filter((c) => c && c.id != null) : [];
   if (candidates.length === 1) return { type: 'navigate', manga: candidates[0] };
   if (candidates.length > 1) return { type: 'choose', candidates, book: data.book || null };

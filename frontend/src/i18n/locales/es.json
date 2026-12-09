@@ -2119,7 +2119,7 @@
     "one": "Con el nuevo estado, el tomo deja de estar en posesión: se elimina su ejemplar, con propietario, precio de compra, fecha de compra y estado.",
     "other": "Con el nuevo estado, el tomo deja de estar en posesión: se eliminan sus {n} ejemplares, con propietarios, precios de compra, fechas de compra y estado."
   },
-  "Mit eigenen Schlüsseln bekommt dieser Server ein eigenes Limit bei MyAnimeList und Google Books, statt sich das anonyme mit allen zu teilen. Alles funktioniert auch ohne; später geht es im Konto-Dialog (Schloss-Symbol).": "Con claves propias, este servidor obtiene su propio límite en MyAnimeList y Google Books en lugar de compartir el anónimo con todos. Todo funciona también sin ellas; puedes añadirlas más tarde en el cuadro de la cuenta (icono del candado).",
+  "Mit eigenen Schlüsseln bekommt dieser Server ein eigenes Limit bei MyAnimeList und Google Books, statt sich das anonyme mit allen zu teilen. Alles funktioniert auch ohne; später geht es unter Verwaltung → System → Quellen.": "Con claves propias, este servidor obtiene su propio límite en MyAnimeList y Google Books en lugar de compartir el anónimo con todos. Todo funciona también sin ellas; puedes añadirlas más tarde en Administración → Sistema → Fuentes.",
   "Mit einem Server verbinden? Die Sammlung ohne Server bleibt auf diesem Gerät gespeichert und lässt sich hier jederzeit wieder öffnen.": "¿Conectar con un servidor? La colección sin servidor sigue guardada en este dispositivo y puedes volver a abrirla aquí en cualquier momento.",
   "Mit einem eigenen Manga-Shelf-Server verbinden. Die Sammlung auf diesem Gerät bleibt erhalten.": "Conectar con tu propio servidor de Manga Shelf. La colección de este dispositivo se conserva.",
   "Mit welchem Manga-Shelf-Server sich die App verbindet": "Con qué servidor de Manga Shelf se conecta la app",
@@ -4395,6 +4395,7 @@
   "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "¿Quitar a «{name}» de esta estantería? Se borrarán las marcas de posesión de {name} en esta estantería. Los tomos que después no tenga nadie contarán como «Falta». Las marcas de lectura se conservan. Justo después se puede deshacer durante 30 segundos.",
   "„{name}“ aus diesem Regal entfernen? {name} besitzt hier keine Bände; die Lesemarkierungen bleiben erhalten.": "¿Quitar a «{name}» de esta estantería? {name} no tiene aquí ningún tomo; las marcas de lectura se conservan.",
   "„{name}“ entfernt": "«{name}» quitado",
+  "„{query}“ in der Sammlung zeigen": "Mostrar «{query}» en la colección",
   "„{title} {volume}“ als gekauft markiert": "«{title} {volume}» marcado como comprado",
   "„{title}“ Band {volume} als gelesen markiert": "«{title}» tomo {volume} marcado como leído",
   "„{title}“ als gelesen markiert": "«{title}» marcado como leído",

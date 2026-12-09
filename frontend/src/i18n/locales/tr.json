@@ -2073,7 +2073,7 @@
     "one": "Yeni durumla cilt artık sahiplikte değil: kopyası sahibi, satın alma fiyatı, satın alma tarihi ve durumuyla birlikte kaldırılır.",
     "other": "Yeni durumla cilt artık sahiplikte değil: {n} kopyası sahipleri, satın alma fiyatları, satın alma tarihleri ve durumlarıyla birlikte kaldırılır."
   },
-  "Mit eigenen Schlüsseln bekommt dieser Server ein eigenes Limit bei MyAnimeList und Google Books, statt sich das anonyme mit allen zu teilen. Alles funktioniert auch ohne; später geht es im Konto-Dialog (Schloss-Symbol).": "Kendi anahtarlarınla bu sunucu, anonim sınırı herkesle paylaşmak yerine MyAnimeList ve Google Books'ta kendi sınırına sahip olur. Her şey onlarsız da çalışır; daha sonra hesap penceresinden (kilit simgesi) eklenebilir.",
+  "Mit eigenen Schlüsseln bekommt dieser Server ein eigenes Limit bei MyAnimeList und Google Books, statt sich das anonyme mit allen zu teilen. Alles funktioniert auch ohne; später geht es unter Verwaltung → System → Quellen.": "Kendi anahtarlarınla bu sunucu, anonim sınırı herkesle paylaşmak yerine MyAnimeList ve Google Books'ta kendi sınırına sahip olur. Her şey onlarsız da çalışır; daha sonra Yönetim → Sistem → Kaynaklar bölümünden eklenebilir.",
   "Mit einem Server verbinden? Die Sammlung ohne Server bleibt auf diesem Gerät gespeichert und lässt sich hier jederzeit wieder öffnen.": "Bir sunucuya bağlanılsın mı? Sunucusuz koleksiyon bu cihazda kayıtlı kalır ve buradan istediğin zaman yeniden açılabilir.",
   "Mit einem eigenen Manga-Shelf-Server verbinden. Die Sammlung auf diesem Gerät bleibt erhalten.": "Kendi Manga Shelf sunucuna bağlan. Bu cihazdaki koleksiyon korunur.",
   "Mit welchem Manga-Shelf-Server sich die App verbindet": "Uygulamanın hangi Manga Shelf sunucusuna bağlanacağı",
@@ -4241,6 +4241,7 @@
   "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "“{name}” bu raftan kaldırılsın mı? {name} kullanıcısının bu raftaki sahiplik işaretleri silinecek. Bundan sonra kimsenin sahip olmadığı ciltler “Eksik” sayılır. Okuma işaretleri korunur. Hemen ardından 30 saniye boyunca geri alınabilir.",
   "„{name}“ aus diesem Regal entfernen? {name} besitzt hier keine Bände; die Lesemarkierungen bleiben erhalten.": "“{name}” bu raftan kaldırılsın mı? {name} bu rafta hiçbir cilde sahip değil; okuma işaretleri korunur.",
   "„{name}“ entfernt": "“{name}” kaldırıldı",
+  "„{query}“ in der Sammlung zeigen": "Koleksiyonda “{query}” göster",
   "„{title} {volume}“ als gekauft markiert": "“{title} {volume}” satın alındı olarak işaretlendi",
   "„{title}“ Band {volume} als gelesen markiert": "“{title}” {volume}. cilt okundu olarak işaretlendi",
   "„{title}“ als gelesen markiert": "“{title}” okundu olarak işaretlendi",

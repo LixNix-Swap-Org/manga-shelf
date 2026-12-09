@@ -367,6 +367,38 @@ describe('ReaderBar', () => {
   });
 });
 
+describe('MangaDetail: a volume scanned on the dashboard', () => {
+  function StateProbe() {
+    const location = useLocation();
+    return <output data-testid="state">{JSON.stringify(location.state ?? null)}</output>;
+  }
+  const openWith = (user, state) => render(
+    <MemoryRouter initialEntries={[{ pathname: '/manga/5', state }]}>
+      <Routes><Route path="/manga/:id" element={<><MangaDetail user={user} /><StateProbe /></>} /></Routes>
+    </MemoryRouter>
+  );
+
+  it('opens the scanned volume once for an editor and drops the key from the history entry', async () => {
+    serve();
+    openWith(editor, { scanVolume: 51, from: '/?view=shopping' });
+    expect(await screen.findByRole('dialog', { name: 'Band bearbeiten' })).toBeTruthy();
+    await waitFor(() => expect(JSON.parse(screen.getByTestId('state').textContent)).toEqual({ from: '/?view=shopping' }));
+  });
+
+  it('a reader gets no editor; an unknown volume opens nothing', async () => {
+    serve();
+    const { unmount } = openWith(visitor, { scanVolume: 51 });
+    await screen.findByRole('heading', { name: 'Server Titel' });
+    await waitFor(() => expect(screen.getByTestId('state').textContent).toBe('null'));
+    expect(screen.queryByRole('dialog', { name: 'Band bearbeiten' })).toBeNull();
+    unmount();
+    openWith(editor, { scanVolume: 999 });
+    await screen.findByRole('heading', { name: 'Server Titel' });
+    await waitFor(() => expect(screen.getByTestId('state').textContent).toBe('null'));
+    expect(screen.queryByRole('dialog', { name: 'Band bearbeiten' })).toBeNull();
+  });
+});
+
 describe('MangaDetail: covers still on their way', () => {
   afterEach(() => resetCoverFills());
 

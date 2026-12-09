@@ -2027,7 +2027,7 @@
   "Mit dem neuen Status ist der Band nicht mehr im Besitz: Sein Exemplar wird entfernt, mit Besitzer, Kaufpreis, Kaufdatum und Zustand.|Mit dem neuen Status ist der Band nicht mehr im Besitz: Seine {n} Exemplare werden entfernt, mit Besitzern, Kaufpreisen, Kaufdaten und Zustand.": {
     "other": "使用新状态后，此卷不再属于收藏：{n} 本藏本将连同所有者、购买价格、购买日期和品相一起删除。"
   },
-  "Mit eigenen Schlüsseln bekommt dieser Server ein eigenes Limit bei MyAnimeList und Google Books, statt sich das anonyme mit allen zu teilen. Alles funktioniert auch ohne; später geht es im Konto-Dialog (Schloss-Symbol).": "使用自己的密钥后，该服务器会在 MyAnimeList 和 Google Books 获得独立的限额，而不必与所有人共用匿名限额。不填也能正常使用；以后可在账户对话框（锁形图标）中添加。",
+  "Mit eigenen Schlüsseln bekommt dieser Server ein eigenes Limit bei MyAnimeList und Google Books, statt sich das anonyme mit allen zu teilen. Alles funktioniert auch ohne; später geht es unter Verwaltung → System → Quellen.": "使用自己的密钥后，该服务器会在 MyAnimeList 和 Google Books 获得独立的限额，而不必与所有人共用匿名限额。不填也能正常使用；以后可在 管理 → 系统 → 来源 中添加。",
   "Mit einem Server verbinden? Die Sammlung ohne Server bleibt auf diesem Gerät gespeichert und lässt sich hier jederzeit wieder öffnen.": "要连接服务器吗？无服务器的收藏会保留在此设备上，随时可以在这里重新打开。",
   "Mit einem eigenen Manga-Shelf-Server verbinden. Die Sammlung auf diesem Gerät bleibt erhalten.": "连接到你自己的 Manga Shelf 服务器。此设备上的收藏会保留。",
   "Mit welchem Manga-Shelf-Server sich die App verbindet": "应用要连接哪个 Manga Shelf 服务器",
@@ -4087,6 +4087,7 @@
   "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "要将“{name}”从此书架移除吗？{name} 在此书架中的拥有标记将被删除。之后无人拥有的卷会算作“缺失”。已读标记会保留。完成后 30 秒内可以撤销。",
   "„{name}“ aus diesem Regal entfernen? {name} besitzt hier keine Bände; die Lesemarkierungen bleiben erhalten.": "要将“{name}”从此书架移除吗？{name} 在此书架中没有拥有的卷；已读标记会保留。",
   "„{name}“ entfernt": "已移除“{name}”",
+  "„{query}“ in der Sammlung zeigen": "在收藏中显示“{query}”",
   "„{title} {volume}“ als gekauft markiert": "已将“{title} {volume}”标记为已购",
   "„{title}“ Band {volume} als gelesen markiert": "已将《{title}》第 {volume} 卷标为已读",
   "„{title}“ als gelesen markiert": "已将“{title}”标记为已读",

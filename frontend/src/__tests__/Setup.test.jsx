@@ -93,6 +93,9 @@ describe('Setup', () => {
     render(<Setup onComplete={onComplete} />);
     fillAndSubmit({ token: 'abcd-efgh-jkmn-pqrs' });
     expect(await screen.findByRole('heading', { name: 'Quellen verbinden (später möglich)' })).toBeTruthy();
+    // the way back later is the System dialog's "Quellen", not the account dialog
+    expect(screen.getByText(/später geht es unter Verwaltung → System → Quellen\./)).toBeTruthy();
+    expect(screen.queryByText(/Schloss-Symbol/)).toBeNull();
     expect(onComplete).not.toHaveBeenCalled();
     const malHeading = await screen.findByRole('heading', { name: 'MyAnimeList' });
     expect(malHeading.tagName).toBe('H2');

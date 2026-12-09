@@ -599,7 +599,35 @@ describe('VolumeEditModal: unsaved input is not dropped silently', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('an open copy form with changes: closing and the outer save ask first', async () => {
+  it('an open copy form with changes: closing asks first, the outer save stores the copy and then the volume', async () => {
+    render(<ConfirmHost />);
+    const copy = { id: 70, owner_user_id: 1, owner: 'ed', price: 7.5, purchase_date: null, condition: null, lent_to: null };
+    const lent = { ...copy, lent_to: 'Tom', lent_to_user_id: null, lent_at: null };
+    const fetchMock = routeFetch({
+      'GET /api/users/directory': () => json(200, { users: [] }),
+      'PUT /api/volumes/7/copies/70': () => json(200, { copies: [lent] }),
+      'PUT /api/volumes/7': () => json(200, { success: true })
+    });
+    const { onClose } = setup(volume({ copies: [copy] }));
+    fireEvent.click(screen.getByRole('button', { name: 'Bearbeiten – Exemplar von ed' }));
+    fireEvent.change(await screen.findByLabelText('Ausgeliehen an'), { target: { value: 'name' } });
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Tom' } });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Schließen' }));
+    await answer('cancel');
+    expect(onClose).not.toHaveBeenCalled();
+
+    save();
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(asked()).toBeNull();
+    const copyPut = callsTo(fetchMock, 'PUT /api/volumes/7/copies/70');
+    expect(copyPut).toHaveLength(1);
+    expect(JSON.parse(copyPut[0][1].body).lent).toEqual({ name: 'Tom' });
+    const order = fetchMock.mock.calls.map(([url, o]) => `${o?.method || 'GET'} ${String(url).replace(/\?.*$/, '')}`).filter((c) => c.startsWith('PUT'));
+    expect(order).toEqual(['PUT /api/volumes/7/copies/70', 'PUT /api/volumes/7']);
+  });
+
+  it('an open copy form with an error: the outer save stores nothing and shows the error at the copy', async () => {
     render(<ConfirmHost />);
     const fetchMock = routeFetch({
       'GET /api/users/directory': () => json(200, { users: [] }),
@@ -609,17 +637,11 @@ describe('VolumeEditModal: unsaved input is not dropped silently', () => {
     const { onClose } = setup(volume({ copies: [copy] }));
     fireEvent.click(screen.getByRole('button', { name: 'Bearbeiten – Exemplar von ed' }));
     fireEvent.change(await screen.findByLabelText('Ausgeliehen an'), { target: { value: 'name' } });
-    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Tom' } });
 
     save();
-    await answer('cancel');
-    expect(callsTo(fetchMock, 'PUT /api/volumes/7')).toHaveLength(0);
-    fireEvent.click(screen.getByRole('button', { name: 'Schließen' }));
-    await answer('cancel');
+    expect(await screen.findByText('Bitte einen Namen eingeben')).toBeTruthy();
+    expect(asked()).toBeNull();
     expect(onClose).not.toHaveBeenCalled();
-
-    save();
-    await answer('confirm');
-    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(fetchMock.mock.calls.filter(([, o]) => o?.method === 'PUT')).toHaveLength(0);
   });
 });

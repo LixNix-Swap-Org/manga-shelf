@@ -2073,7 +2073,7 @@
     "one": "With the new status the volume is no longer owned: its copy is removed, with owner, purchase price, purchase date and condition.",
     "other": "With the new status the volume is no longer owned: its {n} copies are removed, with owners, purchase prices, purchase dates and condition."
   },
-  "Mit eigenen Schlüsseln bekommt dieser Server ein eigenes Limit bei MyAnimeList und Google Books, statt sich das anonyme mit allen zu teilen. Alles funktioniert auch ohne; später geht es im Konto-Dialog (Schloss-Symbol).": "With its own keys this server gets its own limit at MyAnimeList and Google Books instead of sharing the anonymous one with everyone. Everything also works without them; you can add them later in the account dialog (lock icon).",
+  "Mit eigenen Schlüsseln bekommt dieser Server ein eigenes Limit bei MyAnimeList und Google Books, statt sich das anonyme mit allen zu teilen. Alles funktioniert auch ohne; später geht es unter Verwaltung → System → Quellen.": "With its own keys this server gets its own limit at MyAnimeList and Google Books instead of sharing the anonymous one with everyone. Everything also works without them; you can add them later under Administration → System → Sources.",
   "Mit einem Server verbinden? Die Sammlung ohne Server bleibt auf diesem Gerät gespeichert und lässt sich hier jederzeit wieder öffnen.": "Connect to a server? The collection without a server stays saved on this device and can be reopened here at any time.",
   "Mit einem eigenen Manga-Shelf-Server verbinden. Die Sammlung auf diesem Gerät bleibt erhalten.": "Connect to your own Manga Shelf server. The collection on this device is kept.",
   "Mit welchem Manga-Shelf-Server sich die App verbindet": "Which Manga Shelf server the app connects to",
@@ -4241,6 +4241,7 @@
   "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "Remove “{name}” from this shelf? The ownership marks of {name} in this shelf will be deleted. Volumes that nobody owns afterwards count as “Missing”. The reading marks are kept. Right afterwards it can be undone for 30 seconds.",
   "„{name}“ aus diesem Regal entfernen? {name} besitzt hier keine Bände; die Lesemarkierungen bleiben erhalten.": "Remove “{name}” from this shelf? {name} owns no volumes here; the reading marks are kept.",
   "„{name}“ entfernt": "“{name}” removed",
+  "„{query}“ in der Sammlung zeigen": "Show “{query}” in the collection",
   "„{title} {volume}“ als gekauft markiert": "“{title} {volume}” marked as bought",
   "„{title}“ Band {volume} als gelesen markiert": "“{title}” volume {volume} marked as read",
   "„{title}“ als gelesen markiert": "“{title}” marked as read",
