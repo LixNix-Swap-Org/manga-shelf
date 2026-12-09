@@ -28,6 +28,7 @@ import LookupResultsPanel, { lookupKey } from './addManga/LookupResultsPanel';
 import {
   EMPTY_FORM, STEPS, MAX_COVER_BYTES, NETWORK_ERROR, LOOKUP_SOURCES_HINT, LOOKUP_SOURCES_HINT_OTHER, isRemoteUrl, isBlobUrl, request, cacheRemoteCover, sameTitleSeries
 } from './addManga/addMangaForm';
+import { noteCoverFill } from '../../utils/coverFill';
 
 export { sameTitleSeries };
 
@@ -350,7 +351,9 @@ export default function AddMangaModal({ isOpen, onClose, onSuccess, onSeriesCrea
     }
     // a Manga Passion edition fills in prices and dates of the new volumes, as "Mehrere Bände anlegen" does
     if (created > 0 && isMpEdition(form) && form.manga_passion_id) {
-      await apiFetch(`/api/mangas/${manga.id}/autofill-volumes`, { method: 'POST', body: {}, timeout: TIMEOUTS.lookup }).catch(() => null);
+      const filled = await apiFetch(`/api/mangas/${manga.id}/autofill-volumes`, { method: 'POST', body: {}, timeout: TIMEOUTS.lookup }).catch(() => null);
+      // the volume covers follow on the server; the series page reloads while they arrive
+      if (filled?.ok) noteCoverFill(manga.id, await readJson(filled));
     }
     return null;
   };

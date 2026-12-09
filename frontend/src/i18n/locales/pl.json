@@ -529,6 +529,7 @@
   "Band-Nr. (99 → 1)": "Nr tomu (99 → 1)",
   "Band-Nummer": "Numer tomu",
   "Band-Nummer, ISBN oder URL erforderlich": "Wymagany numer tomu, ISBN lub URL",
+  "Bandcover werden geladen…": "Wczytywanie okładek tomów…",
   "Bandnummer": "Numer tomu",
   "Bandnummer in einer Reihen-Zeile wird ignoriert": "Numer tomu w wierszu serii jest pomijany",
   "Bandnummer unbekannt – bitte eintragen und hinzufügen.": "Numer tomu nieznany – wpisz go i dodaj tom.",
@@ -1437,8 +1438,6 @@
   "Foto aufnehmen": "Zrób zdjęcie",
   "Foto auswählen": "Wybierz zdjęcie",
   "Foto entfernen": "Usuń zdjęcie",
-  "Foto für Band hochladen": "Prześlij zdjęcie tomu",
-  "Foto für {volume} hochladen": "Prześlij zdjęcie dla: {volume}",
   "Foto statt Live-Bild": "Zdjęcie zamiast obrazu na żywo",
   "Foto wird hochgeladen": "Przesyłanie zdjęcia",
   "Foto wird noch hochgeladen": "Zdjęcie jest jeszcze przesyłane",
@@ -4013,12 +4012,6 @@
     "many": "{n} odcinków do obejrzenia",
     "one": "{n} odcinek do obejrzenia",
     "other": "{n} odcinków do obejrzenia"
-  },
-  "{n} Folgen|{n} Folgen": {
-    "one": "{n} odcinek",
-    "few": "{n} odcinki",
-    "many": "{n} odcinków",
-    "other": "{n} odcinka"
   },
   "{n} Folge|{n} Folgen": {
     "one": "{n} odcinek",

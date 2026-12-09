@@ -314,7 +314,7 @@ export async function clearOfflineData() {
 
 const SHOPPING_ITEM_FIELDS = [
   'id', 'manga_id', 'volume_number', 'type', 'notes', 'isbn', 'price', 'priority', 'target_price',
-  'manga_title', 'manga_cover', 'effective_publisher'
+  'manga_title', 'vol_cover', 'manga_cover', 'effective_publisher'
 ];
 
 /** What the shopping list needs offline: no `others` section and no fields the list does not show. */

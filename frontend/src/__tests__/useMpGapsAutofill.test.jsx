@@ -5,6 +5,7 @@ import useMpGaps, { gapFillConfirmText, LONG_JOB_TIMEOUT_TEXT } from '../hooks/u
 import { TIMEOUTS } from '../utils/api';
 import { fakeResponse } from './fakeResponse';
 import { recordToasts } from './toastLog';
+import { coverFillUntil } from '../utils/coverFill';
 
 let toasts;
 beforeEach(() => { toasts = recordToasts(); });
@@ -43,7 +44,7 @@ describe('useMpGaps: autofill of an unconfirmed edition', () => {
       if (url.endsWith('/sync-edition')) return json(200, { success: true });
       if (url.endsWith('/autofill-volumes')) {
         autofills++;
-        return json(200, autofills === 1 ? NEEDS_CONFIRMATION : { success: true, updated_count: 3, total_user_volumes: 4 });
+        return json(200, autofills === 1 ? NEEDS_CONFIRMATION : { success: true, updated_count: 3, total_user_volumes: 4, covers_pending: 2 });
       }
       return json(404, {});
     });
@@ -60,6 +61,8 @@ describe('useMpGaps: autofill of an unconfirmed edition', () => {
     expect(confirm.mock.calls[1][0]).toMatch(/Edition „Geraten“ jetzt bestätigen/);
     expect(toasts.messages('success')).toContainEqual(expect.stringMatching(/3 von 4 Bänden/));
     expect(result.current.batchAutofilling).toBe(false);
+    // the covers the server still fetches make the series page reload for a while
+    expect(coverFillUntil('1')).toBeGreaterThan(Date.now());
   });
 
   it('declining the confirmation links nothing and fills nothing', async () => {

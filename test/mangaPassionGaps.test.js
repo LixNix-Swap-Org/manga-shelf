@@ -206,6 +206,21 @@ test('batchImportGaps: an unreleased official volume is imported as Erscheint ba
     assert.equal(statusOf()['4'], 'Vorbestellt');
 });
 
+test('batchImportGaps: an imported volume gets its release year from the date (card chip), a stored year stays', async () => {
+    const edition = seedEdition([
+        ov('1', { release_date: '2026-12-08' }),
+        ov('2', { release_date: '2027-02', is_released: false }),
+        ov('3', { release_date: null, is_released: false }),
+        ov('4', { release_date: '2027-08-03', is_released: false })
+    ]);
+    const id = createManga(edition);
+    const kept = Number(addVolume(id, '4', 'volume', null, 'Fehlt').lastInsertRowid);
+    db.prepare('UPDATE volumes SET release_year = 2030 WHERE id = ?').run(kept);
+    await batchImportGaps(id, ['1', '2', '3', '4']);
+    const years = Object.fromEntries(db.prepare('SELECT volume_number, release_year FROM volumes WHERE manga_id = ?').all(id).map(r => [r.volume_number, r.release_year]));
+    assert.deepEqual(years, { 1: 2026, 2: 2027, 3: null, 4: 2030 });
+});
+
 test('syncMangaWithEdition: unknown edition is 404, an outage 503, an edition without volume list still syncs', async () => {
     const id = createManga();
     const missing = nextEdition++;

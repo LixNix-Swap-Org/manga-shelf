@@ -277,7 +277,7 @@ describe('touch targets of the volume cards and photo order buttons', () => {
 
   it('card icon buttons reach 44 px on touch without overlapping areas, and the gap card link too', () => {
     render(<VolumeGridView {...gridProps({ displayVolumeItems: [vol(5, 5, { images: ['/a.jpg', '/b.jpg'] }), gap(6)] })} />);
-    const icons = ['Foto für Band 5 hochladen', 'Band 5 bearbeiten', 'Band 5 löschen'].map((name) => screen.getByRole('button', { name }));
+    const icons = ['Band 5 bearbeiten', 'Band 5 löschen'].map((name) => screen.getByRole('button', { name }));
     for (const button of icons) expect(classesOf(button)).toEqual(expect.arrayContaining(['hit-44', '[@media(pointer:coarse)]:p-2.5']));
     expect(classesOf(icons[0].parentElement)).toContain('[@media(pointer:coarse)]:gap-2.5');
     expect(classesOf(screen.getByRole('button', { name: 'Band 6 erfassen' }))).toContain('hit-44');

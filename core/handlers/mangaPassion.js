@@ -13,6 +13,7 @@ const client = require('../mangaPassion/client');
 const catalogWrite = require('../lib/catalogWrite');
 const gapsLib = require('../mangaPassion/gaps');
 const autofill = require('../mangaPassion/autofill');
+const coverFill = require('../mangaPassion/coverFill');
 const releases = require('../mangaPassion/releases');
 const { fillTagsFromEdition } = require('../mangaPassion/tags');
 const { loadUserMangas, loadUserVolumes } = require('./radar');
@@ -145,7 +146,8 @@ async function batchImportGaps(ctx, { params, body }) {
     return { body: result };
 }
 
-// Fills the volumes of a series from its Manga Passion edition; `overwrite` replaces existing values.
+// Fills the volumes of a series from its Manga Passion edition; `overwrite` replaces existing values. Volume covers are
+// only filled where empty, after the answer.
 async function autofillVolumes(ctx, { params, body }) {
     const mangaId = mangaExists(ctx, params);
     const { overwrite, edition_id } = body;
@@ -156,6 +158,11 @@ async function autofillVolumes(ctx, { params, body }) {
         overwrite: Boolean(overwrite),
         edition_id: edition.value
     });
+    // the volumes' own covers follow in the background (core/mangaPassion/coverFill.js); covers_pending says how many wait
+    if (result.success) {
+        const linked = ctx.db.prepare('SELECT manga_passion_id FROM mangas WHERE id = ?').get(mangaId)?.manga_passion_id;
+        result.covers_pending = await coverFill.startCoverFill(ctx, mangaId, edition.value || linked);
+    }
 
     return { body: result };
 }

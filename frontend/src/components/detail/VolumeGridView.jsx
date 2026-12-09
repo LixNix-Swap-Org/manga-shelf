@@ -289,17 +289,7 @@ export default function VolumeGridView({
                       className="hit-44 p-1.5 [@media(pointer:coarse)]:p-2.5 text-violet-300 hover:text-violet-200 hover:bg-violet-500/15 rounded-md transition-all"
                     />
                   )}
-                  {!hasCover && (
-                    <button
-                      type="button"
-                      onClick={(e) => handleOpenEditVolume(vol, e)}
-                      className="hit-44 p-1.5 [@media(pointer:coarse)]:p-2.5 text-slate-400 hover:text-brand-300 hover:bg-slate-800 rounded-md transition-all"
-                      title={t('Foto für Band hochladen')}
-                      aria-label={t('Foto für {volume} hochladen', { volume: getVolumeDisplayTitle(vol) })}
-                    >
-                      <Camera className="w-3.5 h-3.5" aria-hidden="true" />
-                    </button>
-                  )}
+                  {/* no camera of its own: the pen opens the same editor ("Band-Details & Fotos bearbeiten"), and the title keeps its width */}
                   <button
                     type="button"
                     onClick={(e) => handleOpenEditVolume(vol, e)}
