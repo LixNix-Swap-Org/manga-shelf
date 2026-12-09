@@ -186,7 +186,7 @@ describe('switch UI', () => {
     render(<><AccountModal isOpen onClose={vi.fn()} user={{ id: 2, role: 'editor' }} initialTab="general" /><Toaster /></>);
     expect(screen.getByRole('dialog', { name: 'Einstellungen' })).toBeTruthy();
     expect(screen.getByRole('tab', { name: 'Allgemein' }).getAttribute('aria-selected')).toBe('true');
-    await act(async () => { fireEvent.change(screen.getByRole('combobox', { name: 'Sprache' }), { target: { value: 'en' } }); });
+    await act(async () => { fireEvent.change(screen.getByRole('combobox', { name: 'Sprache der App' }), { target: { value: 'en' } }); });
     await waitFor(() => expect(getLanguage()).toBe('en'));
     expect(sessionStorage.getItem('mangashelf_reopen_account')).toBe('general');
   });
@@ -257,7 +257,7 @@ describe('LanguageSelect switching', () => {
     vi.stubGlobal('fetch', fetchMock);
     setLanguageTarget({ id: 2, username: 'ben' });
     render(<AccountModal isOpen onClose={vi.fn()} user={{ id: 2, role: 'editor' }} initialTab="general" />);
-    await act(async () => { fireEvent.change(screen.getByRole('combobox', { name: 'Sprache' }), { target: { value: 'de' } }); });
+    await act(async () => { fireEvent.change(screen.getByRole('combobox', { name: 'Sprache der App' }), { target: { value: 'de' } }); });
     await waitFor(() => expect(putCalls(fetchMock)).toEqual([{ locale: 'de' }]));
     expect(getLanguage()).toBe('de');
     expect(sessionStorage.getItem(REOPEN)).toBe(null);

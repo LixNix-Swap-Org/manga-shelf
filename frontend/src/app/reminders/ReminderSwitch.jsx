@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from 'react';
 import { notify } from '../../utils/notify';
+import SettingsHelp from '../../components/modals/SettingsHelp';
 import { t } from '../../i18n/index.js';
 import { readEnabled, reminderBridge } from './reminderState';
 import { permissionState, setReleaseReminders } from './reminderScheduler';
@@ -7,7 +8,8 @@ import { permissionState, setReleaseReminders } from './reminderScheduler';
 // i18n
 export const REMINDER_TEXTS = {
   toggle: 'Erinnerungen am Erscheinungstag',
-  help: 'Meldet sich am Erscheinungstag morgens auf diesem Gerät, wenn ein Band aus dem Release-Radar erscheint oder eine neue Folge eines Anime auf deiner Liste läuft. Gilt nur für dieses Gerät.',
+  help: 'Meldet sich am Erscheinungstag morgens auf diesem Gerät.',
+  helpMore: 'Wenn ein Band aus dem Release-Radar erscheint oder eine neue Folge eines Anime auf deiner Liste läuft.',
   denied: 'Mitteilungen sind für Manga Shelf ausgeschaltet – erlaube sie in den Einstellungen des Geräts.',
   failed: 'Erinnerungen konnten nicht umgestellt werden'
 };
@@ -65,7 +67,7 @@ export default function ReminderSwitch() {
         />
         <span>{t(REMINDER_TEXTS.toggle)}</span>
       </label>
-      <p id={`${ids}-help`} className="text-xs text-slate-400">{t(REMINDER_TEXTS.help)}</p>
+      <SettingsHelp id={`${ids}-help`} text={t(REMINDER_TEXTS.help)} more={t(REMINDER_TEXTS.helpMore)} />
       {denied && <p id={`${ids}-denied`} role="alert" className="text-xs text-amber-300 mt-1">{t(REMINDER_TEXTS.denied)}</p>}
     </div>
   );

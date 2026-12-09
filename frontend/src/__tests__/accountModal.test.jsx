@@ -32,9 +32,17 @@ function serve(extra = () => undefined) {
   return fetchMock;
 }
 
-const openKeys = async (user) => {
-  render(<AccountModal isOpen onClose={vi.fn()} user={user} initialTab="services" />);
-  return (await screen.findByRole('heading', { name: 'AniList' })).closest('section');
+/** Opens the collapsed row of a key (its heading holds the button) and returns the row. */
+const expandKey = async (name, scope = document.body) => {
+  const heading = await within(scope).findByRole('heading', { name });
+  const toggle = within(heading).getByRole('button', { name });
+  if (toggle.getAttribute('aria-expanded') !== 'true') fireEvent.click(toggle);
+  return heading.closest('section');
+};
+
+const openKeys = async (user, props = {}) => {
+  render(<AccountModal isOpen onClose={vi.fn()} user={user} initialTab="services" {...props} />);
+  return expandKey('AniList');
 };
 
 afterEach(() => {
@@ -84,24 +92,69 @@ describe('AccountModal: API keys', () => {
     expect(within(card).getByText(/Zugriff auf dein AniList-Konto/)).toBeTruthy();
   });
 
-  it('admins see the instance section (environment marked), others do not', async () => {
+  it('keys are closed rows with their state; a tap opens the guide and the field', async () => {
     serve();
-    await openKeys({ id: 1, role: 'admin' });
-    const instance = await screen.findByTestId('instance-keys');
-    expect(within(instance).getByRole('heading', { name: 'Für alle (Instanz)' })).toBeTruthy();
-    expect(within(instance).getByText('aus der Umgebung gesetzt')).toBeTruthy();
-    expect(within(instance).getByRole('heading', { name: 'Google Books' })).toBeTruthy();
+    render(<AccountModal isOpen onClose={vi.fn()} user={{ id: 2, role: 'editor' }} initialTab="services" />);
+    const heading = await screen.findByRole('heading', { name: 'MyAnimeList' });
+    const row = heading.closest('section');
+    const toggle = within(heading).getByRole('button', { name: 'MyAnimeList' });
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(within(row).getByTestId('key-state').textContent).toBe('nicht verbunden');
+    expect(document.getElementById(toggle.getAttribute('aria-describedby')).textContent).toBe('nicht verbunden');
+    expect(within(row).queryByRole('button', { name: 'Prüfen & speichern' })).toBeNull();
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(within(row).getByRole('button', { name: 'Prüfen & speichern' })).toBeTruthy();
+    expect(screen.getByText('Nur für dich')).toBeTruthy();
   });
 
-  it('card headings follow the outline (h3 under the dialog h2, h4 under the instance h3) and regions have unique names', async () => {
+  it('admins see the state of the instance keys and the way to System → Quellen, others do not', async () => {
     serve();
+    const onClose = vi.fn();
+    const opened = [];
+    const onOpen = (e) => opened.push(e.detail);
+    window.addEventListener('mangashelf:open-system', onOpen);
+    try {
+      await openKeys({ id: 1, role: 'admin' }, { onClose });
+      const instance = await screen.findByTestId('instance-keys');
+      expect(screen.getByRole('heading', { name: 'Schlüssel für alle' })).toBeTruthy();
+      expect(within(instance).getByTestId('instance-keys-state').textContent).toBe('Verbunden: MyAnimeList · Nicht verbunden: Google Books');
+      expect(within(instance).queryByTestId('instance-keys-failing')).toBeNull();
+      // the keys themselves are no longer here, only in the system dialog
+      expect(screen.queryByRole('heading', { name: 'Google Books' })).toBeNull();
+      fireEvent.click(within(instance).getByRole('button', { name: 'System öffnen' }));
+      expect(onClose).toHaveBeenCalled();
+      expect(opened).toEqual([{ section: 'sources' }]);
+    } finally {
+      window.removeEventListener('mangashelf:open-system', onOpen);
+    }
+  });
+
+  it('an instance key with an error is not "Verbunden" but a red line of its own', async () => {
+    serve((url) => (url === '/api/admin/api-keys'
+      ? fakeResponse(200, { keys: [
+        state('mal', { configured: true, last4: 'beef' }),
+        state('tmdb', { configured: true, last4: 'cafe', last_error: 'Schlüssel nicht mehr lesbar, bitte neu eintragen' }),
+        state('google_books')
+      ], users_with_keys: 0 })
+      : undefined));
     await openKeys({ id: 1, role: 'admin' });
     const instance = await screen.findByTestId('instance-keys');
+    expect(within(instance).getByTestId('instance-keys-state').textContent).toBe('Verbunden: MyAnimeList · Nicht verbunden: Google Books');
+    const failing = within(instance).getByTestId('instance-keys-failing');
+    expect(failing.textContent).toBe('Mit Fehler: TMDB, bitte unter System → Quellen prüfen');
+    expect(failing.className).toContain('text-rose-300');
+  });
+
+  it('card headings follow the outline (h4 under the section h3 below the dialog h2) and regions have unique names', async () => {
+    serve();
+    await openKeys({ id: 1, role: 'admin' });
+    await screen.findByTestId('instance-keys');
     expect(screen.getByRole('heading', { name: 'Einstellungen' }).tagName).toBe('H2');
-    expect(screen.getByRole('heading', { name: 'AniList' }).tagName).toBe('H3');
-    expect(within(instance).getByRole('heading', { name: 'Google Books' }).tagName).toBe('H4');
+    expect(screen.getByRole('heading', { name: 'Deine Schlüssel' }).tagName).toBe('H3');
+    expect(screen.getByRole('heading', { name: 'AniList' }).tagName).toBe('H4');
     const names = screen.getAllByRole('region').map((r) => r.getAttribute('aria-label')).filter(Boolean);
-    expect(names).toEqual(expect.arrayContaining(['MyAnimeList (persönlich)', 'MyAnimeList (für alle)']));
+    expect(names).toEqual(expect.arrayContaining(['AniList (persönlich)', 'MyAnimeList (persönlich)']));
     expect(new Set(names).size).toBe(names.length);
   });
 
@@ -265,7 +318,7 @@ describe('AccountModal: tabs', () => {
     expect(services.getAttribute('aria-controls')).toBe(panel.id);
     expect(panel.getAttribute('aria-labelledby')).toBe(general.id);
     expect([general.tabIndex, privacy.tabIndex]).toEqual([0, -1]);
-    expect(screen.getByRole('combobox', { name: 'Sprache' })).toBeTruthy();
+    expect(screen.getByRole('combobox', { name: 'Sprache der App' })).toBeTruthy();
 
     fireEvent.keyDown(general, { key: 'ArrowRight' });
     expect(privacy.getAttribute('aria-selected')).toBe('true');
@@ -293,6 +346,27 @@ describe('AccountModal: tabs', () => {
     fireEvent.keyDown(services, { key: 'Enter' });
     expect(services.getAttribute('aria-selected')).toBe('true');
   });
+
+  it('stands at the top with a head that stays put; another tab starts at its beginning, the head casts a shadow once scrolled', () => {
+    serve();
+    render(<AccountModal isOpen onClose={vi.fn()} user={{ id: 2, role: 'editor' }} />);
+    const overlay = screen.getByRole('dialog', { name: 'Einstellungen' });
+    const head = screen.getByTestId('settings-head');
+    // not centred: the box starts at the top on every tab, title and tabs inside the sticky head
+    expect(overlay.firstElementChild.className).toMatch(/(^|\s)mt-0(\s|$)/);
+    expect(head.className).toContain('dialog-sticky-head');
+    expect(within(head).getByRole('heading', { name: 'Einstellungen' })).toBeTruthy();
+    expect(within(head).getByRole('tablist')).toBeTruthy();
+    expect(head.className).not.toContain('shadow-');
+
+    overlay.scrollTop = 400;
+    fireEvent.scroll(overlay);
+    expect(head.className).toContain('shadow-');
+    fireEvent.click(screen.getByRole('tab', { name: 'Konto' }));
+    expect(overlay.scrollTop).toBe(0);
+    fireEvent.scroll(overlay);
+    expect(head.className).not.toContain('shadow-');
+  });
 });
 
 describe('AccountModal without a server (local mode)', () => {
@@ -309,6 +383,15 @@ describe('AccountModal without a server (local mode)', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Dienste' }));
     expect(await screen.findByRole('heading', { name: 'AniList' })).toBeTruthy();
     expect(screen.queryByRole('heading', { name: 'Kalender-Abo' })).toBeNull();
+    // no System dialog without a server: the instance keys stay here as rows
+    const instance = await screen.findByTestId('instance-keys');
+    expect(screen.getByRole('heading', { name: 'Für alle (Instanz)' })).toBeTruthy();
+    const books = await expandKey('Google Books', instance);
+    expect(within(books).getByRole('button', { name: 'Prüfen & speichern' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'System öffnen' })).toBeNull();
+    fireEvent.click(screen.getByRole('tab', { name: 'Allgemein' }));
+    expect(screen.getAllByText('Dieses Gerät').length).toBeGreaterThan(0);
+    expect(screen.queryByText('Dein Konto')).toBeNull();
   });
 
   it('with a server the dialog opens on "Allgemein" and the password sits on "Konto"', () => {

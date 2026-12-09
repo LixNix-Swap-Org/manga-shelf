@@ -22,6 +22,7 @@ import { NARROW_QUERY } from '../components/common/BottomNav';
 import { clearDataCache } from '../utils/dataCache';
 import { fakeResponse } from './fakeResponse';
 import { recordToasts } from './toastLog';
+import { noteCoverFill, resetCoverFills } from '../utils/coverFill';
 
 const json = (status, body) => fakeResponse(status, body);
 const editor = { id: 2, username: 'ed', role: 'editor' };
@@ -395,5 +396,30 @@ describe('MangaDetail: a volume scanned on the dashboard', () => {
     await screen.findByRole('heading', { name: 'Server Titel' });
     await waitFor(() => expect(screen.getByTestId('state').textContent).toBe('null'));
     expect(screen.queryByRole('dialog', { name: 'Band bearbeiten' })).toBeNull();
+  });
+});
+
+describe('MangaDetail: covers still on their way', () => {
+  afterEach(() => resetCoverFills());
+
+  it('shows a quiet hint while the server fetches volume covers, none without a fill or when every volume has one', async () => {
+    noteCoverFill(5, { covers_pending: 3 });
+    serve();
+    const { unmount } = renderPage();
+    expect(await screen.findByText('Bandcover werden geladen…')).toBeTruthy();
+    expect(screen.getByText('Bandcover werden geladen…').closest('[role="status"]')).toBeTruthy();
+    unmount();
+
+    serve({ manga: mangaWith({ volumes: [{ ...VOLUMES[0], cover_image: '/uploads/a.jpg' }] }) });
+    const second = renderPage();
+    await screen.findByRole('heading', { name: 'Server Titel' });
+    expect(screen.queryByText('Bandcover werden geladen…')).toBeNull();
+    second.unmount();
+
+    resetCoverFills();
+    serve();
+    renderPage();
+    await screen.findByRole('heading', { name: 'Server Titel' });
+    expect(screen.queryByText('Bandcover werden geladen…')).toBeNull();
   });
 });

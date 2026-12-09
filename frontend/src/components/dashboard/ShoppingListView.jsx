@@ -936,7 +936,7 @@ export default function ShoppingListView({
                 {/* Cover Thumbnail */}
                 <Link to={`/manga/${item.manga_id}`} state={FROM_SHOPPING} tabIndex={-1} aria-hidden="true" className="shrink-0 relative group/cover">
                   <CoverImage
-                    src={item.manga_cover}
+                    src={[item.vol_cover, item.manga_cover]}
                     className="w-16 h-24 object-cover rounded-xl shadow-md border border-slate-800 group-hover/cover:scale-105 transition-transform"
                     fallback={COVER_FALLBACK}
                   />

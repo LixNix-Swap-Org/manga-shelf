@@ -240,6 +240,13 @@
     margin-bottom: auto;
   }
 
+  /* a dialog head that stays put while its overlay scrolls (settings): sticky offsets count from inside the overlay's
+     padding, so this lifts it to just under the notch / status bar instead of leaving a strip of scrolling content */
+  .dialog-sticky-head {
+    position: sticky;
+    top: calc(env(safe-area-inset-top, 0px) - max(0.5rem, env(safe-area-inset-top, 0px)));
+  }
+
   @media (min-width: 640px) {
     .dialog-sheet-panel {
       max-width: 40rem;
@@ -247,6 +254,10 @@
 
     .dialog-overlay {
       padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+    }
+
+    .dialog-sticky-head {
+      top: calc(env(safe-area-inset-top, 0px) - max(1rem, env(safe-area-inset-top, 0px)));
     }
 
     .dialog-safe-area {

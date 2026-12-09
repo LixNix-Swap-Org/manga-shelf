@@ -10,6 +10,7 @@ import { payloadText, serverText } from '../i18n/serverText.js';
 import { statusLabel } from '../utils/enumLabels';
 import { isMpEdition } from '../utils/editions';
 import { readCache, cacheOwner, LIST_KEY } from '../utils/dataCache';
+import { noteCoverFill } from '../utils/coverFill';
 
 /** Confirm text for importing the detected gaps (regular volumes, or with `extras` the special editions/schuber). */
 export function gapFillConfirmText(gaps, targetStatus, editionTitle, { extras = false } = {}) {
@@ -89,6 +90,7 @@ export default function useMpGaps({ id, canEdit, volumes, manga, fetchManga, set
         ({ ok, data } = await runAutofill());
       }
       if (ok && data.success) {
+        noteCoverFill(id, data);
         await fetchManga();
         notify.success(t('{updated} von {volumes} mit offiziellen Daten aktualisiert.', { updated: data.updated_count, volumes: formatCount(data.total_user_volumes, 'Band', 'Bänden') }));
       } else {

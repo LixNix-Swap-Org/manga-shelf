@@ -43,6 +43,22 @@ function stillAhead(date, today) {
   return false;
 }
 
+/** The official entry of a volume row: its stored link while that still fits, else the number match (autofill's rules). */
+function officialEntry(officialVolumes, uv) {
+  const type = inferVolumeType(uv);
+  return linkedOfficialVolume(officialVolumes, uv, type)
+    || matchOfficialVolume(officialVolumes, uv.volume_number, type, { notes: uv.notes, price: uv.price });
+}
+
+/**
+ * The remote cover of the official entry `ov` for a volume row without a cover of its own (empty, and no cover the shelf
+ * set or removed on its own), else null. Shared with the cover fill after adding volumes (core/mangaPassion/coverFill.js).
+ */
+function coverToFill(uv, ov, local = new Set(parseLocal(uv.local_fields))) {
+  return ov && !uv.cover_image && !local.has('cover_image') && typeof ov.cover_image === 'string' && /^https?:\/\//i.test(ov.cover_image)
+    ? ov.cover_image : null;
+}
+
 /**
  * The changes for the not-owned volumes of one series: [{ uv, set: { field: value }, moved?: { from, to }, cover? }].
  * `cover` is a remote URL still to download. Pure apart from reading nothing; `today` is YYYY-MM-DD in the app's zone.
@@ -51,9 +67,7 @@ function planVolumeChanges(userVolumes, officialVolumes, today) {
   const plans = [];
   for (const uv of userVolumes) {
     if (!NOT_OWNED.includes(uv.status)) continue;
-    const type = inferVolumeType(uv);
-    const ov = linkedOfficialVolume(officialVolumes, uv, type)
-      || matchOfficialVolume(officialVolumes, uv.volume_number, type, { notes: uv.notes, price: uv.price });
+    const ov = officialEntry(officialVolumes, uv);
     if (!ov) continue;
     const local = new Set(parseLocal(uv.local_fields));
     const set = {};
@@ -72,8 +86,7 @@ function planVolumeChanges(userVolumes, officialVolumes, today) {
     if (ov.price && !local.has('price') && (!uv.price || (uv.status === 'Erscheint bald' && Number(uv.price) !== Number(ov.price)))) set.price = ov.price;
     if (ov.pages && !uv.pages && !local.has('pages')) set.pages = ov.pages;
     if (!uv.manga_passion_volume_id && ov.id && !local.has('manga_passion_volume_id')) set.manga_passion_volume_id = ov.id;
-    const cover = !uv.cover_image && !local.has('cover_image') && typeof ov.cover_image === 'string' && /^https?:\/\//i.test(ov.cover_image)
-      ? ov.cover_image : null;
+    const cover = coverToFill(uv, ov, local);
     if (Object.keys(set).length || cover) plans.push({ uv, set, moved, cover });
   }
   return plans;
@@ -187,4 +200,4 @@ async function refreshSeries(ctx, mangaId, details, { today, highestUser = 0, hi
   return result;
 }
 
-module.exports = { refreshSeries, planVolumeChanges, planSeriesChanges, dateUpdate, stillAhead };
+module.exports = { refreshSeries, planVolumeChanges, planSeriesChanges, dateUpdate, stillAhead, officialEntry, coverToFill };

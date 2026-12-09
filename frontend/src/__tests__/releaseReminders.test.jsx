@@ -104,6 +104,7 @@ function stubLists({ radar = radarOf([volume('2026-10-25')]), list = [], fail = 
     if (fail) throw new TypeError('Failed to fetch');
     if (String(url).endsWith('/api/release-radar')) return fakeResponse(200, radar);
     if (String(url).endsWith('/api/anime')) return fakeResponse(200, list);
+    if (String(url).endsWith('/api/auth/sessions/current')) return fakeResponse(200, { success: true, stored: true });
     return fakeResponse(404, { error: 'Nicht gefunden' });
   });
   vi.stubGlobal('fetch', fetchMock);
@@ -330,6 +331,21 @@ describe('the scheduler', () => {
     const stop = startReleaseReminders({ user: EDITOR, native: fake.native, now: () => NOW });
     await waitFor(() => expect(fake.own()).toHaveLength(1));
     expect(fake.LocalNotifications.createChannel).not.toHaveBeenCalled();
+    stop();
+  });
+
+  it('tells the server once that the reminders are on, and again when they go off (the bell in Konto → Geräte)', async () => {
+    const fake = fakeNotificationsBridge();
+    fake.prefs.set(REMINDER_KEY, JSON.stringify({ enabled: true }));
+    const fetchMock = stubLists();
+    const reports = () => fetchMock.mock.calls.filter(([url]) => String(url).endsWith('/api/auth/sessions/current'))
+      .map(([, init]) => [init.method, JSON.parse(init.body)]);
+    const stop = startReleaseReminders({ user: EDITOR, native: fake.native, now: () => NOW });
+    await waitFor(() => expect(fake.own()).toHaveLength(1));
+    await refreshReleaseReminders({ now: () => NOW });
+    await waitFor(() => expect(reports()).toEqual([['PUT', { reminders: true }]]));
+    await setReleaseReminders(false, { native: fake.native });
+    await waitFor(() => expect(reports()).toEqual([['PUT', { reminders: true }], ['PUT', { reminders: false }]]));
     stop();
   });
 
