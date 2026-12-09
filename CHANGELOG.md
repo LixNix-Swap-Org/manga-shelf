@@ -41,6 +41,9 @@
 - **Same-disk hint in System:** the hint "Alle Backups liegen auf derselben Platte …" in the System dialog pointed to a field "unten" that is only in the Backups dialog; there it now names the Backups dialog (`SAME_DISK_HINT_ELSEWHERE` in `SecondLocation.jsx`).
 - **Shelf view link ids:** `GET/POST/DELETE /api/shelves/:id/share-link` read the id with `parseInt`, so `/shelves/4abc/share-link` worked like shelf 4 for its Verwalter. It takes only a plain number now (`access.parseId`) and answers 404 otherwise. No other shelf was reachable that way.
 
+### Development
+- **Desktop build tools:** `desktop/package.json` forces `@electron/asar` 4.3.4, `@electron/universal` 3.0.6 and `rimraf` 6.1.4 over electron-builder 26.18's pins, which removes `glob` 7.2.3 (GHSA-c6wh-w8c3-cv3g) from the desktop build. electron-builder loads both `@electron/*` packages through `dynamicImport` and calls only `createPackageFromStreams`, `statFile` and `makeUniversalApp`, which are unchanged. `rimraf` 6 only sits under `temp`/`electron-winstaller`, the Squirrel target, which is not built (and would not work with it). Remove the three overrides once electron-builder 27 is stable. Only build tools; nothing of this is part of the server or the apps.
+
 ## 4.4.0 – 2026-12-05
 
 ### Für alle
