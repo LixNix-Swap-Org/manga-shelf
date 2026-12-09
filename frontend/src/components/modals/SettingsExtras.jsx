@@ -1,9 +1,10 @@
-// Parts of the settings dialog (AccountModal) that are not account fields of their own: the section heading, "Ansicht
-// zurücksetzen", the overview "Wer sieht was", the calendar addresses and the devices of the account.
+// Parts of the settings dialog (AccountModal) that are not account fields of their own: the section heading with its
+// scope mark, the help sentences, "Ansicht zurücksetzen", the overview "Wer sieht was", the calendar addresses and the
+// devices of the account.
 import { useId, useState } from 'react';
 import { CalendarPlus, LogOut, RotateCcw } from 'lucide-react';
 import useAccountDefaults from '../../hooks/useAccountDefaults';
-import { apiFetch, isAppMode, readJson, rememberToken } from '../../utils/api';
+import { apiFetch, isAppMode, isLocalMode, readJson, rememberToken } from '../../utils/api';
 import { notify } from '../../utils/notify';
 import { resetViewPreferences } from '../../utils/viewReset';
 import { setHelpTexts, useHelpTexts } from '../../utils/helpTexts';
@@ -13,14 +14,57 @@ import { t } from '../../i18n/index.js';
 import { roleBadgeClass, roleLabel } from '../dashboard/dashboardShell';
 import { CalendarFeedPanel } from '../dashboard/radar/PersonalSummary';
 import ConnectQr from '../common/ConnectQr';
+import SettingsHelp from './SettingsHelp';
 
-/** Heading of a group inside a tab; every group but the first is set off by a line. */
-export function SettingsSection({ title, first = false, children }) {
+export { SettingsHelp };
+
+// i18n
+const SCOPE_LABELS = {
+  account: 'Dein Konto',
+  browser: 'Dieser Browser',
+  device: 'Dieses Gerät',
+  you: 'Nur für dich',
+  admins: 'Nur Admins',
+  everyone: 'Gilt für alle ohne eigenen Schlüssel'
+};
+
+/**
+ * The small mark beside a heading that says whom or what a setting is stored for: the account (on every device), this
+ * browser, this device. Without a server everything stays on the device, so "Dein Konto" reads "Dieses Gerät" there.
+ */
+export function ScopePill({ scope }) {
+  const key = scope === 'account' && isLocalMode() ? 'device' : scope;
+  const label = SCOPE_LABELS[key];
+  if (!label) return null;
+  return (
+    <span className="inline-flex items-center px-1.5 py-px rounded-full border border-slate-700 bg-slate-900 text-[10.5px] font-semibold normal-case tracking-normal text-slate-400" data-scope={key}>
+      {t(label)}
+    </span>
+  );
+}
+
+/** Heading of a group inside a tab with its scope mark; every group but the first is set off by a line. */
+export function SettingsSection({ title, scope, Icon = null, first = false, children }) {
   return (
     <section className={`space-y-3 ${first ? '' : 'pt-4 border-t border-slate-800'}`}>
-      <h3 className="text-xs font-semibold text-slate-300 uppercase tracking-wider">{title}</h3>
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <h3 className="text-xs font-semibold text-slate-300 uppercase tracking-wider inline-flex items-center gap-1.5">
+          {Icon && <Icon className="w-3.5 h-3.5 text-brand-400" aria-hidden="true" />}{title}
+        </h3>
+        {scope && <ScopePill scope={scope} />}
+      </div>
       {children}
     </section>
+  );
+}
+
+/** A heading inside a section ("Push-Mitteilungen", "Kalender-Abo") with its own scope mark. */
+export function SettingsSubheading({ title, scope }) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+      <h4 className="text-[13px] font-bold text-slate-100">{title}</h4>
+      {scope && <ScopePill scope={scope} />}
+    </div>
   );
 }
 
@@ -40,28 +84,36 @@ export function ResetViewField({ reload = reloadPage }) {
     reload();
   };
   return (
-    <SettingsSection title={t('Ansicht auf diesem Gerät')}>
-      <p className="text-xs text-slate-400">{t('Sortierung, Filter, Regalgröße und „Lücken zeigen“ merkt sich jedes Gerät für sich.')}</p>
+    <SettingsSection title={t('Ansicht')} scope="device">
       <button type="button" id="btn-reset-view" onClick={reset} className="btn-secondary text-sm inline-flex items-center gap-2">
         <RotateCcw className="w-4 h-4" aria-hidden="true" /> {t('Ansicht zurücksetzen')}
       </button>
-      <p className="text-xs text-slate-400">{t('Die Seite lädt danach neu. Gemerkte Filter bleiben erhalten.')}</p>
+      <SettingsHelp
+        text={t('Sortierung, Filter, Regalgröße und „Lücken zeigen“ auf Anfang.')}
+        more={t('Die Seite lädt danach neu. Gemerkte Filter bleiben erhalten.')}
+      />
       <HelpTextsField />
     </SettingsSection>
   );
 }
 
-/** "Erklärtexte anzeigen": the explaining sentences under the headings of the shopping list and the radar, on this device. */
+/**
+ * "Erklärtexte anzeigen": the explaining sentences under the headings of the shopping list and the radar and the grey
+ * sentences of these settings, on this device.
+ */
 export function HelpTextsField() {
   const id = useId();
   const on = useHelpTexts();
   return (
-    <div className="space-y-2 pt-1">
+    <div className="space-y-1 pt-1">
       <label htmlFor={`${id}-help`} className="flex items-center gap-2 text-xs font-semibold text-slate-300">
         <input id={`${id}-help`} type="checkbox" className="h-4 w-4 accent-brand-500" checked={on} onChange={(e) => setHelpTexts(e.target.checked)} />
         {t('Erklärtexte anzeigen')}
       </label>
-      <p className="text-xs text-slate-400">{t('Die kurzen Erklärsätze unter den Überschriften, etwa in der Einkaufsliste und im Radar. Ausgeschaltet ist die Seite vor allem auf dem Handy kompakter.')}</p>
+      <SettingsHelp
+        text={t('Die grauen Erklärsätze in der App, auch hier in den Einstellungen.')}
+        more={t('Ausgeschaltet ist die Seite vor allem auf dem Handy kompakter.')}
+      />
     </div>
   );
 }
@@ -80,7 +132,7 @@ export function WhoSeesWhat({ offline = false }) {
     [t('Anime-Notizen'), onlyYou]
   ];
   return (
-    <SettingsSection title={t('Wer sieht was')}>
+    <SettingsSection title={t('Wer sieht was')} scope="account">
       <dl id="settings-who-sees" className="rounded-xl border border-slate-800 bg-slate-950/50 divide-y divide-slate-800 text-xs">
         {rows.map(([what, who]) => (
           <div key={what} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 px-3.5 py-2.5">
@@ -93,7 +145,10 @@ export function WhoSeesWhat({ offline = false }) {
   );
 }
 
-/** "Kalender-Abo": the two personal calendar addresses (the same panels as in the radar and the anime calendar). */
+/**
+ * "Kalender-Abo" in "Benachrichtigungen": the two personal calendar addresses (the same panels as in the radar and the
+ * anime calendar).
+ */
 export function CalendarFeeds() {
   const [open, setOpen] = useState(null);
   const toggle = (which) => setOpen((cur) => (cur === which ? null : which));
@@ -109,14 +164,18 @@ export function CalendarFeeds() {
     </button>
   );
   return (
-    <SettingsSection title={t('Kalender-Abo')} first>
-      <p className="text-xs text-slate-400">{t('Erscheinungstermine und neue Folgen im eigenen Kalender. Dieselben Adressen findest du auch im Radar und im Anime-Kalender.')}</p>
+    <div className="space-y-2" data-testid="settings-calendar">
+      <SettingsSubheading title={t('Kalender-Abo')} scope="account" />
+      <SettingsHelp
+        text={t('Erscheinungstermine und neue Folgen im eigenen Kalender.')}
+        more={t('Dieselben Adressen findest du auch im Radar und im Anime-Kalender.')}
+      />
       <div className="flex flex-wrap gap-2">
         {button('radar', t('Manga-Termine'))}
         {button('anime', t('Anime-Folgen'))}
       </div>
       {open && <CalendarFeedPanel key={open} anime={open === 'anime'} />}
-    </SettingsSection>
+    </div>
   );
 }
 
@@ -157,7 +216,7 @@ export function DevicesSection({ user }) {
   };
 
   return (
-    <SettingsSection title={t('Geräte')}>
+    <SettingsSection title={t('Geräte')} scope="account">
       {canConnect && (
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <p className="text-xs text-slate-400 min-w-0 flex-1 basis-56">{t('Die Manga-Shelf-App auf Handy oder Desktop mit diesem Server verbinden.')}</p>

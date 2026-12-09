@@ -116,6 +116,34 @@ test('only https endpoints of the known push services', () => {
         'https://127.0.0.1/x', 'https://google.com/x', 'https://evil.google.com/x', 'https://user:pw@fcm.googleapis.com/x', 'https://fcm.googleapis.com:8443/x', 'nonsense', '']) assert.ok(!push.isPushEndpoint(bad), bad);
 });
 
+test('deviceOf: browser and system from the user agent, nothing else of it', () => {
+    const cases = [
+        ['Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36', 'Chrome · Windows'],
+        ['Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0', 'Edge · Windows'],
+        ['Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36', 'Chrome · Android'],
+        ['Mozilla/5.0 (Linux; Android 14; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/26.0 Chrome/122.0.0.0 Mobile Safari/537.36', 'Samsung Internet · Android'],
+        ['Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1', 'Safari · iOS'],
+        ['Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15', 'Safari · macOS'],
+        ['Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0', 'Firefox · Linux'],
+        ['Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 OPR/115.0.0.0', 'Opera · Linux']
+    ];
+    for (const [ua, want] of cases) assert.equal(push.deviceOf(ua), want, ua);
+    assert.equal(push.deviceOf('node'), null);
+    assert.equal(push.deviceOf(''), null);
+    assert.equal(push.deviceOf(undefined), null);
+});
+
+test('subscribe keeps only "Browser · System", a later PUT without a user agent keeps it', async () => {
+    const b = browser('https://fcm.googleapis.com/fcm/send/device-test');
+    const ua = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+    assert.equal((await admin('PUT', '/push/subscriptions', b.json, { 'User-Agent': ua })).status, 200);
+    const device = () => db.prepare('SELECT device FROM push_subscriptions WHERE endpoint = ?').get(b.json.endpoint).device;
+    assert.equal(device(), 'Chrome · Windows');
+    assert.equal((await admin('PUT', '/push/subscriptions', b.json, { 'User-Agent': 'node' })).status, 200);
+    assert.equal(device(), 'Chrome · Windows');
+    assert.equal((await admin('DELETE', '/push/subscriptions', { endpoint: b.json.endpoint })).status, 200);
+});
+
 test('routes: key, subscribe, status, test message, unsubscribe; guests and foreign endpoints are refused', async () => {
     const b = browser('https://fcm.googleapis.com/fcm/send/route-test');
     const key = await admin('GET', '/push/key');

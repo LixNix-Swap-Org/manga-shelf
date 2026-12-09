@@ -5,6 +5,7 @@ import api, { TIMEOUTS, rememberToken } from '../../utils/api';
 import { notify } from '../../utils/notify';
 import { formatCount, formatDateTime, formatNumber, formatRelative } from '../../utils/format';
 import ApiKeyCard from './ApiKeyCard';
+import { ScopePill } from './SettingsExtras';
 import TmdbAttribution from '../TmdbAttribution';
 import { Facts, Section } from '../system/SystemSection';
 import UpdateSection from '../system/UpdateSection';
@@ -120,8 +121,11 @@ function SourcesSection({ info }) {
       ]} />
       {keys.error && <p role="alert" className="text-xs text-rose-300">{keys.error}</p>}
       {!keys.error && keys.instanceKeys.length > 0 && (
-        <div className="space-y-3" data-testid="system-instance-keys">
-          <p className="text-xs text-slate-400">{t('Instanz-Schlüssel gelten für alle Benutzer ohne eigenen Schlüssel. Eine Umgebungsvariable hat Vorrang.')}</p>
+        <div className="space-y-2" data-testid="system-instance-keys">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-1">
+            <h4 className="text-xs font-semibold text-slate-300">{t('Schlüssel für alle')}</h4>
+            <ScopePill scope="everyone" />
+          </div>
           {keys.instanceKeys.map((state) => {
             const guide = keys.guideOf(state.provider);
             return guide ? (
@@ -130,12 +134,15 @@ function SourcesSection({ info }) {
                 guide={guide}
                 state={state}
                 scope="instance"
+                collapsible
+                headingLevel={5}
                 busy={keys.busy === `instance:${state.provider}`}
                 onSave={(secret) => keys.save('instance', state.provider, secret)}
                 onRemove={() => keys.remove('instance', state.provider)}
               />
             ) : null;
           })}
+          <p className="text-xs text-slate-400">{t('Eine Umgebungsvariable hat Vorrang. Wer einen eigenen Schlüssel hinterlegt, nutzt zuerst diesen.')}</p>
         </div>
       )}
       {keys.guideOf('tmdb') && <TmdbAttribution />}
@@ -147,7 +154,7 @@ function SourcesSection({ info }) {
  * Admin system page: version and update, health, storage, backups ("Backup jetzt"), orphaned uploads
  * ("Waisen aufräumen"), sessions ("Alle Sitzungen beenden"), the sources (pool use, instance keys) and the push test.
  */
-export default function SystemModal({ isOpen, onClose }) {
+export default function SystemModal({ isOpen, onClose, section = null }) {
   const dialogRef = useDialogA11y(isOpen);
   const [info, setInfo] = useState(null);
   const [loadError, setLoadError] = useState('');
@@ -171,6 +178,32 @@ export default function SystemModal({ isOpen, onClose }) {
   useEffect(() => {
     if (isOpen) load();
   }, [isOpen, load]);
+
+  // opened for one part ("System öffnen" in Einstellungen → Dienste: 'sources'): scroll to it once it is there
+  const scrolledTo = useRef(null);
+  useEffect(() => {
+    if (!isOpen || !section || !info || scrolledTo.current === section) return;
+    const el = document.getElementById(`system-${section}-title`);
+    if (!el) return;
+    scrolledTo.current = section;
+    el.scrollIntoView?.({ block: 'start' });
+    // the cards load on their own (keys, pool, push test) and grow after this first scroll, which then stops short of
+    // the part: keep it at the top while the dialog grows, for a few seconds or until the person scrolls or types
+    const overlay = dialogRef.current;
+    const box = overlay?.firstElementChild;
+    if (!box || typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(() => el.scrollIntoView?.({ block: 'start' }));
+    observer.observe(box);
+    const USER_EVENTS = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
+    const stop = () => {
+      observer.disconnect();
+      clearTimeout(timer);
+      USER_EVENTS.forEach((type) => overlay.removeEventListener(type, stop));
+    };
+    const timer = setTimeout(stop, 3000);
+    USER_EVENTS.forEach((type) => overlay.addEventListener(type, stop, { passive: true }));
+    return stop;
+  }, [isOpen, section, info, dialogRef]);
 
   if (!isOpen) return null;
 

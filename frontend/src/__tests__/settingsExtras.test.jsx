@@ -87,9 +87,11 @@ describe('Ansicht zurücksetzen', () => {
     alone.unmount();
 
     open('general');
-    expect(screen.getByRole('heading', { name: 'Ansicht auf diesem Gerät' }).tagName).toBe('H3');
+    expect(screen.getByRole('heading', { name: 'Ansicht' }).tagName).toBe('H3');
     expect(document.getElementById('btn-reset-view')).toBeTruthy();
-    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Sprache', 'Sammlung', 'Ansicht auf diesem Gerät']);
+    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Sprache', 'Sammlung', 'Benachrichtigungen', 'Ansicht']);
+    // every section says where it is stored (Sprache, Sammlung, Push and Kalender-Abo in Benachrichtigungen, Ansicht)
+    expect([...document.querySelectorAll('[data-scope]')].map((pill) => pill.textContent)).toEqual(['Dein Konto', 'Dein Konto', 'Dieser Browser', 'Dein Konto', 'Dieses Gerät']);
   });
 });
 
@@ -119,7 +121,7 @@ describe('Wer sieht was', () => {
   });
 });
 
-describe('Kalender-Abo on "Dienste"', () => {
+describe('Kalender-Abo in "Benachrichtigungen"', () => {
   it('opens the radar or the anime address with its own token route, one at a time; offline there is none', async () => {
     const fetchMock = serve({
       'GET /api/sources/guides': () => fakeResponse(200, []),
@@ -127,8 +129,9 @@ describe('Kalender-Abo on "Dienste"', () => {
       'GET /api/radar/feed-token': () => fakeResponse(200, { active: false }),
       'GET /api/anime/feed-token': () => fakeResponse(200, { active: false })
     });
-    const view = open('services');
-    const section = (await screen.findByRole('heading', { name: 'Kalender-Abo' })).closest('section');
+    const view = open('general');
+    const section = (await screen.findByRole('heading', { name: 'Kalender-Abo' })).closest('[data-testid="settings-calendar"]');
+    expect(section.closest('section').querySelector('h3').textContent).toBe('Benachrichtigungen');
     const radar = within(section).getByRole('button', { name: 'Manga-Termine' });
     const anime = within(section).getByRole('button', { name: 'Anime-Folgen' });
     expect([radar.getAttribute('aria-expanded'), anime.getAttribute('aria-expanded')]).toEqual(['false', 'false']);
@@ -146,8 +149,8 @@ describe('Kalender-Abo on "Dienste"', () => {
     expect(document.getElementById('anime-calendar-feed')).toBeNull();
     view.unmount();
 
-    open('services', { ...USER, offline: true });
-    await screen.findByRole('tab', { name: 'Dienste' });
+    open('general', { ...USER, offline: true });
+    await screen.findByRole('tab', { name: 'Allgemein' });
     await new Promise((r) => setTimeout(r, 20));
     expect(screen.queryByRole('heading', { name: 'Kalender-Abo' })).toBeNull();
   });
