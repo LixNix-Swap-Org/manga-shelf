@@ -392,14 +392,18 @@ export default function useMangaData({ id, user, canEdit, onUnauthorized }) {
     }
   };
 
-  // volume covers the server is still fetching (utils/coverFill.js): quiet reloads (no spinner, ETag) until they are in
+  // volume covers the server is still fetching (utils/coverFill.js): quiet reloads (no spinner, ETag) until they are in;
+  // `coverFilling` meanwhile, for a small hint on the page
   const fetchMangaRef = useRef(fetchManga);
   fetchMangaRef.current = fetchManga;
+  const [coverFilling, setCoverFilling] = useState(false);
   useEffect(() => {
     if (user?.offline) return undefined;
     let timer = null;
     const schedule = () => {
-      if (timer !== null || !coverFillUntil(id)) return;
+      if (timer !== null) return;
+      if (!coverFillUntil(id)) { setCoverFilling(false); return; }
+      setCoverFilling(true);
       timer = setTimeout(() => {
         timer = null;
         fetchMangaRef.current();
@@ -412,6 +416,7 @@ export default function useMangaData({ id, user, canEdit, onUnauthorized }) {
     return () => {
       window.removeEventListener(COVER_FILL_EVENT, onFill);
       if (timer !== null) clearTimeout(timer);
+      setCoverFilling(false);
     };
   }, [id, user?.offline]);
 
@@ -620,7 +625,7 @@ export default function useMangaData({ id, user, canEdit, onUnauthorized }) {
   return {
     manga, loading, notFound, loadError, refreshError, clearRefreshError: () => setRefreshError(null),
     editing, setEditing, startEditing, cancelEditing, isEditDirty, saving, formData, setFormData,
-    uploadingCover, failedCover, setFailedCover,
+    uploadingCover, failedCover, setFailedCover, coverFilling,
     editLookingUp, editLookupResults, setEditLookupResults, editLookupError,
     applyEditLookupResult, handleEditLookup,
     patchManga: (fn) => setManga((prev) => (prev ? fn(prev) : prev)),
