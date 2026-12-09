@@ -246,6 +246,9 @@ function cleanTexts(texts) {
     return Object.keys(out).length ? JSON.stringify(out) : null;
 }
 
+// A short name of the browser that switched push on ("Chrome · Windows"), utils/userAgent.js
+const { deviceOf } = require('../utils/userAgent');
+
 /** "Band 3", "Schuber 2" or the number as typed ("Vollschuber 1-5", "Special 2") in the subscription's language. */
 function volumeLabel(item, texts) {
     const num = String(item.volume_number ?? '').trim();
@@ -752,6 +755,7 @@ module.exports = {
     sendPush,
     textsOf,
     cleanTexts,
+    deviceOf,
     buildMessage,
     buildMessages,
     seasonsMessage,

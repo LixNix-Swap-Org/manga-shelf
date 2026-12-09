@@ -15,8 +15,9 @@ const readSeen = (ctx) => Number(ctx.db.prepare('SELECT value FROM app_settings 
 
 /**
  * GET /new-volumes/notice: { run_id, at, large, series: [{ manga_id, title, cover_image, volumes: [{ id, volume_number,
- * status, release_date, moved_from?, moved_only? }] }] }. `moved_from` = the date before a postponement (the volume still
- * waits: Erscheint bald, Vorbestellt or Bestellt); `moved_only` = only the date changed, the volume is no new one.
+ * status, release_date, cover_image?, moved_from?, moved_only? }] }] }. A volume's `cover_image` is its own cover (only
+ * when it has one). `moved_from` = the date before a postponement (the volume still waits: Erscheint bald, Vorbestellt
+ * or Bestellt); `moved_only` = only the date changed, the volume is no new one.
  */
 function notice(ctx) {
     const log = readNewVolumesLog(ctx);
@@ -39,7 +40,7 @@ function notice(ctx) {
     if (!ids.length) return { body: empty };
     const scope = access.inShelves('m.shelf_id', access.accessibleShelfIds(ctx));
     const rows = ctx.db.prepare(`
-        SELECT v.id, v.manga_id, v.volume_number, v.status, v.release_date, m.title, m.cover_image
+        SELECT v.id, v.manga_id, v.volume_number, v.status, v.release_date, NULLIF(TRIM(v.cover_image), '') AS vol_cover, m.title, m.cover_image
         FROM volumes v JOIN mangas m ON m.id = v.manga_id
         WHERE v.id IN (${ids.map(() => '?').join(', ')}) AND v.status IN ('Fehlt', 'Erscheint bald', 'Vorbestellt', 'Bestellt') AND ${scope.sql}
           AND EXISTS (SELECT 1 FROM volume_copies c JOIN volumes o ON o.id = c.volume_id WHERE o.manga_id = m.id AND c.owner_user_id = ?)
@@ -56,6 +57,7 @@ function notice(ctx) {
         count++;
         if (!series.has(r.manga_id)) series.set(r.manga_id, { manga_id: r.manga_id, title: r.title, cover_image: r.cover_image, volumes: [] });
         const volume = { id: r.id, volume_number: r.volume_number, status: r.status, release_date: r.release_date };
+        if (r.vol_cover) volume.cover_image = r.vol_cover;
         if (isMoved) volume.moved_from = move.from;
         if (isMoved && !isNews) volume.moved_only = true;
         series.get(r.manga_id).volumes.push(volume);

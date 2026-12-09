@@ -10,9 +10,12 @@ import { t, tn } from '../../i18n/index.js';
 import { Facts, Section } from './SystemSection';
 
 // i18n-ignore: product names, the same in every language
-const SERVICE_NAMES = { google: 'Chrome / Android', mozilla: 'Firefox', apple: 'Safari / Apple', microsoft: 'Edge / Windows' };
+const SERVICE_NAMES = { google: 'Chrome', mozilla: 'Firefox', apple: 'Safari', microsoft: 'Edge' };
 
 export const serviceName = (service) => SERVICE_NAMES[service] || t('anderer Push-Dienst');
+
+/** Browser and system stored when push was switched on ("Chrome · Windows"); browsers from before only name the push service's browser. */
+export const browserName = (b) => b?.device || serviceName(b?.service);
 
 /** The last reminder day: 'heute', else the date; 'noch nie' without one. */
 function lastLabel(lastDay, today) {
@@ -23,7 +26,7 @@ function lastLabel(lastDay, today) {
 
 /** One line of a result: who, which browser, what the push service said. */
 function resultLine(r) {
-  const who = `${r.username} · ${serviceName(r.service)}`;
+  const who = `${r.username} · ${browserName(r)}`;
   if (r.ok) {
     const sent = r.messages ? ` (${tn('{n} Mitteilung', '{n} Mitteilungen', r.messages)})` : '';
     return { tone: 'text-emerald-300', text: `${who} – ${t('zugestellt')}${sent}` };
@@ -72,7 +75,7 @@ export default function PushTestSection({ env = globalThis }) {
   };
 
   const testAll = () => run('all', t('Test an alle Browser'), () => api.post('/api/push/admin/test', {}));
-  const testOne = (b) => run(`one:${b.id}`, t('Test an {name}', { name: `${b.username} · ${serviceName(b.service)}` }), () => api.post('/api/push/admin/test', { id: b.id }));
+  const testOne = (b) => run(`one:${b.id}`, t('Test an {name}', { name: `${b.username} · ${browserName(b)}` }), () => api.post('/api/push/admin/test', { id: b.id }));
   const preview = () => run('preview', t('Heutige Erinnerung an mich'), () => api.post('/api/push/admin/preview', {}));
 
   const browsers = info?.browsers || [];
@@ -125,7 +128,7 @@ export default function PushTestSection({ env = globalThis }) {
                   <li key={b.id} className="flex items-center gap-2 px-2 py-1.5 rounded-xl bg-slate-800/35">
                     <div className="flex-1 min-w-0 sm:grid sm:grid-cols-[minmax(0,1.1fr)_minmax(0,1.6fr)_minmax(0,1.6fr)] sm:gap-2 sm:items-center text-xs">
                       <p className="font-semibold text-white truncate">{b.username}</p>
-                      <p className="text-slate-300 truncate">{serviceName(b.service)}</p>
+                      <p className="text-slate-300 truncate">{browserName(b)}</p>
                       <p className="text-slate-400 sm:text-slate-300">
                         {`${b.hour}:00 · ${t('zuletzt {when}', { when: lastLabel(b.last_day, info.today) })}`}
                         {!b.active && <span className="text-amber-300">{` · ${t('ruht (keine Bearbeiter-Rolle)')}`}</span>}
@@ -135,7 +138,7 @@ export default function PushTestSection({ env = globalThis }) {
                       type="button"
                       onClick={() => testOne(b)}
                       disabled={Boolean(busy)}
-                      aria-label={t('Test an {name}', { name: `${b.username} · ${serviceName(b.service)}` })}
+                      aria-label={t('Test an {name}', { name: `${b.username} · ${browserName(b)}` })}
                       title={t('Test an diesen Browser')}
                       className="hit-44 shrink-0 w-11 h-9 inline-flex items-center justify-center rounded-lg border border-slate-700 bg-slate-900 text-slate-300 hover:text-white hover:border-slate-600 disabled:opacity-50"
                     >

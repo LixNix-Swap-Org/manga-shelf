@@ -425,7 +425,7 @@ router.post('/system/sessions/end-all', requireAdmin, (req, res) => {
         return { users: ids.length, row: db.prepare('SELECT id, username, role, password_changed_at FROM users WHERE id = ?').get(req.user.id) };
     });
     if (!me.row) throw new HttpError(401, 'Sitzung abgelaufen oder ungültig – bitte neu anmelden', 'SESSION_INVALID');
-    const token = signSessionToken(me.row);
+    const token = signSessionToken(me.row, req);
     setAuthCookie(req, res, token);
     log.info(`Alle Sitzungen beendet durch ${req.user.username} (${me.users} Benutzer)`);
     res.json({ success: true, users: me.users, ...(wantsTokenInBody(req) ? { token } : {}) });

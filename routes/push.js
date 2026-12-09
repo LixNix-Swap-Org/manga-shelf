@@ -8,6 +8,7 @@ const { requireAuth, requireEditor } = require('../middleware/auth');
 const { createRateLimiter } = require('../middleware/rateLimit');
 const { badRequest, notFound } = require('../utils/httpError');
 const push = require('../services/push');
+const access = require('../core/lib/access');
 
 const router = express.Router();
 // a browser keeps one subscription; more per account only from many browsers
@@ -79,18 +80,22 @@ router.put('/push/subscriptions', requireEditor, (req, res) => {
     const texts = push.cleanTexts(req.body?.texts);
     const prefs = readPrefs(req.body);
     const given = PREF_COLUMNS.filter((c) => c in prefs);
+    // only "Chrome · Windows" and the like is kept (the admin's browser list), never the header itself; session links it to the
+    // sign-in that switched it on ("Wo du angemeldet bist", services/sessions.js)
+    const device = push.deviceOf(req.get('user-agent'));
     // a browser that moves to another account starts its "Neu angekündigt" from scratch (what that account's radar has)
     db.prepare('DELETE FROM push_announced WHERE subscription_id IN (SELECT id FROM push_subscriptions WHERE endpoint = ? AND user_id <> ?)').run(sub.endpoint, req.user.id);
     db.prepare(`
-        INSERT INTO push_subscriptions (user_id, endpoint, p256dh, auth, texts${given.map((c) => `, ${c}`).join('')})
-        VALUES (?, ?, ?, ?, ?${given.map(() => ', ?').join('')})
+        INSERT INTO push_subscriptions (user_id, endpoint, p256dh, auth, texts, device, session${given.map((c) => `, ${c}`).join('')})
+        VALUES (?, ?, ?, ?, ?, ?, ?${given.map(() => ', ?').join('')})
         ON CONFLICT(endpoint) DO UPDATE SET user_id = excluded.user_id, p256dh = excluded.p256dh, auth = excluded.auth,
-            texts = excluded.texts${given.map((c) => `, ${c} = excluded.${c}`).join('')},
+            texts = excluded.texts, device = COALESCE(excluded.device, push_subscriptions.device),
+            session = COALESCE(excluded.session, push_subscriptions.session)${given.map((c) => `, ${c} = excluded.${c}`).join('')},
             last_day = CASE WHEN push_subscriptions.user_id = excluded.user_id THEN push_subscriptions.last_day END,
             announced_from = CASE WHEN push_subscriptions.user_id = excluded.user_id THEN push_subscriptions.announced_from END,
             seasons_seen = CASE WHEN push_subscriptions.user_id = excluded.user_id THEN push_subscriptions.seasons_seen END,
             admin_version = CASE WHEN push_subscriptions.user_id = excluded.user_id THEN push_subscriptions.admin_version END
-    `).run(req.user.id, sub.endpoint, sub.p256dh, sub.auth, texts, ...given.map((c) => prefs[c]));
+    `).run(req.user.id, sub.endpoint, sub.p256dh, sub.auth, texts, device, req.sessionJti || null, ...given.map((c) => prefs[c]));
     // a browser switched on (or moved to a later hour) after today's run finished still gets today's reminder
     db.prepare('DELETE FROM app_settings WHERE key = ?').run(push.DAY_KEY);
     db.prepare(`DELETE FROM push_subscriptions WHERE user_id = ? AND id NOT IN (
@@ -113,6 +118,15 @@ router.delete('/push/subscriptions', requireAuth, (req, res) => {
     if (!endpoint) throw badRequest('Push-Abo fehlt', 'PUSH_ENDPOINT');
     const removed = db.prepare('DELETE FROM push_subscriptions WHERE endpoint = ? AND user_id = ?').run(endpoint, req.user.id).changes;
     res.json({ success: true, removed });
+});
+
+// "Entfernen" of a browser that still gets reminders but is no longer signed in ("Wo du angemeldet bist"): only the caller's own
+router.delete('/push/subscriptions/:id', requireAuth, (req, res) => {
+    const id = access.parseId(req.params.id);
+    if (!id) throw badRequest('Push-Abo fehlt', 'PUSH_ID');
+    const removed = db.prepare('DELETE FROM push_subscriptions WHERE id = ? AND user_id = ?').run(id, req.user.id).changes;
+    if (!removed) throw notFound('Push-Abo');
+    res.json({ success: true });
 });
 
 router.post('/push/test', requireEditor, testLimiter, async (req, res) => {

@@ -2,6 +2,8 @@ import { useLayoutEffect, useState } from 'react';
 import { BookOpen, ChevronRight } from 'lucide-react';
 import CoverImage from '../common/CoverImage';
 import { t, tn } from '../../i18n/index.js';
+import { seriesSearch } from '../../utils/collectionHelpers';
+import { prepareQuery } from '../../utils/search';
 
 export const QUICK_SERIES_LIMIT = 6;
 export const QUICK_LISTBOX_ID = 'quick-access-list';
@@ -10,8 +12,27 @@ export const quickOptionId = (index) => `quick-access-option-${index}`;
 const norm = (value) => String(value ?? '').toLocaleLowerCase();
 
 /**
- * The entries of the quick access for a query: series (by title, alternative title or author; without a query the
- * recently opened ones) and the actions whose label or hint contains it. Returns { sections, items } where items is
+ * The series of the quick access for a query: the same search as the collection filter (accents, umlauts, word order
+ * and one typo tolerated), title hits first, so the panel never says "Keine Treffer" while the filter finds the series.
+ * A query without letters or digits (an emoji) falls back to plain text containment of title, alternative title, author.
+ */
+function quickSeries(mangas, query) {
+  const prepared = prepareQuery(query);
+  if (!prepared) {
+    const q = norm(query).trim();
+    return mangas.filter((m) => [m.title, m.alt_title, m.author].some((v) => norm(v).includes(q)));
+  }
+  const ranked = [];
+  mangas.forEach((m, i) => {
+    const rank = seriesSearch.rank(m, prepared);
+    if (rank !== null) ranked.push({ m, rank, i });
+  });
+  return ranked.sort((a, b) => a.rank - b.rank || a.i - b.i).map((r) => r.m);
+}
+
+/**
+ * The entries of the quick access for a query: series (see quickSeries; without a query the recently opened ones)
+ * and the actions whose label or hint contains it. Returns { sections, items } where items is
  * the flat list in display order, each { key, kind: 'series' | 'action', label, hint, manga?, run? }.
  */
 export function quickAccessEntries({ query = '', mangas = [], recentIds = [], actions = [] }) {
@@ -20,9 +41,7 @@ export function quickAccessEntries({ query = '', mangas = [], recentIds = [], ac
   let seriesTitle;
   if (q) {
     seriesTitle = t('Reihen');
-    series = mangas
-      .filter((m) => [m.title, m.alt_title, m.author].some((v) => norm(v).includes(q)))
-      .slice(0, QUICK_SERIES_LIMIT);
+    series = quickSeries(mangas, query).slice(0, QUICK_SERIES_LIMIT);
   } else {
     seriesTitle = t('Zuletzt geöffnet');
     const byId = new Map(mangas.map((m) => [m.id, m]));

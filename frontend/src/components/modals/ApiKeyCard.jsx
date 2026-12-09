@@ -102,13 +102,16 @@ function ListSync({ sync, busy, onToggle, onRun, ids }) {
 
 // One provider: guide, key field with format check, "Prüfen & speichern" and "Entfernen". `onSave(secret, { allowBackground })`
 // resolves true when stored. `headingLevel`: 3 below a dialog's h2, 4 below an h3. `listSync` (personal AniList card of an
-// editor) adds the list sync switch.
+// editor) adds the list sync switch. `collapsible` (settings, System → Quellen): a closed row with the state that opens
+// the rest.
 export default function ApiKeyCard({
-  guide, state, scope = 'user', headingLevel, onSave, onRemove, onToggleBackground, busy, listSync, listSyncBusy, onToggleListSync, onRunListSync
+  guide, state, scope = 'user', headingLevel, onSave, onRemove, onToggleBackground, busy, listSync, listSyncBusy, onToggleListSync, onRunListSync,
+  collapsible = false
 }) {
   const ids = useId();
   const Heading = `h${headingLevel || (scope === 'instance' ? 4 : 3)}`;
   const [open, setOpen] = useState(false);
+  const [shown, setShown] = useState(false);
   const [fields, setFields] = useState({});
   const [secret, setSecret] = useState('');
   const [allowBackground, setAllowBackground] = useState(Boolean(state?.allow_background));
@@ -128,97 +131,143 @@ export default function ApiKeyCard({
     else if (typeof saved === 'string') setError(saved);
   };
 
+  const label = scope === 'instance' ? t('{name} (für alle)', { name: guide.name }) : t('{name} (persönlich)', { name: guide.name });
+  const stateClass = state?.last_error ? 'text-rose-300' : state?.configured ? 'text-emerald-300' : 'text-slate-400';
+  const remove = state?.configured && !fromEnv && onRemove && (
+    <button type="button" className="btn-secondary text-xs" onClick={onRemove} disabled={busy}>{t('Entfernen')}</button>
+  );
+  const details = (
+    <>
+        <p className="text-xs text-slate-400 mt-2">{guideText(guide.benefit)}</p>
+
+        <button type="button" className="mt-2 text-xs text-brand-300 hover:text-brand-200 inline-flex items-center gap-1" aria-expanded={open} aria-controls={`${ids}-steps`} onClick={() => setOpen((v) => !v)}>
+          {open ? <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" /> : <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />} {t('Schritt-für-Schritt-Anleitung')}
+        </button>
+        {open && (
+          <ol id={`${ids}-steps`} className="mt-2 space-y-2 list-decimal pl-5 text-xs text-slate-300">
+            {guide.steps.map((step, i) => {
+              const link = stepLink(step, fields, guide.steps);
+              return (
+                <li key={i} className="space-y-1">
+                  <p>{guideText(step.text)}</p>
+                  {step.link && <a href={step.link} target="_blank" rel="noreferrer noopener" onClick={openOutside} className="text-brand-300 hover:text-brand-200 inline-flex items-center gap-1 break-all">{step.link} <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" /></a>}
+                  {step.copy && (
+                    <span className="flex items-center gap-2 flex-wrap">
+                      <code className="bg-slate-950 border border-slate-800 rounded px-1.5 py-0.5 break-all select-all">{step.copy}</code>
+                      <CopyButton text={step.copy} />
+                    </span>
+                  )}
+                  {step.input && (
+                    <span className="block">
+                      <label htmlFor={`${ids}-${step.input}`} className="sr-only">{guideText(step.inputLabel) || step.input}</label>
+                      <input
+                        id={`${ids}-${step.input}`}
+                        className="input-field text-base sm:text-xs w-40"
+                        inputMode="numeric"
+                        placeholder={guideText(step.inputLabel)}
+                        value={fields[step.input] || ''}
+                        onChange={(e) => setFields((f) => ({ ...f, [step.input]: e.target.value }))}
+                      />
+                    </span>
+                  )}
+                  {step.linkTemplate && (link
+                    ? <a href={link} target="_blank" rel="noreferrer noopener" onClick={openOutside} className="text-brand-300 hover:text-brand-200 inline-flex items-center gap-1 break-all" data-testid="authorize-link">{t('Anmeldelink öffnen')} <ExternalLink className="w-3 h-3" aria-hidden="true" /></a>
+                    : <span className="text-slate-400">{t('(der Anmeldelink entsteht aus der Client-ID)')}</span>)}
+                </li>
+              );
+            })}
+          </ol>
+        )}
+        {guide.warning && <p className="text-[11px] text-amber-300 mt-3">{guideText(guide.warning)}</p>}
+
+        {fromEnv ? (
+          <p className="text-[11px] text-slate-400 mt-3">{t('Dieser Schlüssel kommt aus der Server-Umgebung und lässt sich hier nicht ändern.')}</p>
+        ) : (
+          <form onSubmit={submit} className="mt-3 space-y-2" noValidate>
+            <label htmlFor={`${ids}-secret`} className="block text-[11px] text-slate-400">{guideText(guide.secretLabel)} ({guideText(guide.secretHint)})</label>
+            <div className="flex gap-2">
+              <input
+                id={`${ids}-secret`}
+                type="password"
+                autoComplete="off"
+                spellCheck={false}
+                className="input-field text-base sm:text-xs flex-1 min-w-0"
+                value={secret}
+                onChange={(e) => { setSecret(e.target.value); setError(''); }}
+              />
+              <button type="submit" className="btn-primary text-xs whitespace-nowrap" disabled={busy}>{busy ? t('Prüfe…') : t('Prüfen & speichern')}</button>
+            </div>
+            {scope === 'user' && (
+              <label className="flex items-center gap-2 text-[11px] text-slate-300">
+                <input
+                  type="checkbox"
+                  checked={allowBackground}
+                  onChange={(e) => {
+                    setAllowBackground(e.target.checked);
+                    if (state?.configured && onToggleBackground) onToggleBackground(e.target.checked);
+                  }}
+                />
+                {t('Auch für automatische Aktualisierungen verwenden')}
+              </label>
+            )}
+            {error && <p role="alert" className="text-xs text-rose-300">{error}</p>}
+          </form>
+        )}
+        {listSync && scope === 'user' && state?.configured && onToggleListSync && (
+          <ListSync sync={listSync} busy={Boolean(listSyncBusy)} onToggle={onToggleListSync} onRun={onRunListSync} ids={ids} />
+        )}
+    </>
+  );
+
+  if (collapsible) {
+    const syncing = scope === 'user' && state?.configured && listSync?.enabled;
+    const dot = state?.last_error ? 'bg-rose-400' : state?.configured ? 'bg-emerald-400' : 'bg-slate-500';
+    return (
+      <section className={`rounded-2xl border bg-slate-900/60 ${shown ? 'border-slate-700' : 'border-slate-800'}`} aria-label={label} data-provider={guide.id} data-scope={scope}>
+        <Heading id={`${ids}-title`} className="m-0" aria-labelledby={`${ids}-name`}>
+          <button
+            type="button"
+            className="w-full min-h-[52px] flex items-center gap-2.5 px-4 py-2 text-left rounded-2xl hover:bg-slate-800/40"
+            // named by the service alone (the heading too); the state line is its description
+            aria-labelledby={`${ids}-name`}
+            aria-describedby={`${ids}-state`}
+            aria-expanded={shown}
+            aria-controls={`${ids}-body`}
+            onClick={() => setShown((v) => !v)}
+          >
+            <KeyRound className="w-4 h-4 text-brand-400 shrink-0" aria-hidden="true" />
+            <span className="min-w-0 flex-1 flex flex-col">
+              <span id={`${ids}-name`} className="text-sm font-bold text-white">{guide.name}</span>
+              <span className={`text-xs flex items-center gap-1.5 ${stateClass}`}>
+                <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${dot}`} aria-hidden="true" />
+                <span id={`${ids}-state`} className="min-w-0" data-testid="key-state">{stateText(state)}{syncing ? ` · ${t('Liste wird abgeglichen')}` : ''}</span>
+              </span>
+            </span>
+            {shown ? <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" /> : <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />}
+          </button>
+        </Heading>
+        {shown && (
+          <div id={`${ids}-body`} className="px-4 pb-4">
+            {remove && <div className="flex justify-end">{remove}</div>}
+            {details}
+          </div>
+        )}
+      </section>
+    );
+  }
+
   return (
-    <section className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4" aria-label={scope === 'instance' ? t('{name} (für alle)', { name: guide.name }) : t('{name} (persönlich)', { name: guide.name })} data-provider={guide.id} data-scope={scope}>
+    <section className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4" aria-label={label} data-provider={guide.id} data-scope={scope}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <Heading id={`${ids}-title`} className="text-sm font-bold text-white flex items-center gap-2">
             <KeyRound className="w-4 h-4 text-brand-400" aria-hidden="true" /> {guide.name}
           </Heading>
-          <p className={`text-xs mt-0.5 ${state?.last_error ? 'text-rose-300' : state?.configured ? 'text-emerald-300' : 'text-slate-400'}`} data-testid="key-state">{stateText(state)}</p>
+          <p className={`text-xs mt-0.5 ${stateClass}`} data-testid="key-state">{stateText(state)}</p>
         </div>
-        {state?.configured && !fromEnv && onRemove && (
-          <button type="button" className="btn-secondary text-xs" onClick={onRemove} disabled={busy}>{t('Entfernen')}</button>
-        )}
+        {remove}
       </div>
-      <p className="text-xs text-slate-400 mt-2">{guideText(guide.benefit)}</p>
-
-      <button type="button" className="mt-2 text-xs text-brand-300 hover:text-brand-200 inline-flex items-center gap-1" aria-expanded={open} aria-controls={`${ids}-steps`} onClick={() => setOpen((v) => !v)}>
-        {open ? <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" /> : <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />} {t('Schritt-für-Schritt-Anleitung')}
-      </button>
-      {open && (
-        <ol id={`${ids}-steps`} className="mt-2 space-y-2 list-decimal pl-5 text-xs text-slate-300">
-          {guide.steps.map((step, i) => {
-            const link = stepLink(step, fields, guide.steps);
-            return (
-              <li key={i} className="space-y-1">
-                <p>{guideText(step.text)}</p>
-                {step.link && <a href={step.link} target="_blank" rel="noreferrer noopener" onClick={openOutside} className="text-brand-300 hover:text-brand-200 inline-flex items-center gap-1 break-all">{step.link} <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" /></a>}
-                {step.copy && (
-                  <span className="flex items-center gap-2 flex-wrap">
-                    <code className="bg-slate-950 border border-slate-800 rounded px-1.5 py-0.5 break-all select-all">{step.copy}</code>
-                    <CopyButton text={step.copy} />
-                  </span>
-                )}
-                {step.input && (
-                  <span className="block">
-                    <label htmlFor={`${ids}-${step.input}`} className="sr-only">{guideText(step.inputLabel) || step.input}</label>
-                    <input
-                      id={`${ids}-${step.input}`}
-                      className="input-field text-base sm:text-xs w-40"
-                      inputMode="numeric"
-                      placeholder={guideText(step.inputLabel)}
-                      value={fields[step.input] || ''}
-                      onChange={(e) => setFields((f) => ({ ...f, [step.input]: e.target.value }))}
-                    />
-                  </span>
-                )}
-                {step.linkTemplate && (link
-                  ? <a href={link} target="_blank" rel="noreferrer noopener" onClick={openOutside} className="text-brand-300 hover:text-brand-200 inline-flex items-center gap-1 break-all" data-testid="authorize-link">{t('Anmeldelink öffnen')} <ExternalLink className="w-3 h-3" aria-hidden="true" /></a>
-                  : <span className="text-slate-400">{t('(der Anmeldelink entsteht aus der Client-ID)')}</span>)}
-              </li>
-            );
-          })}
-        </ol>
-      )}
-      {guide.warning && <p className="text-[11px] text-amber-300 mt-3">{guideText(guide.warning)}</p>}
-
-      {fromEnv ? (
-        <p className="text-[11px] text-slate-400 mt-3">{t('Dieser Schlüssel kommt aus der Server-Umgebung und lässt sich hier nicht ändern.')}</p>
-      ) : (
-        <form onSubmit={submit} className="mt-3 space-y-2" noValidate>
-          <label htmlFor={`${ids}-secret`} className="block text-[11px] text-slate-400">{guideText(guide.secretLabel)} ({guideText(guide.secretHint)})</label>
-          <div className="flex gap-2">
-            <input
-              id={`${ids}-secret`}
-              type="password"
-              autoComplete="off"
-              spellCheck={false}
-              className="input-field text-base sm:text-xs flex-1 min-w-0"
-              value={secret}
-              onChange={(e) => { setSecret(e.target.value); setError(''); }}
-            />
-            <button type="submit" className="btn-primary text-xs whitespace-nowrap" disabled={busy}>{busy ? t('Prüfe…') : t('Prüfen & speichern')}</button>
-          </div>
-          {scope === 'user' && (
-            <label className="flex items-center gap-2 text-[11px] text-slate-300">
-              <input
-                type="checkbox"
-                checked={allowBackground}
-                onChange={(e) => {
-                  setAllowBackground(e.target.checked);
-                  if (state?.configured && onToggleBackground) onToggleBackground(e.target.checked);
-                }}
-              />
-              {t('Auch für automatische Aktualisierungen verwenden')}
-            </label>
-          )}
-          {error && <p role="alert" className="text-xs text-rose-300">{error}</p>}
-        </form>
-      )}
-      {listSync && scope === 'user' && state?.configured && onToggleListSync && (
-        <ListSync sync={listSync} busy={Boolean(listSyncBusy)} onToggle={onToggleListSync} onRun={onRunListSync} ids={ids} />
-      )}
+      {details}
     </section>
   );
 }

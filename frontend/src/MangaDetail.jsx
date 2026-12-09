@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { useParams, Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeft, RotateCcw, TriangleExclamationPoint, Library } from 'lucide-react';
+import { ArrowLeft, RotateCcw, TriangleExclamationPoint, Library, LoaderCircle } from 'lucide-react';
 import VolumeListView from './components/detail/VolumeListView';
 import VolumeShelfView from './components/detail/VolumeShelfView';
 import VolumeGridView from './components/detail/VolumeGridView';
@@ -98,7 +98,7 @@ export default function MangaDetail({ user, onUnauthorized }) {
   const {
     manga, loading, notFound, loadError, refreshError, clearRefreshError,
     editing, setEditing, startEditing, cancelEditing, isEditDirty, saving, formData, setFormData,
-    uploadingCover,
+    uploadingCover, coverFilling,
     editLookingUp, editLookupResults, setEditLookupResults, editLookupError,
     applyEditLookupResult, handleEditLookup,
     fetchManga, handleUpdate, handleDeleteManga, handleCoverUpload, cancelCoverUpload, patchManga,
@@ -687,6 +687,13 @@ export default function MangaDetail({ user, onUnauthorized }) {
             onBatchRead={() => setShowBatchReadModal(true)}
             onBatchAdd={() => setShowBatchModal(true)}
           />
+          {/* covers the server still fetches after "Bände von Manga Passion" (utils/coverFill.js): the page reloads quietly */}
+          {coverFilling && volumes.some((v) => !v.cover_image) && (
+            <p role="status" className="-mt-2 mb-3 text-xs text-slate-400 flex items-center gap-1.5" data-cover-fill>
+              <LoaderCircle className="w-3.5 h-3.5 animate-spin text-brand-300" aria-hidden="true" />
+              {t('Bandcover werden geladen…')}
+            </p>
+          )}
 
           {/* Reading row: reader / ownership chip, "+ Band n gelesen", progress */}
           <ReaderBar

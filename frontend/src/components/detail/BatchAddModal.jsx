@@ -8,6 +8,7 @@ import { t as tr, tn } from '../../i18n/index.js';
 import { currencySymbol, formatNumber } from '../../utils/format';
 import { editionCurrency, isMpEdition } from '../../utils/editions';
 import { regularVolumeNumber, FOR_ME, FOR_NOBODY, ownerOptions, ownerBody } from '../../utils/volumeHelpers';
+import { noteCoverFill } from '../../utils/coverFill';
 
 export const MAX_BATCH_VOLUMES = 300;
 
@@ -110,7 +111,9 @@ export default function BatchAddModal({ isOpen, onClose, manga, mangaId, onSucce
       if (res.ok) {
         const data = (await readJson(res)) ?? {};
         if ((Number(data.created) || 0) > 0 && isMpEdition(manga) && manga?.manga_passion_id) {
-          await apiFetch(`/api/mangas/${mangaId}/autofill-volumes`, { method: 'POST', body: {}, timeout: TIMEOUTS.lookup }).catch(() => null);
+          const filled = await apiFetch(`/api/mangas/${mangaId}/autofill-volumes`, { method: 'POST', body: {}, timeout: TIMEOUTS.lookup }).catch(() => null);
+          // the volume covers follow on the server; the series page reloads while they arrive
+          if (filled?.ok) noteCoverFill(mangaId, await readJson(filled));
         }
         setBatchPrice('');
         setBatchPublisher('');

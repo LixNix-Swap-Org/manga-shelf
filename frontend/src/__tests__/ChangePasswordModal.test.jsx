@@ -10,7 +10,10 @@ const fill = (current, next, repeat) => {
   fireEvent.click(screen.getByRole('button', { name: 'Passwort ändern' }));
 };
 
-const reply = (status, body) => vi.fn(async () => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } }));
+const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+const reply = (status, body) => vi.fn(async () => json(status, body));
+// the Konto tab also lists the sign-ins (SignInsList): answered apart, so the mocks see only the password requests
+const withSignIns = (fetchMock) => vi.fn(async (url, init) => (url === '/api/auth/sessions' ? json(200, { sessions: [], push_only: [] }) : fetchMock(url, init)));
 
 describe('ChangePasswordModal', () => {
   it('renders nothing while closed', () => {
@@ -20,7 +23,7 @@ describe('ChangePasswordModal', () => {
 
   it('different new passwords: message, no request', () => {
     const fetchMock = vi.fn();
-    vi.stubGlobal('fetch', fetchMock);
+    vi.stubGlobal('fetch', withSignIns(fetchMock));
     render(<ChangePasswordModal isOpen onClose={vi.fn()} initialTab="account" />);
     fill('altes-passwort', 'neues-passwort-1', 'neues-passwort-2');
     expect(screen.getByText('Die beiden neuen Passwörter sind nicht gleich.')).toBeTruthy();
@@ -28,7 +31,7 @@ describe('ChangePasswordModal', () => {
   });
 
   it('shows the server error message', async () => {
-    vi.stubGlobal('fetch', reply(400, { error: 'Aktuelles Passwort ist falsch.' }));
+    vi.stubGlobal('fetch', withSignIns(reply(400, { error: 'Aktuelles Passwort ist falsch.' })));
     render(<ChangePasswordModal isOpen onClose={vi.fn()} initialTab="account" />);
     fill('falsch-falsch', 'neues-passwort', 'neues-passwort');
     expect((await screen.findByRole('alert')).textContent).toBe('Aktuelles Passwort ist falsch.');
@@ -36,7 +39,7 @@ describe('ChangePasswordModal', () => {
 
   it('sends PUT /api/auth/password and confirms', async () => {
     const fetchMock = reply(200, { ok: true });
-    vi.stubGlobal('fetch', fetchMock);
+    vi.stubGlobal('fetch', withSignIns(fetchMock));
     render(<ChangePasswordModal isOpen onClose={vi.fn()} initialTab="account" />);
     fill('altes-passwort', 'neues-passwort', 'neues-passwort');
     expect(await screen.findByText(/Dein Passwort wurde geändert/)).toBeTruthy();

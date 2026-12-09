@@ -118,6 +118,10 @@ test('a postponement: listed with the earlier date while the volume still waits,
     const s = body.series.find((x) => x.title === 'Verschiebung');
     // volume 3 has moved again by hand since (its date is no longer the logged one): no news
     assert.deepEqual(s.volumes.map((v) => [v.volume_number, v.status, v.moved_from, v.moved_only]), [['2', 'Vorbestellt', '2026-12-20', true]]);
+    // the line shows the volume's own cover once it has one (else the series cover)
+    assert.equal('cover_image' in s.volumes[0], false);
+    db.prepare("UPDATE volumes SET cover_image = '/uploads/band-2.jpg' WHERE id = ?").run(own.ids[0]);
+    assert.equal((await noticeOf(editor)).series.find((x) => x.title === 'Verschiebung').volumes[0].cover_image, '/uploads/band-2.jpg');
     // bought since: gone
     db.prepare("UPDATE volumes SET status = 'Vorhanden' WHERE id = ?").run(own.ids[0]);
     assert.equal((await noticeOf(editor)).series.some((x) => x.title === 'Verschiebung'), false);

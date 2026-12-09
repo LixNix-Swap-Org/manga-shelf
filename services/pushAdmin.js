@@ -19,7 +19,7 @@ function serviceOf(endpoint) {
 
 /**
  * The admin's view of the push setup: whether the key pair works, every subscribed browser (account, push service,
- * hour, last reminder day; never the endpoint or keys) and the state of today's reminders.
+ * browser and system as stored when it was switched on, hour, last reminder day; never the endpoint or keys) and the state of today's reminders.
  */
 function overview(db, { now = new Date(), timeZone, userId } = {}) {
     // made on first use like for every push; a key sealed with another server secret is replaced here (and the
@@ -32,7 +32,7 @@ function overview(db, { now = new Date(), timeZone, userId } = {}) {
     }
     const today = push.dayOf(now, timeZone);
     const rows = db.prepare(`
-        SELECT s.id, s.user_id, s.endpoint, s.hour, s.mode, s.weekend, s.last_day, u.username, u.role
+        SELECT s.id, s.user_id, s.endpoint, s.device, s.hour, s.mode, s.weekend, s.last_day, u.username, u.role
         FROM push_subscriptions s JOIN users u ON u.id = s.user_id
         ORDER BY u.username COLLATE NOCASE, s.id
     `).all();
@@ -51,6 +51,7 @@ function overview(db, { now = new Date(), timeZone, userId } = {}) {
         // a demoted account's browser gets no reminders until the role comes back (push.runPushRemindersIfDue)
         active: r.role === 'admin' || r.role === 'editor',
         service: serviceOf(r.endpoint),
+        device: r.device || null,
         hour: r.hour,
         mode: r.mode,
         last_day: r.last_day || null
@@ -89,6 +90,7 @@ function resultOf(row, result, extra = {}) {
         id: row.id,
         username: row.username,
         service: serviceOf(row.endpoint),
+        device: row.device || null,
         ok: Boolean(result.ok),
         gone: Boolean(result.gone),
         status: Number.isInteger(result.status) ? result.status : null,

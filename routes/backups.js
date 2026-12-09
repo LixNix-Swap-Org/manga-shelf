@@ -266,7 +266,7 @@ function sessionAfterRestore(req, res, previousUsername) {
     // read after persistJwtSecret() ended all sessions, so the token carries the new session version
     const user = db.prepare('SELECT id, username, role, password_changed_at FROM users WHERE username = ? COLLATE NOCASE').get(previousUsername);
     if (user) {
-        setAuthCookie(req, res, signSessionToken(user));
+        setAuthCookie(req, res, signSessionToken(user, req));
         return { relogin: user.role !== 'admin' };
     }
     clearAuthCookie(res);

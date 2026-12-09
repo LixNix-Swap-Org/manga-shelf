@@ -1718,6 +1718,46 @@ function migrationList(log = silentLog) {
                 if (!cols.has('seasons_seen')) d.exec('ALTER TABLE push_subscriptions ADD COLUMN seasons_seen INTEGER');
                 if (!cols.has('admin_version')) d.exec('ALTER TABLE push_subscriptions ADD COLUMN admin_version TEXT');
             }
+        },
+        {
+            version: 69,
+            name: 'push_device',
+            up: (d) => {
+                // the browser and system a subscription comes from ("Chrome · Windows", services/push.js deviceOf), taken from
+                // the User-Agent of the PUT that switched it on; NULL for browsers switched on before (they show the push service)
+                const cols = new Set(d.prepare('PRAGMA table_info(push_subscriptions)').all().map(c => c.name));
+                if (!cols.has('device')) d.exec('ALTER TABLE push_subscriptions ADD COLUMN device TEXT');
+            }
+        },
+        {
+            version: 70,
+            name: 'add_user_sessions',
+            up: (d) => {
+                // the sign-ins of an account (services/sessions.js, Konto → Geräte "Wo du angemeldet bist"): one row per session
+                // token (`jti`), with the session version it was signed with (`pv`, a row of an older version is gone), the
+                // browser or app as "Chrome · Windows" / "App · Android", whether the app's release-day reminders are on
+                // (`reminders`, NULL = not reported), times in ms (`expires_at` in s, as the token's exp) and `ended` for a
+                // session signed out from another device (kept until it expires, so its token stays refused).
+                // push_subscriptions.session names the sign-in that switched push on (its jti).
+                d.exec(`
+                    CREATE TABLE IF NOT EXISTS user_sessions (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        jti TEXT NOT NULL UNIQUE,
+                        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                        pv INTEGER NOT NULL DEFAULT 0,
+                        device TEXT,
+                        app INTEGER NOT NULL DEFAULT 0 CHECK (app IN (0, 1)),
+                        reminders INTEGER CHECK (reminders IN (0, 1)),
+                        created_at INTEGER NOT NULL,
+                        last_seen_at INTEGER NOT NULL,
+                        expires_at INTEGER NOT NULL,
+                        ended INTEGER NOT NULL DEFAULT 0 CHECK (ended IN (0, 1))
+                    );
+                    CREATE INDEX IF NOT EXISTS idx_user_sessions_user ON user_sessions (user_id);
+                `);
+                const cols = new Set(d.prepare('PRAGMA table_info(push_subscriptions)').all().map(c => c.name));
+                if (!cols.has('session')) d.exec('ALTER TABLE push_subscriptions ADD COLUMN session TEXT');
+            }
         }
     ];
 }
