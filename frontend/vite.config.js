@@ -51,22 +51,26 @@ export function stampServiceWorker(source, { version, files, build = '', catalog
     .replace('/*__CATALOGS__*/', Object.keys(catalogs).sort().map((code) => `${JSON.stringify(code)}: ${JSON.stringify(catalogs[code])}`).join(', '))
 }
 
-// "Was ist neu" (src/components/whatsNew): the CHANGELOG sections from 4.0.0 on, as `import text from 'virtual:changelog'`
-const CHANGELOG_ID = 'virtual:changelog'
-const CHANGELOG_RESOLVED = '\0virtual:changelog'
-const CHANGELOG_PATH = path.resolve(import.meta.dirname, '..', 'CHANGELOG.md')
+// "Was ist neu" (src/components/whatsNew): the CHANGELOG sections from 4.0.0 on, as `import text from 'virtual:changelog'`,
+// and their full list in German from CHANGELOG.de.md as 'virtual:changelog-de' (loaded only by a German UI)
+export const CHANGELOG_FILES = {
+  'virtual:changelog': path.resolve(import.meta.dirname, '..', 'CHANGELOG.md'),
+  'virtual:changelog-de': path.resolve(import.meta.dirname, '..', 'CHANGELOG.de.md')
+}
 
 function changelogPlugin() {
   return {
     name: 'whats-new-changelog',
     resolveId(id) {
-      return id === CHANGELOG_ID ? CHANGELOG_RESOLVED : null
+      return Object.hasOwn(CHANGELOG_FILES, id) ? `\0${id}` : null
     },
     load(id) {
-      if (id !== CHANGELOG_RESOLVED) return null
+      const name = id.startsWith('\0') ? id.slice(1) : ''
+      if (!Object.hasOwn(CHANGELOG_FILES, name)) return null
+      const file = CHANGELOG_FILES[name]
       // a build without the file (a Docker stage that forgot to copy it) fails instead of shipping an empty dialog
-      this.addWatchFile(CHANGELOG_PATH)
-      return `export default ${JSON.stringify(changelogSince(fs.readFileSync(CHANGELOG_PATH, 'utf-8')))}`
+      this.addWatchFile(file)
+      return `export default ${JSON.stringify(changelogSince(fs.readFileSync(file, 'utf-8')))}`
     }
   }
 }
