@@ -1,5 +1,5 @@
 import { buildVolumeForm } from '../../../utils/volumeFormHelpers';
-import { apiFetch, readJson } from '../../../utils/api';
+import { apiFetch, failureText, readJson } from '../../../utils/api';
 import { formatDate } from '../../../utils/format';
 import { t, tn } from '../../../i18n/index.js';
 import { serverText } from '../../../i18n/serverText.js';
@@ -194,7 +194,7 @@ export const deleteVolumeRequest = async (volId, { signal } = {}) => {
     if (res.ok) return { ok: true, gone: false, trash_id: (await readJsonSafe(res)).trash_id ?? null };
     if (res.status === 404) return { ok: true, gone: true };
     const data = await readJsonSafe(res);
-    return { ok: false, error: serverText(data) || t('Fehler beim Löschen des Bands (HTTP {status})', { status: res.status }) };
+    return { ok: false, error: serverText(data) || failureText(t('Fehler beim Löschen des Bands'), res.status) };
   } catch (err) {
     if (isAbortError(err)) return { ok: false, aborted: true };
     return { ok: false, error: t('Netzwerkfehler beim Löschen des Bands') };

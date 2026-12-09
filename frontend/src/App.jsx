@@ -54,8 +54,35 @@ const Setup = lazy(() => import('./Setup'));
 const ServerScreen = lazy(() => import('./app/ServerScreen'));
 const LocalScreen = lazy(() => import('./app/LocalScreen'));
 const LocalSetup = lazy(() => import('./app/LocalSetup'));
+// read-only accounts queue nothing offline (the banner says "Nur Ansicht" for them); offline the role is 'visitor', the
+// account's own role is `realRole` (offlineFallback)
+const READ_ONLY_APP_ROLES = ['visitor', 'guest']; // i18n-ignore: role ids
 // the outbox (and its patch helpers) stays out of the start chunk
 const loadOutbox = () => import('./utils/outbox');
+
+/** Number of queued changes of this user while the offline copy is shown (for the banner); 0 otherwise. */
+function useOfflinePending(user) {
+  const [pending, setPending] = useState(0);
+  const userId = user?.offline ? user.id : null;
+  useEffect(() => {
+    setPending(0);
+    if (userId === null || userId === undefined) return undefined;
+    let cancelled = false;
+    let unsubscribe = null;
+    loadOutbox().then(({ getOutbox, outboxScope }) => {
+      if (cancelled) return;
+      const outbox = getOutbox();
+      const read = () => { if (!cancelled) setPending(outbox.count(outboxScope(userId))); };
+      unsubscribe = outbox.subscribe(read);
+      Promise.resolve(outbox.load()).then(read, read);
+    }).catch(() => { /* the banner just shows no count */ });
+    return () => {
+      cancelled = true;
+      unsubscribe?.();
+    };
+  }, [userId]);
+  return pending;
+}
 
 // the snapshot download (several MB) waits until the first page has had its own requests
 const SYNC_DELAY_MS = 3000;
@@ -290,6 +317,7 @@ function useLocalStoreNotices() {
 
 function App() {
   const [user, setUser] = useState(null);
+  const offlinePending = useOfflinePending(user);
   const [loading, setLoading] = useState(true);
   const [needsSetup, setNeedsSetup] = useState(false);
   const [lastSync, setLastSync] = useState(null);
@@ -716,7 +744,7 @@ function App() {
         {app && <DeepLinkListener />}
         {app && <ScrollTopAfterSetup />}
         <ApiKeysMenuListener user={user} />
-        {user?.offline && <OfflineBanner lastSync={lastSync} />}
+        {user?.offline && <OfflineBanner lastSync={lastSync} pending={offlinePending} canQueue={!READ_ONLY_APP_ROLES.includes(user.realRole || user.role)} />}
         <RouteBoundary>
           <Suspense fallback={<LoadingScreen />}>
             <Routes>

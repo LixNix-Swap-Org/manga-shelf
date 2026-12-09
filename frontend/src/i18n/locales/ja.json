@@ -307,7 +307,6 @@
   "Anteil jedes Verlags am Wert aller vorhandenen Bände": "所持している全巻の価値に占める各出版社の割合",
   "Anteil:": "割合:",
   "Anthologie": "アンソロジー",
-  "Antwort ist kein JSON": "応答がJSONではありません",
   "Antwort ohne Bild-URL": "応答に画像URLがありません",
   "Anwenden": "適用",
   "App Name „Manga Shelf“, App Type „other“ (Client Secret bleibt optional), App Description frei.": "App Nameは「Manga Shelf」、App Typeは「other」(Client Secretは任意)、App Descriptionは自由に入力してください。",
@@ -578,7 +577,7 @@
   "Bezeichnung": "名称",
   "Bild": "画像",
   "Bild ist größer als 15 MB": "画像が15 MBを超えています",
-  "Bild konnte nicht geladen werden (HTTP {status})": "画像を読み込めませんでした(HTTP {status})",
+  "Bild konnte nicht geladen werden": "画像を読み込めませんでした",
   "Bild löschen": "画像を削除",
   "Bild {current} von {total}": "画像 {current}/{total}",
   "Bild {number} anzeigen": "画像{number}を表示",
@@ -842,6 +841,7 @@
   "Der Schlüssel gilt, bis er in der Cloud Console gelöscht wird.": "キーは、Cloud Consoleで削除するまで有効です。",
   "Der Schlüssel muss {min} bis {max} Zeichen lang sein": "キーは{min}～{max}文字にしてください",
   "Der Server braucht länger als erwartet. Der Snapshot wird eventuell noch geschrieben – die Liste wurde neu geladen. Bitte nicht erneut erstellen, sondern die Liste in ein paar Minuten prüfen.": "サーバーの処理に想定より時間がかかっています。スナップショットはまだ書き込み中かもしれません – リストは再読み込みしました。もう一度作成せず、数分後にリストを確認してください。",
+  "Der Server hat gerade ein Problem – bitte später erneut versuchen.": "サーバーで問題が発生しています – 後でもう一度お試しください。",
   "Der Server hat keine Sitzung für die App ausgegeben (Version zu alt?).": "サーバーがアプリ用のセッションを発行しませんでした(バージョンが古い可能性があります)。",
   "Der Server hat keine vollständige Offline-Kopie geliefert.": "サーバーが完全なオフラインコピーを返しませんでした。",
   "Der Server hat nicht geantwortet und auf diesem Gerät ist noch keine Offline-Kopie gespeichert.": "サーバーが応答せず、この端末にはまだオフラインコピーが保存されていません。",
@@ -882,6 +882,7 @@
   "Die Adresse lässt sich nicht mehr anzeigen (der Server-Schlüssel hat sich geändert). Bitte neu erzeugen und im Kalender ersetzen.": "このアドレスはもう表示できません(サーバーキーが変更されました)。新しく作成して、カレンダーで置き換えてください。",
   "Die Anfrage ist zu groß für den Server oder Proxy.": "リクエストがサーバーまたはプロキシの上限を超えています。",
   "Die Anmeldung bleibt im sicheren Speicher dieses Geräts, auch beim Wechsel des Servers. An die Sammlung gehen nur Serien, Folgennummern und der Gerätetyp; für neue Serien sucht der Server die Titel bei AniList/MyAnimeList. Abgeglichen wird nur, während die App geöffnet ist.": "サインイン情報は、サーバーを切り替えてもこの端末の安全な保存領域に残ります。コレクションに送られるのは作品・話数・端末の種類だけで、新しい作品のタイトルはサーバーがAniList/MyAnimeListで検索します。照合はアプリを開いている間だけ行われます。",
+  "Die Anmeldung wurde nicht erkannt – bitte die Seite neu laden oder neu anmelden.": "サインインを確認できません – ページを再読み込みするか、もう一度サインインしてください。",
   "Die Anmeldungen konnten nicht geladen werden.": "サインインの一覧を読み込めませんでした。",
   "Die Antwort des Servers war unlesbar. Die Reihe wurde eventuell trotzdem angelegt – bitte die Sammlung prüfen, bevor du es erneut versuchst.": "サーバーの応答を読み取れませんでした。シリーズは作成されている可能性があります – もう一度試す前に、コレクションを確認してください。",
   "Die App fragt dort beim nächsten Öffnen wieder nach dem Passwort. Ihre Erinnerungen hören auf, sobald sie wieder online ist.": "そのアプリは次に開いたときにパスワードを再度求めます。リマインダーはオンラインに戻った時点で止まります。",
@@ -1125,6 +1126,7 @@
   "Einkaufsliste konnte nicht geladen werden": "買い物リストを読み込めませんでした",
   "Einkaufsliste konnte nicht weitergegeben werden": "買い物リストを共有できませんでした",
   "Einkaufsliste wird geladen...": "買い物リストを読み込み中...",
+  "Einkaufsliste öffnen": "買い物リストを開く",
   "Einkaufsliste – Manga Shelf ({date})": "買い物リスト – Manga Shelf({date})",
   "Einkaufsliste – Manga Shelf ({date}), gefiltert": "買い物リスト – Manga Shelf({date})、絞り込み済み",
   "Einladen": "招待",
@@ -1248,7 +1250,7 @@
   "Fehler bei der Suche": "検索に失敗しました",
   "Fehler beim Abgleich": "照合中にエラーが発生しました",
   "Fehler beim Abrufen der Manga-Passion-Neuerscheinungen": "Manga Passionの新刊を取得中にエラーが発生しました",
-  "Fehler beim Abrufen der Metadaten (HTTP {status}).": "メタデータの取得中にエラーが発生しました(HTTP {status})。",
+  "Fehler beim Abrufen der Metadaten": "メタデータの取得中にエラーが発生しました",
   "Fehler beim Abrufen der Metadaten.": "メタデータの取得中にエラーが発生しました。",
   "Fehler beim Aktualisieren des Bands": "巻の更新中にエラーが発生しました",
   "Fehler beim Aktualisieren des Lesestatus": "既読状態の更新中にエラーが発生しました",
@@ -1264,18 +1266,17 @@
   "Fehler beim Hinzufügen": "追加中にエラーが発生しました",
   "Fehler beim Hinzufügen mehrerer Bände": "複数の巻の追加中にエラーが発生しました",
   "Fehler beim Hochladen": "アップロード中にエラーが発生しました",
-  "Fehler beim Hochladen der Bilder (HTTP {status})": "画像のアップロード中にエラーが発生しました(HTTP {status})",
+  "Fehler beim Hochladen der Bilder": "画像のアップロード中にエラーが発生しました",
   "Fehler beim Hochladen des Covers": "カバーのアップロード中にエラーが発生しました",
   "Fehler beim Laden der Leser-Details": "読者の詳細の読み込み中にエラーが発生しました",
   "Fehler beim Löschen": "削除中にエラーが発生しました",
   "Fehler beim Löschen des Bands": "巻の削除中にエラーが発生しました",
-  "Fehler beim Löschen des Bands (HTTP {status})": "巻の削除中にエラーが発生しました(HTTP {status})",
   "Fehler beim Löschen des Benutzers": "ユーザーの削除中にエラーが発生しました",
   "Fehler beim Löschen des Snapshots": "スナップショットの削除中にエラーが発生しました",
   "Fehler beim Markieren als erhalten": "受け取り済みへの変更中にエラーが発生しました",
   "Fehler beim Speichern": "保存中にエラーが発生しました",
   "Fehler beim Speichern des Backup-Uploads": "バックアップのアップロードの保存中にエラーが発生しました",
-  "Fehler beim Speichern des Bands (HTTP {status})": "巻の保存中にエラーが発生しました(HTTP {status})",
+  "Fehler beim Speichern des Bands": "巻の保存中にエラーが発生しました",
   "Fehler beim Wiederherstellen (Details im Server-Log)": "復元中にエラーが発生しました(詳細はサーバーログを参照)",
   "Fehler beim Wiederherstellen des Backups": "バックアップの復元中にエラーが発生しました",
   "Fehler beim Wiederherstellen des Backups (Details im Server-Log)": "バックアップの復元中にエラーが発生しました(詳細はサーバーログを参照)",
@@ -1417,6 +1418,7 @@
   "Gelesen von allen Bänden im Regal": "棚のすべての巻のうち既読",
   "Gelesen von den eigenen Bänden": "自分の巻のうち既読",
   "Gelesen ✓": "既読 ✓",
+  "Gelesen, Besitz und Käufe werden gemerkt und gesendet, sobald die Verbindung zurück ist.": "既読・所有・購入は記録され、接続が戻ると送信されます。",
   "Gelesen: {count}": "既読: {count}",
   "Gelesen: {name} – {volume}": "既読: {name} – {volume}",
   "Gelesen: {read} von {owned}": "既読: {owned}巻中{read}巻",
@@ -1575,7 +1577,7 @@
   "ISBN „{isbn}“ ist keine gültige ISBN (wird trotzdem übernommen)": "ISBN「{isbn}」は有効なISBNではありません(そのまま取り込みます)",
   "ISBN „{isbn}“ wurde von Excel als Zahl gespeichert (Spalte als Text formatieren)": "ISBN「{isbn}」はExcelで数値として保存されています(列を文字列に設定してください)",
   "ISBN-Abfrage bei Google Books mit dem Schlüssel; Antwort 200 bedeutet gültig.": "キーを使ってGoogle BooksでISBNを照会します。応答が200なら有効です。",
-  "ISBN-Abfrage fehlgeschlagen (HTTP {status})": "ISBNの照会に失敗しました(HTTP {status})",
+  "ISBN-Abfrage fehlgeschlagen": "ISBNの照会に失敗しました",
   "ISBN-Nummer": "ISBN番号",
   "ISBN-Suche fehlgeschlagen (Server nicht erreichbar).": "ISBN検索に失敗しました(サーバーに接続できません)。",
   "Ich": "自分",
@@ -2167,7 +2169,6 @@
   "Nicht angemeldet": "サインインしていません",
   "Nicht auf Einkaufsliste, Radar-Budget und Lückenhinweisen; im Kalender ausgegraut.": "買い物リスト、レーダーの予算、欠番のお知らせには載らず、カレンダーではグレー表示になります。",
   "Nicht auf meiner Liste": "自分のリストにありません",
-  "Nicht autorisiert (HTTP 401) – bitte die Seite neu laden oder neu anmelden.": "認証されていません(HTTP 401) – ページを再読み込みするか、もう一度サインインしてください。",
   "Nicht erreichbar": "接続できません",
   "Nicht erreichbar – {lastError}": "接続できません – {lastError}",
   "Nicht gefunden": "見つかりません",
@@ -2916,7 +2917,6 @@
   "Ungültige Lese-Änderung": "既読の変更が正しくありません",
   "Ungültige MAL-ID": "MAL IDが正しくありません",
   "Ungültige MP-Band-ID „{value}“": "MPの巻ID「{value}」が無効です",
-  "Ungültige Outbox-Änderung": "送信待ちの変更が正しくありません",
   "Ungültige Papierkorb-ID": "ごみ箱のIDが正しくありません",
   "Ungültige Parameter": "パラメータが正しくありません",
   "Ungültige Position (Bandnummer von 0 bis 5000)": "無効な位置です(巻数は0〜5000)",
@@ -2947,6 +2947,7 @@
   "Ungültige edition_id": "edition_idが正しくありません",
   "Ungültige share_with_user_id": "share_with_user_idが正しくありません",
   "Ungültige user_id": "user_idが正しくありません",
+  "Ungültige vorgemerkte Änderung": "無効な保留中の変更",
   "Ungültige weitere Exemplare": "追加の冊が無効です",
   "Ungültiger Alias": "別名が正しくありません",
   "Ungültiger Bereich (maximal {max_volumes} Bände, positive Zahlen)": "範囲が正しくありません(最大{max_volumes}巻、正の数)",
@@ -3265,6 +3266,7 @@
   "Zu den Manga-Details": "マンガの詳細へ",
   "Zu den Manga-Details: {title}": "マンガの詳細へ: {title}",
   "Zu den deutschen Neuheiten": "ドイツの新刊へ",
+  "Zu erledigen": "やること",
   "Zu erledigen ({count})": "やること（{count}）",
   "Zu viele Anfragen – bitte kurz warten.": "リクエストが多すぎます – しばらくお待ちください。",
   "Zu viele Einträge (maximal {max_entries})": "項目が多すぎます(最大{max_entries})",
@@ -3315,7 +3317,9 @@
   "Zurück zu v{version} und neu starten": "v{version}に戻して再起動",
   "Zurück zur Sammlung": "コレクションに戻る",
   "Zurück zur Übersicht": "概要に戻る",
+  "Zurückbekommen": "返却済み",
   "Zurückbekommen von {name}": "{name} から返却",
+  "Zurückbekommen: „{title}“ von {name}": "返却済み：「{title}」（{name}）",
   "Zurückgesetzt: v{from} → v{to} ({at})": "元に戻しました: v{from} → v{to}({at})",
   "Zurücksetzen": "リセット",
   "Zurücksetzen auf v{to} fehlgeschlagen ({at}); v{from} läuft weiter.": "v{to}へ戻す処理に失敗しました({at})。v{from}はそのまま動作しています。",
@@ -3658,6 +3662,7 @@
   "{language}: {title}": "{language}: {title}",
   "{made}, übersprungen (schon vorhanden): {shown}": "{made}、スキップ(すでにあるもの): {shown}",
   "{message} (HTTP {status})": "{message}(HTTP {status})",
+  "{message}: {reason}": "{message}：{reason}",
   "{minutes} Min.": "{minutes}分",
   "{min} bis {max}": "{min}〜{max}",
   "{month} {year}": "{year}年{month}",
@@ -3808,6 +3813,9 @@
   "{n} Neuerung seit {seen}|{n} Neuerungen seit {seen}": {
     "other": "{seen} 以降の新機能 {n} 件"
   },
+  "{n} Reihe mit fehlenden Bänden|{n} Reihen mit fehlenden Bänden": {
+    "other": "欠番のあるシリーズ：{n}件"
+  },
   "{n} Reihen|{n} Reihen": {
     "other": "{n}シリーズ"
   },
@@ -3890,6 +3898,9 @@
   "{n} zu Ende gelesen|{n} zu Ende gelesen": {
     "other": "{n}作品を最後まで読了"
   },
+  "{n} Änderung wartet.|{n} Änderungen warten.": {
+    "other": "{n}件の変更が送信待ちです。"
+  },
   "{official} statt {stored}": "{stored}ではなく{official}",
   "{owned} im Besitz": "{owned}巻所有",
   "{owned} von {count}": "{count}中{owned}巻",
@@ -3944,6 +3955,7 @@
   },
   "{title}: Band {volume} sollte erschienen sein": "{title}：第{volume}巻は発売済みのはずです",
   "{title}: Band {volume} steht schon im Regal „{shelf}“": "{title}：第{volume}巻はすでに本棚「{shelf}」にあります",
+  "{title}: Band {volume} von {name} zurückbekommen": "{title}：第{volume}巻が{name}から返却されました",
   "{title}: Bände {volumes} seit {n} Monat an {name} verliehen|{title}: Bände {volumes} seit {n} Monaten an {name} verliehen": {
     "other": "{title}：第{volumes}巻を{name}さんに{n}か月貸しています"
   },
@@ -3962,6 +3974,9 @@
   "{title}: zugeordnet": "{title}: 割り当てました",
   "{title}: {n} Band fehlt ({volumes})|{title}: {n} Bände fehlen ({volumes})": {
     "other": "{title}：{n}巻がありません（{volumes}）"
+  },
+  "{title}: {n} Band von {name} zurückbekommen|{title}: {n} Bände von {name} zurückbekommen": {
+    "other": "{title}：{n}冊が{name}から返却されました"
   },
   "{title}: {n} gesehene Folge zurückgesetzt|{title}: {n} gesehene Folgen zurückgesetzt": {
     "other": "{title}: 視聴済みの{n}話をリセットしました"

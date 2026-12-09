@@ -2,7 +2,8 @@
 //   gap       a collected series (not dropped, at least one volume owned) with volumes marked missing
 //   overdue   a pre-ordered or ordered volume whose release date has passed (probably out: mark it owned)
 //   elsewhere a missing volume whose edition volume is owned or ordered in another of the caller's shelves
-//   lent      a copy of the caller (or of the household) lent out for the account's lent_reminder_days (default 90) or more, per series and borrower
+//   lent      a copy of the caller (or of the household) lent out for the account's lent_reminder_days (default 90) or more, per series and borrower;
+//             in a shelf the caller may edit it carries `copies` ({ volume_id, copy_id, lent }) for "Zurückbekommen" and its undo
 const access = require('../lib/access');
 const { qstr } = require('../lib/query');
 const { zonedToday } = require('../radar');
@@ -66,7 +67,8 @@ function todo(ctx, { query }) {
 
     const lentDays = readProfile(ctx.db, ctx.user.id).lent_reminder_days;
     const lent = ctx.db.prepare(`
-        SELECT v.manga_id, m.title, m.cover_image, v.volume_number, COALESCE(b.username, c.lent_to_name) AS lent_to,
+        SELECT v.manga_id, m.shelf_id, m.title, m.cover_image, v.id AS volume_id, v.volume_number, c.id AS copy_id,
+               c.lent_to_user_id, c.lent_to_name, COALESCE(b.username, c.lent_to_name) AS lent_to,
                SUBSTR(c.lent_at, 1, 10) AS lent_at, CAST(julianday(?) - julianday(SUBSTR(c.lent_at, 1, 10)) AS INTEGER) AS days
         FROM volume_copies c
         JOIN volumes v ON v.id = c.volume_id
@@ -76,12 +78,20 @@ function todo(ctx, { query }) {
           AND c.lent_at IS NOT NULL AND julianday(?) - julianday(SUBSTR(c.lent_at, 1, 10)) >= ? AND ${scope.sql}
         ORDER BY m.title COLLATE NOCASE, m.id, ${volumeOrderSql('v')}
     `).all(todayString(ctx), ctx.user.id, todayString(ctx), lentDays, ...scope.params);
+    // PUT /volumes/:id/copies/:copyId needs the editor role in the shelf: only there an entry offers "Zurückbekommen"
+    const editable = new Set(lent.length ? access.accessibleShelfIds(ctx, 'editor') : []);
     const lentBySeries = new Map();
     for (const v of lent) {
         const key = `${v.manga_id}\u0000${v.lent_to}`;
         const entry = lentBySeries.get(key) || { kind: 'lent', manga_id: v.manga_id, title: v.title, cover_image: v.cover_image, count: 0, volumes: [], lent_to: v.lent_to, lent_at: v.lent_at, days: v.days };
         entry.count += 1;
         entry.volumes.push(v.volume_number);
+        if (editable.has(v.shelf_id)) {
+            // `lent` is the body that lends the copy again, the undo of a giving back (the shape PUT accepts)
+            const again = v.lent_to_user_id !== null ? { user_id: v.lent_to_user_id } : { name: v.lent_to_name };
+            if (!entry.copies) entry.copies = [];
+            entry.copies.push({ volume_id: v.volume_id, copy_id: v.copy_id, lent: Object.assign(again, { at: v.lent_at }) });
+        }
         // the oldest lending of the group names how long it has been
         if (v.days > entry.days) Object.assign(entry, { lent_at: v.lent_at, days: v.days });
         lentBySeries.set(key, entry);

@@ -3,7 +3,7 @@ import {
   shouldAutoFetchMp, mpMonthKey, reconcilePublisherFilter, shiftMonth, localISODate,
   applyImportToMpItems, withId, withoutId
 } from '../utils/radarHelpers';
-import { apiFetch, readJson, TIMEOUTS } from '../utils/api';
+import { apiFetch, MESSAGES, readJson, TIMEOUTS } from '../utils/api';
 import { notify, notifyResponseError } from '../utils/notify';
 import useLatestRequest from './useLatestRequest';
 import { t } from '../i18n/index.js';
@@ -76,7 +76,7 @@ export default function useReleaseRadar({ canEdit, activeMainView, fetchMangas, 
       }
       const data = await readJson(res);
       if (!isCurrent()) return;
-      if (data === null) throw new Error(t('Antwort ist kein JSON'));
+      if (data === null) throw new Error(t(MESSAGES.notJson));
       setRadarError(null);
       setRadarData(data);
       setRadarPublisherFilter(f => reconcilePublisherFilter(f, data.publishers, 'publisher'));
@@ -157,7 +157,7 @@ export default function useReleaseRadar({ canEdit, activeMainView, fetchMangas, 
       }
       const data = await readJson(res);
       if (!isCurrent()) return;
-      if (data === null) throw new Error(t('Antwort ist kein JSON'));
+      if (data === null) throw new Error(t(MESSAGES.notJson));
       mpFailedKeyRef.current = null;
       setMpError(null);
       setMpData(data);
@@ -217,7 +217,7 @@ export default function useReleaseRadar({ canEdit, activeMainView, fetchMangas, 
         return null;
       }
       const result = await readJson(res);
-      if (result === null) throw new Error(t('Antwort ist kein JSON'));
+      if (result === null) throw new Error(t(MESSAGES.notJson));
       setMpData(prev => (prev ? { ...prev, items: applyImportToMpItems(prev.items || [], item, result, targetStatus) } : prev));
       // the server re-matches the whole month (siblings of a new series, eBook entries)
       fetchMangaPassionReleases(undefined, undefined, false, { silent: true });

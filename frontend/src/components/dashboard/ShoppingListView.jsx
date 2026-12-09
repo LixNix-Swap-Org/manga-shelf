@@ -11,7 +11,7 @@ import {
 import { lookupLocalIsbn, formatAge } from '../../utils/offlineStore';
 import { useForegroundRefresh } from '../../hooks/usePullToRefresh';
 import { readApiError } from '../../hooks/useVolumeActions';
-import { apiFetch, readJson, sessionEndAnnounced, TIMEOUTS } from '../../utils/api';
+import { apiFetch, failureText, readJson, sessionEndAnnounced, TIMEOUTS } from '../../utils/api';
 import { BEFORE_LOGOUT_EVENT } from '../../appShell';
 import { notify, UNDO_MS } from '../../utils/notify';
 import { formatCount, formatEuro, formatMoney } from '../../utils/format';
@@ -197,7 +197,7 @@ export default function ShoppingListView({
         return;
       }
       // e.g. a wrong check digit: a misread barcode, scan again
-      notify.error(serverText(data) || t('ISBN-Abfrage fehlgeschlagen (HTTP {status})', { status: res.status }));
+      notify.error(serverText(data) || failureText(t('ISBN-Abfrage fehlgeschlagen'), res.status));
       return;
     }
     if (!data) return checkOffline();

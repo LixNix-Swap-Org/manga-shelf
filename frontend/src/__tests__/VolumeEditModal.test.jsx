@@ -307,7 +307,7 @@ describe('VolumeEditModal: validation', () => {
     routeFetch({ 'PUT /api/volumes/7': () => new Response('<html>Bad Gateway</html>', { status: 502 }) });
     setup(volume());
     save();
-    expect(await screen.findByText('Fehler beim Speichern des Bands (HTTP 502)')).toBeTruthy();
+    expect(await screen.findByText('Fehler beim Speichern des Bands: Server nicht erreichbar')).toBeTruthy();
   });
 });
 

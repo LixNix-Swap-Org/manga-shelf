@@ -309,8 +309,8 @@ describe('useVolumeActions', () => {
 
   it('readApiError: JSON error, HTML proxy page, empty body, missing field', async () => {
     expect(await readApiError(res(409, { error: 'Band 5 gibt es schon' }), 'Fehler')).toBe('Band 5 gibt es schon');
-    expect(await readApiError(res(502, null, { raw: '<html>Bad Gateway</html>' }), 'Fehler')).toBe('Fehler (HTTP 502)');
-    expect(await readApiError(res(500, null, { raw: '' }), 'Fehler')).toBe('Fehler (HTTP 500)');
+    expect(await readApiError(res(502, null, { raw: '<html>Bad Gateway</html>' }), 'Fehler')).toBe('Fehler: Server nicht erreichbar');
+    expect(await readApiError(res(500, null, { raw: '' }), 'Fehler')).toBe('Fehler: Der Server hat gerade ein Problem – bitte später erneut versuchen.');
     expect(await readApiError(res(400, { message: 'x' }), 'Fehler')).toBe('Fehler (HTTP 400)');
   });
 

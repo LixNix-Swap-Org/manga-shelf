@@ -31,7 +31,7 @@ export function volumeDeleteConfirmText(vol) {
 // i18n
 export const READ_OTHERS_ADMIN_ONLY = 'Nur Admins können den Lesestatus anderer Benutzer ändern.';
 // i18n
-export const UNAUTHORIZED_TEXT = 'Nicht autorisiert (HTTP 401) – bitte die Seite neu laden oder neu anmelden.';
+export const UNAUTHORIZED_TEXT = 'Die Anmeldung wurde nicht erkannt – bitte die Seite neu laden oder neu anmelden.';
 // i18n
 export const QUEUED_TEXT = 'Keine Verbindung – die Änderung ist vorgemerkt und wird automatisch übertragen.';
 // i18n

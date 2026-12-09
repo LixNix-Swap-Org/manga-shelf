@@ -1,6 +1,6 @@
 import { useState, useLayoutEffect, useRef, useCallback } from 'react';
 import { loadMangaList, syncOfflineCopy } from '../utils/offlineStore';
-import { apiFetch, readJson, isAbortError, sessionEndAnnounced } from '../utils/api';
+import { apiFetch, readJson, isAbortError, MESSAGES, sessionEndAnnounced } from '../utils/api';
 import { notify, notifyResponseError, UNDO_MS } from '../utils/notify';
 import {
   readCache, writeCache, touchCache, clearDataCache, revalidateHeaders, takePrefetch, cacheOwner, PREFETCH_MANGAS, LIST_KEY
@@ -122,7 +122,7 @@ export default function useMangaList({ user, canEdit, onRestored }) {
       }
       const data = await readJson(res);
       if (!isLatest()) return;
-      if (data === null) throw new Error(t('Antwort ist kein JSON'));
+      if (data === null) throw new Error(t(MESSAGES.notJson));
       answered = true;
       const list = Array.isArray(data) ? data : [];
       const stored = writeCache(key, LIST_KEY, list, res.headers?.get?.('ETag'));
@@ -198,7 +198,7 @@ export default function useMangaList({ user, canEdit, onRestored }) {
     }
     if (res.status === 401) {
       // a session end is already on its way to the login; any other 401 (proxy) needs a message
-      if (!sessionEndAnnounced(res)) await notifyResponseError(res, t('Sitzung abgelaufen – bitte neu anmelden.'));
+      if (!sessionEndAnnounced(res)) await notifyResponseError(res); // the server's text, else the one for a 401
       return false;
     }
     await notifyResponseError(res, t('Fehler beim Löschen'));

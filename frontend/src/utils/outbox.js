@@ -296,7 +296,7 @@ export function createOutbox({ storage, send, now = () => Date.now(), onFlushed,
   /** Adds an entry to the loaded outbox at once; `persisted` resolves to false when the storage refused it. */
   function addNow(raw) {
     const entry = normalizeOutboxEntry({ ...raw, ts: now() }, { now: now() });
-    if (!entry) throw new TypeError(t('Ungültige Outbox-Änderung'));
+    if (!entry) throw new TypeError(t('Ungültige vorgemerkte Änderung'));
     entries = coalesceEntries(entries, entry);
     unsaved.add(entry.id);
     emit();

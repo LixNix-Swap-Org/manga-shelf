@@ -191,7 +191,7 @@ describe('useMangaList', () => {
     let ok;
     await act(async () => { ok = await result.current.handleDeleteManga(click(), 1, 'Akira'); });
     expect(ok).toBe(false);
-    expect(toasts.messages('error')).toEqual(['Fehler beim Löschen (HTTP 502)']);
+    expect(toasts.messages('error')).toEqual(['Fehler beim Löschen: Server nicht erreichbar']);
     expect(result.current.mangas).toEqual(listA);
   });
 
@@ -292,7 +292,7 @@ describe('useMangaList', () => {
       await act(async () => { ok = await result.current.handleDeleteManga(click(), 1, 'Akira'); });
       expect(ok).toBe(false);
     }
-    expect(toasts.messages('error')).toEqual(['x', 'Sitzung abgelaufen – bitte neu anmelden. (HTTP 401)']);
+    expect(toasts.messages('error')).toEqual(['x', 'Sitzung abgelaufen – bitte neu anmelden.']);
     expect(result.current.mangas).toEqual(listA);
   });
 });

@@ -307,7 +307,6 @@
   "Anteil jedes Verlags am Wert aller vorhandenen Bände": "各出版社在所有已拥有卷总价值中的占比",
   "Anteil:": "占比：",
   "Anthologie": "选集",
-  "Antwort ist kein JSON": "响应不是 JSON",
   "Antwort ohne Bild-URL": "响应中没有图片 URL",
   "Anwenden": "应用",
   "App Name „Manga Shelf“, App Type „other“ (Client Secret bleibt optional), App Description frei.": "App Name 填“Manga Shelf”，App Type 填“other”（Client Secret 可不填），App Description 随意。",
@@ -578,7 +577,7 @@
   "Bezeichnung": "名称",
   "Bild": "图片",
   "Bild ist größer als 15 MB": "图片超过 15 MB",
-  "Bild konnte nicht geladen werden (HTTP {status})": "无法加载图片（HTTP {status}）",
+  "Bild konnte nicht geladen werden": "无法加载图片",
   "Bild löschen": "删除图片",
   "Bild {current} von {total}": "第 {current} 张，共 {total} 张",
   "Bild {number} anzeigen": "显示第 {number} 张图片",
@@ -842,6 +841,7 @@
   "Der Schlüssel gilt, bis er in der Cloud Console gelöscht wird.": "该密钥在 Cloud Console 中被删除之前一直有效。",
   "Der Schlüssel muss {min} bis {max} Zeichen lang sein": "密钥长度必须为 {min} 到 {max} 个字符",
   "Der Server braucht länger als erwartet. Der Snapshot wird eventuell noch geschrieben – die Liste wurde neu geladen. Bitte nicht erneut erstellen, sondern die Liste in ein paar Minuten prüfen.": "服务器耗时比预期更长。快照可能仍在写入——列表已重新加载。请不要重复创建，几分钟后再查看列表。",
+  "Der Server hat gerade ein Problem – bitte später erneut versuchen.": "服务器暂时出现问题——请稍后再试。",
   "Der Server hat keine Sitzung für die App ausgegeben (Version zu alt?).": "服务器没有为应用签发会话（版本太旧？）。",
   "Der Server hat keine vollständige Offline-Kopie geliefert.": "服务器没有提供完整的离线副本。",
   "Der Server hat nicht geantwortet und auf diesem Gerät ist noch keine Offline-Kopie gespeichert.": "服务器没有响应，且此设备上尚未保存离线副本。",
@@ -882,6 +882,7 @@
   "Die Adresse lässt sich nicht mehr anzeigen (der Server-Schlüssel hat sich geändert). Bitte neu erzeugen und im Kalender ersetzen.": "无法再显示该地址（服务器密钥已更改）。请重新生成，并在你的日历中替换。",
   "Die Anfrage ist zu groß für den Server oder Proxy.": "请求对服务器或代理来说过大。",
   "Die Anmeldung bleibt im sicheren Speicher dieses Geräts, auch beim Wechsel des Servers. An die Sammlung gehen nur Serien, Folgennummern und der Gerätetyp; für neue Serien sucht der Server die Titel bei AniList/MyAnimeList. Abgeglichen wird nur, während die App geöffnet ist.": "登录信息会保存在此设备的安全存储中，即使你切换服务器也一样。发送到收藏的只有作品、集数和设备类型；新作品的标题由服务器到 AniList/MyAnimeList 查找。仅在应用打开期间才会比对。",
+  "Die Anmeldung wurde nicht erkannt – bitte die Seite neu laden oder neu anmelden.": "无法识别登录——请重新加载页面或重新登录。",
   "Die Anmeldungen konnten nicht geladen werden.": "无法加载登录列表。",
   "Die Antwort des Servers war unlesbar. Die Reihe wurde eventuell trotzdem angelegt – bitte die Sammlung prüfen, bevor du es erneut versuchst.": "无法读取服务器的响应。该系列可能仍已创建——重试之前请先检查收藏。",
   "Die App fragt dort beim nächsten Öffnen wieder nach dem Passwort. Ihre Erinnerungen hören auf, sobald sie wieder online ist.": "该应用下次打开时会重新要求输入密码。它重新联网后，提醒就会停止。",
@@ -1125,6 +1126,7 @@
   "Einkaufsliste konnte nicht geladen werden": "无法加载购物清单",
   "Einkaufsliste konnte nicht weitergegeben werden": "无法分享购物清单",
   "Einkaufsliste wird geladen...": "正在加载购物清单...",
+  "Einkaufsliste öffnen": "打开购物清单",
   "Einkaufsliste – Manga Shelf ({date})": "购物清单——Manga Shelf（{date}）",
   "Einkaufsliste – Manga Shelf ({date}), gefiltert": "购物清单——Manga Shelf（{date}），已筛选",
   "Einladen": "邀请",
@@ -1248,7 +1250,7 @@
   "Fehler bei der Suche": "搜索出错",
   "Fehler beim Abgleich": "比对出错",
   "Fehler beim Abrufen der Manga-Passion-Neuerscheinungen": "获取 Manga Passion 新刊时出错",
-  "Fehler beim Abrufen der Metadaten (HTTP {status}).": "获取元数据时出错（HTTP {status}）。",
+  "Fehler beim Abrufen der Metadaten": "获取元数据时出错",
   "Fehler beim Abrufen der Metadaten.": "获取元数据时出错。",
   "Fehler beim Aktualisieren des Bands": "更新卷时出错",
   "Fehler beim Aktualisieren des Lesestatus": "更新阅读状态时出错",
@@ -1264,18 +1266,17 @@
   "Fehler beim Hinzufügen": "添加时出错",
   "Fehler beim Hinzufügen mehrerer Bände": "添加多个卷时出错",
   "Fehler beim Hochladen": "上传时出错",
-  "Fehler beim Hochladen der Bilder (HTTP {status})": "上传图片时出错（HTTP {status}）",
+  "Fehler beim Hochladen der Bilder": "上传图片时出错",
   "Fehler beim Hochladen des Covers": "上传封面时出错",
   "Fehler beim Laden der Leser-Details": "加载读者详情时出错",
   "Fehler beim Löschen": "删除时出错",
   "Fehler beim Löschen des Bands": "删除卷时出错",
-  "Fehler beim Löschen des Bands (HTTP {status})": "删除卷时出错（HTTP {status}）",
   "Fehler beim Löschen des Benutzers": "删除用户时出错",
   "Fehler beim Löschen des Snapshots": "删除快照时出错",
   "Fehler beim Markieren als erhalten": "标记为已收到时出错",
   "Fehler beim Speichern": "保存时出错",
   "Fehler beim Speichern des Backup-Uploads": "保存备份上传时出错",
-  "Fehler beim Speichern des Bands (HTTP {status})": "保存卷时出错（HTTP {status}）",
+  "Fehler beim Speichern des Bands": "保存卷时出错",
   "Fehler beim Wiederherstellen (Details im Server-Log)": "恢复时出错（详情见服务器日志）",
   "Fehler beim Wiederherstellen des Backups": "恢复备份时出错",
   "Fehler beim Wiederherstellen des Backups (Details im Server-Log)": "恢复备份时出错（详情见服务器日志）",
@@ -1417,6 +1418,7 @@
   "Gelesen von allen Bänden im Regal": "书架上所有卷中已读",
   "Gelesen von den eigenen Bänden": "自己拥有的卷中已读",
   "Gelesen ✓": "已读 ✓",
+  "Gelesen, Besitz und Käufe werden gemerkt und gesendet, sobald die Verbindung zurück ist.": "已读、拥有和购买会被记下，联网后发送。",
   "Gelesen: {count}": "已读：{count}",
   "Gelesen: {name} – {volume}": "已读：{name} – {volume}",
   "Gelesen: {read} von {owned}": "已读：{read}/{owned}",
@@ -1575,7 +1577,7 @@
   "ISBN „{isbn}“ ist keine gültige ISBN (wird trotzdem übernommen)": "ISBN“{isbn}”不是有效的 ISBN（仍会导入）",
   "ISBN „{isbn}“ wurde von Excel als Zahl gespeichert (Spalte als Text formatieren)": "ISBN“{isbn}”被 Excel 存成了数字（请将该列设为文本格式）",
   "ISBN-Abfrage bei Google Books mit dem Schlüssel; Antwort 200 bedeutet gültig.": "用该密钥向 Google Books 查询 ISBN；返回 200 表示有效。",
-  "ISBN-Abfrage fehlgeschlagen (HTTP {status})": "ISBN 查询失败（HTTP {status}）",
+  "ISBN-Abfrage fehlgeschlagen": "ISBN 查询失败",
   "ISBN-Nummer": "ISBN 号",
   "ISBN-Suche fehlgeschlagen (Server nicht erreichbar).": "ISBN 查询失败（无法访问服务器）。",
   "Ich": "我",
@@ -2167,7 +2169,6 @@
   "Nicht angemeldet": "未登录",
   "Nicht auf Einkaufsliste, Radar-Budget und Lückenhinweisen; im Kalender ausgegraut.": "不会出现在购物清单、雷达预算和缺口提示中；在日历中显示为灰色。",
   "Nicht auf meiner Liste": "不在我的列表中",
-  "Nicht autorisiert (HTTP 401) – bitte die Seite neu laden oder neu anmelden.": "未授权（HTTP 401）——请刷新页面或重新登录。",
   "Nicht erreichbar": "无法访问",
   "Nicht erreichbar – {lastError}": "无法访问——{lastError}",
   "Nicht gefunden": "未找到",
@@ -2916,7 +2917,6 @@
   "Ungültige Lese-Änderung": "无效的阅读状态更改",
   "Ungültige MAL-ID": "无效的 MAL ID",
   "Ungültige MP-Band-ID „{value}“": "无效的 MP 卷 ID“{value}”",
-  "Ungültige Outbox-Änderung": "无效的待发送队列更改",
   "Ungültige Papierkorb-ID": "无效的回收站 ID",
   "Ungültige Parameter": "无效的参数",
   "Ungültige Position (Bandnummer von 0 bis 5000)": "位置无效(卷号为 0 到 5000)",
@@ -2947,6 +2947,7 @@
   "Ungültige edition_id": "无效的 edition_id",
   "Ungültige share_with_user_id": "share_with_user_id 无效",
   "Ungültige user_id": "无效的 user_id",
+  "Ungültige vorgemerkte Änderung": "无效的暂存更改",
   "Ungültige weitere Exemplare": "额外副本无效",
   "Ungültiger Alias": "无效的别名",
   "Ungültiger Bereich (maximal {max_volumes} Bände, positive Zahlen)": "无效的范围（最多 {max_volumes} 卷，须为正数）",
@@ -3265,6 +3266,7 @@
   "Zu den Manga-Details": "前往漫画详情",
   "Zu den Manga-Details: {title}": "前往漫画详情：{title}",
   "Zu den deutschen Neuheiten": "前往德文版新刊",
+  "Zu erledigen": "待办",
   "Zu erledigen ({count})": "待办（{count}）",
   "Zu viele Anfragen – bitte kurz warten.": "请求过多——请稍等片刻。",
   "Zu viele Einträge (maximal {max_entries})": "条目过多（最多 {max_entries} 个）",
@@ -3315,7 +3317,9 @@
   "Zurück zu v{version} und neu starten": "回退到 v{version} 并重启",
   "Zurück zur Sammlung": "返回收藏",
   "Zurück zur Übersicht": "返回概览",
+  "Zurückbekommen": "已归还",
   "Zurückbekommen von {name}": "{name} 已归还",
+  "Zurückbekommen: „{title}“ von {name}": "已归还：《{title}》（{name}）",
   "Zurückgesetzt: v{from} → v{to} ({at})": "已回退：v{from} → v{to}（{at}）",
   "Zurücksetzen": "重置",
   "Zurücksetzen auf v{to} fehlgeschlagen ({at}); v{from} läuft weiter.": "回退到 v{to} 失败（{at}）；v{from} 继续运行。",
@@ -3658,6 +3662,7 @@
   "{language}: {title}": "{language}：{title}",
   "{made}, übersprungen (schon vorhanden): {shown}": "{made}，已跳过（已存在）：{shown}",
   "{message} (HTTP {status})": "{message}（HTTP {status}）",
+  "{message}: {reason}": "{message}：{reason}",
   "{minutes} Min.": "{minutes} 分钟",
   "{min} bis {max}": "{min} 到 {max}",
   "{month} {year}": "{year} 年 {month}",
@@ -3808,6 +3813,9 @@
   "{n} Neuerung seit {seen}|{n} Neuerungen seit {seen}": {
     "other": "自 {seen} 以来的 {n} 项新功能"
   },
+  "{n} Reihe mit fehlenden Bänden|{n} Reihen mit fehlenden Bänden": {
+    "other": "{n} 个系列缺卷"
+  },
   "{n} Reihen|{n} Reihen": {
     "other": "{n} 个系列"
   },
@@ -3890,6 +3898,9 @@
   "{n} zu Ende gelesen|{n} zu Ende gelesen": {
     "other": "已读完 {n} 部"
   },
+  "{n} Änderung wartet.|{n} Änderungen warten.": {
+    "other": "{n} 项更改等待发送。"
+  },
   "{official} statt {stored}": "{official}，而非 {stored}",
   "{owned} im Besitz": "已拥有 {owned}",
   "{owned} von {count}": "已拥有 {owned}/{count}",
@@ -3944,6 +3955,7 @@
   },
   "{title}: Band {volume} sollte erschienen sein": "{title}：第 {volume} 卷应该已经出版",
   "{title}: Band {volume} steht schon im Regal „{shelf}“": "{title}：第 {volume} 卷已在书架“{shelf}”中",
+  "{title}: Band {volume} von {name} zurückbekommen": "{title}：{name}已归还第 {volume} 卷",
   "{title}: Bände {volumes} seit {n} Monat an {name} verliehen|{title}: Bände {volumes} seit {n} Monaten an {name} verliehen": {
     "other": "{title}：第 {volumes} 卷已借给 {name} {n} 个月"
   },
@@ -3962,6 +3974,9 @@
   "{title}: zugeordnet": "{title}：已匹配",
   "{title}: {n} Band fehlt ({volumes})|{title}: {n} Bände fehlen ({volumes})": {
     "other": "{title}：缺少 {n} 卷（{volumes}）"
+  },
+  "{title}: {n} Band von {name} zurückbekommen|{title}: {n} Bände von {name} zurückbekommen": {
+    "other": "{title}：{name}已归还 {n} 卷"
   },
   "{title}: {n} gesehene Folge zurückgesetzt|{title}: {n} gesehene Folgen zurückgesetzt": {
     "other": "{title}：已重置 {n} 集已看剧集"

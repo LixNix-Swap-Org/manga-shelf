@@ -13,7 +13,7 @@ import PublisherTab, { TopPublishersCard } from './stats/PublisherTab';
 import ReadingTab, { ReadingSummaryCard } from './stats/ReadingTab';
 import { readApiError } from '../../hooks/useVolumeActions';
 import useLatestRequest from '../../hooks/useLatestRequest';
-import { apiFetch, isLocalMode, readJson } from '../../utils/api';
+import { apiFetch, isLocalMode, MESSAGES, readJson } from '../../utils/api';
 import { shelfQuery } from '../../utils/shelfScope';
 import ShelfPersonChip from '../dashboard/ShelfPersonChip';
 import { localISODate } from '../../utils/radarHelpers';
@@ -110,7 +110,7 @@ export default function StatsPage({
       }
       const data = await readJson(res);
       if (!isCurrent()) return;
-      if (data === null) throw new Error(t('Antwort ist kein JSON'));
+      if (data === null) throw new Error(t(MESSAGES.notJson));
       setStatsData(data);
       setNewStartDate(data.summary?.collection_start_date || defaultStartDate());
     } catch (e) {
@@ -153,7 +153,7 @@ export default function StatsPage({
       }
       const data = await readJson(res);
       if (!isCurrent()) return;
-      if (data === null) throw new Error(t('Antwort ist kein JSON'));
+      if (data === null) throw new Error(t(MESSAGES.notJson));
       setVisibleReaderSeries(READER_SERIES_STEP);
       setDetailedReaderStats(data);
     } catch (e) {
