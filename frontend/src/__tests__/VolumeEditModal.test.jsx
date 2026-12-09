@@ -1,6 +1,6 @@
 // Covers the volume edit modal: fields, saving, owners, photos and undo.
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, act, cleanup } from '@testing-library/react';
 import VolumeEditModal from '../components/detail/VolumeEditModal';
 import { ownersUndoBody } from '../components/detail/volumeEdit/OwnersField';
 import { recordToasts } from './toastLog';
@@ -237,6 +237,32 @@ describe('VolumeEditModal: labels', () => {
     expect(screen.getByRole('group', { name: 'Sammler-Status' })).toBeTruthy();
     expect(screen.getByRole('group', { name: 'Besitzer' })).toBeTruthy();
     expect(screen.getByRole('status')).toBeTruthy();
+  });
+});
+
+describe('VolumeEditModal: "Nicht kaufen"', () => {
+  it('a missing volume can be kept off the shopping list; the choice is sent only when changed', async () => {
+    const fetchMock = routeFetch({ 'PUT /api/volumes/7': () => json(200, { success: true }) });
+    setup(volume({ status: 'Fehlt' }));
+    const box = screen.getByLabelText(/Nicht kaufen/);
+    expect(box.checked).toBe(false);
+    fireEvent.click(box);
+    expect(box.checked).toBe(true);
+    save();
+    expect(await putBody(fetchMock)).toEqual({ buy_choice: 'skip' });
+  });
+
+  it('shows a stored choice and clears it with an empty value; an owned volume has no switch', async () => {
+    const fetchMock = routeFetch({ 'PUT /api/volumes/7': () => json(200, { success: true }) });
+    setup(volume({ status: 'Fehlt', buy_choice: 'skip' }));
+    const box = screen.getByLabelText(/Nicht kaufen/);
+    expect(box.checked).toBe(true);
+    fireEvent.click(box);
+    save();
+    expect(await putBody(fetchMock)).toEqual({ buy_choice: '' });
+    cleanup();
+    setup(volume({ status: 'Vorhanden' }));
+    expect(screen.queryByLabelText(/Nicht kaufen/)).toBeNull();
   });
 });
 

@@ -199,7 +199,8 @@ async function reconcileMangaGaps(ctx, mangaId, options = {}) {
         user_status: null,
         user_volume_id: null
       });
-    } else if (existing.status === 'Fehlt') {
+    } else if (existing.status === 'Fehlt' && existing.buy_choice !== 'skip') {
+      // a volume set to "Nicht kaufen" (volumes.buy_choice) is a known, wanted gap: no hint for it
       gaps.push({
         ...enrichedOv,
         in_collection: true,

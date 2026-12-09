@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { X, Calendar, Coins, Bookmark, Check, Truck, ShoppingCart } from 'lucide-react';
+import { X, Calendar, Coins, Bookmark, Check, Truck, ShoppingCart, Ban } from 'lucide-react';
 import { PRIORITY_OPTIONS } from '../../../utils/priority';
 import { t } from '../../../i18n/index.js';
 import { currencySymbol, formatNumber } from '../../../utils/format';
@@ -105,6 +105,23 @@ export default function StatusPriceFields({
             {errors.target_price && <p id={`${id}-target-price-error`} className="text-[11px] text-red-400 mt-1">{errors.target_price}</p>}
           </div>
         </>
+      )}
+
+      {(editVolForm.status === 'Fehlt' || editVolForm.status === 'Erscheint bald') && (
+        <div className="sm:col-span-12">
+          {/* volumes.buy_choice: kept in the series, off the shopping list; buying or ordering ends it on the server */}
+          <label htmlFor={`${id}-buy-choice`} className="hit-44 inline-flex items-center gap-2 text-xs font-semibold text-slate-300 cursor-pointer">
+            <input
+              id={`${id}-buy-choice`}
+              type="checkbox"
+              className="h-4 w-4 accent-brand-500"
+              checked={editVolForm.buy_choice === 'skip'}
+              onChange={(e) => setEditVolForm(prev => ({ ...prev, buy_choice: e.target.checked ? 'skip' : '' }))}
+            />
+            <Ban className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
+            <span>{t('Nicht kaufen')} <span className="font-normal text-slate-400">{t('– steht nicht auf der Einkaufsliste')}</span></span>
+          </label>
+        </div>
       )}
     </div>
   );

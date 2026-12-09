@@ -427,6 +427,13 @@ function update(ctx, { params, body }) {
 
     const priority = body.priority !== undefined ? parsePriority(body.priority) : (vol.priority || 0);
     if (priority === null) throw badRequest('Ungültige Priorität (0 bis 3)');
+    // an owned or ordered status ends the choice in the same write (trigger of migration 71)
+    let buyChoice = vol.buy_choice ?? null;
+    if (body.buy_choice !== undefined) {
+        const parsed = parseBuyChoice(body.buy_choice);
+        if (parsed.error) throw badRequest(BUY_CHOICE_ERROR);
+        buyChoice = parsed.value;
+    }
     const language = body.language !== undefined ? parseVolumeLanguage(body.language) : { value: vol.language ?? null };
     if (language.error) throw badRequest(VOLUME_LANGUAGE_ERROR, 'LANGUAGE_INVALID');
     const sortAfter = updatedField(body, 'sort_after', vol.sort_after ?? null, parseSortAfter);
@@ -463,7 +470,8 @@ function update(ctx, { params, body }) {
         UPDATE volumes SET 
             volume_number = ?, isbn = ?, price = ?, release_date = ?, release_year = ?, 
             condition = ?, pages = ?, publisher = ?, purchase_date = ?, 
-            status = ?, notes = ?, cover_image = ?, images = ?, type = ?, priority = ?, target_price = ?, language = ?, sort_after = ?
+            status = ?, notes = ?, cover_image = ?, images = ?, type = ?, priority = ?, target_price = ?, language = ?, sort_after = ?,
+            buy_choice = ?
         WHERE id = ?
     `);
 
@@ -476,7 +484,7 @@ function update(ctx, { params, body }) {
         for (const [column, next] of [['price', price], ['purchase_date', purchase_date], ['condition', condition]]) {
             if (next !== vol[column]) followVolumeValue(ctx.db, vol.id, column, vol[column], next);
         }
-        stmt.run(volume_number, isbn, price, release_date, release_year, condition, pages, publisher, purchase_date, status, notes, cover_image, imagesVal, volType, priority, target_price, language.value, sortAfterFor(volType, sortAfter.value ?? null), vol.id);
+        stmt.run(volume_number, isbn, price, release_date, release_year, condition, pages, publisher, purchase_date, status, notes, cover_image, imagesVal, volType, priority, target_price, language.value, sortAfterFor(volType, sortAfter.value ?? null), buyChoice, vol.id);
         // the edition fields go to the catalog or stay local to this shelf (core/lib/catalogWrite.js)
         catalogWrite.commit(ctx, 'volume', vol);
         syncOwnersWithStatus(ctx.db, vol.id, ownerId);
@@ -485,6 +493,35 @@ function update(ctx, { params, body }) {
     });
 
     return { body: { success: true } };
+}
+
+// volumes.buy_choice (migration 71): 'skip' = "Nicht kaufen", 'buy' = "Doch kaufen" against a setting, empty = the default
+const BUY_CHOICES = ['skip', 'buy'];
+const BUY_CHOICE_ERROR = 'Ungültige Kaufentscheidung (erlaubt: skip, buy oder leer)';
+// only a volume that is still to buy has a purchase to decide on; buying or ordering ends the choice (trigger of migration 71)
+const BUY_CHOICE_STATUSES = ['Fehlt', 'Erscheint bald'];
+const BUY_CHOICE_STATUS_ERROR = 'Nur ein fehlender Band kann auf „Nicht kaufen“ stehen';
+
+const parseBuyChoice = (val) => {
+    if (isBlank(val)) return { value: null };
+    const choice = typeof val === 'string' ? val.trim() : null;
+    return BUY_CHOICES.includes(choice) ? { value: choice } : { error: true };
+};
+
+/** PUT /volumes/:id/buy-choice { choice }: "Nicht kaufen" ('skip'), "Doch kaufen" ('buy') or back to the default (empty). */
+function setBuyChoice(ctx, { params, body }) {
+    const vol = ctx.db.prepare('SELECT id, status, buy_choice FROM volumes WHERE id = ?').get(params.id);
+    if (!vol) throw notFound('Band');
+    const choice = parseBuyChoice(body?.choice);
+    if (choice.error) throw badRequest(BUY_CHOICE_ERROR);
+    if (choice.value && !BUY_CHOICE_STATUSES.includes(vol.status)) throw badRequest(BUY_CHOICE_STATUS_ERROR);
+    if ((vol.buy_choice ?? null) !== choice.value) {
+        ctx.db.transaction(() => {
+            ctx.db.prepare('UPDATE volumes SET buy_choice = ? WHERE id = ?').run(choice.value, vol.id);
+            touchVolumes(ctx, vol.id);
+        });
+    }
+    return { body: { success: true, buy_choice: choice.value } };
 }
 
 /** POST /volumes/:id/catalog-reset { fields? }: the volume takes the catalog values of its local fields (all or the named ones) again. */
@@ -555,7 +592,9 @@ const ownerRows = (ctx, volumeId) => ctx.db.prepare(
     'SELECT user_id, price, purchase_date, condition, created_at, lent_to_user_id, lent_to_name, lent_at FROM volume_owners WHERE volume_id = ? ORDER BY created_at, rowid'
 ).all(volumeId);
 
-const BULK_SNAPSHOT_COLUMNS = ['manga_id', ...BULK_SET_FIELDS];
+// buy_choice is no bulk field, but marking owned ends it (migration 71): the undo brings it back with the status
+const BULK_UNDO_FIELDS = [...BULK_SET_FIELDS, 'buy_choice'];
+const BULK_SNAPSHOT_COLUMNS = ['manga_id', ...BULK_UNDO_FIELDS];
 
 /**
  * What the undo of a field edit needs: the fields a bulk edit may change, the owner rows and the reader's read row;
@@ -866,7 +905,7 @@ function revertBulk(ctx, token) {
                 // a deleted volume that is back already (trash restore) stays as it is
                 if (!snap.deleted) {
                     if (!snap.read_only) {
-                        const keys = BULK_SET_FIELDS.filter((k) => (snap.volume[k] ?? null) !== (stored[k] ?? null));
+                        const keys = BULK_UNDO_FIELDS.filter((k) => k in snap.volume && (snap.volume[k] ?? null) !== (stored[k] ?? null));
                         if (keys.length) {
                             ctx.db.prepare(`UPDATE volumes SET ${keys.map((k) => `${k} = ?`).join(', ')} WHERE id = ?`).run(...keys.map((k) => snap.volume[k] ?? null), snap.id);
                             catalogWrite.commit(ctx, 'volume', stored);
@@ -914,6 +953,6 @@ function revertBulk(ctx, token) {
 }
 
 module.exports = {
-    create, createBatch, update, catalogReset, remove, bulk, rememberUndo, parseStatus, findDuplicate, duplicateError, FIELD_ERRORS, DATE_ERROR, MAX_BULK_IDS, UNDO_TTL_MS, UNDO_PER_USER,
+    create, createBatch, update, setBuyChoice, catalogReset, remove, bulk, rememberUndo, parseStatus, findDuplicate, duplicateError, FIELD_ERRORS, DATE_ERROR, MAX_BULK_IDS, UNDO_TTL_MS, UNDO_PER_USER,
     UNDO_BYTES_PER_USER, UNDO_BYTES_TOTAL
 };

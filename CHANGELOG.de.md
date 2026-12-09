@@ -2,6 +2,11 @@
 
 Die vollständige Liste jeder Version ab 4.0.0 auf Deutsch, für „Was ist neu“ in der App. Versionen, Abschnitte und Punkte entsprechen `CHANGELOG.md`; „Für alle“ und die Hinweise vor dem Update (`### Before updating (de)`) stehen dort.
 
+## Unreleased
+
+### Änderungen
+- **„Nicht kaufen“ auf der Einkaufsliste** (Migration 71, `volumes.buy_choice`, `PUT /api/volumes/:id/buy-choice`): Ein ⊘ neben „Gekauft“ (44 px breit, auf Touch-Bildschirmen 36 px hoch wie „Gekauft“, mit 50×48 px Tippfläche) speichert sofort `skip` und blendet die Karte aus; die Meldung bietet „Rückgängig“ für die übliche Zeit. So ein Band bleibt in seiner Reihe `Fehlt`, verlässt aber die Liste (`skipped` in `GET /api/shopping-list`, eingeklappt als „Nicht kaufen (n)“ mit „Doch kaufen“), `total_cost`, `total_missing` und die Zahl auf der Startseite, die Lücken-Hinweise von Manga Passion und die Lücken in „Zu erledigen“. Die Listenansicht einer Reihe zeigt ein graues „Nicht kaufen“ statt des orangen „Fehlt“, die Kartenansicht eine Pille; der Band-Editor hat den Schalter bei `Fehlt` und `Erscheint bald` (geschickt als `buy_choice` mit `PUT /api/volumes/:id`). Kaufen oder Bestellen des Bandes hebt die Wahl auf (`trg_volumes_buy_choice_done`), und das Rückgängig einer Mehrfachbearbeitung holt sie zurück. Eine Sonderausgabe, deren normaler Band auch auf der Liste steht, sagt das auf ihrer Karte.
+
 ## 4.5.0 – 2026-12-09
 
 ### Manga Passion

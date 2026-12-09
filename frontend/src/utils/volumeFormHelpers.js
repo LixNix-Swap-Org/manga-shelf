@@ -29,6 +29,8 @@ export const buildVolumeForm = (vol) => {
     sort_after: vol.sort_after !== null && vol.sort_after !== undefined ? String(vol.sort_after) : '',
     priority: String(vol.priority || 0),
     target_price: vol.target_price !== null && vol.target_price !== undefined ? String(vol.target_price) : '',
+    // "Nicht kaufen" on the shopping list: 'skip', 'buy' or '' (volumes.buy_choice NULL)
+    buy_choice: vol.buy_choice || '',
     cover_image: vol.cover_image || (volImages.length > 0 ? volImages[0] : ''),
     images: volImages
   };

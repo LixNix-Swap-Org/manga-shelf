@@ -1,4 +1,4 @@
-import { BookOpen, Plus, Truck, Calendar, BookCheck, PenLine, ShoppingCart, Trash } from 'lucide-react';
+import { Ban, BookOpen, Plus, Truck, Calendar, BookCheck, PenLine, ShoppingCart, Trash } from 'lucide-react';
 import { getVolumeDisplayTitle, getRegularGapMeta, hasUserRead } from '../../utils/volumeHelpers';
 import { READ_OTHERS_ADMIN_ONLY } from '../../hooks/useVolumeActions';
 import OwnerBadges, { LentBadge, SoloLendButton, soloLendKind } from './OwnerBadges';
@@ -10,6 +10,7 @@ import { conditionLabel } from '../../utils/enumLabels';
 import { formatMoney } from '../../utils/format';
 import { editionCurrency } from '../../utils/editions';
 import { VolumeLanguagePill } from '../common/LanguagePill';
+import NotBuyingBadge, { isNotBuying } from '../common/NotBuyingBadge';
 
 // i18n
 const TYPE_BADGES = {
@@ -159,6 +160,8 @@ export default function VolumeListView({
             const vol = item.volume;
             const statusKind = volumeStatusKind(vol.status);
             const isOwned = statusKind === 'owned';
+            // "Nicht kaufen" (volumes.buy_choice): grey instead of the orange "Fehlt"
+            const notBuying = statusKind === 'missing' && isNotBuying(vol);
             const effUserId = selectedReaderId !== 'ALL' ? selectedReaderId : user?.id;
             const isRead = hasUserRead(vol, effUserId, user?.id);
             const canToggleRead = canToggle && (mayToggleOthers || String(effUserId) === String(user?.id));
@@ -271,10 +274,12 @@ export default function VolumeListView({
                             ? 'bg-orange-500/20 text-orange-300 border border-orange-500/40'
                             : statusKind === 'upcoming'
                               ? 'bg-purple-500/20 text-purple-300 border border-purple-500/40'
-                              : 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+                              : notBuying
+                                ? 'bg-slate-800/80 text-slate-300 border border-slate-600/60'
+                                : 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
                     }`}
                     title={canToggleOwned ? t('Klicken zum Status umschalten') : ''}
-                    aria-label={t('Status: {status} – {volume}', { status: isOwned ? t('Im Besitz') : statusKind === 'preordered' ? t('Vorbestellt') : statusKind === 'ordered' ? t('Bestellt') : statusKind === 'upcoming' ? t('Erscheint bald') : t('Fehlt'), volume: getVolumeDisplayTitle(vol) })}
+                    aria-label={t('Status: {status} – {volume}', { status: isOwned ? t('Im Besitz') : statusKind === 'preordered' ? t('Vorbestellt') : statusKind === 'ordered' ? t('Bestellt') : statusKind === 'upcoming' ? t('Erscheint bald') : notBuying ? t('Fehlt, nicht kaufen') : t('Fehlt'), volume: getVolumeDisplayTitle(vol) })}
                   >
                     {isOwned ? (
                       t('✓ Im Besitz')
@@ -284,10 +289,13 @@ export default function VolumeListView({
                       <><ShoppingCart className="w-3 h-3 text-orange-400" /> {t('Bestellt')}</>
                     ) : statusKind === 'upcoming' ? (
                       <><Calendar className="w-3 h-3 text-purple-400" /> {t('Erscheint bald')}</>
+                    ) : notBuying ? (
+                      <><Ban className="w-3 h-3 text-slate-400" aria-hidden="true" /> {t('Nicht kaufen')}</>
                     ) : (
                       t('✕ Fehlt')
                     )}
                   </button>
+                  {statusKind === 'upcoming' && <NotBuyingBadge vol={vol} className="mt-1" />}
                 </td>
 
                 {/* Read Status */}
