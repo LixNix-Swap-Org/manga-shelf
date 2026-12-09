@@ -520,6 +520,7 @@
   "Band-Nr. (99 → 1)": "N. volume (99 → 1)",
   "Band-Nummer": "Numero del volume",
   "Band-Nummer, ISBN oder URL erforderlich": "Servono numero del volume, ISBN o URL",
+  "Bandcover werden geladen…": "Caricamento delle copertine dei volumi…",
   "Bandnummer": "Numero del volume",
   "Bandnummer in einer Reihen-Zeile wird ignoriert": "Il numero del volume in una riga di serie viene ignorato",
   "Bandnummer unbekannt – bitte eintragen und hinzufügen.": "Numero del volume sconosciuto – inseriscilo e aggiungi.",
@@ -1420,8 +1421,6 @@
   "Foto aufnehmen": "Scatta foto",
   "Foto auswählen": "Scegli foto",
   "Foto entfernen": "Rimuovi foto",
-  "Foto für Band hochladen": "Carica foto per il volume",
-  "Foto für {volume} hochladen": "Carica foto per {volume}",
   "Foto statt Live-Bild": "Foto invece dell’immagine dal vivo",
   "Foto wird hochgeladen": "Upload della foto in corso",
   "Foto wird noch hochgeladen": "La foto è ancora in upload",
@@ -3961,11 +3960,6 @@
     "many": "{n} episodi da vedere",
     "one": "{n} episodio da vedere",
     "other": "{n} episodi da vedere"
-  },
-  "{n} Folgen|{n} Folgen": {
-    "one": "{n} episodio",
-    "many": "{n} episodi",
-    "other": "{n} episodi"
   },
   "{n} Folge|{n} Folgen": {
     "one": "{n} episodio",

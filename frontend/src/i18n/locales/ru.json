@@ -537,6 +537,7 @@
   "Band-Nr. (99 → 1)": "№ тома (99 → 1)",
   "Band-Nummer": "Номер тома",
   "Band-Nummer, ISBN oder URL erforderlich": "Нужен номер тома, ISBN или URL",
+  "Bandcover werden geladen…": "Загрузка обложек томов…",
   "Bandnummer": "Номер тома",
   "Bandnummer in einer Reihen-Zeile wird ignoriert": "Номер тома в строке серии игнорируется",
   "Bandnummer unbekannt – bitte eintragen und hinzufügen.": "Номер тома неизвестен — введите его и добавьте.",
@@ -1456,8 +1457,6 @@
   "Foto aufnehmen": "Сделать фото",
   "Foto auswählen": "Выбрать фото",
   "Foto entfernen": "Удалить фото",
-  "Foto für Band hochladen": "Загрузить фото для тома",
-  "Foto für {volume} hochladen": "Загрузить фото для {volume}",
   "Foto statt Live-Bild": "Фото вместо живого изображения",
   "Foto wird hochgeladen": "Фото загружается",
   "Foto wird noch hochgeladen": "Фото ещё загружается",
@@ -4057,12 +4056,6 @@
     "many": "{n} эпизодов не просмотрено",
     "one": "{n} эпизод не просмотрен",
     "other": "{n} эпизодов не просмотрено"
-  },
-  "{n} Folgen|{n} Folgen": {
-    "one": "{n} эпизод",
-    "few": "{n} эпизода",
-    "many": "{n} эпизодов",
-    "other": "{n} эпизода"
   },
   "{n} Folge|{n} Folgen": {
     "one": "{n} эпизод",

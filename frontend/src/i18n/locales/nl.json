@@ -503,6 +503,7 @@
   "Band-Nr. (99 → 1)": "Deelnr. (99 → 1)",
   "Band-Nummer": "Deelnummer",
   "Band-Nummer, ISBN oder URL erforderlich": "Deelnummer, ISBN of URL vereist",
+  "Bandcover werden geladen…": "Bandcovers worden geladen…",
   "Bandnummer": "Deelnummer",
   "Bandnummer in einer Reihen-Zeile wird ignoriert": "Het deelnummer in een reeksrij wordt genegeerd",
   "Bandnummer unbekannt – bitte eintragen und hinzufügen.": "Deelnummer onbekend – voer het in en voeg het deel toe.",
@@ -1384,8 +1385,6 @@
   "Foto aufnehmen": "Foto maken",
   "Foto auswählen": "Foto kiezen",
   "Foto entfernen": "Foto verwijderen",
-  "Foto für Band hochladen": "Foto voor deel uploaden",
-  "Foto für {volume} hochladen": "Foto voor {volume} uploaden",
   "Foto statt Live-Bild": "Foto in plaats van live beeld",
   "Foto wird hochgeladen": "Foto wordt geupload",
   "Foto wird noch hochgeladen": "Foto wordt nog geupload",
@@ -3865,10 +3864,6 @@
   "{n} Folge offen|{n} Folgen offen": {
     "one": "{n} aflevering open",
     "other": "{n} afleveringen open"
-  },
-  "{n} Folgen|{n} Folgen": {
-    "one": "{n} aflevering",
-    "other": "{n} afleveringen"
   },
   "{n} Folge|{n} Folgen": {
     "one": "{n} aflevering",

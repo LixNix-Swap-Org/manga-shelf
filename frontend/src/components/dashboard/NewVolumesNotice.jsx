@@ -92,7 +92,7 @@ export default function NewVolumesNotice({ enabled = true, onShowShopping }) {
           <li key={v.id}>
             <button type="button" onClick={() => { setListOpen(false); navigate(`/manga/${v.series.manga_id}`); }}
               className="w-full flex items-center gap-3 py-2.5 text-left hover:bg-slate-800/60 rounded-lg px-1">
-              <CoverImage src={v.series.cover_image} alt="" className="w-9 h-12 rounded object-cover bg-slate-800 shrink-0" />
+              <CoverImage src={[v.cover_image, v.series.cover_image]} alt="" className="w-9 h-12 rounded object-cover bg-slate-800 shrink-0" />
               <span className="flex-1 min-w-0">
                 <span className="block font-semibold text-white truncate">{v.series.title}</span>
                 <span className="block text-xs text-slate-400">{tn('Band {numbers}', 'Bände {numbers}', 1, { numbers: v.volume_number })} · {movedLabel(v)}</span>

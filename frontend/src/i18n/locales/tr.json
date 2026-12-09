@@ -503,6 +503,7 @@
   "Band-Nr. (99 → 1)": "Cilt no. (99 → 1)",
   "Band-Nummer": "Cilt numarası",
   "Band-Nummer, ISBN oder URL erforderlich": "Cilt numarası, ISBN veya URL gerekli",
+  "Bandcover werden geladen…": "Cilt kapakları yükleniyor…",
   "Bandnummer": "Cilt numarası",
   "Bandnummer in einer Reihen-Zeile wird ignoriert": "Seri satırındaki cilt numarası yok sayılır",
   "Bandnummer unbekannt – bitte eintragen und hinzufügen.": "Cilt numarası bilinmiyor – lütfen girip cildi ekle.",
@@ -1384,8 +1385,6 @@
   "Foto aufnehmen": "Fotoğraf çek",
   "Foto auswählen": "Fotoğraf seç",
   "Foto entfernen": "Fotoğrafı kaldır",
-  "Foto für Band hochladen": "Cilt için fotoğraf yükle",
-  "Foto für {volume} hochladen": "{volume} için fotoğraf yükle",
   "Foto statt Live-Bild": "Canlı görüntü yerine fotoğraf",
   "Foto wird hochgeladen": "Fotoğraf yükleniyor",
   "Foto wird noch hochgeladen": "Fotoğraf hâlâ yükleniyor",
@@ -3865,10 +3864,6 @@
   "{n} Folge offen|{n} Folgen offen": {
     "one": "{n} bölüm kaldı",
     "other": "{n} bölüm kaldı"
-  },
-  "{n} Folgen|{n} Folgen": {
-    "one": "{n} bölüm",
-    "other": "{n} bölüm"
   },
   "{n} Folge|{n} Folgen": {
     "one": "{n} bölüm",

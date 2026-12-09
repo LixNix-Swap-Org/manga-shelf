@@ -520,6 +520,7 @@
   "Band-Nr. (99 → 1)": "N.º de tomo (99 → 1)",
   "Band-Nummer": "Número de tomo",
   "Band-Nummer, ISBN oder URL erforderlich": "Se necesita número de tomo, ISBN o URL",
+  "Bandcover werden geladen…": "Cargando las portadas de los tomos…",
   "Bandnummer": "Número de tomo",
   "Bandnummer in einer Reihen-Zeile wird ignoriert": "El número de tomo de una fila de serie se ignora",
   "Bandnummer unbekannt – bitte eintragen und hinzufügen.": "Número de tomo desconocido; introdúcelo y añade el tomo.",
@@ -1420,8 +1421,6 @@
   "Foto aufnehmen": "Hacer foto",
   "Foto auswählen": "Elegir foto",
   "Foto entfernen": "Quitar foto",
-  "Foto für Band hochladen": "Subir foto del tomo",
-  "Foto für {volume} hochladen": "Subir foto de {volume}",
   "Foto statt Live-Bild": "Foto en lugar de imagen en vivo",
   "Foto wird hochgeladen": "Subiendo foto",
   "Foto wird noch hochgeladen": "La foto aún se está subiendo",
@@ -3961,11 +3960,6 @@
     "many": "{n} episodios pendientes",
     "one": "{n} episodio pendiente",
     "other": "{n} episodios pendientes"
-  },
-  "{n} Folgen|{n} Folgen": {
-    "one": "{n} episodio",
-    "many": "{n} episodios",
-    "other": "{n} episodios"
   },
   "{n} Folge|{n} Folgen": {
     "one": "{n} episodio",
