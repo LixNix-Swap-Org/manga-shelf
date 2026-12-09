@@ -2,7 +2,7 @@
 
 Die vollständige Liste jeder Version ab 4.0.0 auf Deutsch, für „Was ist neu“ in der App. Versionen, Abschnitte und Punkte entsprechen `CHANGELOG.md`; „Für alle“ und die Hinweise vor dem Update (`### Before updating (de)`) stehen dort.
 
-## Unreleased
+## 4.5.0 – 2026-12-09
 
 ### Manga Passion
 - **Die tägliche Prüfung hält bekannte Bände aktuell** (`core/mangaPassion/volumeRefresh.js`, aufgerufen von `checkSeries`, bevor `releaseDueVolumes` läuft): Bei Bänden der Reihe, die nicht vorhanden sind (`Erscheint bald`, `Vorbestellt`, `Bestellt`, `Fehlt`) und zu einem offiziellen Band derselben Editionsdaten passen (keine zusätzliche Anfrage), wird ein verschobener Erscheinungstermin übernommen (ein offener Band folgt ihm; ein `Fehlt`-Band, dessen Termin in die Zukunft gerückt ist, geht zurück auf `Erscheint bald`), leere Cover, Preise, Seitenzahlen und Manga-Passion-IDs werden gefüllt (ein `Erscheint bald`-Preis folgt Manga Passion), und der Reihenstatus (`Laufend`/`Abgeschlossen`) folgt der Edition, außer der Status wurde von Hand auf etwas anderes gesetzt. Die Bandzahl wird nur bei einer abgeschlossenen Edition gesetzt (und nur, wenn sie nicht unter dem höchsten bekannten Band liegt, angekündigte eingeschlossen); eine laufende Reihe bekommt nie eine Bandzahl von Grund auf (Manga Passion zählt dort die bisher erschienenen Bände), eine gespeicherte wird höchstens auf den höchsten bekannten Band angehoben (`planSeriesChanges`; `raiseTotal` in `newVolumes.js` liest die Zeile neu und behält eine Bandzahl, die das Regal selbst gesetzt hat). Felder in `local_fields` werden nie überschrieben. Verschobene Bände werden mit dem Lauf festgehalten und im Hinweis auf der Startseite unter „Verschoben“ gezeigt („vom … auf den …“).
