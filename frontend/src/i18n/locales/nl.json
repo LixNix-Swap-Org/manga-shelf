@@ -2039,7 +2039,7 @@
     "one": "Met de nieuwe status is het deel niet meer in bezit: het exemplaar wordt verwijderd, met eigenaar, aankoopprijs, aankoopdatum en staat.",
     "other": "Met de nieuwe status is het deel niet meer in bezit: de {n} exemplaren worden verwijderd, met eigenaren, aankoopprijzen, aankoopdata en staat."
   },
-  "Mit eigenen Schlüsseln bekommt dieser Server ein eigenes Limit bei MyAnimeList und Google Books, statt sich das anonyme mit allen zu teilen. Alles funktioniert auch ohne; später geht es im Konto-Dialog (Schloss-Symbol).": "Met eigen sleutels krijgt deze server een eigen limiet bij MyAnimeList en Google Books, in plaats van de anonieme met iedereen te delen. Alles werkt ook zonder; later kan het in het accountvenster (slotsymbool).",
+  "Mit eigenen Schlüsseln bekommt dieser Server ein eigenes Limit bei MyAnimeList und Google Books, statt sich das anonyme mit allen zu teilen. Alles funktioniert auch ohne; später geht es unter Verwaltung → System → Quellen.": "Met eigen sleutels krijgt deze server een eigen limiet bij MyAnimeList en Google Books, in plaats van de anonieme met iedereen te delen. Alles werkt ook zonder; later kan het onder Beheer → Systeem → Bronnen.",
   "Mit einem Server verbinden? Die Sammlung ohne Server bleibt auf diesem Gerät gespeichert und lässt sich hier jederzeit wieder öffnen.": "Met een server verbinden? De collectie zonder server blijft op dit apparaat opgeslagen en kan hier altijd weer worden geopend.",
   "Mit einem eigenen Manga-Shelf-Server verbinden. Die Sammlung auf diesem Gerät bleibt erhalten.": "Met een eigen Manga Shelf-server verbinden. De collectie op dit apparaat blijft behouden.",
   "Mit welchem Manga-Shelf-Server sich die App verbindet": "Met welke Manga Shelf-server de app verbinding maakt",

@@ -15,6 +15,7 @@
 - **Verständlichere Fehlermeldungen:** Statt „(HTTP 502)“ steht der Grund da, zum Beispiel „Server nicht erreichbar“ oder „Zu viele Anfragen – bitte kurz warten.“
 - **Band-Editor:** Ist beim Speichern noch ein geändertes Exemplar offen, wird es jetzt mitgespeichert, statt dass die Frage „Verwerfen?“ kommt. Fehlt dort etwas (z. B. ein Name), bleibt der Editor offen und zeigt, was fehlt.
 - **Scannen:** Ein gescannter Band öffnet seine Reihe direkt bei diesem Band (zum Bearbeiten, wenn du darfst). Deine Suche in der Sammlung bleibt dabei stehen. Auf der Einkaufsliste ist der Scan-Knopf unten und oben der Laden-Scan: Der Band landet unter „Gescannt“.
+- **Ersteinrichtung:** Der Hinweis zu den Quellen nennt den richtigen Weg für später: Verwaltung → System → Quellen.
 - **Suche oben:** Tippen auf der Einkaufsliste, im Radar oder im Anime-Tab wechselt nicht mehr sofort zur Sammlung. Die Liste zeigt passende Reihen und „… in der Sammlung zeigen“; Enter tut dasselbe.
 
 ### Before updating
@@ -41,6 +42,7 @@
 - **Offline banner:** editors and admins read that reading state, ownership and purchases are kept and sent later, and every account with queued changes sees "N Änderungen warten." (on phones too; `useOfflinePending` in `App.jsx` loads the outbox lazily).
 - **Volume editor:** the outer "Speichern" stores an open copy form with changes first (`draftRef.save()` of `CopiesField`, its own checks) instead of asking to discard it; an error there keeps the editor open and stores nothing of the volume.
 - **Scans on the dashboard:** a scanned series opens without overwriting the collection search; the scanned volume (`matched_volume`, or the offline index) goes along as history state (`SCAN_VOLUME_STATE`), and the series page opens it once like a scan there (editor for editors, scrolled to for readers). On the shopping list the header and bottom-bar scan buttons feed the store scan („Gescannt“) instead of leaving the view. After a replay the toast says "N vorgemerkte Änderungen übertragen".
+- **Setup:** the sources step names the way back later (Verwaltung → System → Quellen) instead of the account dialog's lock icon.
 - **Header search on other views:** typing no longer switches to the shelf; the quick access list offers the matching series and "„…“ in der Sammlung zeigen" (also Enter).
 - **Error texts:** a failed request without a server text names the reason of its status (`failureText`/`statusReason` in `utils/api.js`: 401, 403, 404, 408, 413, 429, 5xx) instead of "(HTTP n)"; only an unusual status keeps its number. "Antwort ist kein JSON" is "Unerwartete Antwort vom Server.", the proxy 401 text no longer names the status.
 

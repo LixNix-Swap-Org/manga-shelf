@@ -1993,7 +1993,7 @@
   "Mit dem neuen Status ist der Band nicht mehr im Besitz: Sein Exemplar wird entfernt, mit Besitzer, Kaufpreis, Kaufdatum und Zustand.|Mit dem neuen Status ist der Band nicht mehr im Besitz: Seine {n} Exemplare werden entfernt, mit Besitzern, Kaufpreisen, Kaufdaten und Zustand.": {
     "other": "新しいステータスでは、この巻は所持扱いではなくなります。{n} 冊の所持本が、所有者・購入価格・購入日・状態とともに削除されます。"
   },
-  "Mit eigenen Schlüsseln bekommt dieser Server ein eigenes Limit bei MyAnimeList und Google Books, statt sich das anonyme mit allen zu teilen. Alles funktioniert auch ohne; später geht es im Konto-Dialog (Schloss-Symbol).": "独自のキーを使うと、このサーバーは匿名の上限を全員で共有する代わりに、MyAnimeListとGoogle Booksで専用の上限を持てます。キーがなくても問題なく動作します。後からアカウントのダイアログ(鍵アイコン)で追加できます。",
+  "Mit eigenen Schlüsseln bekommt dieser Server ein eigenes Limit bei MyAnimeList und Google Books, statt sich das anonyme mit allen zu teilen. Alles funktioniert auch ohne; später geht es unter Verwaltung → System → Quellen.": "独自のキーを使うと、このサーバーは匿名の上限を全員で共有する代わりに、MyAnimeListとGoogle Booksで専用の上限を持てます。キーがなくても問題なく動作します。後から管理 → システム → 情報源で追加できます。",
   "Mit einem Server verbinden? Die Sammlung ohne Server bleibt auf diesem Gerät gespeichert und lässt sich hier jederzeit wieder öffnen.": "サーバーに接続しますか？ サーバーなしのコレクションはこの端末に保存されたままで、ここからいつでも開けます。",
   "Mit einem eigenen Manga-Shelf-Server verbinden. Die Sammlung auf diesem Gerät bleibt erhalten.": "自分のManga Shelfサーバーに接続します。この端末のコレクションは残ります。",
   "Mit welchem Manga-Shelf-Server sich die App verbindet": "アプリが接続するManga Shelfサーバー",
