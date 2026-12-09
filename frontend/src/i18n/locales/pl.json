@@ -4481,6 +4481,7 @@
   "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "Usunąć „{name}” z tej półki? Oznaczenia posiadania użytkownika {name} na tej półce zostaną usunięte. Tomy, których potem nikt nie posiada, będą miały status „Brakuje”. Oznaczenia przeczytania zostają. Zaraz potem można to cofnąć przez 30 sekund.",
   "„{name}“ aus diesem Regal entfernen? {name} besitzt hier keine Bände; die Lesemarkierungen bleiben erhalten.": "Usunąć „{name}” z tej półki? {name} nie posiada tu żadnych tomów; oznaczenia przeczytania zostają.",
   "„{name}“ entfernt": "Usunięto „{name}”",
+  "„{query}“ in der Sammlung zeigen": "Pokaż „{query}” w kolekcji",
   "„{title} {volume}“ als gekauft markiert": "„{title} {volume}” oznaczono jako kupione",
   "„{title}“ Band {volume} als gelesen markiert": "„{title}” tom {volume} oznaczony jako przeczytany",
   "„{title}“ als gelesen markiert": "„{title}” oznaczono jako przeczytane",

@@ -22,7 +22,7 @@ import { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback, laz
 import { useNavigate, useLocation } from 'react-router-dom';
 import { RefreshCw } from 'lucide-react';
 import { normalizePubName, peopleOnEveryShelf } from './utils/volumeHelpers';
-import { buildScanPrefill } from './utils/scanHelpers';
+import { buildScanPrefill, SCAN_VOLUME_STATE } from './utils/scanHelpers';
 import { getStatusBadge } from './utils/collectionHelpers';
 import { monthNames } from './utils/format';
 import { isLocalMode } from './utils/api';
@@ -452,14 +452,18 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
   }, [shelfQuery, showOnline, onlineQuery, onlineSeq, mangas, canEdit, openPrefilled, lookupAvailable, onlinePending, submitOnline]);
 
   // right after a dialog closed its history entry is still current: the series replaces it
-  const navigateFromDialog = (path) => navigate(path, dialogEntryOnTop() ? { replace: true } : undefined);
+  const navigateFromDialog = (path, state) => navigate(path, { ...(dialogEntryOnTop() ? { replace: true } : {}), ...(state ? { state } : {}) });
 
-  const openSeries = (manga) => {
-    setSearch(manga.title || '');
-    navigateFromDialog(`/manga/${manga.id}`);
+  // a scanned series opens without touching the collection's search; a known volume (matched_volume, the offline index)
+  // goes along, so the series opens right at it (MangaDetail, SCAN_VOLUME_STATE)
+  const openSeries = (manga, volume = null) => {
+    navigateFromDialog(`/manga/${manga.id}`, volume?.id != null ? { [SCAN_VOLUME_STATE]: volume.id } : null);
   };
 
-  const handleBarcodeDetected = useDashboardScan({ isOfflineMode, canEdit, openSeries, openAddWithPrefill, setScanChoice, share, location, navigate });
+  const scanSeries = useDashboardScan({ isOfflineMode, canEdit, openSeries, openAddWithPrefill, setScanChoice, share, location, navigate });
+  // on the shopping list a scan from the header or the bottom bar is a store scan: it lands under „Gescannt“ there
+  const shopScanRef = useRef(null);
+  const handleBarcodeDetected = (code) => (shownView === 'shopping' && shopScanRef.current ? shopScanRef.current(code) : scanSeries(code));
 
   const handleOpenStats = useCallback(() => {
     if (isOfflineMode) return;
@@ -764,6 +768,7 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
         setShoppingPublisherFilter={setShoppingPublisherFilter}
         normalizePubName={normalizePubName}
         setActiveMainView={setView}
+        scanRef={shopScanRef}
         canEdit={canQuickBuy}
         handleQuickBuy={handleQuickBuy}
         handleAddBought={handleAddBought}

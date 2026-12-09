@@ -4019,6 +4019,7 @@
   "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "要将“{name}”从此书架移除吗？{name} 在此书架中的拥有标记将被删除。之后无人拥有的卷会算作“缺失”。已读标记会保留。完成后 30 秒内可以撤销。",
   "„{name}“ aus diesem Regal entfernen? {name} besitzt hier keine Bände; die Lesemarkierungen bleiben erhalten.": "要将“{name}”从此书架移除吗？{name} 在此书架中没有拥有的卷；已读标记会保留。",
   "„{name}“ entfernt": "已移除“{name}”",
+  "„{query}“ in der Sammlung zeigen": "在收藏中显示“{query}”",
   "„{title} {volume}“ als gekauft markiert": "已将“{title} {volume}”标记为已购",
   "„{title}“ Band {volume} als gelesen markiert": "已将《{title}》第 {volume} 卷标为已读",
   "„{title}“ als gelesen markiert": "已将“{title}”标记为已读",

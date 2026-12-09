@@ -776,7 +776,7 @@ describe('App: outbox on logout', () => {
       render(<App />);
       await screen.findByText('Dashboard von admin');
       await waitFor(() => expect(getOutbox().list(outboxScope(1))).toEqual([]));
-      expect(shown).toContain('1 Änderung übertragen');
+      expect(shown).toContain('1 vorgemerkte Änderung übertragen');
     } finally {
       stop();
     }

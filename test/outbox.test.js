@@ -325,7 +325,7 @@ test('reportFlush announces replayed changes only; immediate ones stay quiet', a
     assert.deepEqual(events, []);
     reportFlush({ synced: [{ deferred: true }, { deferred: true }, { deferred: false }], dropped: [{ deferred: true }] }, target);
     stop();
-    assert.deepEqual(shown, [['success', '2 Änderungen übertragen'], ['error', '1 vorgemerkte Änderung vom Server abgelehnt']]);
+    assert.deepEqual(shown, [['success', '2 vorgemerkte Änderungen übertragen'], ['error', '1 vorgemerkte Änderung vom Server abgelehnt']]);
     assert.deepEqual(events, [[OUTBOX_SYNCED_EVENT, 2, 1]]);
 });
 

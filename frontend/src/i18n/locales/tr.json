@@ -4173,6 +4173,7 @@
   "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "“{name}” bu raftan kaldırılsın mı? {name} kullanıcısının bu raftaki sahiplik işaretleri silinecek. Bundan sonra kimsenin sahip olmadığı ciltler “Eksik” sayılır. Okuma işaretleri korunur. Hemen ardından 30 saniye boyunca geri alınabilir.",
   "„{name}“ aus diesem Regal entfernen? {name} besitzt hier keine Bände; die Lesemarkierungen bleiben erhalten.": "“{name}” bu raftan kaldırılsın mı? {name} bu rafta hiçbir cilde sahip değil; okuma işaretleri korunur.",
   "„{name}“ entfernt": "“{name}” kaldırıldı",
+  "„{query}“ in der Sammlung zeigen": "Koleksiyonda “{query}” göster",
   "„{title} {volume}“ als gekauft markiert": "“{title} {volume}” satın alındı olarak işaretlendi",
   "„{title}“ Band {volume} als gelesen markiert": "“{title}” {volume}. cilt okundu olarak işaretlendi",
   "„{title}“ als gelesen markiert": "“{title}” okundu olarak işaretlendi",

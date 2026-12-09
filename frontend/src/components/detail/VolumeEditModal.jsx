@@ -105,11 +105,13 @@ function VolumeEditDialog({
     window.addEventListener('keydown', onKeyDown, true);
     return () => window.removeEventListener('keydown', onKeyDown, true);
   }, [requestClose, dialogRef]);
-  // the outer "Speichern" would drop an open copy form's input: asked first
+  // the outer "Speichern" stores an open copy form with changes first (its own checks); an error there keeps the editor
+  // open on that form, nothing of the volume is stored then
+  const copyForm = useRef(null);
   const saveVolume = async (e) => {
-    if (copyDraft.current) {
+    if (copyDraft.current && copyForm.current) {
       e.preventDefault();
-      if (!(await confirmDiscard())) return;
+      if (!(await copyForm.current.save())) return;
       copyDraft.current = false;
       return handleSaveVolume({ preventDefault() {} });
     }
@@ -183,6 +185,7 @@ function VolumeEditDialog({
                   volume={activeVolume}
                   onChanged={() => handleOwnersChanged({})}
                   onDraftChange={onCopyDraft}
+                  draftRef={copyForm}
                 />
 
                 {/* Volume Cover & Images Section */}

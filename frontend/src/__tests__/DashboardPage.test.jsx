@@ -11,6 +11,7 @@ const state = vi.hoisted(() => ({
   radar: null,
   shoppingCalls: [],
   radarCalls: [],
+  shopScans: [],
   localHits: new Map()
 }));
 
@@ -52,7 +53,10 @@ vi.mock('../components/modals/UserManagementModal', () => ({ default: () => null
 vi.mock('../components/modals/ChangePasswordModal', () => ({ default: () => null }));
 vi.mock('../components/modals/BackupRestoreModal', () => ({ default: () => null }));
 vi.mock('../components/dashboard/ShoppingListView', () => ({
-  default: ({ setActiveMainView }) => <button type="button" onClick={() => setActiveMainView('shelf')}>Zurück zum Regal</button>
+  default: ({ setActiveMainView, scanRef }) => {
+    if (scanRef) scanRef.current = (code) => state.shopScans.push(code);
+    return <button type="button" onClick={() => setActiveMainView('shelf')}>Zurück zum Regal</button>;
+  }
 }));
 vi.mock('../components/dashboard/ReleaseRadarView', () => ({ default: () => <div>Radar-Ansicht</div> }));
 
@@ -61,6 +65,7 @@ import Toaster from '../components/common/Toaster';
 import { fakeResponse, htmlResponse } from './fakeResponse';
 import { buildShareLink, receiveDeepLink } from '../app/deepLink';
 import { clearShelves } from '../utils/shelfScope';
+import { readStoredSearch } from '../hooks/useCollectionFilters';
 
 const json = (status, body) => fakeResponse(status, body);
 
@@ -68,7 +73,7 @@ let navigateTo = null;
 function LocationProbe() {
   const location = useLocation();
   navigateTo = useNavigate();
-  return <output data-testid="location">{location.pathname + location.search}</output>;
+  return <output data-testid="location" data-state={JSON.stringify(location.state ?? null)}>{location.pathname + location.search}</output>;
 }
 
 const renderDashboard = (url = '/', user = { id: 1, username: 'anna', role: 'editor' }) => render(
@@ -90,6 +95,7 @@ const currentUrl = () => screen.getByTestId('location').textContent;
 beforeEach(() => {
   state.offline = false;
   state.localHits.clear();
+  state.shopScans = [];
   state.shoppingCalls = [];
   state.radarCalls = [];
   try { sessionStorage.clear(); localStorage.clear(); } catch (_) {}
@@ -393,6 +399,28 @@ describe('Dashboard: local scan and share target', () => {
     fireEvent.click(headerScan());
     await waitFor(() => expect(currentUrl()).toBe('/manga/4'));
     expect(screen.queryByText(/braucht eine Verbindung/)).toBeNull();
+  });
+
+  it('a scan keeps the collection search and opens the series at the scanned volume', async () => {
+    state.localHits.set(state.scanCode, localHit);
+    vi.stubGlobal('fetch', vi.fn());
+    renderDashboard('/');
+    fireEvent.change(screen.getByRole('combobox', { name: 'Sammlung durchsuchen' }), { target: { value: 'Ber' } });
+    fireEvent.click(headerScan());
+    await waitFor(() => expect(currentUrl()).toBe('/manga/4'));
+    expect(JSON.parse(screen.getByTestId('location').dataset.state)).toEqual({ scanVolume: 9 });
+    expect(readStoredSearch(1)).toBe('Ber');
+  });
+
+  it('on the shopping list the header scan is a store scan: it stays there and asks nobody', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    renderDashboard('/?view=shopping');
+    await screen.findByText('Zurück zum Regal');
+    fireEvent.click(headerScan());
+    await waitFor(() => expect(state.shopScans).toEqual([state.scanCode]));
+    expect(currentUrl()).toBe('/?view=shopping');
+    expect(fetchMock.mock.calls.some(([url]) => String(url).includes('/api/lookup/isbn'))).toBe(false);
   });
 
   it('a shared text with an ISBN is looked up like a scan and the share parameters leave the URL', async () => {

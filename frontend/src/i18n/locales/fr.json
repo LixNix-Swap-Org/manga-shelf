@@ -4327,6 +4327,7 @@
   "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "Retirer « {name} » de cette étagère ? Les marques de possession de {name} dans cette étagère seront supprimées. Les tomes que plus personne ne possède ensuite passent au statut « Manquant ». Les marques de lecture sont conservées. Juste après, on peut l’annuler pendant 30 secondes.",
   "„{name}“ aus diesem Regal entfernen? {name} besitzt hier keine Bände; die Lesemarkierungen bleiben erhalten.": "Retirer « {name} » de cette étagère ? {name} ne possède ici aucun tome ; les marques de lecture sont conservées.",
   "„{name}“ entfernt": "« {name} » retiré",
+  "„{query}“ in der Sammlung zeigen": "Afficher « {query} » dans la collection",
   "„{title} {volume}“ als gekauft markiert": "« {title} {volume} » marqué comme acheté",
   "„{title}“ Band {volume} als gelesen markiert": "« {title} » tome {volume} marqué comme lu",
   "„{title}“ als gelesen markiert": "« {title} » marqué comme lu",

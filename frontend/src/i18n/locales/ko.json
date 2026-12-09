@@ -4019,6 +4019,7 @@
   "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "이 책장에서 “{name}”을(를) 제거할까요? 이 책장에 있는 {name}의 보유 표시가 삭제돼요. 이후 아무도 보유하지 않는 권은 “미보유”로 처리돼요. 읽음 표시는 남아 있어요. 직후 30초 동안 실행 취소할 수 있어요.",
   "„{name}“ aus diesem Regal entfernen? {name} besitzt hier keine Bände; die Lesemarkierungen bleiben erhalten.": "이 책장에서 “{name}”을(를) 제거할까요? 이 책장에서 {name}이(가) 보유한 권은 없어요. 읽음 표시는 남아 있어요.",
   "„{name}“ entfernt": "“{name}”을(를) 삭제했어요",
+  "„{query}“ in der Sammlung zeigen": "컬렉션에서 “{query}” 보기",
   "„{title} {volume}“ als gekauft markiert": "“{title} {volume}”을(를) 구매함으로 표시했어요",
   "„{title}“ Band {volume} als gelesen markiert": "「{title}」{volume}권을 읽음으로 표시했습니다",
   "„{title}“ als gelesen markiert": "“{title}”을(를) 읽음으로 표시했어요",

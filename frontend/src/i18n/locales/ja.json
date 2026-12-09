@@ -4019,6 +4019,7 @@
   "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "「{name}」をこの本棚から削除しますか？この本棚にある{name}の所持の印が削除されます。その後だれも所持していない巻は「未所持」になります。既読の印は残ります。直後の30秒間は元に戻せます。",
   "„{name}“ aus diesem Regal entfernen? {name} besitzt hier keine Bände; die Lesemarkierungen bleiben erhalten.": "「{name}」をこの本棚から削除しますか？この本棚で{name}が所持している巻はありません。既読の印は残ります。",
   "„{name}“ entfernt": "「{name}」を削除しました",
+  "„{query}“ in der Sammlung zeigen": "コレクションで「{query}」を表示",
   "„{title} {volume}“ als gekauft markiert": "「{title} {volume}」を購入済みにしました",
   "„{title}“ Band {volume} als gelesen markiert": "「{title}」第{volume}巻を既読にしました",
   "„{title}“ als gelesen markiert": "「{title}」を既読にしました",

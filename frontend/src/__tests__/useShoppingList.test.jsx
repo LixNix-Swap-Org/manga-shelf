@@ -295,7 +295,7 @@ describe('useShoppingList', () => {
     const [url, opts] = puts(fetchMock)[0];
     expect(url).toBe('/api/volumes/2/owners');
     expect(JSON.parse(opts.body)).toEqual({ owned: true, purchase_date: '2026-10-01' });
-    await waitFor(() => expect(toasts.messages('success')).toEqual(['1 Änderung übertragen']));
+    await waitFor(() => expect(toasts.messages('success')).toEqual(['1 vorgemerkte Änderung übertragen']));
     await waitFor(() => expect(props.fetchMangas).toHaveBeenCalled());
   });
 

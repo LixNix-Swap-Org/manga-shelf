@@ -4327,6 +4327,7 @@
   "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "Rimuovere “{name}” da questo scaffale? I segni di possesso di {name} in questo scaffale verranno eliminati. I volumi che in seguito non appartengono più a nessuno saranno considerati “Mancante”. I segni di lettura restano. Subito dopo si può annullare per 30 secondi.",
   "„{name}“ aus diesem Regal entfernen? {name} besitzt hier keine Bände; die Lesemarkierungen bleiben erhalten.": "Rimuovere “{name}” da questo scaffale? {name} qui non possiede volumi; i segni di lettura restano.",
   "„{name}“ entfernt": "“{name}” rimosso",
+  "„{query}“ in der Sammlung zeigen": "Mostra «{query}» nella collezione",
   "„{title} {volume}“ als gekauft markiert": "“{title} {volume}” segnato come acquistato",
   "„{title}“ Band {volume} als gelesen markiert": "«{title}» volume {volume} segnato come letto",
   "„{title}“ als gelesen markiert": "“{title}” segnato come letto",

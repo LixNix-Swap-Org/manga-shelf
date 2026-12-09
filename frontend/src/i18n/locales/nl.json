@@ -4173,6 +4173,7 @@
   "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "“{name}” van deze plank verwijderen? De bezitsmarkeringen van {name} op deze plank worden verwijderd. Delen die daarna niemand meer bezit, gelden als “Ontbreekt”. De leesmarkeringen blijven bewaard. Direct daarna kun je het 30 seconden lang ongedaan maken.",
   "„{name}“ aus diesem Regal entfernen? {name} besitzt hier keine Bände; die Lesemarkierungen bleiben erhalten.": "“{name}” van deze plank verwijderen? {name} bezit hier geen delen; de leesmarkeringen blijven bewaard.",
   "„{name}“ entfernt": "“{name}” verwijderd",
+  "„{query}“ in der Sammlung zeigen": "“{query}” in de collectie tonen",
   "„{title} {volume}“ als gekauft markiert": "“{title} {volume}” als gekocht gemarkeerd",
   "„{title}“ Band {volume} als gelesen markiert": "‘{title}’ deel {volume} als gelezen gemarkeerd",
   "„{title}“ als gelesen markiert": "“{title}” als gelezen gemarkeerd",

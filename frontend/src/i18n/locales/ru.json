@@ -4481,6 +4481,7 @@
   "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "Удалить «{name}» с этой полки? Отметки о наличии пользователя {name} на этой полке будут удалены. Тома, которых после этого ни у кого нет, получат статус «Нет в наличии». Отметки о прочтении сохранятся. Сразу после этого действие можно отменить в течение 30 секунд.",
   "„{name}“ aus diesem Regal entfernen? {name} besitzt hier keine Bände; die Lesemarkierungen bleiben erhalten.": "Удалить «{name}» с этой полки? У {name} здесь нет томов в наличии; отметки о прочтении сохранятся.",
   "„{name}“ entfernt": "«{name}» удалён",
+  "„{query}“ in der Sammlung zeigen": "Показать «{query}» в коллекции",
   "„{title} {volume}“ als gekauft markiert": "«{title} {volume}» отмечен купленным",
   "„{title}“ Band {volume} als gelesen markiert": "«{title}», том {volume} отмечен как прочитанный",
   "„{title}“ als gelesen markiert": "«{title}» отмечено прочитанным",

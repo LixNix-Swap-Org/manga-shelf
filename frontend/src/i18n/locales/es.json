@@ -4327,6 +4327,7 @@
   "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "¿Quitar a «{name}» de esta estantería? Se borrarán las marcas de posesión de {name} en esta estantería. Los tomos que después no tenga nadie contarán como «Falta». Las marcas de lectura se conservan. Justo después se puede deshacer durante 30 segundos.",
   "„{name}“ aus diesem Regal entfernen? {name} besitzt hier keine Bände; die Lesemarkierungen bleiben erhalten.": "¿Quitar a «{name}» de esta estantería? {name} no tiene aquí ningún tomo; las marcas de lectura se conservan.",
   "„{name}“ entfernt": "«{name}» quitado",
+  "„{query}“ in der Sammlung zeigen": "Mostrar «{query}» en la colección",
   "„{title} {volume}“ als gekauft markiert": "«{title} {volume}» marcado como comprado",
   "„{title}“ Band {volume} als gelesen markiert": "«{title}» tomo {volume} marcado como leído",
   "„{title}“ als gelesen markiert": "«{title}» marcado como leído",

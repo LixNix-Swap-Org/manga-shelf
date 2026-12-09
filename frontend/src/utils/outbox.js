@@ -524,7 +524,7 @@ export function sendEntry(entry) {
 export function reportFlush(result, target = globalThis.window) {
   const replayed = result.synced.filter((e) => e.deferred);
   const refused = result.dropped.filter((e) => e.deferred);
-  if (replayed.length) notify.success(t('{count} übertragen', { count: formatCount(replayed.length, 'Änderung', 'Änderungen') }));
+  if (replayed.length) notify.success(t('{count} übertragen', { count: formatCount(replayed.length, 'vorgemerkte Änderung', 'vorgemerkte Änderungen') }));
   if (refused.length) {
     notify.error(t('{count} vom Server abgelehnt', { count: formatCount(refused.length, 'vorgemerkte Änderung', 'vorgemerkte Änderungen') }));
   }

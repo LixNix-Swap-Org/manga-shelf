@@ -85,7 +85,8 @@ export default function ShoppingListView({
   shelfName = null,
   onClearShelf,
   readOnlySeries = null,
-  people = null
+  people = null,
+  scanRef = null
 }) {
   const userId = user?.id ?? null;
   const ownerChoices = useMemo(() => ownerOptions(people, user), [people, user]);
@@ -203,6 +204,14 @@ export default function ShoppingListView({
     if (!data) return checkOffline();
     finish(classifyShopScan(cleanIsbn, data, itemsRef.current, scanOptionsRef.current));
   };
+  // the dashboard's scan buttons (header, bottom bar) scan into this list while it is shown
+  const scanHandlerRef = useRef(handleBarcodeScan);
+  scanHandlerRef.current = handleBarcodeScan;
+  useEffect(() => {
+    if (!scanRef) return undefined;
+    scanRef.current = (code) => scanHandlerRef.current(code);
+    return () => { scanRef.current = null; };
+  }, [scanRef]);
 
   // Quick buy with a short undo window: the PUT is sent when the window ends, the page is hidden or the view closes
   const [deferred, setDeferred] = useState([]);

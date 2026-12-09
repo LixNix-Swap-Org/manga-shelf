@@ -4327,6 +4327,7 @@
   "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "Remover “{name}” desta estante? As marcações de posse de {name} nesta estante serão apagadas. Volumes que ninguém mais possuir depois ficam como “Faltando”. As marcações de leitura são mantidas. Logo depois dá para desfazer por 30 segundos.",
   "„{name}“ aus diesem Regal entfernen? {name} besitzt hier keine Bände; die Lesemarkierungen bleiben erhalten.": "Remover “{name}” desta estante? {name} não possui volumes aqui; as marcações de leitura são mantidas.",
   "„{name}“ entfernt": "“{name}” removido",
+  "„{query}“ in der Sammlung zeigen": "Mostrar “{query}” na coleção",
   "„{title} {volume}“ als gekauft markiert": "“{title} {volume}” marcado como comprado",
   "„{title}“ Band {volume} als gelesen markiert": "“{title}” volume {volume} marcado como lido",
   "„{title}“ als gelesen markiert": "“{title}” marcado como lido",
