@@ -220,7 +220,7 @@ async function runTestSuite() {
 
     console.log('Testing Single Volume Quick Add with price...');
     await typeInto(page, 'input[placeholder*="Band-Nr."]', '99');
-    await typeInto(page, 'input[placeholder*="Preis"]', '8.50');
+    await typeInto(page, 'form:has(input[placeholder*="Band-Nr."]) input[id$="-price"]', '8.50');
     const quickAdd = waitForApi(page, 'POST', '/api/volumes');
     await clickText(page, 'Hinzufügen', { selector: 'button[type="submit"]' });
     assert.ok((await quickAdd).ok(), 'quick add failed');

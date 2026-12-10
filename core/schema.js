@@ -1758,6 +1758,43 @@ function migrationList(log = silentLog) {
                 const cols = new Set(d.prepare('PRAGMA table_info(push_subscriptions)').all().map(c => c.name));
                 if (!cols.has('session')) d.exec('ALTER TABLE push_subscriptions ADD COLUMN session TEXT');
             }
+        },
+        {
+            version: 71,
+            name: 'add_volume_buy_choice',
+            up: (d) => {
+                // "Nicht kaufen" on the shopping list (core/handlers/shopping.js): 'skip' keeps a missing volume off the list,
+                // the sum, the gap hints and "Zu erledigen" while it stays in the series; 'buy' brings back one that a
+                // setting would hide; NULL = the default. Shelf data like the status, never part of the catalog. Buying or
+                // ordering the volume ends the choice, so a copy that is sold later comes back as a normal gap.
+                const cols = new Set(d.prepare('PRAGMA table_info(volumes)').all().map(c => c.name));
+                if (!cols.has('buy_choice')) d.exec('ALTER TABLE volumes ADD COLUMN buy_choice TEXT DEFAULT NULL;');
+                d.exec(`
+                    CREATE TRIGGER IF NOT EXISTS trg_check_volumes_buy_choice_ins BEFORE INSERT ON volumes
+                        WHEN NEW.buy_choice IS NOT NULL AND NEW.buy_choice NOT IN ('skip', 'buy') BEGIN
+                        SELECT RAISE(ABORT, 'invalid volumes.buy_choice');
+                    END;
+                    CREATE TRIGGER IF NOT EXISTS trg_check_volumes_buy_choice_upd BEFORE UPDATE OF buy_choice ON volumes
+                        WHEN NEW.buy_choice IS NOT NULL AND NEW.buy_choice NOT IN ('skip', 'buy') BEGIN
+                        SELECT RAISE(ABORT, 'invalid volumes.buy_choice');
+                    END;
+                    CREATE TRIGGER IF NOT EXISTS trg_volumes_buy_choice_done AFTER UPDATE OF status ON volumes
+                        WHEN NEW.buy_choice IS NOT NULL AND NEW.status IN ('Vorhanden', 'Gelesen', 'Bestellt', 'Vorbestellt') BEGIN
+                        UPDATE volumes SET buy_choice = NULL WHERE id = NEW.id;
+                    END;
+                `);
+            }
+        },
+        {
+            version: 72,
+            name: 'add_shop_special_editions',
+            up: (d) => {
+                // whether special editions stand on this account's shopping list (core/handlers/shopping.js); 0 = they go under
+                // "Nicht kaufen" with the reason "Einstellung" and are no gaps for this account, unless volumes.buy_choice is
+                // 'buy' ("Doch kaufen"). 1 = on, as before (each person decides, like show_todo)
+                const cols = new Set(d.prepare('PRAGMA table_info(users)').all().map(c => c.name));
+                if (!cols.has('shop_special_editions')) d.exec('ALTER TABLE users ADD COLUMN shop_special_editions INTEGER NOT NULL DEFAULT 1;');
+            }
         }
     ];
 }

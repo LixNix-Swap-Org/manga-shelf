@@ -89,6 +89,8 @@ const routes = [
     { method: 'POST', path: '/volumes/batch', role: 'editor', handler: volumes.createBatch },
     { method: 'POST', path: '/volumes/bulk', role: 'editor', handler: volumes.bulk },
     { method: 'PUT', path: '/volumes/:id', role: 'editor', handler: volumes.update },
+    // "Nicht kaufen" / "Doch kaufen" on the shopping list (volumes.buy_choice, migration 71)
+    { method: 'PUT', path: '/volumes/:id/buy-choice', role: 'editor', handler: volumes.setBuyChoice },
     { method: 'POST', path: '/volumes/:id/catalog-reset', role: 'editor', handler: volumes.catalogReset },
     { method: 'DELETE', path: '/volumes/:id', role: 'editor', handler: volumes.remove },
     { method: 'POST', path: '/volumes/:id/owners', role: 'editor', handler: owners.toggleOwner },

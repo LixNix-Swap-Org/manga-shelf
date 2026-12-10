@@ -2,7 +2,7 @@
 // (GET /dashboard-summary) and pre-orders whose date moved in the Manga Passion calendar (GET /release-radar/changes).
 const { buildReleaseRadar, zonedToday, monthKeyOf } = require('../radar');
 const releases = require('../mangaPassion/releases');
-const { SHOPPING_SERIES } = require('./shopping');
+const { SHOPPING_SERIES, wantedSql } = require('./shopping');
 const { sha256Hex, buildCalendar } = require('../ical');
 const { inferVolumeType } = require('../lib/volumeType');
 const { qstr } = require('../lib/query');
@@ -25,16 +25,19 @@ const RADAR_WHERE = `((
 function releaseRadar(ctx, { query = {} } = {}) {
     const scope = access.inShelves('m.shelf_id', access.requestedShelfIds(ctx, query.shelf_id));
     const today = zonedToday(ctx.now(), ctx.config.appTimeZone);
+    // planned = 0: a volume the caller would not buy ("Nicht kaufen", or a special edition their setting keeps off the
+    // shopping list); it stays on the radar but leaves the budgets. Ordered volumes are always planned.
     const radarVols = ctx.db.prepare(`
-        SELECT 
+        SELECT
             v.id, v.manga_id, v.volume_number, v.isbn, v.price, v.purchase_date,
-            v.release_date, v.release_year, v.condition, v.publisher as vol_publisher, 
+            v.release_date, v.release_year, v.condition, v.publisher as vol_publisher,
             v.notes, v.status, v.type, v.cover_image as vol_cover, v.images as vol_images,
-            m.title as manga_title, 
+            m.title as manga_title,
             m.cover_image as manga_cover,
             m.publisher as manga_publisher,
             COALESCE(v.language, m.language) as language, m.currency as currency,
-            COALESCE(NULLIF(TRIM(v.publisher), ''), NULLIF(TRIM(m.publisher), ''), 'Unbekannt') as effective_publisher
+            COALESCE(NULLIF(TRIM(v.publisher), ''), NULLIF(TRIM(m.publisher), ''), 'Unbekannt') as effective_publisher,
+            CASE WHEN v.status IN ('Vorbestellt', 'Bestellt') OR ${wantedSql(ctx)} THEN 1 ELSE 0 END as planned
         FROM volumes v
         JOIN mangas m ON v.manga_id = m.id
         WHERE ${RADAR_WHERE} AND ${scope.sql}
@@ -60,7 +63,7 @@ function releaseRadar(ctx, { query = {} } = {}) {
 // total_missing, total_releases and preordered_count.
 function dashboardSummary(ctx, { query = {} } = {}) {
     const scope = access.inShelves('m.shelf_id', access.requestedShelfIds(ctx, query.shelf_id));
-    const missing = ctx.db.prepare(`SELECT count(*) AS c FROM volumes v JOIN mangas m ON v.manga_id = m.id WHERE v.status = 'Fehlt' AND ${SHOPPING_SERIES} AND ${scope.sql}`).get(...scope.params).c;
+    const missing = ctx.db.prepare(`SELECT count(*) AS c FROM volumes v JOIN mangas m ON v.manga_id = m.id WHERE v.status = 'Fehlt' AND ${SHOPPING_SERIES} AND ${wantedSql(ctx)} AND ${scope.sql}`).get(...scope.params).c;
     const radar = ctx.db.prepare(`
         SELECT count(*) AS total, sum(CASE WHEN v.status IN ('Vorbestellt', 'Bestellt') THEN 1 ELSE 0 END) AS preordered
         FROM volumes v JOIN mangas m ON v.manga_id = m.id WHERE ${RADAR_WHERE} AND ${scope.sql}

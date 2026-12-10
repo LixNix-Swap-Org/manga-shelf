@@ -213,6 +213,52 @@ const scenarios = [
         }
     },
     {
+        name: '"Nicht kaufen": off the shopping list, its sum, the dashboard count and "Zu erledigen" until bought',
+        async run({ ed, vis }) {
+            const id = await newSeries(ed, 'Kern Reihe NK', { publisher: 'Kazé Manga' });
+            await newVolume(ed, id, '1');
+            const regular = await newVolume(ed, id, '2', { status: 'Fehlt', price: 8 });
+            const special = await newVolume(ed, id, '2', { status: 'Fehlt', price: 45, type: 'special_edition', notes: "Collector's Edition" });
+            const owned = await newVolume(ed, id, '3');
+            const gapCount = async () => (await ed('GET', '/todo')).body.items.find(i => i.kind === 'gap' && i.manga_id === id)?.count ?? 0;
+            const before = { list: (await ed('GET', '/shopping-list')).body, summary: (await ed('GET', '/dashboard-summary')).body, gaps: await gapCount() };
+            assert.ok(before.list.items.some(v => v.id === special));
+            assert.equal(before.gaps, 2);
+
+            assert.deepEqual((await ed('PUT', `/volumes/${special}/buy-choice`, { choice: 'skip' })).body, { success: true, buy_choice: 'skip' });
+            const list = (await ed('GET', '/shopping-list')).body;
+            assert.ok(!list.items.some(v => v.id === special), 'off the list');
+            assert.ok(list.items.some(v => v.id === regular), 'the regular volume stays');
+            assert.deepEqual(list.skipped.filter(v => v.manga_id === id).map(v => [v.id, v.type, v.reason, v.price]), [[special, 'special_edition', 'manual', 45]]);
+            assert.equal(Math.round((before.list.total_cost - list.total_cost) * 100) / 100, 45);
+            assert.equal(list.total_missing, before.list.total_missing - 1);
+            assert.equal((await ed('GET', '/dashboard-summary')).body.total_missing, before.summary.total_missing - 1);
+            assert.equal(await gapCount(), 1);
+            const detail = (await vis('GET', `/mangas/${id}`)).body;
+            assert.deepEqual(detail.volumes.filter(v => v.id === special).map(v => [v.status, v.buy_choice]), [['Fehlt', 'skip']], 'still missing in the series');
+
+            // only "skip", "buy" or empty; only a volume still to buy; editors only
+            assert.deepEqual([(await ed('PUT', `/volumes/${special}/buy-choice`, { choice: 'never' })).status, (await ed('PUT', `/volumes/${owned}/buy-choice`, { choice: 'skip' })).status], [400, 400]);
+            assert.equal((await ed('PUT', `/volumes/${owned}/buy-choice`, { choice: '' })).status, 200, 'clearing is always allowed');
+            assert.equal((await vis('PUT', `/volumes/${special}/buy-choice`, { choice: null })).status, 403);
+            assert.equal((await ed('PUT', '/volumes/999999/buy-choice', { choice: 'skip' })).status, 404);
+            assert.equal((await ed('PUT', `/volumes/${regular}`, { buy_choice: 'later' })).status, 400);
+
+            // bought after all: the choice ends, a later "Fehlt" is a normal gap again
+            assert.equal((await ed('PUT', `/volumes/${special}`, { status: 'Vorhanden' })).status, 200);
+            assert.equal((await ed('PUT', `/volumes/${special}`, { status: 'Fehlt' })).status, 200);
+            const back = (await ed('GET', '/shopping-list')).body;
+            assert.ok(back.items.some(v => v.id === special));
+            assert.ok(!back.skipped.some(v => v.id === special));
+
+            // the volume editor sends it with the other fields; "Doch kaufen" clears it
+            assert.equal((await ed('PUT', `/volumes/${special}`, { buy_choice: 'skip', priority: 2 })).status, 200);
+            assert.ok((await ed('GET', '/shopping-list')).body.skipped.some(v => v.id === special));
+            assert.deepEqual((await ed('PUT', `/volumes/${special}/buy-choice`, { choice: null })).body, { success: true, buy_choice: null });
+            assert.ok((await ed('GET', '/shopping-list')).body.items.some(v => v.id === special && v.priority === 2));
+        }
+    },
+    {
         name: 'release radar and dashboard counts',
         async run({ ed }) {
             const before = (await ed('GET', '/dashboard-summary')).body;

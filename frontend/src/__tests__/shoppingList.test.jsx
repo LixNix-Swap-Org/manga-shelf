@@ -1161,3 +1161,128 @@ describe('ShoppingListView & ScanListPanel: "Für wen?" owner selection', () => 
     });
   });
 });
+
+describe('ShoppingListView "Nicht kaufen"', () => {
+  const special = (over = {}) => row({ id: 3, volume_number: '1', type: 'special_edition', price: 45, isbn: null, ...over });
+  const skipped = (over = {}) => ({
+    id: 5, manga_id: 9, volume_number: '5', type: 'special_edition', notes: null, price: 16, currency: 'EUR', language: null,
+    manga_title: 'Berserk', vol_cover: null, manga_cover: null, effective_publisher: 'Carlsen Manga', reason: 'manual', ...over
+  });
+  const sent = (fetchMock) => fetchMock.mock.calls.map(([url, init]) => [String(url), init?.method, JSON.parse(init?.body ?? 'null')]);
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('⊘ stores "skip" at once, hides the card, and the undo clears the choice and shows it again', async () => {
+    const fetchMock = vi.fn(async () => response(200, { success: true }));
+    vi.stubGlobal('fetch', fetchMock);
+    const p = props();
+    renderView(p);
+    fireEvent.click(screen.getByRole('button', { name: 'Nicht kaufen: Berserk Band 1' }));
+    expect(screen.getAllByRole('button', { name: /^Gekauft/ })).toHaveLength(1);
+    await flush();
+    expect(sent(fetchMock)).toEqual([['/api/volumes/1/buy-choice', 'PUT', { choice: 'skip' }]]);
+    expect(screen.getByText('„Berserk Band 1“ kommt nicht mehr auf die Einkaufsliste')).toBeTruthy();
+    expect(p.fetchShoppingList).toHaveBeenCalled();
+    expect(p.handleQuickBuy).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Rückgängig' }));
+    await flush();
+    expect(sent(fetchMock)[1]).toEqual(['/api/volumes/1/buy-choice', 'PUT', { choice: null }]);
+    expect(screen.getAllByRole('button', { name: /^Gekauft/ })).toHaveLength(2);
+  });
+
+  it('a refused choice brings the card back with the server text', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => response(400, { error: 'Nur ein fehlender Band kann auf „Nicht kaufen“ stehen' })));
+    const p = props();
+    renderView(p);
+    fireEvent.click(screen.getByRole('button', { name: 'Nicht kaufen: Berserk Band 2' }));
+    await flush();
+    expect(screen.getByText('Nur ein fehlender Band kann auf „Nicht kaufen“ stehen')).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: /^Gekauft/ })).toHaveLength(2);
+    expect(p.fetchShoppingList).not.toHaveBeenCalled();
+  });
+
+  it('sits in the row of "Gekauft" with a 50×48 px touch area, only for editors and only online', () => {
+    const view = renderView();
+    const skip = screen.getByRole('button', { name: 'Nicht kaufen: Berserk Band 1' });
+    const buy = screen.getByRole('button', { name: 'Gekauft: Berserk Band 1' });
+    expect(skip.parentElement).toBe(buy.parentElement);
+    expect(skip.className.split(' ')).toEqual(expect.arrayContaining(['w-11', 'shrink-0', 'before:-top-[7px]', 'before:-bottom-[7px]', 'before:-right-[7px]', 'before:left-0']));
+    expect(buy.className.split(' ')).toEqual(expect.arrayContaining(['flex-1', 'hit-44', '[@media(pointer:coarse)]:h-9']));
+    expect(skip.disabled).toBe(false);
+    view.rerenderWith(props({ isOfflineMode: true }));
+    expect(screen.getByRole('button', { name: 'Nicht kaufen: Berserk Band 1' }).disabled).toBe(true);
+    view.rerenderWith(props({ canEdit: false }));
+    expect(screen.queryByRole('button', { name: /^Nicht kaufen:/ })).toBeNull();
+  });
+
+  it('a special edition names its regular volume when that is on the list too', () => {
+    renderView(props({ shoppingData: list([row(), special(), special({ id: 4, volume_number: '7' })]) }));
+    const hints = Array.from(document.querySelectorAll('[data-regular-twin]')).map((n) => n.textContent);
+    expect(hints).toEqual(['Band 1 steht auch normal auf der Liste']);
+  });
+
+  it('the folded section lists the skipped volumes; "Doch kaufen" clears the choice, or sets "buy" against a setting', async () => {
+    const fetchMock = vi.fn(async () => response(200, { success: true }));
+    vi.stubGlobal('fetch', fetchMock);
+    const p = props({ shoppingData: list(undefined, { skipped: [skipped(), skipped({ id: 6, volume_number: '6', reason: 'setting' })] }) });
+    renderView(p);
+    const toggle = screen.getByRole('button', { name: /Nicht kaufen\s*\(2\)/ });
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(screen.queryByRole('button', { name: /^Doch kaufen/ })).toBeNull();
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    const row5 = screen.getByRole('button', { name: 'Doch kaufen: Berserk Band 5 (Special Edition)' }).closest('li');
+    expect(row5.textContent).toContain('Carlsen Manga · 16,00');
+    fireEvent.click(within(row5).getByRole('button'));
+    await flush();
+    fireEvent.click(screen.getByRole('button', { name: 'Doch kaufen: Berserk Band 6 (Special Edition)' }));
+    await flush();
+    expect(sent(fetchMock)).toEqual([
+      ['/api/volumes/5/buy-choice', 'PUT', { choice: null }],
+      ['/api/volumes/6/buy-choice', 'PUT', { choice: 'buy' }]
+    ]);
+    expect(p.fetchShoppingList).toHaveBeenCalledTimes(2);
+    expect(p.fetchMangas).toHaveBeenCalledTimes(2);
+  });
+
+  it('no section without skipped volumes; "Doch kaufen" is disabled offline', () => {
+    const view = renderView();
+    expect(document.getElementById('shop-not-buying')).toBeNull();
+    view.rerenderWith(props({ isOfflineMode: true, shoppingData: list(undefined, { skipped: [skipped()] }) }));
+    fireEvent.click(screen.getByRole('button', { name: /Nicht kaufen\s*\(1\)/ }));
+    expect(screen.getByRole('button', { name: /^Doch kaufen/ }).disabled).toBe(true);
+  });
+
+  it('special editions hidden by the setting carry the tag "Einstellung" and a note; "Doch kaufen" keeps a manual one with "buy" too', async () => {
+    const fetchMock = vi.fn(async () => response(200, { success: true }));
+    vi.stubGlobal('fetch', fetchMock);
+    const p = props({ shoppingData: list(undefined, { special_editions: false, skipped: [skipped(), skipped({ id: 6, volume_number: '6', reason: 'setting' }), skipped({ id: 7, volume_number: '7', type: 'volume' })] }) });
+    renderView(p);
+    fireEvent.click(screen.getByRole('button', { name: /Nicht kaufen\s*\(3\)/ }));
+    const tags = Array.from(document.querySelectorAll('[data-setting-tag]'));
+    expect(tags.map((n) => [n.textContent, n.closest('li').textContent.includes('Band 6')])).toEqual([['Einstellung', true]]);
+    expect(document.querySelector('[data-setting-note]').textContent).toBe('„Doch kaufen“ holt eine einzelne Sonderausgabe zurück auf die Liste, auch wenn der Haken in den Einstellungen aus bleibt.');
+    for (const name of ['Doch kaufen: Berserk Band 5 (Special Edition)', 'Doch kaufen: Berserk Band 6 (Special Edition)', 'Doch kaufen: Berserk Band 7']) {
+      fireEvent.click(screen.getByRole('button', { name }));
+      await flush();
+    }
+    expect(sent(fetchMock).map(([url, , body]) => [url, body.choice])).toEqual([
+      ['/api/volumes/5/buy-choice', 'buy'],
+      ['/api/volumes/6/buy-choice', 'buy'],
+      ['/api/volumes/7/buy-choice', null]
+    ]);
+  });
+
+  it('with the setting off, the undo of ⊘ on a special edition keeps it with "buy"', async () => {
+    const fetchMock = vi.fn(async () => response(200, { success: true }));
+    vi.stubGlobal('fetch', fetchMock);
+    renderView(props({ shoppingData: list([row(), special()], { special_editions: false }) }));
+    fireEvent.click(screen.getByRole('button', { name: 'Nicht kaufen: Berserk Band 1 (Special Edition)' }));
+    await flush();
+    fireEvent.click(screen.getByRole('button', { name: 'Rückgängig' }));
+    await flush();
+    expect(sent(fetchMock)).toEqual([['/api/volumes/3/buy-choice', 'PUT', { choice: 'skip' }], ['/api/volumes/3/buy-choice', 'PUT', { choice: 'buy' }]]);
+    expect(document.querySelector('[data-setting-note]')).toBeNull();
+  });
+});

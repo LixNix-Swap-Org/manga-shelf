@@ -28,12 +28,14 @@ export function rememberAccountDefaults(user) {
   const shareAnime = typeof user.share_anime_activity === 'boolean' ? user.share_anime_activity : null;
   const showTodo = typeof user.show_todo === 'boolean' ? user.show_todo : null;
   const showNewVolumes = typeof user.show_new_volumes === 'boolean' ? user.show_new_volumes : null;
+  // users.shop_special_editions (migration 72): special editions on the own shopping list, on by default
+  const shopSpecialEditions = typeof user.shop_special_editions === 'boolean' ? user.shop_special_editions : null;
   const lentReminderDays = LENT_REMINDER_CHOICES.includes(user.lent_reminder_days) ? user.lent_reminder_days : null;
   // users.whats_new_seen (migration 63): the last version whose "Was ist neu" the account saw; null for a new account.
   // A server before 4.3 does not send the field at all (whatsNewKnown false): then the device remembers it.
   const whatsNewKnown = Object.prototype.hasOwnProperty.call(user, 'whats_new_seen');
   const whatsNewSeen = whatsNewKnown && typeof user.whats_new_seen === 'string' ? user.whats_new_seen : null;
-  writeCache(null, KEY, { animeVisibility: visibility, shareAnime, showTodo, showNewVolumes, lentReminderDays, whatsNewSeen, whatsNewKnown });
+  writeCache(null, KEY, { animeVisibility: visibility, shareAnime, showTodo, showNewVolumes, shopSpecialEditions, lentReminderDays, whatsNewSeen, whatsNewKnown });
   emit();
 }
 
@@ -60,7 +62,7 @@ function load(fresh) {
 /**
  * `{ animeVisibility, shareAnime, loaded }`: the default visibility of new anime ratings (users.default_anime_visibility)
  * , whether others see the own anime list by name (users.share_anime_activity) and whether the shelf shows "Zu erledigen"
- * (users.show_todo), whether the start page shows the notice about new volumes (users.show_new_volumes), after how many days a lending is listed there (users.lent_reminder_days) and the last version whose
+ * (users.show_todo), whether the start page shows the notice about new volumes (users.show_new_volumes), whether special editions stand on the own shopping list (users.shop_special_editions), after how many days a lending is listed there (users.lent_reminder_days) and the last version whose
  * "Was ist neu" the account saw (users.whats_new_seen, `whatsNewKnown` false on a server without it), null while unknown. Asked once per session; `fresh` asks again (the account dialog), `enabled: false` asks nothing.
  */
 export default function useAccountDefaults({ enabled = true, fresh = false } = {}) {
@@ -84,6 +86,7 @@ export default function useAccountDefaults({ enabled = true, fresh = false } = {
     shareAnime: state.defaults?.shareAnime ?? null,
     showTodo: state.defaults?.showTodo ?? null,
     showNewVolumes: state.defaults?.showNewVolumes ?? null,
+    shopSpecialEditions: state.defaults?.shopSpecialEditions ?? null,
     lentReminderDays: state.defaults?.lentReminderDays ?? null,
     whatsNewSeen: state.defaults?.whatsNewSeen ?? null,
     whatsNewKnown: Boolean(state.defaults?.whatsNewKnown),

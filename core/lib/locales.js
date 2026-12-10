@@ -55,6 +55,10 @@ function parseProfileBody(body) {
         if (typeof body.show_new_volumes !== 'boolean') throw badRequest('Ungültige Angabe zum Hinweis „Neue Bände“ (true oder false)', 'BAD_REQUEST');
         out.show_new_volumes = body.show_new_volumes ? 1 : 0;
     }
+    if (Object.prototype.hasOwnProperty.call(body, 'shop_special_editions')) {
+        if (typeof body.shop_special_editions !== 'boolean') throw badRequest('Ungültige Angabe zu Sonderausgaben auf der Einkaufsliste (true oder false)', 'BAD_REQUEST');
+        out.shop_special_editions = body.shop_special_editions ? 1 : 0;
+    }
     if (Object.prototype.hasOwnProperty.call(body, 'lent_reminder_days')) {
         if (!LENT_REMINDER_CHOICES.includes(body.lent_reminder_days)) {
             throw badRequest(msg('Ungültige Ausleihfrist (erlaubt: {allowed} Tage)', { allowed: LENT_REMINDER_CHOICES.join(', ') }), 'BAD_REQUEST');
@@ -80,7 +84,7 @@ function saveProfile(db, userId, fields) {
 
 /** { locale, default_language } of a user; defaults when the row is missing. */
 function readProfile(db, userId) {
-    const row = db.prepare('SELECT locale, default_language, default_anime_visibility, share_anime_activity, show_todo, show_new_volumes, lent_reminder_days, whats_new_seen FROM users WHERE id = ?').get(userId);
+    const row = db.prepare('SELECT locale, default_language, default_anime_visibility, share_anime_activity, show_todo, show_new_volumes, shop_special_editions, lent_reminder_days, whats_new_seen FROM users WHERE id = ?').get(userId);
     return {
         locale: row ? row.locale ?? null : null,
         default_language: (row && row.default_language) || 'de',
@@ -88,6 +92,8 @@ function readProfile(db, userId) {
         share_anime_activity: !row || row.share_anime_activity !== 0,
         show_todo: !row || row.show_todo !== 0,
         show_new_volumes: !row || row.show_new_volumes !== 0,
+        // special editions on the own shopping list (migration 72); off: under "Nicht kaufen" and no gaps
+        shop_special_editions: !row || row.shop_special_editions !== 0,
         lent_reminder_days: row && LENT_REMINDER_CHOICES.includes(row.lent_reminder_days) ? row.lent_reminder_days : DEFAULT_LENT_REMINDER_DAYS,
         whats_new_seen: row && typeof row.whats_new_seen === 'string' && VERSION_PATTERN.test(row.whats_new_seen) ? row.whats_new_seen : null
     };

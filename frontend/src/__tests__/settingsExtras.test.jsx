@@ -89,9 +89,9 @@ describe('Ansicht zurücksetzen', () => {
     open('general');
     expect(screen.getByRole('heading', { name: 'Ansicht' }).tagName).toBe('H3');
     expect(document.getElementById('btn-reset-view')).toBeTruthy();
-    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Sprache', 'Sammlung', 'Benachrichtigungen', 'Ansicht']);
-    // every section says where it is stored (Sprache, Sammlung, Push and Kalender-Abo in Benachrichtigungen, Ansicht)
-    expect([...document.querySelectorAll('[data-scope]')].map((pill) => pill.textContent)).toEqual(['Dein Konto', 'Dein Konto', 'Dieser Browser', 'Dein Konto', 'Dieses Gerät']);
+    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Sprache', 'Sammlung', 'Einkaufsliste', 'Benachrichtigungen', 'Ansicht']);
+    // every section says where it is stored (Sprache, Sammlung, Einkaufsliste, Push and Kalender-Abo in Benachrichtigungen, Ansicht)
+    expect([...document.querySelectorAll('[data-scope]')].map((pill) => pill.textContent)).toEqual(['Dein Konto', 'Dein Konto', 'Dein Konto', 'Dieser Browser', 'Dein Konto', 'Dieses Gerät']);
   });
 });
 

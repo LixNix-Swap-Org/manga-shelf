@@ -237,6 +237,20 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only react to a changed shelf
   }, [shelfFilter]);
 
+  // "Sonderausgaben auf die Einkaufsliste" (users.shop_special_editions) decides what the shopping list, its badge and the
+  // gaps of "Zu erledigen" hold: once the settings dialog saved a change, both load again (an unknown value is no change)
+  const shopSpecials = accountDefaults.shopSpecialEditions;
+  const shopSpecialsSeen = useRef(shopSpecials);
+  const [todoTick, setTodoTick] = useState(0);
+  useEffect(() => {
+    const before = shopSpecialsSeen.current;
+    shopSpecialsSeen.current = shopSpecials;
+    if (before === null || shopSpecials === null || before === shopSpecials) return;
+    fetchShoppingList();
+    setTodoTick((n) => n + 1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only react to a changed setting
+  }, [shopSpecials]);
+
   const anime = useAnimeList({ user });
   const episodeAlerts = useEpisodeAlerts(anime.list);
   const animeTagNames = useMemo(() => tagCounts(anime.list).map((x) => x.name), [anime.list]);
@@ -651,7 +665,7 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
             />
             <NewVolumesNotice enabled={showNewVolumes && !isOfflineMode && Boolean(user) && !isLocalMode()} onShowShopping={() => setView('shopping')} />
             <ContinueReading userId={user?.id} enabled={!isOfflineMode} canMark={canEdit} onChanged={fetchMangas} />
-            <TodoList enabled={showTodo && !isOfflineMode && Boolean(user)} shelfId={scopedShelfId} reloadKey={dataAt} onCount={setTodoCount} canEdit={canEdit} onShowShopping={() => setView('shopping')} onChanged={fetchMangas} />
+            <TodoList enabled={showTodo && !isOfflineMode && Boolean(user)} shelfId={scopedShelfId} reloadKey={`${dataAt}:${todoTick}`} onCount={setTodoCount} canEdit={canEdit} onShowShopping={() => setView('shopping')} onChanged={fetchMangas} />
 
         {/* Filter & Sort Toolbar */}
         <CollectionToolbar

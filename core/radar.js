@@ -203,28 +203,37 @@ function monthGroupOf(item) {
     return { label: 'Ohne konkretes Datum', sortKey: '9999-99' };
 }
 
-/** Response of GET /api/release-radar for the pre-ordered / upcoming volumes (already sorted by the query). */
+/**
+ * Response of GET /api/release-radar for the pre-ordered / upcoming volumes (already sorted by the query). A row with
+ * `planned: 0` (one the caller would not buy, "Nicht kaufen") stays in the list and the counts but adds nothing to
+ * `total_budget`, the month totals or `other_currencies`; the flag itself is not sent.
+ */
 function buildReleaseRadar(radarVols, today = new Date()) {
+    const isPlanned = (v) => v.planned !== 0;
     const preorderedVols = radarVols.filter(v => isPreordered(v.status));
     const preorderedBudget = preorderedVols.reduce((sum, v) => sum + euroPrice(v), 0);
-    const totalBudget = radarVols.reduce((sum, v) => sum + euroPrice(v), 0);
+    const totalBudget = radarVols.filter(isPlanned).reduce((sum, v) => sum + euroPrice(v), 0);
 
-    const items = radarVols.map(v => ({
-        ...v,
-        effective_publisher: normalizePublisher(v.effective_publisher) || 'Unbekannt',
-        ...countdownFor(v.release_date, today)
-    }));
+    const items = radarVols.map(v => {
+        const item = {
+            ...v,
+            effective_publisher: normalizePublisher(v.effective_publisher) || 'Unbekannt',
+            ...countdownFor(v.release_date, today)
+        };
+        delete item.planned;
+        return item;
+    });
 
     // Group by year-month
     const groupMap = new Map();
-    items.forEach(item => {
+    items.forEach((item, i) => {
         const { label, sortKey } = monthGroupOf(item);
         if (!groupMap.has(sortKey)) {
             groupMap.set(sortKey, { key: sortKey, label, count: 0, total_price: 0, preordered_count: 0, items: [] });
         }
         const grp = groupMap.get(sortKey);
         grp.count++;
-        grp.total_price += euroPrice(item);
+        if (isPlanned(radarVols[i])) grp.total_price += euroPrice(item);
         if (isPreordered(item.status)) grp.preordered_count++;
         grp.items.push(item);
     });
@@ -246,7 +255,7 @@ function buildReleaseRadar(radarVols, today = new Date()) {
         groups,
         items,
         publishers: Array.from(publisherMap.values()),
-        ...otherCurrencies(radarVols)
+        ...otherCurrencies(radarVols.filter(isPlanned))
     };
 }
 
