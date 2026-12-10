@@ -7,7 +7,7 @@ import { render, screen, fireEvent, waitFor, renderHook, act } from '@testing-li
 import { fakeResponse } from './fakeResponse';
 import {
   APP_LINK_TARGETS, beforeItems, CHANGELOG_SINCE_MAJOR, changelogSince, compareVersions, fallbackItem, forAllItems, inlineParts, forLanguage, listItems, migrationNumbers, migrationRanges, parseChangelog, parseForAllItem,
-  updateSummary, versionsSince, versionsUpTo, withoutCodeNotes
+  isTechnicalItem, sectionsFor, updateSummary, versionsSince, versionsUpTo, withoutCodeNotes, withTranslation
 } from '../utils/whatsNew.js';
 import useWhatsNew from '../hooks/useWhatsNew';
 import WhatsNewHint from '../components/whatsNew/WhatsNewHint';
@@ -16,6 +16,7 @@ import { clearDataCache } from '../utils/dataCache';
 import { APP_VERSION } from '../components/dashboard/dashboardShell';
 
 const REAL = fs.readFileSync(path.resolve(import.meta.dirname, '..', '..', '..', 'CHANGELOG.md'), 'utf8');
+const REAL_DE = fs.readFileSync(path.resolve(import.meta.dirname, '..', '..', '..', 'CHANGELOG.de.md'), 'utf8');
 
 const SAMPLE = [
   '# Changelog',
@@ -58,6 +59,31 @@ const SAMPLE = [
   ''
 ].join('\n');
 
+// CHANGELOG.de.md: the full list of the versions in German (4.2.0 is left out, as a version nobody translated)
+const SAMPLE_DE = [
+  '# Änderungen auf Deutsch',
+  '',
+  '## 4.3.0 – 2026-12-01',
+  '',
+  '### Regale',
+  '- **Einladungen:** Ein Verwalter lädt Leute ein (`POST /api/shelves/:id/invites`). Annehmen fügt sie hinzu.',
+  '- **Intern:** Die Tabelle der Einladungen hat einen Index.',
+  '',
+  '### Wartung',
+  '- Aktualisierte Abhängigkeiten.',
+  ''
+].join('\n');
+
+/** [technical, number of items] per section of the full list under `## Unreleased` ([] without that heading). */
+function unreleasedShape(text) {
+  const lines = text.split(/\r?\n/);
+  const start = lines.findIndex((line) => /^## Unreleased\s*$/.test(line));
+  if (start < 0) return [];
+  const end = lines.findIndex((line, i) => i > start && /^## /.test(line));
+  const block = ['## 0.0.0', ...lines.slice(start + 1, end < 0 ? lines.length : end)].join('\n');
+  return parseChangelog(block)[0].sections.map((s) => [s.technical, s.items.length]);
+}
+
 afterEach(() => {
   vi.unstubAllGlobals();
   clearDataCache();
@@ -81,12 +107,33 @@ describe('utils/whatsNew: the CHANGELOG per version', () => {
   });
 
   it('shows the German block in German, else the English non-technical items without code notes and "Internal:"', () => {
-    expect(forAllItems(versions[0], 'de')).toEqual({ items: versions[0].forAll, english: false });
+    expect(forAllItems(versions[0], 'de')).toEqual({ items: versions[0].forAll, english: false, fromList: false });
     const english = forAllItems(versions[0], 'en');
     expect(english.english).toBe(true);
+    expect(english.fromList).toBe(true);
     expect(english.items).toEqual([{ title: 'Invitations', text: 'a shelf manager invites people. Accepting adds them.', link: null }]);
     expect(forAllItems(versions[1], 'de').items).toEqual([{ title: '"Mein Manga-Jahr"', text: 'your year, with (Cloudflare 100 MB) kept.', link: null }]);
-    expect(forAllItems(null)).toEqual({ items: [], english: false });
+    expect(forAllItems(null)).toEqual({ items: [], english: false, fromList: false });
+  });
+
+  it('takes the German full list of CHANGELOG.de.md for a German UI, with its technical sections and "Intern:" items', () => {
+    const german = withTranslation(versions, parseChangelog(SAMPLE_DE), 'de');
+    expect(german.map((v) => Boolean(v.sectionsIn?.de))).toEqual([true, false, false]);
+    const de = sectionsFor(german[0], 'de');
+    expect(de.translated).toBe(true);
+    expect(de.sections.map((s) => [s.heading, s.technical, s.items.length])).toEqual([['Regale', false, 2], ['Wartung', true, 1]]);
+    expect(isTechnicalItem(de.sections[0], de.sections[0].items[1])).toBe(true);
+    expect(isTechnicalItem(de.sections[0], de.sections[0].items[0])).toBe(false);
+    // English and the other languages keep the CHANGELOG; a version without a translation too
+    expect(sectionsFor(german[0], 'en')).toEqual({ sections: versions[0].sections, translated: false });
+    expect(sectionsFor(german[0], 'fr').translated).toBe(false);
+    expect(sectionsFor(german[1], 'de')).toEqual({ sections: versions[1].sections, translated: false });
+    expect(sectionsFor(null)).toEqual({ sections: [], translated: false });
+    // a version without "Für alle" falls back to the German list, without code notes and "Intern:" items
+    const noBlock = { ...german[0], forAll: [] };
+    expect(forAllItems(noBlock, 'de')).toEqual({
+      items: [{ title: 'Einladungen', text: 'Ein Verwalter lädt Leute ein. Annehmen fügt sie hinzu.', link: null }], english: false, fromList: true
+    });
   });
 
   it('shows the notes before updating in the UI language when written for it, else the English ones', () => {
@@ -160,6 +207,19 @@ describe('CHANGELOG.md as the app reads it', () => {
         expect(item.text, `${entry.version} ${item.title}`).not.toMatch(/`|\/api\//);
       }
     }
+  });
+
+  // Max, 2026-12-09: everything "Was ist neu" shows in German is German, the older versions too
+  it('CHANGELOG.de.md has the full list of every version and of "Unreleased" in German, section by section', () => {
+    const german = parseChangelog(changelogSince(REAL_DE));
+    expect(german.map((v) => [v.version, v.date])).toEqual(versions.map((v) => [v.version, v.date]));
+    const shape = (entry) => entry.sections.map((s) => [s.technical, s.items.length]);
+    german.forEach((entry, i) => {
+      expect(shape(entry), entry.version).toEqual(shape(versions[i]));
+      expect(entry.forAll, entry.version).toEqual([]);
+      expect(entry.before, entry.version).toEqual([]);
+    });
+    expect(unreleasedShape(REAL_DE)).toEqual(unreleasedShape(REAL));
   });
 
   it('every version from 4.0.0 on with notes before updating has them in German too', () => {
@@ -317,6 +377,29 @@ describe('WhatsNewDialog', () => {
     expect(screen.queryByText(/runs at the first start/)).toBeNull();
     expect(screen.getAllByText('TECHNIK').length).toBeGreaterThan(0);
     expect(screen.getByRole('link', { name: /Release mit Downloads auf GitHub/ }).getAttribute('href')).toMatch(/\/releases\/tag\/v4\.3\.0$/);
+  });
+
+  it('in German the full list comes from CHANGELOG.de.md, without the "Englisch" marks; untranslated versions keep them', async () => {
+    const { loadChangelog } = await import('../components/whatsNew/changelog.js');
+    loadChangelog.mockResolvedValueOnce(withTranslation(parseChangelog(SAMPLE), parseChangelog(SAMPLE_DE), 'de'));
+    render(<WhatsNewDialog current="4.3.0" isAdmin onClose={vi.fn()} onLink={vi.fn()} />);
+    expect(await screen.findByText('Neu in 4.3.0')).toBeTruthy();
+    expect(loadChangelog).toHaveBeenLastCalledWith('de');
+    const all = screen.getByText('Alle Änderungen dieser Version').closest('summary');
+    expect(all.textContent).not.toMatch(/Englisch/);
+    expect(screen.getByText('Regale')).toBeTruthy();
+    expect(screen.queryByText('Shelves')).toBeNull();
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Für Admins' }));
+    expect(screen.queryByText(/wie sie in der CHANGELOG steht/)).toBeNull();
+    expect(screen.getByText('Wartung')).toBeTruthy();
+    expect(screen.getByText('Wartung').closest('h4').getAttribute('lang')).toBeNull();
+    expect(screen.getAllByText('TECHNIK').length).toBe(2);
+
+    // 4.2.0 has no German list: the English one, marked as such
+    fireEvent.click(screen.getByRole('button', { name: /^4\.2\.0/ }));
+    expect(await screen.findByText(/wie sie in der CHANGELOG steht \(Englisch\)/)).toBeTruthy();
+    expect(screen.getByText('Statistics').closest('h4').getAttribute('lang')).toBe('en');
   });
 
   it('never lists a section newer than the app', async () => {

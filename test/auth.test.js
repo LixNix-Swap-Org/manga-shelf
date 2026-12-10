@@ -345,7 +345,7 @@ test('app login: X-Client: app or client: app add the token, other clients get t
 test('bearer: an Authorization header authenticates reads and writes like the cookie', async () => {
     const token = await appLogin('ed');
     const app = withBearer(token);
-    assert.deepEqual((await app('GET', '/auth/me')).body.user, { id: ids.ed, username: 'ed', role: 'editor', locale: null, default_language: 'de', default_anime_visibility: 'public', share_anime_activity: true, show_todo: true, show_new_volumes: true, lent_reminder_days: 90, whats_new_seen: null });
+    assert.deepEqual((await app('GET', '/auth/me')).body.user, { id: ids.ed, username: 'ed', role: 'editor', locale: null, default_language: 'de', default_anime_visibility: 'public', share_anime_activity: true, show_todo: true, show_new_volumes: true, shop_special_editions: true, lent_reminder_days: 90, whats_new_seen: null });
     const created = await app('POST', '/mangas', { title: 'Bearer Reihe' });
     assert.equal(created.status, 200);
     assert.equal((await withBearer(await appLogin('vis'))('POST', '/mangas', { title: 'X' })).body.code, 'READ_ONLY');
@@ -506,6 +506,50 @@ test('profile: "Zu erledigen" can be switched off and on per account', async () 
     const bad = await app('PUT', '/auth/profile', { show_todo: 'nein' });
     assert.equal(bad.status, 400);
     assert.equal((await app('PUT', '/auth/profile', { show_todo: true })).body.user.show_todo, true);
+});
+
+test('profile: special editions can be kept off the own shopping list, its sum, the dashboard count and "Zu erledigen"', async () => {
+    const app = await loggedIn('ed');
+    assert.equal((await app('GET', '/auth/me')).body.user.shop_special_editions, true, 'on by default');
+    const series = await app('POST', '/mangas', { title: 'Sonderausgaben Reihe' });
+    assert.equal(series.status, 200, JSON.stringify(series.body));
+    const add = async (number, extra) => {
+        const res = await app('POST', '/volumes', { manga_id: series.body.id, volume_number: number, ...extra });
+        assert.equal(res.status, 200, JSON.stringify(res.body));
+        return res.body.id;
+    };
+    await add('1', { status: 'Vorhanden' });
+    const regular = await add('2', { status: 'Fehlt', price: 8 });
+    const special = await add('2', { status: 'Fehlt', price: 45, type: 'special_edition' });
+    const chosen = await add('3', { status: 'Fehlt', price: 30, type: 'special_edition' });
+    const box = await add('Schuber 1', { status: 'Fehlt', price: 15, type: 'schuber' });
+    assert.equal((await app('PUT', `/volumes/${chosen}/buy-choice`, { choice: 'buy' })).status, 200);
+    const mine = (list) => list.items.filter(v => v.manga_id === series.body.id).map(v => v.id).sort((a, b) => a - b);
+    const gapCount = async () => (await app('GET', '/todo')).body.items.find(i => i.kind === 'gap' && i.manga_id === series.body.id)?.count ?? 0;
+    const before = { list: (await app('GET', '/shopping-list')).body, missing: (await app('GET', '/dashboard-summary')).body.total_missing, gaps: await gapCount() };
+    assert.deepEqual([mine(before.list), before.list.special_editions, before.gaps], [[regular, special, chosen, box], true, 4]);
+
+    const off = await app('PUT', '/auth/profile', { shop_special_editions: false });
+    assert.deepEqual([off.status, off.body.user.shop_special_editions], [200, false]);
+    assert.equal((await app('GET', '/auth/me')).body.user.shop_special_editions, false);
+    const list = (await app('GET', '/shopping-list')).body;
+    assert.deepEqual(mine(list), [regular, chosen, box], '"Doch kaufen" keeps a special edition, Schuber stay');
+    assert.equal(list.special_editions, false);
+    assert.deepEqual(list.skipped.filter(v => v.manga_id === series.body.id).map(v => [v.id, v.reason]), [[special, 'setting']]);
+    assert.equal(Math.round((before.list.total_cost - list.total_cost) * 100) / 100, 45);
+    assert.equal((await app('GET', '/dashboard-summary')).body.total_missing, before.missing - 1);
+    assert.equal(await gapCount(), 3);
+
+    // a hidden special edition set to "Nicht kaufen" is listed once, as a manual choice
+    assert.equal((await app('PUT', `/volumes/${special}/buy-choice`, { choice: 'skip' })).status, 200);
+    assert.deepEqual((await app('GET', '/shopping-list')).body.skipped.filter(v => v.manga_id === series.body.id).map(v => [v.id, v.reason]), [[special, 'manual']]);
+
+    const others = (await admin('GET', '/shopping-list')).body;
+    assert.equal(others.special_editions, true, 'only for this account');
+    assert.ok(others.items.some(v => v.id === chosen) && !others.items.some(v => v.id === special), 'the shelf-wide choices count for everybody');
+    assert.equal((await app('PUT', '/auth/profile', { shop_special_editions: 'nein' })).status, 400);
+    assert.equal((await app('PUT', '/auth/profile', { shop_special_editions: true })).body.user.shop_special_editions, true);
+    assert.equal(await gapCount(), 3, 'the skipped one stays off');
 });
 
 test('profile: the last version whose "Was ist neu" the account saw is kept per account', async () => {

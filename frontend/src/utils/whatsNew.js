@@ -4,6 +4,8 @@
 // A version section `## X.Y.Z – YYYY-MM-DD` may hold `### Für alle` (short German sentences for everybody, written per
 // release, each `- **Title:** text` with an optional `[Label](app:target)` link at its end), `### Before updating`
 // (admins, also in the release text), its translations `### Before updating (de)` and the English sections of the full list.
+// CHANGELOG.de.md (virtual:changelog-de) holds the full list of every version in German, section by section, with the
+// same `## X.Y.Z` headings; a German UI shows it instead of the English one (withTranslation, sectionsFor).
 
 // the app carries the sections from this major version on (vite.config.js cuts the rest off at build time)
 export const CHANGELOG_SINCE_MAJOR = 4;
@@ -24,8 +26,9 @@ export const BEFORE_UPDATING = 'Before updating'; // i18n-ignore: CHANGELOG head
 // `Before updating (de)`: the same notes in a UI language (the release text carries them too, for the updater)
 const LOCALIZED_BEFORE = /^Before updating \(([a-z]{2,3}(?:-[A-Za-z0-9]{2,4})?)\)$/;
 // sections that only concern whoever runs the server; their items and "Internal:" items carry the label "Technik"
-const TECHNICAL = /^(maintenance|database|security|development|scripts|tooling|tests|internal|updates|system\b|ci\b|release)/i;
-const INTERNAL_ITEM = /^\*\*Internal:\*\*/;
+// (the German headings of CHANGELOG.de.md: Wartung, Datenbank, Sicherheit, Entwicklung, Skripte, Werkzeuge, Intern)
+const TECHNICAL = /^(maintenance|database|security|development|scripts|tooling|tests|internal|updates|system\b|ci\b|release|wartung|datenbank|sicherheit|entwicklung|skripte|werkzeuge|intern\b)/i;
+const INTERNAL_ITEM = /^\*\*(Internal|Intern):\*\*/;
 
 /** The places a `[Label](app:…)` link of a "Für alle" item can lead to; anything else is not shown as a link. */
 export const APP_LINK_TARGETS = Object.freeze([
@@ -141,24 +144,49 @@ export function fallbackItem(text) {
   return { ...parsed, link: null };
 }
 
-/**
- * What "Für alle" shows for a version: the German block when the UI is German and the version has one, else the items of
- * its non-technical English sections without "Internal:" items. `{ items, english }`.
- */
-export function forAllItems(entry, language = 'de') {
-  if (!entry) return { items: [], english: false };
-  if (language === 'de' && entry.forAll.length) return { items: entry.forAll, english: false };
-  const list = entry.sections
-    .filter((s) => !s.technical && s.heading)
-    .flatMap((s) => s.items.filter((item) => !INTERNAL_ITEM.test(item)).map(fallbackItem));
-  return { items: list, english: true };
-}
-
 /** The entry of `texts` ({ de: …, en: … }) for a UI language: its own, else that of its base language ("pt" for "pt-BR"). */
 export function forLanguage(texts, language) {
   if (!texts || typeof texts !== 'object' || !language) return undefined;
   const own = (code) => (Object.prototype.hasOwnProperty.call(texts, code) ? texts[code] : undefined);
   return own(language) ?? own(String(language).split('-')[0]);
+}
+
+/**
+ * The versions with the full list of `translated` (parseChangelog of CHANGELOG.<language>.md) as `sectionsIn[language]`;
+ * a version the translation does not have keeps only its English sections.
+ */
+export function withTranslation(versions, translated, language) {
+  const byVersion = new Map((translated || []).map((v) => [v.version, v.sections]));
+  return (versions || []).map((v) => {
+    const sections = byVersion.get(v.version);
+    return sections?.length ? { ...v, sectionsIn: { ...(v.sectionsIn || {}), [language]: sections } } : v;
+  });
+}
+
+/**
+ * The full list of a version in the UI language when it is translated, else the English sections of the CHANGELOG:
+ * `{ sections, translated }`.
+ */
+export function sectionsFor(entry, language = 'de') {
+  if (!entry) return { sections: [], translated: false };
+  const own = language === 'en' ? undefined : forLanguage(entry.sectionsIn, language);
+  if (own?.length) return { sections: own, translated: true };
+  return { sections: entry.sections, translated: false };
+}
+
+/**
+ * What "Für alle" shows for a version: the German block when the UI is German and the version has one, else the items of
+ * its non-technical sections (translated when there is a translation) without "Internal:" items.
+ * `{ items, english, fromList }`: `english` when the items are the English ones, `fromList` when they come from the full list.
+ */
+export function forAllItems(entry, language = 'de') {
+  if (!entry) return { items: [], english: false, fromList: false };
+  if (language === 'de' && entry.forAll.length) return { items: entry.forAll, english: false, fromList: false };
+  const { sections, translated } = sectionsFor(entry, language);
+  const list = sections
+    .filter((s) => !s.technical && s.heading)
+    .flatMap((s) => s.items.filter((item) => !INTERNAL_ITEM.test(item)).map(fallbackItem));
+  return { items: list, english: !translated, fromList: true };
 }
 
 /** "Before updating" of a version in the UI language when written for it, else the English one: `{ items, english }`. */

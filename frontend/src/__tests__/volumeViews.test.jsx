@@ -418,6 +418,34 @@ describe('VolumeListView', () => {
   });
 });
 
+describe('"Nicht kaufen" in the series (volumes.buy_choice)', () => {
+  const items = [
+    { isGap: false, volume: vol({ id: 4, status: 'Fehlt', buy_choice: 'skip' }) },
+    { isGap: false, volume: vol({ id: 5, volume_number: '6', status: 'Fehlt' }) },
+    { isGap: false, volume: vol({ id: 6, volume_number: '7', status: 'Erscheint bald', buy_choice: 'skip' }) },
+    // a stale choice on an owned volume (the server clears it) is not shown
+    { isGap: false, volume: vol({ id: 7, volume_number: '8', status: 'Vorhanden', buy_choice: 'skip' }) }
+  ];
+
+  it('list: a grey "Nicht kaufen" instead of the orange "Fehlt", also beside "Erscheint bald"', () => {
+    const { container } = render(<VolumeListView {...viewProps({ displayVolumeItems: items })} />);
+    const status = Array.from(container.querySelectorAll('tbody tr')).map((r) => r.querySelectorAll('td')[3]);
+    expect(status[0].textContent.trim()).toBe('Nicht kaufen');
+    expect(status[0].querySelector('button').className).toContain('text-slate-300');
+    expect(within(status[0]).getByRole('button', { name: 'Status: Fehlt, nicht kaufen – Band 5' })).toBeTruthy();
+    expect(status[1].textContent).toBe('✕ Fehlt');
+    expect(status[2].textContent.trim()).toBe('Erscheint baldNicht kaufen');
+    expect(status[3].textContent).not.toContain('Nicht kaufen');
+  });
+
+  it('grid: the pill on the missing and the coming volume only', () => {
+    const { container } = render(<VolumeGridView {...viewProps({ displayVolumeItems: items })} />);
+    const badges = Array.from(container.querySelectorAll('[data-not-buying]'));
+    expect(badges.map((b) => b.closest('[data-volume-id]').dataset.volumeId)).toEqual(['4', '6']);
+    expect(badges[0].getAttribute('title')).toBe('Steht nicht auf der Einkaufsliste');
+  });
+});
+
 describe('OwnerBadges', () => {
   it('names all owners in one label', () => {
     render(<OwnerBadges multiUser vol={{ owners: [{ user_id: 1, username: 'alex' }, { user_id: 2, username: 'mia' }] }} />);

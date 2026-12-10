@@ -1,7 +1,8 @@
 // Covers how the dashboard wires its hooks into the shopping and radar views.
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, act } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
+import { rememberAccountDefaults } from '../hooks/useAccountDefaults';
 
 const state = vi.hoisted(() => ({ mangaList: null, shopping: null, radar: null, shoppingProps: null, radarProps: null, radarArgs: null }));
 
@@ -83,6 +84,20 @@ describe('Dashboard wiring', () => {
     expect(state.radarProps.radarError).toBe('server');
     expect(state.radarProps.mpError).toBe('Manga Passion nicht erreichbar');
     expect(state.radarProps.importingMpIds.has(3)).toBe(true);
+  });
+
+  it('switching "Sonderausgaben auf die Einkaufsliste" in the settings loads the open shopping list again', () => {
+    renderDashboard('/?view=shopping', { id: 1, username: 'anna', role: 'editor' });
+    act(() => rememberAccountDefaults({ shop_special_editions: true }));
+    const calls = () => state.shopping.fetchShoppingList.mock.calls.length;
+    const known = calls();
+    act(() => rememberAccountDefaults({ shop_special_editions: false }));
+    expect(calls()).toBe(known + 1);
+    // the same value again (the dialog reads /auth/me when it opens) loads nothing
+    act(() => rememberAccountDefaults({ shop_special_editions: false }));
+    expect(calls()).toBe(known + 1);
+    act(() => rememberAccountDefaults({ shop_special_editions: true }));
+    expect(calls()).toBe(known + 2);
   });
 
   it('the shelf search typed by one user is not restored for the next one in the same tab', () => {

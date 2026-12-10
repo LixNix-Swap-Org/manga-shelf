@@ -8,6 +8,7 @@ import { editionCurrency } from '../../utils/editions';
 import { VolumeLanguagePill } from '../common/LanguagePill';
 import { assetImgProps } from '../../utils/api';
 import CoverImage from '../common/CoverImage';
+import NotBuyingBadge from '../common/NotBuyingBadge';
 import GapRunRow from './GapRunRow';
 import { t, tn } from '../../i18n/index.js';
 import { conditionLabel, statusLabel } from '../../utils/enumLabels';
@@ -356,6 +357,8 @@ export default function VolumeGridView({
                     {t('Erscheint bald')}
                   </span>
                 ) : null}
+
+                <NotBuyingBadge vol={vol} />
 
                 {soloLend === 'badge'
                   ? <SoloLendButton vol={vol} kind="badge" lend={lendProps} volumeLabel={getVolumeDisplayTitle(vol)} />

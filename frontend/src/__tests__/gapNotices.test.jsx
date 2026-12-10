@@ -12,6 +12,29 @@ const base = (over = {}) => ({
   ...over
 });
 
+describe('GapNotices: special editions hidden by the account setting', () => {
+  const hidden = (n, over = {}) => base({ mpGapData: { ...base().mpGapData, hidden_special_editions: n }, ...over });
+
+  it('names how many the setting hides under the banner, also without other gaps', () => {
+    const { rerender } = render(<GapNotices {...hidden(2)} />);
+    const note = document.getElementById('gap-notice-hidden-specials');
+    expect(note.textContent).toBe('2 Sonderausgaben ausgeblendet (Einstellungen → Einkaufsliste)');
+    expect(note.className).toContain('-mt-2');
+    rerender(<GapNotices {...hidden(1, entries())} />);
+    expect(document.getElementById('gap-notice-hidden-specials').textContent).toBe('1 Sonderausgabe ausgeblendet (Einstellungen → Einkaufsliste)');
+    expect(document.getElementById('gap-notice-hidden-specials').className).not.toContain('-mt-2');
+  });
+
+  it('says nothing without hidden ones, with gaps switched off, under a filter or for a dropped series', () => {
+    const { rerender } = render(<GapNotices {...hidden(0)} />);
+    expect(document.getElementById('gap-notice-hidden-specials')).toBeNull();
+    for (const over of [{ showGaps: false }, { gapsAllowedByFilters: false }, { collecting: 'abgebrochen' }]) {
+      rerender(<GapNotices {...hidden(3, over)} />);
+      expect(document.getElementById('gap-notice-hidden-specials'), JSON.stringify(over)).toBeNull();
+    }
+  });
+});
+
 describe('GapNotices: announced volumes and extras', () => {
   it('shows "+ N angekündigt" after the gap count only when announced volumes exist', () => {
     const { rerender } = render(<GapNotices {...base({ announcedGapCount: 2 })} />);

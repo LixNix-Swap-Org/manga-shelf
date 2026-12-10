@@ -402,7 +402,7 @@ async function runDeepTestSuite() {
     await snap('08b_manga_detail_volumes');
 
     await typeInto(page, 'input[placeholder*="Band-Nr."]', '9');
-    await typeInto(page, 'input[placeholder*="Preis"]', '7.00');
+    await typeInto(page, 'form:has(input[placeholder*="Band-Nr."]) input[id$="-price"]', '7.00');
     const added = waitForApi(page, 'POST', '/api/volumes');
     await clickText(page, 'Hinzufügen', { selector: 'button[type="submit"]' });
     assert.ok((await added).ok(), 'quick add failed');

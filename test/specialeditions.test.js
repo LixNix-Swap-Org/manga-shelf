@@ -76,6 +76,29 @@ test('reconcile: owning Band 5 does not hide the missing Collectors Edition 5', 
     assert.deepEqual(after.gaps.map(g => `${g.volume_number}|${g.type}`), ['6|special_edition']);
 });
 
+test('reconcile: special editions switched off for the caller are no gaps, unless "Doch kaufen" chose one; Schuber stay', async () => {
+    seed([ov('4'), ov('5'), ce(5, 105), ce(6, 106), box(7, 107), ov('8', { id: 108, title: 'Collectors Edition', specialType: 0, is_released: false }), ov('9')]);
+    const id = newManga('Gap CE Setting');
+    for (const n of ['4', '5']) addVol(id, n, 'volume');
+    const wanted = Number(addVol(id, '6', 'special_edition', 'Fehlt', 'Collectors Edition').lastInsertRowid);
+    db.prepare("UPDATE volumes SET buy_choice = 'buy' WHERE id = ?").run(wanted);
+    const shown = (res) => res.gaps.map(g => `${g.volume_number}|${g.type}`).sort();
+
+    const all = await mp.reconcileMangaGaps(id);
+    assert.deepEqual(shown(all), ['5|special_edition', '6|special_edition', '7|schuber', '8|special_edition', '9|volume']);
+    assert.equal('hidden_special_editions' in all, false, 'nothing hidden, no field');
+
+    const off = await mp.reconcileMangaGaps(id, { special_editions: false });
+    assert.deepEqual(shown(off), ['6|special_edition', '7|schuber', '9|volume'], 'only the chosen special edition, the Schuber and the regular volume');
+    assert.equal(off.hidden_special_editions, 1, 'the announced edition 8 is not counted');
+    assert.equal(off.gaps.find(g => g.type === 'special_edition').user_volume_id, wanted);
+
+    // without "Doch kaufen" the stored special edition is hidden too (it is no new gap, so not counted)
+    db.prepare('UPDATE volumes SET buy_choice = NULL WHERE id = ?').run(wanted);
+    const plain = await mp.reconcileMangaGaps(id, { special_editions: false });
+    assert.deepEqual([shown(plain), plain.hidden_special_editions], [['7|schuber', '9|volume'], 1]);
+});
+
 test('reconcile: a numbered Schuber is matched by its number, a missing regular volume is not hidden by a Schuber', async () => {
     seed([ov('7'), box(8, 108), box(9, 109)]);
     const id = newManga('Gap Schuber');

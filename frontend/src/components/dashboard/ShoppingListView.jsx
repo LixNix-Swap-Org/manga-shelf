@@ -25,11 +25,12 @@ import { PRIORITY_LABELS, filterWishedSeries, mergeWishedPublisherChips } from '
 import useProgressiveList from '../../hooks/useProgressiveList';
 import BarcodeScannerButton from '../common/BarcodeScannerButton';
 import CoverImage from '../common/CoverImage';
-import { ShoppingCart, RefreshCw, Search, X, CircleCheck, CircleExclamationPoint, SearchX, BuildingComplex, Check, WifiOff, ScanBarcode, Share2, Copy, Printer, TriangleExclamationPoint } from 'lucide-react';
+import { ShoppingCart, RefreshCw, Search, X, CircleCheck, CircleExclamationPoint, SearchX, BuildingComplex, Check, WifiOff, ScanBarcode, Share2, Copy, Printer, TriangleExclamationPoint, Ban } from 'lucide-react';
 import { t, tn } from '../../i18n/index.js';
 import { serverText } from '../../i18n/serverText.js';
 import ScanListPanel, { KIND_STYLE } from './shopping/ScanListPanel';
 import OthersOwnSection from './shopping/OthersOwnSection';
+import NotBuyingSection from './shopping/NotBuyingSection';
 import { useHelpTexts } from '../../utils/helpTexts';
 import { FROM_SHOPPING, COVER_FALLBACK, PrintSheet, ListProgress, WishedSeriesSection } from './shopping/ShoppingSections';
 
@@ -56,6 +57,13 @@ const withoutId = (set, id) => {
   next.delete(id);
   return next;
 };
+
+/**
+ * The choice that puts a volume back on the list ("Doch kaufen", the undo of the ⊘): 'buy' while the account's setting
+ * hides special editions (users.shop_special_editions, the list's `special_editions` false), else the default (null).
+ */
+export const buyAgainChoice = (item, specialEditions) =>
+  (item?.reason === 'setting' || (item?.type === 'special_edition' && specialEditions === false) ? 'buy' : null);
 
 
 export default function ShoppingListView({
@@ -394,6 +402,66 @@ export default function ShoppingListView({
     if (message) setClaimErrors((prev) => ({ ...prev, [item.id]: message }));
   };
 
+  // "Nicht kaufen" (volumes.buy_choice): stored at once, the card goes away and the toast offers the undo
+  const [skipHidden, setSkipHidden] = useState(() => new Set());
+  const [restoring, setRestoring] = useState(() => new Set());
+  /** Stores the choice ('skip', 'buy' or null); null when stored, else the text to show ('' once a session end is announced). */
+  const saveBuyChoice = async (volumeId, choice) => {
+    try {
+      const res = await apiFetch(`/api/volumes/${volumeId}/buy-choice`, { method: 'PUT', body: { choice } });
+      if (res.ok) return null;
+      if (res.status === 401) return sessionEndAnnounced(res) ? '' : t(SESSION_EXPIRED_TEXT);
+      return await readApiError(res, t('Speichern fehlgeschlagen'));
+    } catch (_) {
+      return t('Keine Verbindung – bitte später erneut versuchen.');
+    }
+  };
+  const refreshAfterChoice = () => {
+    fetchShoppingList();
+    if (fetchMangas) fetchMangas();
+  };
+  /** "Doch kaufen" and the undo of "Nicht kaufen": back to the default, or 'buy' against the setting that hides special editions. */
+  const restoreItem = async (item) => {
+    if (restoring.has(item.id) || isOfflineMode) return;
+    setRestoring((prev) => new Set(prev).add(item.id));
+    const error = await saveBuyChoice(item.id, buyAgainChoice(item, shoppingData?.special_editions));
+    setRestoring((prev) => withoutId(prev, item.id));
+    if (error !== null) {
+      if (error) notify.error(error);
+      return;
+    }
+    setSkipHidden((prev) => withoutId(prev, item.id));
+    refreshAfterChoice();
+  };
+  const skipItem = async (item) => {
+    if (skipHidden.has(item.id) || isOfflineMode) return;
+    setSkipHidden((prev) => new Set(prev).add(item.id));
+    const error = await saveBuyChoice(item.id, 'skip');
+    if (error !== null) {
+      setSkipHidden((prev) => withoutId(prev, item.id));
+      if (error) notify.error(error);
+      return;
+    }
+    notify.success(t('„{title} {volume}“ kommt nicht mehr auf die Einkaufsliste', { title: item.manga_title, volume: getVolumeDisplayTitle(item) }), {
+      duration: UNDO_MS,
+      action: { label: t('Rückgängig'), onClick: () => restoreItem({ id: item.id, type: item.type }) }
+    });
+    refreshAfterChoice();
+  };
+  const notBuying = useMemo(() => shoppingData?.skipped || [], [shoppingData]);
+
+  // a special edition whose regular volume is on the list too: one of the two is usually enough
+  const regularOnList = useMemo(() => {
+    const byNumber = new Map();
+    for (const item of items) {
+      if (item.type === 'volume') byNumber.set(`${item.manga_id}|${String(item.volume_number ?? '').trim().toLowerCase()}`, item);
+    }
+    return byNumber;
+  }, [items]);
+  const regularTwin = (item) => (item.type === 'special_edition'
+    ? regularOnList.get(`${item.manga_id}|${String(item.volume_number ?? '').trim().toLowerCase()}`) || null
+    : null);
+
   // Load state: 'Alles komplett' only after a successful load, an error card when nothing could be loaded
   const [loadSettled, setLoadSettled] = useState(false);
   const sawLoadingRef = useRef(false);
@@ -424,7 +492,7 @@ export default function ShoppingListView({
     () => filterShoppingItems(items, { search: searchTerm, publisherFilter: activePublisher, normalizePubName, prioritySort }),
     [items, searchTerm, activePublisher, normalizePubName, prioritySort]
   );
-  const hiddenIds = useMemo(() => new Set([...deferred.map((d) => d.id), ...inFlight]), [deferred, inFlight]);
+  const hiddenIds = useMemo(() => new Set([...deferred.map((d) => d.id), ...inFlight, ...skipHidden]), [deferred, inFlight, skipHidden]);
   const visibleItems = useMemo(() => filteredItems.filter((item) => !hiddenIds.has(item.id)), [filteredItems, hiddenIds]);
   const resetKey = JSON.stringify([searchTerm, activePublisher, prioritySort]);
   const itemPages = useProgressiveList(visibleItems, { step: PAGE_STEP, resetKey });
@@ -928,6 +996,7 @@ export default function ShoppingListView({
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3.5 sm:gap-4">
           {itemPages.visible.map(item => {
             const busy = buyingId === item.id || Boolean(buyingIds?.has?.(item.id)) || inFlight.has(item.id);
+            const twin = regularTwin(item);
             return (
               <div key={item.id} className={ITEM_WRAPPER_CLASS}>
               <div
@@ -974,6 +1043,11 @@ export default function ShoppingListView({
                       )}
                     </div>
 
+                    {twin && (
+                      <p className="text-[11px] text-slate-300 mt-1" data-regular-twin>
+                        {t('{volume} steht auch normal auf der Liste', { volume: getVolumeDisplayTitle(twin) })}
+                      </p>
+                    )}
                     {item.owned_elsewhere?.length > 0 && (
                       <p className="text-[11px] text-amber-300 mt-1 flex items-start gap-1" data-elsewhere>
                         <TriangleExclamationPoint className="w-3 h-3 shrink-0 mt-0.5" aria-hidden="true" />
@@ -996,24 +1070,37 @@ export default function ShoppingListView({
                     )}
                   </div>
 
-                  {/* Quick Buy Button */}
+                  {/* Quick Buy and "Nicht kaufen": one row, 36 px high on touch screens; the ⊘ takes 50×48 px around it (its ::before reaches 7 px past the padding box, inside the 1 px border) */}
                   {canEdit && (
-                    <button
-                      type="button"
-                      onClick={() => startBuy(item)}
-                      disabled={busy}
-                      aria-busy={busy || undefined}
-                      aria-label={t('Gekauft: {title} {volume}', { title: item.manga_title, volume: getVolumeDisplayTitle(item) })}
-                      className="mt-2.5 w-full bg-emerald-600/20 hover:bg-emerald-700 text-emerald-300 hover:text-white border border-emerald-500/40 hover:border-emerald-500 py-1.5 px-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all active:scale-95 shadow-sm"
-                      title={t('Als gekauft markieren und ins Regal stellen')}
-                    >
-                      {busy ? (
-                        <RefreshCw className="w-3 h-3 animate-spin" aria-hidden="true" />
-                      ) : (
-                        <Check className="w-3.5 h-3.5 text-emerald-400 group-hover:text-white" aria-hidden="true" />
-                      )}
-                      <span>{t('Gekauft')}</span>
-                    </button>
+                    <div className="mt-2.5 flex items-stretch gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => startBuy(item)}
+                        disabled={busy}
+                        aria-busy={busy || undefined}
+                        aria-label={t('Gekauft: {title} {volume}', { title: item.manga_title, volume: getVolumeDisplayTitle(item) })}
+                        className="hit-44 flex-1 min-w-0 bg-emerald-600/20 hover:bg-emerald-700 text-emerald-300 hover:text-white border border-emerald-500/40 hover:border-emerald-500 py-1.5 [@media(pointer:coarse)]:h-9 px-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all active:scale-95 shadow-sm"
+                        title={t('Als gekauft markieren und ins Regal stellen')}
+                      >
+                        {busy ? (
+                          <RefreshCw className="w-3 h-3 animate-spin" aria-hidden="true" />
+                        ) : (
+                          <Check className="w-3.5 h-3.5 text-emerald-400 group-hover:text-white" aria-hidden="true" />
+                        )}
+                        <span>{t('Gekauft')}</span>
+                      </button>
+                      <button
+                        type="button"
+                        data-not-buying-button
+                        onClick={() => skipItem(item)}
+                        disabled={busy || isOfflineMode}
+                        aria-label={t('Nicht kaufen: {title} {volume}', { title: item.manga_title, volume: getVolumeDisplayTitle(item) })}
+                        title={isOfflineMode ? t('Nur online möglich') : t('Nicht kaufen')}
+                        className="relative before:absolute before:content-[''] before:-top-[7px] before:-bottom-[7px] before:left-0 before:-right-[7px] shrink-0 w-11 flex items-center justify-center rounded-xl border border-slate-700 text-slate-400 hover:text-slate-200 hover:border-slate-500 hover:bg-slate-800/70 transition-all active:scale-95 disabled:opacity-50 disabled:hover:bg-transparent"
+                      >
+                        <Ban className="w-4 h-4" aria-hidden="true" />
+                      </button>
+                    </div>
                   )}
                 </div>
               </div>
@@ -1029,6 +1116,10 @@ export default function ShoppingListView({
       {/* Volumes that other users own in series I also collect */}
       {visibleOthers.length > 0 && (
         <OthersOwnSection pages={otherPages} claiming={claiming} claimErrors={claimErrors} canEdit={canEdit} isOfflineMode={isOfflineMode} onClaim={handleClaim} />
+      )}
+
+      {notBuying.length > 0 && (
+        <NotBuyingSection items={notBuying} canEdit={canEdit} isOfflineMode={isOfflineMode} restoring={restoring} onRestore={restoreItem} />
       )}
     </div>
   );
