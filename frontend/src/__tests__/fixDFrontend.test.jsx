@@ -147,7 +147,7 @@ describe('money typed and shown in the edition currency', () => {
         uploadingNewCover={false} currency="USD"
       />
     );
-    expect(screen.getByLabelText('Preis in US-Dollar').getAttribute('placeholder')).toBe('Preis ($, z. B. 7,99)');
+    expect(screen.getByLabelText('Preis in US-Dollar').getAttribute('placeholder')).toBe('z. B. 7,99');
 
     render(<BatchAddModal isOpen onClose={vi.fn()} mangaId="1" manga={{ currency: 'JPY' }} />);
     expect(screen.getByLabelText('Preis pro Band (¥, optional)')).toBeTruthy();

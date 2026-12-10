@@ -5,7 +5,7 @@ import { assetImgProps } from '../../utils/api';
 import FilePickerButton from '../common/FilePickerButton';
 import { t } from '../../i18n/index.js';
 import { rich } from '../../i18n/react.jsx';
-import { currencySymbol } from '../../utils/format';
+import { formatNumber } from '../../utils/format';
 import { currencyName } from '../../utils/editions';
 
 const LABEL = 'block text-xs font-semibold text-slate-400 mb-1 truncate';
@@ -174,7 +174,7 @@ export default function AddVolumeBar({
                 id={`${ids}-price`}
                 type="text" 
                 inputMode="decimal"
-                placeholder={t('Preis ({symbol}, z. B. 7,99)', { symbol: currencySymbol(currency) })} 
+                placeholder={t('z. B. {price}', { price: formatNumber(7.99, 2) })} 
                 className="input-field text-base sm:text-sm py-2 px-3 w-full text-emerald-400" 
                 value={newVolumePrice} 
                 onChange={e => setNewVolumePrice(e.target.value)} 

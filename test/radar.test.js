@@ -332,6 +332,43 @@ test('radar: the month cutoff follows the app time zone (last month is gone, thi
     assert.equal(item.countdown_label, 'Diesen Monat');
 });
 
+test('radar: "Gesamt geplant" leaves out what the caller would not buy, the list keeps it', async () => {
+    const m = await editor('POST', '/mangas', { title: 'Budget Reihe' });
+    const add = async (o) => (await editor('POST', '/volumes', { manga_id: m.body.id, release_date: `${Y + 1}-03-15`, ...o })).body.id;
+    const soon = await add({ volume_number: '1', status: 'Erscheint bald', price: 10 });
+    const special = await add({ volume_number: '2', type: 'special_edition', status: 'Erscheint bald', price: 30 });
+    const ordered = await add({ volume_number: '3', type: 'special_edition', status: 'Vorbestellt', price: 25 });
+    const radar = async () => (await editor('GET', '/release-radar')).body;
+    const month = (r) => r.groups.find(g => g.key === `${Y + 1}-03`);
+    const base = await radar();
+    const adminBase = (await admin('GET', '/release-radar')).body.total_budget;
+    const ids = (r) => r.groups.flatMap(g => g.items).map(i => i.id);
+    const near = (a, b) => assert.ok(Math.abs(a - b) < 0.005, `${a} != ${b}`);
+
+    assert.equal((await editor('PUT', `/volumes/${soon}/buy-choice`, { choice: 'skip' })).status, 200);
+    const skipped = await radar();
+    near(skipped.total_budget, base.total_budget - 10);
+    near(month(skipped).total_price, month(base).total_price - 10);
+    assert.equal(skipped.total_releases, base.total_releases);
+    assert.ok(ids(skipped).includes(soon));
+    assert.ok(!('planned' in skipped.groups[0].items[0]));
+
+    // special editions off the shopping list: the coming one leaves the sum, the pre-ordered one stays (and the
+    // radar of another account is not touched)
+    assert.equal((await editor('PUT', '/auth/profile', { shop_special_editions: false })).status, 200);
+    try {
+        const off = await radar();
+        near(off.total_budget, base.total_budget - 10 - 30);
+        assert.equal(off.preordered_budget, base.preordered_budget);
+        assert.ok(ids(off).includes(special) && ids(off).includes(ordered));
+        near((await admin('GET', '/release-radar')).body.total_budget, adminBase - 10);
+        assert.equal((await editor('PUT', `/volumes/${special}/buy-choice`, { choice: 'buy' })).status, 200);
+        near((await radar()).total_budget, base.total_budget - 10);
+    } finally {
+        assert.equal((await editor('PUT', '/auth/profile', { shop_special_editions: true })).status, 200);
+    }
+});
+
 test('import: volumes of a new series imported one after another land in one series', async () => {
     const one = await editor('POST', '/manga-passion/import', importBody({ title: 'Brandneu Reihe', volume_number: '1' }));
     const two = await editor('POST', '/manga-passion/import', importBody({ title: 'Brandneu Reihe', volume_number: '2' }));

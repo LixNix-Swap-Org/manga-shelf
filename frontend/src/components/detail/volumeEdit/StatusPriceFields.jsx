@@ -95,7 +95,7 @@ export default function StatusPriceFields({
               id={`${id}-target-price`}
               type="text"
               inputMode="decimal"
-              placeholder={t('max. Preis, z. B. gebraucht')}
+              placeholder={t('max. Preis')}
               aria-invalid={errors.target_price ? true : undefined}
               aria-describedby={errors.target_price ? `${id}-target-price-error` : undefined}
               className="input-field py-2.5 text-base sm:text-sm font-mono"

@@ -379,7 +379,7 @@ describe('detail page controls', () => {
     for (const label of ['Typ', 'Nummer', 'Preis in Euro', 'Status', 'Erscheinungsdatum (für Release-Radar)']) {
       expect(screen.getByLabelText(label), label).toBeTruthy();
     }
-    expect(screen.getByPlaceholderText(/Preis/).getAttribute('placeholder')).toBe('Preis (€, z. B. 7,99)');
+    expect(screen.getByLabelText('Preis in Euro').getAttribute('placeholder')).toBe('z. B. 7,99');
     expect(screen.getByRole('form', { name: /Band, Special Edition oder Schuber hinzufügen/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Foto auswählen' })).toBeTruthy();
   });
