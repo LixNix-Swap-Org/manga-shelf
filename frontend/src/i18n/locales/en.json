@@ -9,7 +9,6 @@
   "\"{name}\" ist beschädigt": "\"{name}\" is corrupted",
   "\"{name}\" ist größer als im Archiv angegeben": "\"{name}\" is larger than stated in the archive",
   "\"{name}\" ist kleiner als im Archiv angegeben": "\"{name}\" is smaller than stated in the archive",
-  "\"{title}\" wirklich entfernen? Der Band kommt mit Besitz und Lesestatus aller Benutzer in den Papierkorb (30 Tage wiederherstellbar).": "Really remove \"{title}\"? The volume goes to the trash together with the ownership and read status of all users (restorable for 30 days).",
   "(Backup, Update)": "(backup, update)",
   "(Ungelesen)": "(Unread)",
   "(aktuell v{version})": "(current v{version})",
@@ -335,6 +334,7 @@
     "one": "Also {n} special edition/box set",
     "other": "Also {n} special editions/box sets"
   },
+  "Auf Crunchyroll ansehen": "Watch on Crunchyroll",
   "Auf Crunchyroll suchen": "Search on Crunchyroll",
   "Auf Einkaufsliste setzen": "Add to shopping list",
   "Auf Katalogstand zurücksetzen": "Reset to catalog values",
@@ -405,7 +405,7 @@
   "Auto-Fill": "Auto-fill",
   "Auto-Fit": "Auto-fit",
   "Auto-Fit: Alle Bände passen sich dynamisch an die Bildschirmbreite an": "Auto-fit: all volumes adapt dynamically to the screen width",
-  "Auto-Fit: {n} Reihen für {items}|Auto-Fit: {n} Reihen für {items}": {
+  "Auto-Fit: {n} Reihe für {items}|Auto-Fit: {n} Reihen für {items}": {
     "one": "Auto-fit: {n} row for {items}",
     "other": "Auto-fit: {n} rows for {items}"
   },
@@ -542,9 +542,6 @@
   "Benachrichtigungen": "Notifications",
   "Benachrichtigungen sind im Browser blockiert, es erscheint nur ein Hinweis in der App.": "Notifications are blocked in the browser, only a notice in the app appears.",
   "Benutzer": "Users",
-  "Benutzer \"{username}\" erfolgreich angelegt!": "User \"{username}\" created!",
-  "Benutzer \"{username}\" löschen": "Delete user \"{username}\"",
-  "Benutzer \"{username}\" wurde gelöscht.": "User \"{username}\" was deleted.",
   "Benutzer anlegen und verwalten": "Create and manage users",
   "Benutzer auswählen...": "Select user...",
   "Benutzer erstellen": "Create user",
@@ -552,6 +549,9 @@
   "Benutzer nicht gefunden": "User not found",
   "Benutzer zum Teilen": "User to share with",
   "Benutzer {username} löschen": "Delete user {username}",
+  "Benutzer „{username}“ erfolgreich angelegt!": "User “{username}” created!",
+  "Benutzer „{username}“ löschen": "Delete user “{username}”",
+  "Benutzer „{username}“ wurde gelöscht.": "User “{username}” was deleted.",
   "Benutzerliste konnte nicht geladen werden": "User list could not be loaded",
   "Benutzerliste konnte nicht geladen werden.": "User list could not be loaded.",
   "Benutzername": "Username",
@@ -1361,7 +1361,7 @@
   "Folge {episode} gibt es bei diesem Eintrag nicht.": "Episode {episode} does not exist for this entry.",
   "Folge {episode} ist noch nicht erschienen (bisher ist eine Folge ausgestrahlt).": "Episode {episode} has not aired yet (one episode has aired so far).",
   "Folge {episode} ist noch nicht erschienen (bisher sind {aired} Folgen ausgestrahlt).": "Episode {episode} has not aired yet ({aired} episodes have aired so far).",
-  "Folge {episode} liegt über den {n} Folgen dieses Eintrags.|Folge {episode} liegt über den {n} Folgen dieses Eintrags.": {
+  "Folge {episode} liegt über der {n} Folge dieses Eintrags.|Folge {episode} liegt über den {n} Folgen dieses Eintrags.": {
     "one": "Episode {episode} is beyond the {n} episode of this entry.",
     "other": "Episode {episode} is beyond the {n} episodes of this entry."
   },
@@ -1778,7 +1778,7 @@
   "Keine Bände mit diesen Filtereinstellungen gefunden.": "No volumes match these filter settings.",
   "Keine Datei hochgeladen": "No file uploaded",
   "Keine Dateien hochgeladen": "No files uploaded",
-  "Keine Daten für \"{query}\" auf Manga Passion gefunden.": "No data found for \"{query}\" on Manga Passion.",
+  "Keine Daten für „{query}“ auf Manga Passion gefunden.": "No data found for “{query}” on Manga Passion.",
   "Keine Daten zu dieser ISBN gefunden.": "No data found for this ISBN.",
   "Keine Edition": "No edition",
   "Keine Editionen gefunden.": "No editions found.",
@@ -2112,9 +2112,9 @@
   "Mystery": "Mystery",
   "Mängelexemplar": "Damaged copy",
   "Mängelexemplar / Stempel": "Damaged copy / stamp",
-  "Möchtest du \"{title}\" wirklich löschen? Die Reihe kommt mit allen Bänden in den Papierkorb (30 Tage wiederherstellbar).": "Do you really want to delete \"{title}\"? The series and all its volumes go to the trash (restorable for 30 days).",
   "Möchtest du alle fehlenden Erscheinungsdaten, Jahre, Seitenzahlen und Preise für die Bände dieser Reihe automatisch ausfüllen?": "Do you want to fill in all missing release dates, years, page counts and prices for the volumes of this series automatically?",
-  "Möchtest du den Benutzer \"{username}\" wirklich löschen? Sein Lesestatus wird gelöscht; Bände, die nur dieser Benutzer besitzt, gehen an einen Verwalter oder ein anderes Mitglied ihres Regals über. Ist dort niemand mehr, gelten sie als „Fehlt“.": "Do you really want to delete the user \"{username}\"? Their reading status is deleted; volumes only this user owns pass to a manager or another member of their shelf. If nobody is left there, they count as “Missing”.",
+  "Möchtest du den Benutzer „{username}“ wirklich löschen? Sein Lesestatus wird gelöscht; Bände, die nur dieser Benutzer besitzt, gehen an einen Verwalter oder ein anderes Mitglied ihres Regals über. Ist dort niemand mehr, gelten sie als „Fehlt“.": "Do you really want to delete the user “{username}”? Their reading status is deleted; volumes only this user owns pass to a manager or another member of their shelf. If nobody is left there, they count as “Missing”.",
+  "Möchtest du „{title}“ wirklich löschen? Die Reihe kommt mit allen Bänden in den Papierkorb (30 Tage wiederherstellbar).": "Do you really want to delete “{title}”? The series and all its volumes go to the trash (restorable for 30 days).",
   "NEU": "NEW",
   "Nach Art filtern": "Filter by type",
   "Nach Tag filtern": "Filter by tag",
@@ -2212,8 +2212,8 @@
   "Neues Image holen und den Container neu starten:": "Pull the new image and restart the container:",
   "Neues Passwort": "New password",
   "Neues Passwort (mind. 8 Zeichen)": "New password (at least 8 characters)",
-  "Neues Passwort für \"{username}\" gesetzt. {username} wurde auf allen Geräten abgemeldet.": "New password set for \"{username}\". {username} was signed out on all devices.",
   "Neues Passwort für {username}": "New password for {username}",
+  "Neues Passwort für „{username}“ gesetzt. {username} wurde auf allen Geräten abgemeldet.": "New password set for “{username}”. {username} was signed out on all devices.",
   "Neues Passwort wiederholen": "Repeat new password",
   "Neues Regal": "New shelf",
   "Neuheit": "New",
@@ -2461,7 +2461,7 @@
   "Quellen verbinden (später möglich)": "Connect sources (possible later)",
   "Radar": "Radar",
   "Radar – Release-Radar": "Radar – Release Radar",
-  "Radar – Release-Radar, {n} Termine|Radar – Release-Radar, {n} Termine": {
+  "Radar – Release-Radar, {n} Termin|Radar – Release-Radar, {n} Termine": {
     "one": "Radar – Release Radar, {n} release",
     "other": "Radar – Release Radar, {n} releases"
   },
@@ -2530,9 +2530,9 @@
   "Release-Radar konnte nicht geladen werden": "Release Radar could not be loaded",
   "Rolle": "Role",
   "Rolle konnte nicht geändert werden": "Role could not be changed",
-  "Rolle von \"{username}\" auf Admin ändern": "Change role of \"{username}\" to Admin",
-  "Rolle von \"{username}\" ist jetzt {role}.": "Role of \"{username}\" is now {role}.",
   "Rolle von {username}": "Role of {username}",
+  "Rolle von „{username}“ auf Admin ändern": "Change role of “{username}” to Admin",
+  "Rolle von „{username}“ ist jetzt {role}.": "Role of “{username}” is now {role}.",
   "Romantik": "Romance",
   "Rückgabe rückgängig gemacht": "Return undone",
   "Rückgängig": "Undo",
@@ -2710,7 +2710,6 @@
   "Sitzungen": "Sessions",
   "Sitzungen konnten nicht beendet werden": "Sessions could not be ended",
   "Snapshot \"{filename}\" erfolgreich wiederhergestellt! ({mangas} Mangas, {uploads} Uploads)": "Snapshot \"{filename}\" restored successfully! ({mangas} manga, {uploads} uploads)",
-  "Snapshot \"{filename}\" wirklich dauerhaft vom Server löschen?": "Really delete snapshot \"{filename}\" from the server permanently?",
   "Snapshot erstellt und geprüft": "Snapshot created and verified",
   "Snapshot gelöscht": "Snapshot deleted",
   "Snapshot konnte nicht erstellt werden": "Snapshot could not be created",
@@ -2718,6 +2717,7 @@
   "Snapshot {filename} herunterladen": "Download snapshot {filename}",
   "Snapshot {filename} löschen": "Delete snapshot {filename}",
   "Snapshot {filename} wiederherstellen": "Restore snapshot {filename}",
+  "Snapshot „{filename}“ wirklich dauerhaft vom Server löschen?": "Really delete snapshot “{filename}” from the server permanently?",
   "Snapshot „{name}“": "Snapshot “{name}”",
   "Snapshot-Datei nicht gefunden": "Snapshot file not found",
   "Snapshots": "Snapshots",
@@ -3031,7 +3031,7 @@
   "Ungültiger Preis": "Invalid price",
   "Ungültiger Preis (z. B. 7,99)": "Invalid price (e.g. 7.99)",
   "Ungültiger Preis „{value}“": "Invalid price “{value}”",
-  "Ungültiger Preis, z. B. 7,50": "Invalid price, e.g. 7.50",
+  "Ungültiger Preis, z. B. 7,50 (höchstens {max})": "Invalid price, e.g. 7.50 (at most {max})",
   "Ungültiger Sammelstatus (erlaubt: {allowed})": "Invalid collecting status (allowed: {allowed})",
   "Ungültiger Sprachcode (zwei Buchstaben, z. B. de)": "Invalid language code (two letters, e.g. en)",
   "Ungültiger Status (erlaubt: {allowed})": "Invalid status (allowed: {allowed})",
@@ -3050,7 +3050,7 @@
   "Ungültiger Zeitraum": "Invalid period",
   "Ungültiger Zielpreis": "Invalid target price",
   "Ungültiger Zielpreis „{value}“": "Invalid target price “{value}”",
-  "Ungültiger Zielpreis, z. B. 5,00": "Invalid target price, e.g. 5.00",
+  "Ungültiger Zielpreis, z. B. 5,00 (höchstens {max})": "Invalid target price, e.g. 5.00 (at most {max})",
   "Ungültiger Zielstatus (erlaubt: {allowed})": "Invalid target status (allowed: {allowed})",
   "Ungültiger Zustand": "Invalid condition",
   "Ungültiger Zustand (höchstens 200 Zeichen)": "Invalid condition (at most 200 characters)",
@@ -3691,6 +3691,7 @@
   "{count} ausgewählt": "{count} selected",
   "{count} ausgewählt – zusammenführen als": "{count} selected – merge as",
   "{count} bekannt · {price}": "{count} known · {price}",
+  "{count} bestellt": "{count} ordered",
   "{count} endgültig gelöscht": "{count} deleted permanently",
   "{count} endgültig löschen?": "Delete {count} permanently?",
   "{count} entdeckt": "{count} found",
@@ -3725,7 +3726,7 @@
   "{episode} bewerten": "Rate {episode}",
   "{episode}, Bewertung {score} von 10": "{episode}, rated {score} out of 10",
   "{failure} (keine Verbindung zum Server)": "{failure} (no connection to the server)",
-  "{failure} ({uploaded} von {n} Fotos hochgeladen)|{failure} ({uploaded} von {n} Fotos hochgeladen)": {
+  "{failure} ({uploaded} von {n} Foto hochgeladen)|{failure} ({uploaded} von {n} Fotos hochgeladen)": {
     "one": "{failure} ({uploaded} of {n} photo uploaded)",
     "other": "{failure} ({uploaded} of {n} photos uploaded)"
   },
@@ -3789,7 +3790,7 @@
   "{name}: {state}": "{name}: {state}",
   "{name}: {state} (Klicken zum Umschalten)": "{name}: {state} (click to toggle)",
   "{number} existiert bereits ({status}). Bitte den vorhandenen Eintrag bearbeiten.": "{number} already exists ({status}). Please edit the existing entry.",
-  "{n} Anfragen in der letzten Stunde|{n} Anfragen in der letzten Stunde": {
+  "{n} Anfrage in der letzten Stunde|{n} Anfragen in der letzten Stunde": {
     "one": "{n} request in the last hour",
     "other": "{n} requests in the last hour"
   },
@@ -3857,11 +3858,7 @@
     "one": "{n} browser",
     "other": "{n} browsers"
   },
-  "{n} Bände|{n} Bände": {
-    "one": "{n} volume",
-    "other": "{n} volumes"
-  },
-  "{n} Einträge|{n} Einträge": {
+  "{n} Eintrag|{n} Einträge": {
     "one": "{n} entry",
     "other": "{n} entries"
   },
@@ -3889,11 +3886,11 @@
     "one": "{n} episode",
     "other": "{n} episodes"
   },
-  "{n} Fotos von {volume} öffnen|{n} Fotos von {volume} öffnen": {
+  "{n} Foto von {volume} öffnen|{n} Fotos von {volume} öffnen": {
     "one": "Open {n} photo of {volume}",
     "other": "Open {n} photos of {volume}"
   },
-  "{n} Fotos|{n} Fotos": {
+  "{n} Foto|{n} Fotos": {
     "one": "{n} photo",
     "other": "{n} photos"
   },
@@ -3940,10 +3937,6 @@
   "{n} Reihe mit fehlenden Bänden|{n} Reihen mit fehlenden Bänden": {
     "one": "{n} series with missing volumes",
     "other": "{n} series with missing volumes"
-  },
-  "{n} Reihen|{n} Reihen": {
-    "one": "{n} series",
-    "other": "{n} series"
   },
   "{n} Reihe|{n} Reihen": {
     "one": "{n} series",
@@ -4148,7 +4141,7 @@
   },
   "{updated} von {volumes} mit offiziellen Daten aktualisiert.": "{updated} of {volumes} updated with official data.",
   "{username} (du)": "{username} (you)",
-  "{username}: {status}, {n} Folgen|{username}: {status}, {n} Folgen": {
+  "{username}: {status}, {n} Folge|{username}: {status}, {n} Folgen": {
     "one": "{username}: {status}, {n} episode",
     "other": "{username}: {status}, {n} episodes"
   },
@@ -4198,7 +4191,7 @@
   "{warning} Das Einspielen überschreibt die aktuelle SQLite-Datenbank ({file}) und Coverbilder mit dem Stand aus dem ausgewählten ZIP-Archiv. Das Backup wird zuerst geprüft; danach siehst du, was es enthält, und bestätigst die Wiederherstellung.": "{warning} Restoring overwrites the current SQLite database ({file}) and cover images with the state from the chosen ZIP archive. The backup is checked first; then you see what it contains and confirm the restore.",
   "{watched} von bisher {aired} ausgestrahlten Folgen gesehen": "Watched {watched} of the {aired} episodes aired so far",
   "{watched} von unbekannt vielen Folgen gesehen": "{watched} of an unknown number of episodes watched",
-  "{watched} von {n} Folgen gesehen|{watched} von {n} Folgen gesehen": {
+  "{watched} von {n} Folge gesehen|{watched} von {n} Folgen gesehen": {
     "one": "{watched} of {n} episode watched",
     "other": "{watched} of {n} episodes watched"
   },
@@ -4266,6 +4259,7 @@
   "„{query}“ in der Sammlung zeigen": "Show “{query}” in the collection",
   "„{title} {volume}“ als gekauft markiert": "“{title} {volume}” marked as bought",
   "„{title} {volume}“ kommt nicht mehr auf die Einkaufsliste": "“{title} {volume}” is off the shopping list",
+  "„{title}“": "“{title}”",
   "„{title}“ Band {volume} als gelesen markiert": "“{title}” volume {volume} marked as read",
   "„{title}“ als gelesen markiert": "“{title}” marked as read",
   "„{title}“ als gelesen markiert (gelesen am {date})": "“{title}” marked as read (read on {date})",
@@ -4282,6 +4276,7 @@
   "„{title}“ nicht mehr im Besitz": "“{title}” no longer owned",
   "„{title}“ steht schon in deiner Sammlung.": "“{title}” is already in your collection.",
   "„{title}“ wiederhergestellt": "“{title}” restored",
+  "„{title}“ wirklich entfernen? Der Band kommt mit Besitz und Lesestatus aller Benutzer in den Papierkorb (30 Tage wiederherstellbar).": "Really remove “{title}”? The volume goes to the trash together with the ownership and read status of all users (restorable for 30 days).",
   "„{title}“ {entry} endgültig löschen": "Delete “{title}” {entry} permanently",
   "„{title}“ {entry} wiederherstellen": "Restore “{title}” {entry}",
   "„{title}“ {vols} angelegt": "“{title}” added {vols}",

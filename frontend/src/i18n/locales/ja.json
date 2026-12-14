@@ -9,7 +9,6 @@
   "\"{name}\" ist beschädigt": "「{name}」が破損しています",
   "\"{name}\" ist größer als im Archiv angegeben": "「{name}」がアーカイブの記載より大きいです",
   "\"{name}\" ist kleiner als im Archiv angegeben": "「{name}」がアーカイブの記載より小さいです",
-  "\"{title}\" wirklich entfernen? Der Band kommt mit Besitz und Lesestatus aller Benutzer in den Papierkorb (30 Tage wiederherstellbar).": "「{title}」を本当に削除しますか？ この巻は、全ユーザーの所持状況と既読状況ごとごみ箱に移動します(30日間は元に戻せます)。",
   "(Backup, Update)": "(バックアップ、アップデート)",
   "(Ungelesen)": "(未読)",
   "(aktuell v{version})": "(現在 v{version})",
@@ -325,6 +324,7 @@
   "Auch {n} Sonderausgabe/Schuber|Auch {n} Sonderausgaben/Schuber": {
     "other": "特別版/ボックスセットも{n}点"
   },
+  "Auf Crunchyroll ansehen": "Crunchyrollで見る",
   "Auf Crunchyroll suchen": "Crunchyrollで検索",
   "Auf Einkaufsliste setzen": "買い物リストに入れる",
   "Auf Katalogstand zurücksetzen": "カタログの値に戻す",
@@ -394,7 +394,7 @@
   "Auto-Fill": "自動入力",
   "Auto-Fit": "自動調整",
   "Auto-Fit: Alle Bände passen sich dynamisch an die Bildschirmbreite an": "自動調整: 全巻が画面幅に合わせて動的に調整されます",
-  "Auto-Fit: {n} Reihen für {items}|Auto-Fit: {n} Reihen für {items}": {
+  "Auto-Fit: {n} Reihe für {items}|Auto-Fit: {n} Reihen für {items}": {
     "other": "自動調整: {items}を{n}段で表示"
   },
   "Automatisch": "自動",
@@ -523,9 +523,6 @@
   "Benachrichtigungen": "通知",
   "Benachrichtigungen sind im Browser blockiert, es erscheint nur ein Hinweis in der App.": "ブラウザで通知がブロックされているため、アプリ内の通知のみ表示されます。",
   "Benutzer": "ユーザー",
-  "Benutzer \"{username}\" erfolgreich angelegt!": "ユーザー「{username}」を作成しました！",
-  "Benutzer \"{username}\" löschen": "ユーザー「{username}」を削除",
-  "Benutzer \"{username}\" wurde gelöscht.": "ユーザー「{username}」を削除しました。",
   "Benutzer anlegen und verwalten": "ユーザーの作成と管理",
   "Benutzer auswählen...": "ユーザーを選択…",
   "Benutzer erstellen": "ユーザーを作成",
@@ -533,6 +530,9 @@
   "Benutzer nicht gefunden": "ユーザーが見つかりません",
   "Benutzer zum Teilen": "共有するユーザー",
   "Benutzer {username} löschen": "ユーザー{username}を削除",
+  "Benutzer „{username}“ erfolgreich angelegt!": "ユーザー「{username}」を作成しました！",
+  "Benutzer „{username}“ löschen": "ユーザー「{username}」を削除",
+  "Benutzer „{username}“ wurde gelöscht.": "ユーザー「{username}」を削除しました。",
   "Benutzerliste konnte nicht geladen werden": "ユーザーリストを読み込めませんでした",
   "Benutzerliste konnte nicht geladen werden.": "ユーザーリストを読み込めませんでした。",
   "Benutzername": "ユーザー名",
@@ -1327,7 +1327,7 @@
   "Folge {episode} gibt es bei diesem Eintrag nicht.": "この項目には{episode}話がありません。",
   "Folge {episode} ist noch nicht erschienen (bisher ist eine Folge ausgestrahlt).": "第{episode}話はまだ放送されていません（これまでに放送されたのは1話です）。",
   "Folge {episode} ist noch nicht erschienen (bisher sind {aired} Folgen ausgestrahlt).": "第{episode}話はまだ放送されていません（これまでに放送されたのは{aired}話です）。",
-  "Folge {episode} liegt über den {n} Folgen dieses Eintrags.|Folge {episode} liegt über den {n} Folgen dieses Eintrags.": {
+  "Folge {episode} liegt über der {n} Folge dieses Eintrags.|Folge {episode} liegt über den {n} Folgen dieses Eintrags.": {
     "other": "{episode}話は、この項目の全{n}話を超えています。"
   },
   "Folge {episode} · {when}": "{episode}話 · {when}",
@@ -1737,7 +1737,7 @@
   "Keine Bände mit diesen Filtereinstellungen gefunden.": "このフィルター設定に一致する巻は見つかりませんでした。",
   "Keine Datei hochgeladen": "ファイルがアップロードされていません",
   "Keine Dateien hochgeladen": "ファイルがアップロードされていません",
-  "Keine Daten für \"{query}\" auf Manga Passion gefunden.": "Manga Passionに「{query}」のデータが見つかりませんでした。",
+  "Keine Daten für „{query}“ auf Manga Passion gefunden.": "Manga Passionに「{query}」のデータが見つかりませんでした。",
   "Keine Daten zu dieser ISBN gefunden.": "このISBNのデータは見つかりませんでした。",
   "Keine Edition": "版なし",
   "Keine Editionen gefunden.": "版が見つかりません。",
@@ -2065,9 +2065,9 @@
   "Mystery": "ミステリー",
   "Mängelexemplar": "難あり品",
   "Mängelexemplar / Stempel": "難あり品 / スタンプ",
-  "Möchtest du \"{title}\" wirklich löschen? Die Reihe kommt mit allen Bänden in den Papierkorb (30 Tage wiederherstellbar).": "「{title}」を本当に削除しますか？ このシリーズは全巻ごとごみ箱に移動します(30日間は元に戻せます)。",
   "Möchtest du alle fehlenden Erscheinungsdaten, Jahre, Seitenzahlen und Preise für die Bände dieser Reihe automatisch ausfüllen?": "このシリーズの巻について、未入力の発売日、年、ページ数、価格をすべて自動入力しますか？",
-  "Möchtest du den Benutzer \"{username}\" wirklich löschen? Sein Lesestatus wird gelöscht; Bände, die nur dieser Benutzer besitzt, gehen an einen Verwalter oder ein anderes Mitglied ihres Regals über. Ist dort niemand mehr, gelten sie als „Fehlt“.": "ユーザー「{username}」を本当に削除しますか？ そのユーザーの既読状況は削除され、そのユーザーだけが所持している巻は、その巻がある本棚の管理者または別のメンバーに引き継がれます。そこにだれもいない場合は「未所持」になります。",
+  "Möchtest du den Benutzer „{username}“ wirklich löschen? Sein Lesestatus wird gelöscht; Bände, die nur dieser Benutzer besitzt, gehen an einen Verwalter oder ein anderes Mitglied ihres Regals über. Ist dort niemand mehr, gelten sie als „Fehlt“.": "ユーザー「{username}」を本当に削除しますか？ そのユーザーの既読状況は削除され、そのユーザーだけが所持している巻は、その巻がある本棚の管理者または別のメンバーに引き継がれます。そこにだれもいない場合は「未所持」になります。",
+  "Möchtest du „{title}“ wirklich löschen? Die Reihe kommt mit allen Bänden in den Papierkorb (30 Tage wiederherstellbar).": "「{title}」を本当に削除しますか？ このシリーズは全巻ごとごみ箱に移動します(30日間は元に戻せます)。",
   "NEU": "新着",
   "Nach Art filtern": "種類で絞り込む",
   "Nach Tag filtern": "タグで絞り込む",
@@ -2165,8 +2165,8 @@
   "Neues Image holen und den Container neu starten:": "新しいイメージを取得し、コンテナを再起動してください:",
   "Neues Passwort": "新しいパスワード",
   "Neues Passwort (mind. 8 Zeichen)": "新しいパスワード(8文字以上)",
-  "Neues Passwort für \"{username}\" gesetzt. {username} wurde auf allen Geräten abgemeldet.": "「{username}」の新しいパスワードを設定しました。{username}は全端末でサインアウトされました。",
   "Neues Passwort für {username}": "{username}の新しいパスワード",
+  "Neues Passwort für „{username}“ gesetzt. {username} wurde auf allen Geräten abgemeldet.": "「{username}」の新しいパスワードを設定しました。{username}は全端末でサインアウトされました。",
   "Neues Passwort wiederholen": "新しいパスワードを再入力",
   "Neues Regal": "新しい本棚",
   "Neuheit": "新刊",
@@ -2412,7 +2412,7 @@
   "Quellen verbinden (später möglich)": "情報源を接続(後からでも可能)",
   "Radar": "レーダー",
   "Radar – Release-Radar": "レーダー – Release Radar",
-  "Radar – Release-Radar, {n} Termine|Radar – Release-Radar, {n} Termine": {
+  "Radar – Release-Radar, {n} Termin|Radar – Release-Radar, {n} Termine": {
     "other": "レーダー – Release Radar、{n}件の予定"
   },
   "Rasteransicht": "グリッド表示",
@@ -2479,9 +2479,9 @@
   "Release-Radar konnte nicht geladen werden": "Release Radarを読み込めませんでした",
   "Rolle": "ロール",
   "Rolle konnte nicht geändert werden": "ロールを変更できませんでした",
-  "Rolle von \"{username}\" auf Admin ändern": "「{username}」のロールを管理者に変更",
-  "Rolle von \"{username}\" ist jetzt {role}.": "「{username}」のロールが{role}になりました。",
   "Rolle von {username}": "{username}のロール",
+  "Rolle von „{username}“ auf Admin ändern": "「{username}」のロールを管理者に変更",
+  "Rolle von „{username}“ ist jetzt {role}.": "「{username}」のロールが{role}になりました。",
   "Romantik": "恋愛",
   "Rückgabe rückgängig gemacht": "返却を取り消しました",
   "Rückgängig": "元に戻す",
@@ -2656,7 +2656,6 @@
   "Sitzungen": "セッション",
   "Sitzungen konnten nicht beendet werden": "セッションを終了できませんでした",
   "Snapshot \"{filename}\" erfolgreich wiederhergestellt! ({mangas} Mangas, {uploads} Uploads)": "スナップショット「{filename}」を復元しました!({mangas}件のマンガ、{uploads}件のアップロード)",
-  "Snapshot \"{filename}\" wirklich dauerhaft vom Server löschen?": "スナップショット「{filename}」をサーバーから完全に削除しますか？",
   "Snapshot erstellt und geprüft": "スナップショットを作成して確認しました",
   "Snapshot gelöscht": "スナップショットを削除しました",
   "Snapshot konnte nicht erstellt werden": "スナップショットを作成できませんでした",
@@ -2664,6 +2663,7 @@
   "Snapshot {filename} herunterladen": "スナップショット{filename}をダウンロード",
   "Snapshot {filename} löschen": "スナップショット{filename}を削除",
   "Snapshot {filename} wiederherstellen": "スナップショット{filename}を復元",
+  "Snapshot „{filename}“ wirklich dauerhaft vom Server löschen?": "スナップショット「{filename}」をサーバーから完全に削除しますか？",
   "Snapshot „{name}“": "スナップショット「{name}」",
   "Snapshot-Datei nicht gefunden": "スナップショットファイルが見つかりません",
   "Snapshots": "スナップショット",
@@ -2975,7 +2975,7 @@
   "Ungültiger Preis": "価格が正しくありません",
   "Ungültiger Preis (z. B. 7,99)": "価格が正しくありません(例: 7.99)",
   "Ungültiger Preis „{value}“": "価格「{value}」が無効です",
-  "Ungültiger Preis, z. B. 7,50": "価格が正しくありません(例: 7.50)",
+  "Ungültiger Preis, z. B. 7,50 (höchstens {max})": "価格が正しくありません(例: 7.50、最大 {max})",
   "Ungültiger Sammelstatus (erlaubt: {allowed})": "収集状況が正しくありません(使用可能: {allowed})",
   "Ungültiger Sprachcode (zwei Buchstaben, z. B. de)": "言語コードが正しくありません(2文字、例: ja)",
   "Ungültiger Status (erlaubt: {allowed})": "ステータスが正しくありません(使用可能: {allowed})",
@@ -2994,7 +2994,7 @@
   "Ungültiger Zeitraum": "無効な期間です",
   "Ungültiger Zielpreis": "目標価格が正しくありません",
   "Ungültiger Zielpreis „{value}“": "目標価格「{value}」が無効です",
-  "Ungültiger Zielpreis, z. B. 5,00": "目標価格が正しくありません(例: 5.00)",
+  "Ungültiger Zielpreis, z. B. 5,00 (höchstens {max})": "目標価格が正しくありません(例: 5.00、最大 {max})",
   "Ungültiger Zielstatus (erlaubt: {allowed})": "目標ステータスが正しくありません(使用可能: {allowed})",
   "Ungültiger Zustand": "状態が無効です",
   "Ungültiger Zustand (höchstens 200 Zeichen)": "状態が正しくありません(200文字以内)",
@@ -3620,6 +3620,7 @@
   "{count} ausgewählt": "{count}を選択中",
   "{count} ausgewählt – zusammenführen als": "{count}を選択中 – 統合先の名前",
   "{count} bekannt · {price}": "{count}判明 · {price}",
+  "{count} bestellt": "注文済み{count}件",
   "{count} endgültig gelöscht": "{count}を完全に削除しました",
   "{count} endgültig löschen?": "{count}を完全に削除しますか？",
   "{count} entdeckt": "{count}を検出",
@@ -3654,7 +3655,7 @@
   "{episode} bewerten": "{episode}を評価",
   "{episode}, Bewertung {score} von 10": "{episode}、評価 {score}/10",
   "{failure} (keine Verbindung zum Server)": "{failure}(サーバーに接続できません)",
-  "{failure} ({uploaded} von {n} Fotos hochgeladen)|{failure} ({uploaded} von {n} Fotos hochgeladen)": {
+  "{failure} ({uploaded} von {n} Foto hochgeladen)|{failure} ({uploaded} von {n} Fotos hochgeladen)": {
     "other": "{failure}(写真{n}枚中{uploaded}枚をアップロード済み)"
   },
   "{files} entfernt ({size})": "{files}を削除しました({size})",
@@ -3717,7 +3718,7 @@
   "{name}: {state}": "{name}: {state}",
   "{name}: {state} (Klicken zum Umschalten)": "{name}: {state}(クリックで切り替え)",
   "{number} existiert bereits ({status}). Bitte den vorhandenen Eintrag bearbeiten.": "{number}はすでに登録されています({status})。既存の項目を編集してください。",
-  "{n} Anfragen in der letzten Stunde|{n} Anfragen in der letzten Stunde": {
+  "{n} Anfrage in der letzten Stunde|{n} Anfragen in der letzten Stunde": {
     "other": "直近1時間に{n}件のリクエスト"
   },
   "{n} Anime|{n} Anime": {
@@ -3768,10 +3769,7 @@
   "{n} Browser|{n} Browser": {
     "other": "{n} 個のブラウザ"
   },
-  "{n} Bände|{n} Bände": {
-    "other": "{n}巻"
-  },
-  "{n} Einträge|{n} Einträge": {
+  "{n} Eintrag|{n} Einträge": {
     "other": "{n}件"
   },
   "{n} Extra wie Schuber oder Sonderband|{n} Extras wie Schuber oder Sonderbände": {
@@ -3792,10 +3790,10 @@
   "{n} Folge|{n} Folgen": {
     "other": "{n}話"
   },
-  "{n} Fotos von {volume} öffnen|{n} Fotos von {volume} öffnen": {
+  "{n} Foto von {volume} öffnen|{n} Fotos von {volume} öffnen": {
     "other": "{volume}の写真{n}枚を開く"
   },
-  "{n} Fotos|{n} Fotos": {
+  "{n} Foto|{n} Fotos": {
     "other": "写真{n}枚"
   },
   "{n} Jahr|{n} Jahre": {
@@ -3830,9 +3828,6 @@
   },
   "{n} Reihe mit fehlenden Bänden|{n} Reihen mit fehlenden Bänden": {
     "other": "欠番のあるシリーズ：{n}件"
-  },
-  "{n} Reihen|{n} Reihen": {
-    "other": "{n}シリーズ"
   },
   "{n} Reihe|{n} Reihen": {
     "other": "{n} シリーズ"
@@ -4001,7 +3996,7 @@
   },
   "{updated} von {volumes} mit offiziellen Daten aktualisiert.": "{volumes}のうち{updated}巻を公式データで更新しました。",
   "{username} (du)": "{username}(あなた)",
-  "{username}: {status}, {n} Folgen|{username}: {status}, {n} Folgen": {
+  "{username}: {status}, {n} Folge|{username}: {status}, {n} Folgen": {
     "other": "{username}: {status}、{n}話"
   },
   "{vols} von „{title}“ geändert": "「{title}」の{vols}を変更",
@@ -4046,7 +4041,7 @@
   "{warning} Das Einspielen überschreibt die aktuelle SQLite-Datenbank ({file}) und Coverbilder mit dem Stand aus dem ausgewählten ZIP-Archiv. Das Backup wird zuerst geprüft; danach siehst du, was es enthält, und bestätigst die Wiederherstellung.": "{warning} 復元すると、現在のSQLiteデータベース({file})とカバー画像が、選択したZIPアーカイブの状態で上書きされます。まずバックアップを確認し、内容を見てから復元を確定します。",
   "{watched} von bisher {aired} ausgestrahlten Folgen gesehen": "これまでに放送された{aired}話のうち{watched}話を視聴済み",
   "{watched} von unbekannt vielen Folgen gesehen": "全話数は不明で、{watched}話を視聴済み",
-  "{watched} von {n} Folgen gesehen|{watched} von {n} Folgen gesehen": {
+  "{watched} von {n} Folge gesehen|{watched} von {n} Folgen gesehen": {
     "other": "全{n}話中{watched}話を視聴済み"
   },
   "Ähnlich wie „{title}“ in deiner Sammlung": "コレクションの「{title}」に似ています",
@@ -4111,6 +4106,7 @@
   "„{query}“ in der Sammlung zeigen": "コレクションで「{query}」を表示",
   "„{title} {volume}“ als gekauft markiert": "「{title} {volume}」を購入済みにしました",
   "„{title} {volume}“ kommt nicht mehr auf die Einkaufsliste": "「{title} {volume}」は買い物リストから外れました",
+  "„{title}“": "「{title}」",
   "„{title}“ Band {volume} als gelesen markiert": "「{title}」第{volume}巻を既読にしました",
   "„{title}“ als gelesen markiert": "「{title}」を既読にしました",
   "„{title}“ als gelesen markiert (gelesen am {date})": "「{title}」を既読にしました({date}に既読)",
@@ -4127,6 +4123,7 @@
   "„{title}“ nicht mehr im Besitz": "「{title}」を所持しなくなりました",
   "„{title}“ steht schon in deiner Sammlung.": "「{title}」はすでにコレクションにあります。",
   "„{title}“ wiederhergestellt": "「{title}」を復元しました",
+  "„{title}“ wirklich entfernen? Der Band kommt mit Besitz und Lesestatus aller Benutzer in den Papierkorb (30 Tage wiederherstellbar).": "「{title}」を本当に削除しますか？ この巻は、全ユーザーの所持状況と既読状況ごとごみ箱に移動します(30日間は元に戻せます)。",
   "„{title}“ {entry} endgültig löschen": "「{title}」の{entry}を完全に削除",
   "„{title}“ {entry} wiederherstellen": "「{title}」の{entry}を復元",
   "„{title}“ {vols} angelegt": "「{title}」を{vols}登録",

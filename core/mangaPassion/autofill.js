@@ -222,7 +222,7 @@ async function lookupVolumeMetadata(ctx, mangaId, volumeNumber, options = {}) {
   return {
     success: false,
     matched: false,
-    ...payloadMsg('message', msg('Keine Daten für "{query}" auf Manga Passion gefunden.', {
+    ...payloadMsg('message', msg('Keine Daten für „{query}“ auf Manga Passion gefunden.', {
       query: (volumeNumber && String(volumeNumber).trim()) || options.isbn || options.url || msg('diesen Band')
     }))
   };

@@ -430,7 +430,7 @@ const ADOPT_VOLUME_SQL = (rowId, scope = '1 = 1') => {
  * nothing a gone row left stays), and afterwards every field in which the row differs from its entry is local, so a later
  * catalog change never overwrites what this row has.
  */
-const LINK_SERIES_BODY_V3 = `
+const linkSeriesBody = (take = '') => `
     INSERT INTO catalog_series (work_id, title, title_key, publisher, publisher_key, language, region, format, alt_title, author,
         pub_status, total_volumes, total_chapters, list_currency, description, cover_image, banner_image, mp_series_id, tags)
     SELECT (SELECT work_id FROM mangas WHERE id = NEW.id), NEW.title, ${titleKeySql('NEW.title')}, NEW.publisher,
@@ -446,10 +446,10 @@ const LINK_SERIES_BODY_V3 = `
      WHERE id = (SELECT catalog_series_id FROM mangas WHERE id = NEW.id) AND work_id IS NULL
        AND (SELECT work_id FROM mangas WHERE id = NEW.id) IS NOT NULL;
     ${ADOPT_SERIES_SQL('NEW.id')}
-    ${MARK_SERIES_LOCAL('id = NEW.id')}`;
+    ${take}${MARK_SERIES_LOCAL('id = NEW.id')}`;
 
 /** The same for the single volume NEW: a new catalog volume carries all its values, one no other row shows takes them. */
-const LINK_VOLUME_ROW_BODY_V3 = `
+const linkVolumeRowBody = (take = '') => `
     INSERT INTO catalog_volumes (series_id, volume_type, volume_number, isbn, language, publisher, release_date, release_year, pages,
         list_price, mp_volume_id, cover_image, sort_after)
     SELECT m.catalog_series_id, ${volumeTypeSql('NEW.type')}, trim(NEW.volume_number),
@@ -463,7 +463,7 @@ const LINK_VOLUME_ROW_BODY_V3 = `
     UPDATE volumes SET catalog_volume_id = (SELECT c.id FROM catalog_volumes c JOIN mangas m ON m.id = NEW.manga_id WHERE ${sameVolumeSql('c')})
     WHERE id = NEW.id;
     ${ADOPT_VOLUME_SQL('NEW.id')}
-    ${MARK_VOLUMES_LOCAL('id = NEW.id')}`;
+    ${take}${MARK_VOLUMES_LOCAL('id = NEW.id')}`;
 
 /** Catalog change -> every linked row where the field changed and is not local (one statement per table). */
 const overlayFanOutSql = (rowTable, linkCol, fields) => `UPDATE ${rowTable} SET
@@ -473,9 +473,9 @@ const overlayFanOutSql = (rowTable, linkCol, fields) => `UPDATE ${rowTable} SET
 
 const OVERLAY_TRIGGERS = ['trg_catalog_series_overlay', 'trg_catalog_volumes_overlay'];
 
-const CATALOG_TRIGGERS_V3_SQL = `
+const catalogTriggersSql = ({ series = '', volume = '', relink = '' } = {}) => `
     CREATE TRIGGER trg_mangas_catalog_insert AFTER INSERT ON mangas BEGIN
-        ${LINK_SERIES_BODY_V3}
+        ${linkSeriesBody(series)}
     END;
     -- language, format or Manga Passion id changed (title and publisher are content now): the catalog series takes the new
     -- identity in place while this row is its only edition and no other entry has it, else the row moves to the matching (or a
@@ -489,7 +489,7 @@ const CATALOG_TRIGGERS_V3_SQL = `
          WHERE id = NEW.catalog_series_id
            AND NOT EXISTS (SELECT 1 FROM mangas o WHERE o.catalog_series_id = NEW.catalog_series_id AND o.id <> NEW.id)
            AND COALESCE(${matchSeriesSql('NEW')}, NEW.catalog_series_id) = NEW.catalog_series_id;
-        ${LINK_SERIES_BODY_V3}
+        ${linkSeriesBody(series)}
     END;
     -- the work and the list currency still follow the row (no shelf text, set by the work and edition logic)
     CREATE TRIGGER trg_mangas_catalog_shared AFTER UPDATE OF work_id, currency ON mangas
@@ -502,14 +502,14 @@ const CATALOG_TRIGGERS_V3_SQL = `
     WHEN NEW.catalog_series_id IS NOT OLD.catalog_series_id BEGIN
         ${linkVolumesBody('v.manga_id = NEW.id')}
         ${ADOPT_VOLUME_SQL('(SELECT v2.id FROM volumes v2 WHERE v2.catalog_volume_id = catalog_volumes.id AND v2.manga_id = NEW.id)', 'series_id = NEW.catalog_series_id')}
-        ${MARK_VOLUMES_LOCAL('manga_id = NEW.id')}
+        ${relink}${MARK_VOLUMES_LOCAL('manga_id = NEW.id')}
     END;
     CREATE TRIGGER trg_volumes_catalog_insert AFTER INSERT ON volumes BEGIN
-        ${LINK_VOLUME_ROW_BODY_V3}
+        ${linkVolumeRowBody(volume)}
     END;
     CREATE TRIGGER trg_volumes_catalog_identity AFTER UPDATE OF manga_id, volume_number, type ON volumes
     WHEN NEW.manga_id IS NOT OLD.manga_id OR NEW.volume_number IS NOT OLD.volume_number OR NEW.type IS NOT OLD.type BEGIN
-        ${LINK_VOLUME_ROW_BODY_V3}
+        ${linkVolumeRowBody(volume)}
     END;
     CREATE TRIGGER trg_catalog_series_overlay AFTER UPDATE OF ${Object.values(SERIES_OVERLAY_FIELDS).join(', ')} ON catalog_series BEGIN
         UPDATE catalog_series SET title_key = ${titleKeySql('NEW.title')}, publisher_key = ${publisherKeySql('NEW.publisher')}
@@ -519,12 +519,36 @@ const CATALOG_TRIGGERS_V3_SQL = `
     CREATE TRIGGER trg_catalog_volumes_overlay AFTER UPDATE OF ${Object.values(VOLUME_OVERLAY_FIELDS).join(', ')} ON catalog_volumes BEGIN
         ${overlayFanOutSql('volumes', 'catalog_volume_id', VOLUME_OVERLAY_FIELDS)}
     END;`;
+const CATALOG_TRIGGERS_V3_SQL = catalogTriggersSql();
+
+/**
+ * Migration 73: a row that links to an entry fills its empty overlay fields with the entry's values that came from a source
+ * (source_fields: Manga Passion data, never the text of another shelf) before the fields that differ are marked local. Before,
+ * an empty field of a series in a second shelf differed from the entry and became local, so the cover fill and the daily
+ * check (which leave local fields alone) never gave that row a cover. A field the row already keeps local stays as it is.
+ */
+const takeSourceSql = (table, fields, catalogTable, linkCol) => (where) => `UPDATE ${table} SET
+        ${Object.entries(fields).map(([col, cc]) => `${col} = CASE WHEN (${col} IS NULL OR ${col} = '') AND NOT ${isLocalSql(table, col)}
+            THEN COALESCE((SELECT c.${cc} FROM ${catalogTable} c WHERE c.id = ${table}.${linkCol}
+                AND instr(COALESCE(c.source_fields, ''), '"${col}"') > 0), ${col}) ELSE ${col} END`).join(',\n        ')}
+     WHERE ${where} AND ${linkCol} IS NOT NULL
+       AND EXISTS (SELECT 1 FROM ${catalogTable} c WHERE c.id = ${table}.${linkCol} AND c.source_fields IS NOT NULL);`;
+const TAKE_SERIES_SOURCE = takeSourceSql('mangas', SERIES_OVERLAY_FIELDS, 'catalog_series', 'catalog_series_id');
+const TAKE_VOLUMES_SOURCE = takeSourceSql('volumes', VOLUME_OVERLAY_FIELDS, 'catalog_volumes', 'catalog_volume_id');
+const CATALOG_TRIGGERS_V4_SQL = catalogTriggersSql({
+    series: `${TAKE_SERIES_SOURCE('id = NEW.id')}\n    `,
+    volume: `${TAKE_VOLUMES_SOURCE('id = NEW.id')}\n    `,
+    relink: `${TAKE_VOLUMES_SOURCE('manga_id = NEW.id')}\n        `
+});
 
 module.exports = {
     backfillCatalog,
     SERIES_OVERLAY_FIELDS,
     VOLUME_OVERLAY_FIELDS,
     CATALOG_TRIGGERS_V3_SQL,
+    CATALOG_TRIGGERS_V4_SQL,
+    TAKE_SERIES_SOURCE,
+    TAKE_VOLUMES_SOURCE,
     OVERLAY_TRIGGERS,
     MARK_SERIES_LOCAL,
     MARK_VOLUMES_LOCAL,

@@ -271,7 +271,7 @@ describe('VolumeEditModal: validation', () => {
     const fetchMock = routeFetch({});
     setup(volume());
     fireEvent.change(screen.getByLabelText('Kaufpreis (€)'), { target: { value: 'sieben' } });
-    expect(screen.getByText('Ungültiger Preis, z. B. 7,50')).toBeTruthy();
+    expect(screen.getByText('Ungültiger Preis, z. B. 7,50 (höchstens 99.999)')).toBeTruthy();
     save();
     expect(await screen.findByText('Bitte prüfen: Kaufpreis')).toBeTruthy();
     expect(fetchMock).not.toHaveBeenCalled();

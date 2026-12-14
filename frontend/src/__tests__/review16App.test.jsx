@@ -90,7 +90,7 @@ describe('token rotation keeps the trusted addresses of the session (app build)'
     fireEvent.click(await screen.findByRole('button', { name: 'Passwort von erika zurücksetzen' }));
     fireEvent.change(screen.getByLabelText('Neues Passwort für erika'), { target: { value: 'ganz-neues-passwort' } });
     fireEvent.click(screen.getByRole('button', { name: 'Zurücksetzen' }));
-    await screen.findByText(/Neues Passwort für "erika" gesetzt/);
+    await screen.findByText(/Neues Passwort für „erika“ gesetzt/);
     trustedAfterRotation();
     setToken('relogin');
     expect(getServer(server.id).tokenOrigins).toEqual([HOME]);

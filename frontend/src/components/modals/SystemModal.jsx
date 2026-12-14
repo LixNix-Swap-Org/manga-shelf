@@ -90,7 +90,7 @@ function poolText(state) {
   if (!state) return '–';
   if (state.enabled === false) return t('abgeschaltet');
   const parts = [
-    tn('{n} Anfragen in der letzten Stunde', '{n} Anfragen in der letzten Stunde', state.used_last_hour || 0),
+    tn('{n} Anfrage in der letzten Stunde', '{n} Anfragen in der letzten Stunde', state.used_last_hour || 0),
     t('Limit {limit}/Min.', { limit: formatNumber(state.limit) })
   ];
   if (state.paused_until && state.paused_until > Date.now()) parts.push(t('pausiert'));
@@ -349,8 +349,8 @@ export default function SystemModal({ isOpen, onClose, section = null }) {
                     : formatBytes(storage.free_bytes))
                   : '–'],
                 db?.counts && [t('Inhalt'), [
-                  tn('{n} Reihen', '{n} Reihen', db.counts.mangas),
-                  tn('{n} Bände', '{n} Bände', db.counts.volumes),
+                  tn('{n} Reihe', '{n} Reihen', db.counts.mangas),
+                  tn('{n} Band', '{n} Bände', db.counts.volumes),
                   db.counts.animes ? tn('{n} Anime', '{n} Anime', db.counts.animes) : null,
                   formatCount(db.counts.users, 'Benutzer', 'Benutzer')
                 ].filter(Boolean).join(' · ')]

@@ -827,7 +827,7 @@ export default function BackupRestoreModal({ isOpen, onClose, user, onRestoreSuc
       <ConfirmDialog
         isOpen={snapshotToDelete !== null}
         title={tr('Löschen')}
-        message={tr('Snapshot "{filename}" wirklich dauerhaft vom Server löschen?', { filename: snapshotToDelete ?? '' })}
+        message={tr('Snapshot „{filename}“ wirklich dauerhaft vom Server löschen?', { filename: snapshotToDelete ?? '' })}
         confirmLabel={tr('Löschen')}
         cancelLabel={tr('Abbrechen')}
         onConfirm={() => {

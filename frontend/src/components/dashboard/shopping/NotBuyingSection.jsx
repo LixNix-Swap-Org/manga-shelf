@@ -11,6 +11,7 @@ import { publisherLabel } from '../../../utils/shareList';
 import CoverImage from '../../common/CoverImage';
 import { FROM_SHOPPING } from './ShoppingSections';
 import { t } from '../../../i18n/index.js';
+import { canEditEntry } from '../../../utils/shelfRights';
 
 const MINI_COVER_FALLBACK = <span className="block w-8 h-12 rounded bg-slate-800 border border-slate-700/60" />;
 
@@ -61,7 +62,7 @@ export default function NotBuyingSection({ items, canEdit, isOfflineMode, restor
                       {publisherLabel(item.effective_publisher)}{price ? ` · ${price}` : ''}
                     </span>
                   </div>
-                  {canEdit && (
+                  {canEditEntry(canEdit, item) && (
                     <button
                       type="button"
                       onClick={() => onRestore(item)}

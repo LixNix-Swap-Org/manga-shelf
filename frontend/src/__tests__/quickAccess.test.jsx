@@ -119,14 +119,24 @@ describe('quick access in the header', () => {
     expect(p.setSearch).toHaveBeenCalledWith('');
   });
 
-  it('Enter without a chosen entry keeps the search as before', () => {
-    const p = props({ search: 'piece' });
-    render(<DashboardHeader {...p} />);
-    const input = document.getElementById('main-search-input');
+  it('Enter without a chosen entry opens the only series hit; with several hits it keeps the search as before', () => {
+    const one = props({ search: 'piece' });
+    const { unmount } = render(<DashboardHeader {...one} />);
+    let input = document.getElementById('main-search-input');
     fireEvent.focus(input);
     fireEvent.keyDown(input, { key: 'Enter' });
-    expect(p.onOpenSeries).not.toHaveBeenCalled();
-    expect(p.setSearch).not.toHaveBeenCalled();
+    expect(one.onOpenSeries).toHaveBeenCalledTimes(1);
+    expect(one.onOpenSeries).toHaveBeenCalledWith(1);
+    unmount();
+
+    // "a" finds Frieren, Spy x Family and One Piece's author: no single hit, nothing opens
+    const many = props({ search: 'a' });
+    render(<DashboardHeader {...many} />);
+    input = document.getElementById('main-search-input');
+    fireEvent.focus(input);
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(many.onOpenSeries).not.toHaveBeenCalled();
+    expect(many.setSearch).not.toHaveBeenCalled();
   });
 
   it('readers get no "Neuer Manga"; the views and Verwaltung entries are listed', () => {

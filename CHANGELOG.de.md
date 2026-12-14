@@ -2,6 +2,21 @@
 
 Die vollständige Liste jeder Version ab 4.0.0 auf Deutsch, für „Was ist neu“ in der App. Versionen, Abschnitte und Punkte entsprechen `CHANGELOG.md`; „Für alle“ und die Hinweise vor dem Update (`### Before updating (de)`) stehen dort.
 
+## Unreleased
+
+### Änderungen
+- **Bearbeitungsrechte pro Regal in Listen** (`frontend/src/utils/shelfRights.js`): `GET /api/shopping-list` (fehlende Bände, „Bei anderen vorhanden“, gewünschte Reihen), `GET /api/trash` und `GET /api/maintenance/quality` liefern `can_edit` pro Eintrag (der Aufrufer bearbeitet das Regal des Eintrags: `access.accessibleShelfIds(ctx, 'editor')`). Einkaufsliste, Papierkorb und „Sammlung aufräumen“ blenden „Gekauft“, ⊘, „Haushalts-Wunsch entfernen“, „Wiederherstellen“, „Endgültig löschen“ und die Beheben-Knöpfe bei Einträgen mit `can_edit: false` aus (ein Admin, der ein Regal nur ansieht, bekam eine Erfolgsmeldung und 30 s später ein 403), „Für alle markieren“ schickt nur die bearbeitbaren IDs.
+- **Enter in „Neuer Manga“ und in der Kopfsuche:** Enter im Titelfeld startet die Suche (wie „Auto-Fill“), statt eine leere Reihe anzulegen; Enter in der Kopfsuche öffnet bei genau einem Reihen-Treffer der Schnellliste diesen. Auf dem Handy schließt „Alle N zeigen“ die Schnellliste und wechselt aus jeder Ansicht in die Sammlung.
+- **Vorgemerkte Käufe:** Kopf, Summe und Reiter-Zahlen der Einkaufsliste lassen Käufe weg, die noch in ihren 30 s für „Rückgängig“ stehen (`utils/shoppingPending.js` `withoutPendingBuys`; `ShoppingListView` meldet sie über `onPendingBuys`).
+- **Quellwerte aus dem Katalog** (Migration 73, `CATALOG_TRIGGERS_V4_SQL`, `TAKE_SERIES_SOURCE`/`TAKE_VOLUMES_SOURCE` in `core/lib/catalog.js`): Ein Eintrag, der verknüpft wird, füllt seine leeren Felder mit den Werten des Katalogs, die in `source_fields` stehen, bevor abweichende Felder als lokal gelten; so erreichen Cover-Nachladen und täglicher Lauf auch eine Reihe in einem zweiten Regal.
+- **CSV-Spalte „Einkauf“** (`volumes.buy_choice`): Der Export schreibt „Nicht kaufen“ / „Doch kaufen“, der Import liest sie (und `skip`/`buy`) für Bände mit Status Fehlt oder Erscheint bald; eine unbekannte Zelle gibt eine Warnung. Dateien ohne die Spalte bleiben gültig.
+- **Handy-Layout:** Die Fenster des Regal/Person-Chips und von „Wer liest?“ bleiben auf dem Bildschirm (`hooks/useViewportClamp.js`), „Weiterlesen“ hält 120 px für „+1 gelesen“ frei, die Zahl im Radar bricht nicht um, das Feld für den zweiten Backup-Ordner nimmt die ganze Breite über „Speichern“ ein, die Anime-Karte zeigt unter 1280 px den kurzen Knopf „Status“ (die Auswahl war auf Tablets 79 px breit), und die Anime-Leiste stapelt sich unter 1280 px („Anime hinzufügen“ war bei 1024 px abgeschnitten). Der gewählte Reiter in „Neu dazugekommen“ ist `bg-brand-700` wie die anderen Reiter. 44-px-Touchflächen für „Alle N zeigen“ in „Zu erledigen“, die Status-Reiter der Sammlung, die Häkchen und Entfernen-Knöpfe in „Verlage zusammenführen“ und den Reihen-Link auf Anime-Karten.
+
+### Korrekturen
+- **Texte:** Titel in „Was ist neu“, die schon mit einem Anführungszeichen beginnen, werden nicht doppelt eingeklammert und nutzen die Anführungszeichen der UI-Sprache; Lösch- und Benutzerdialoge nutzen „…“ statt gerader Anführungszeichen; deutsche Einzahl für 1 Anfrage, Foto, Eintrag, Reihe, Band, Folge und Termin; das Besitzer-Fenster nennt den Band mit seinem Anzeigetitel (Sonderausgabe, Schuber); die Radar-Gruppe sagt „N bestellt“, wenn bestellte Bände dabei sind; „Auf Crunchyroll ansehen“ vor der ersten gesehenen Folge; Preisfehler nennen die Grenze (99.999). Der Band-Editor zeigt Preise mit Komma („6,90“ statt „6.9“), wie das Exemplar-Formular.
+- **Lücken-Hinweis:** Eine Reihe ohne Manga-Passion-Edition zeigt nicht mehr nach jeder Änderung „Keine passende deutsche Edition auf Manga-Passion gefunden.“ unter den Bänden (`no_edition` in `GET /api/mangas/:id/gaps`); der Manga-Passion-Dialog sagt es weiter.
+- **Treffer in „Neuer Manga“** zeigen Titel, Autor und Verlag beim Darüberfahren ganz.
+
 ## 4.5.0 – 2026-12-10
 
 ### Manga Passion

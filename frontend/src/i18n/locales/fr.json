@@ -9,7 +9,6 @@
   "\"{name}\" ist beschädigt": "« {name} » est endommagé",
   "\"{name}\" ist größer als im Archiv angegeben": "« {name} » est plus grand que ce que l'archive indique",
   "\"{name}\" ist kleiner als im Archiv angegeben": "« {name} » est plus petit que ce que l'archive indique",
-  "\"{title}\" wirklich entfernen? Der Band kommt mit Besitz und Lesestatus aller Benutzer in den Papierkorb (30 Tage wiederherstellbar).": "Vraiment supprimer « {title} » ? Le tome part à la corbeille avec la possession et l'état de lecture de tous les utilisateurs (récupérable pendant 30 jours).",
   "(Backup, Update)": "(sauvegarde, mise à jour)",
   "(Ungelesen)": "(Non lu)",
   "(aktuell v{version})": "(actuelle v{version})",
@@ -345,6 +344,7 @@
     "many": "Aussi {n} éditions spéciales/coffrets",
     "other": "Aussi {n} éditions spéciales/coffrets"
   },
+  "Auf Crunchyroll ansehen": "Regarder sur Crunchyroll",
   "Auf Crunchyroll suchen": "Chercher sur Crunchyroll",
   "Auf Einkaufsliste setzen": "Mettre dans la liste d'achats",
   "Auf Katalogstand zurücksetzen": "Rétablir les valeurs du catalogue",
@@ -416,7 +416,7 @@
   "Auto-Fill": "Remplissage auto",
   "Auto-Fit": "Ajustement auto",
   "Auto-Fit: Alle Bände passen sich dynamisch an die Bildschirmbreite an": "Ajustement auto : tous les tomes s'adaptent dynamiquement à la largeur de l'écran",
-  "Auto-Fit: {n} Reihen für {items}|Auto-Fit: {n} Reihen für {items}": {
+  "Auto-Fit: {n} Reihe für {items}|Auto-Fit: {n} Reihen für {items}": {
     "one": "Ajustement auto : {n} rangée pour {items}",
     "many": "Ajustement auto : {n} rangées pour {items}",
     "other": "Ajustement auto : {n} rangées pour {items}"
@@ -561,9 +561,6 @@
   "Benachrichtigungen": "Notifications",
   "Benachrichtigungen sind im Browser blockiert, es erscheint nur ein Hinweis in der App.": "Les notifications sont bloquées dans le navigateur, seul un avis dans l'app s'affiche.",
   "Benutzer": "Utilisateurs",
-  "Benutzer \"{username}\" erfolgreich angelegt!": "Utilisateur « {username} » créé avec succès !",
-  "Benutzer \"{username}\" löschen": "Supprimer l'utilisateur « {username} »",
-  "Benutzer \"{username}\" wurde gelöscht.": "L'utilisateur « {username} » a été supprimé.",
   "Benutzer anlegen und verwalten": "Créer et gérer les utilisateurs",
   "Benutzer auswählen...": "Choisir un utilisateur…",
   "Benutzer erstellen": "Créer l'utilisateur",
@@ -571,6 +568,9 @@
   "Benutzer nicht gefunden": "Utilisateur introuvable",
   "Benutzer zum Teilen": "Utilisateur avec qui partager",
   "Benutzer {username} löschen": "Supprimer l'utilisateur {username}",
+  "Benutzer „{username}“ erfolgreich angelegt!": "Utilisateur « {username} » créé avec succès !",
+  "Benutzer „{username}“ löschen": "Supprimer l'utilisateur « {username} »",
+  "Benutzer „{username}“ wurde gelöscht.": "L'utilisateur « {username} » a été supprimé.",
   "Benutzerliste konnte nicht geladen werden": "Impossible de charger la liste des utilisateurs",
   "Benutzerliste konnte nicht geladen werden.": "Impossible de charger la liste des utilisateurs.",
   "Benutzername": "Nom d'utilisateur",
@@ -1395,7 +1395,7 @@
   "Folge {episode} gibt es bei diesem Eintrag nicht.": "L'épisode {episode} n'existe pas pour cette entrée.",
   "Folge {episode} ist noch nicht erschienen (bisher ist eine Folge ausgestrahlt).": "L’épisode {episode} n’est pas encore sorti (un seul épisode diffusé pour l’instant).",
   "Folge {episode} ist noch nicht erschienen (bisher sind {aired} Folgen ausgestrahlt).": "L’épisode {episode} n’est pas encore sorti ({aired} épisodes diffusés pour l’instant).",
-  "Folge {episode} liegt über den {n} Folgen dieses Eintrags.|Folge {episode} liegt über den {n} Folgen dieses Eintrags.": {
+  "Folge {episode} liegt über der {n} Folge dieses Eintrags.|Folge {episode} liegt über den {n} Folgen dieses Eintrags.": {
     "one": "L'épisode {episode} dépasse l'épisode unique ({n}) de cette entrée.",
     "many": "L'épisode {episode} dépasse les {n} épisodes de cette entrée.",
     "other": "L'épisode {episode} dépasse les {n} épisodes de cette entrée."
@@ -1819,7 +1819,7 @@
   "Keine Bände mit diesen Filtereinstellungen gefunden.": "Aucun tome ne correspond à ces réglages de filtre.",
   "Keine Datei hochgeladen": "Aucun fichier envoyé",
   "Keine Dateien hochgeladen": "Aucun fichier envoyé",
-  "Keine Daten für \"{query}\" auf Manga Passion gefunden.": "Aucune donnée trouvée pour « {query} » sur Manga Passion.",
+  "Keine Daten für „{query}“ auf Manga Passion gefunden.": "Aucune donnée trouvée pour « {query} » sur Manga Passion.",
   "Keine Daten zu dieser ISBN gefunden.": "Aucune donnée trouvée pour cet ISBN.",
   "Keine Edition": "Sans édition",
   "Keine Editionen gefunden.": "Aucune édition trouvée.",
@@ -2159,9 +2159,9 @@
   "Mystery": "Mystère",
   "Mängelexemplar": "Exemplaire défectueux",
   "Mängelexemplar / Stempel": "Exemplaire défectueux / tampon",
-  "Möchtest du \"{title}\" wirklich löschen? Die Reihe kommt mit allen Bänden in den Papierkorb (30 Tage wiederherstellbar).": "Vraiment supprimer « {title} » ? La série part à la corbeille avec tous ses tomes (récupérable pendant 30 jours).",
   "Möchtest du alle fehlenden Erscheinungsdaten, Jahre, Seitenzahlen und Preise für die Bände dieser Reihe automatisch ausfüllen?": "Remplir automatiquement toutes les dates de parution, années, nombres de pages et prix manquants pour les tomes de cette série ?",
-  "Möchtest du den Benutzer \"{username}\" wirklich löschen? Sein Lesestatus wird gelöscht; Bände, die nur dieser Benutzer besitzt, gehen an einen Verwalter oder ein anderes Mitglied ihres Regals über. Ist dort niemand mehr, gelten sie als „Fehlt“.": "Vraiment supprimer l'utilisateur « {username} » ? Son état de lecture sera supprimé ; les tomes que seul cet utilisateur possède reviennent à un gestionnaire ou à un autre membre de leur étagère. S’il n’y reste personne, ils passent au statut « Manquant ».",
+  "Möchtest du den Benutzer „{username}“ wirklich löschen? Sein Lesestatus wird gelöscht; Bände, die nur dieser Benutzer besitzt, gehen an einen Verwalter oder ein anderes Mitglied ihres Regals über. Ist dort niemand mehr, gelten sie als „Fehlt“.": "Vraiment supprimer l'utilisateur « {username} » ? Son état de lecture sera supprimé ; les tomes que seul cet utilisateur possède reviennent à un gestionnaire ou à un autre membre de leur étagère. S’il n’y reste personne, ils passent au statut « Manquant ».",
+  "Möchtest du „{title}“ wirklich löschen? Die Reihe kommt mit allen Bänden in den Papierkorb (30 Tage wiederherstellbar).": "Vraiment supprimer « {title} » ? La série part à la corbeille avec tous ses tomes (récupérable pendant 30 jours).",
   "NEU": "NOUVEAU",
   "Nach Art filtern": "Filtrer par type",
   "Nach Tag filtern": "Filtrer par tag",
@@ -2259,8 +2259,8 @@
   "Neues Image holen und den Container neu starten:": "Récupère la nouvelle image et redémarre le conteneur :",
   "Neues Passwort": "Nouveau mot de passe",
   "Neues Passwort (mind. 8 Zeichen)": "Nouveau mot de passe (8 caractères min.)",
-  "Neues Passwort für \"{username}\" gesetzt. {username} wurde auf allen Geräten abgemeldet.": "Nouveau mot de passe défini pour « {username} ». {username} a été déconnecté sur tous les appareils.",
   "Neues Passwort für {username}": "Nouveau mot de passe pour {username}",
+  "Neues Passwort für „{username}“ gesetzt. {username} wurde auf allen Geräten abgemeldet.": "Nouveau mot de passe défini pour « {username} ». {username} a été déconnecté sur tous les appareils.",
   "Neues Passwort wiederholen": "Répéter le nouveau mot de passe",
   "Neues Regal": "Nouvelle étagère",
   "Neuheit": "Nouveauté",
@@ -2510,7 +2510,7 @@
   "Quellen verbinden (später möglich)": "Connecter des sources (possible plus tard)",
   "Radar": "Radar",
   "Radar – Release-Radar": "Radar – Release Radar",
-  "Radar – Release-Radar, {n} Termine|Radar – Release-Radar, {n} Termine": {
+  "Radar – Release-Radar, {n} Termin|Radar – Release-Radar, {n} Termine": {
     "one": "Radar – Release Radar, {n} date",
     "many": "Radar – Release Radar, {n} dates",
     "other": "Radar – Release Radar, {n} dates"
@@ -2581,9 +2581,9 @@
   "Release-Radar konnte nicht geladen werden": "Impossible de charger le Release Radar",
   "Rolle": "Rôle",
   "Rolle konnte nicht geändert werden": "Impossible de modifier le rôle",
-  "Rolle von \"{username}\" auf Admin ändern": "Passer le rôle de « {username} » à Admin",
-  "Rolle von \"{username}\" ist jetzt {role}.": "Le rôle de « {username} » est maintenant {role}.",
   "Rolle von {username}": "Rôle de {username}",
+  "Rolle von „{username}“ auf Admin ändern": "Passer le rôle de « {username} » à Admin",
+  "Rolle von „{username}“ ist jetzt {role}.": "Le rôle de « {username} » est maintenant {role}.",
   "Romantik": "Romance",
   "Rückgabe rückgängig gemacht": "Retour annulé",
   "Rückgängig": "Annuler",
@@ -2764,7 +2764,6 @@
   "Sitzungen": "Sessions",
   "Sitzungen konnten nicht beendet werden": "Impossible de terminer les sessions",
   "Snapshot \"{filename}\" erfolgreich wiederhergestellt! ({mangas} Mangas, {uploads} Uploads)": "Instantané \"{filename}\" restauré avec succès ! ({mangas} mangas, {uploads} envois)",
-  "Snapshot \"{filename}\" wirklich dauerhaft vom Server löschen?": "Vraiment supprimer définitivement l'instantané « {filename} » du serveur ?",
   "Snapshot erstellt und geprüft": "Instantané créé et vérifié",
   "Snapshot gelöscht": "Instantané supprimé",
   "Snapshot konnte nicht erstellt werden": "Impossible de créer l'instantané",
@@ -2772,6 +2771,7 @@
   "Snapshot {filename} herunterladen": "Télécharger l'instantané {filename}",
   "Snapshot {filename} löschen": "Supprimer l'instantané {filename}",
   "Snapshot {filename} wiederherstellen": "Restaurer l'instantané {filename}",
+  "Snapshot „{filename}“ wirklich dauerhaft vom Server löschen?": "Vraiment supprimer définitivement l'instantané « {filename} » du serveur ?",
   "Snapshot „{name}“": "Instantané « {name} »",
   "Snapshot-Datei nicht gefunden": "Fichier d'instantané introuvable",
   "Snapshots": "Instantanés",
@@ -3087,7 +3087,7 @@
   "Ungültiger Preis": "Prix non valide",
   "Ungültiger Preis (z. B. 7,99)": "Prix non valide (p. ex. 7,99)",
   "Ungültiger Preis „{value}“": "Prix invalide « {value} »",
-  "Ungültiger Preis, z. B. 7,50": "Prix non valide, p. ex. 7,50",
+  "Ungültiger Preis, z. B. 7,50 (höchstens {max})": "Prix non valide, p. ex. 7,50 (maximum {max})",
   "Ungültiger Sammelstatus (erlaubt: {allowed})": "Statut de collection non valide (autorisés : {allowed})",
   "Ungültiger Sprachcode (zwei Buchstaben, z. B. de)": "Code de langue non valide (deux lettres, p. ex. fr)",
   "Ungültiger Status (erlaubt: {allowed})": "Statut non valide (autorisés : {allowed})",
@@ -3106,7 +3106,7 @@
   "Ungültiger Zeitraum": "Période invalide",
   "Ungültiger Zielpreis": "Prix cible non valide",
   "Ungültiger Zielpreis „{value}“": "Prix cible invalide « {value} »",
-  "Ungültiger Zielpreis, z. B. 5,00": "Prix cible non valide, p. ex. 5,00",
+  "Ungültiger Zielpreis, z. B. 5,00 (höchstens {max})": "Prix cible non valide, p. ex. 5,00 (maximum {max})",
   "Ungültiger Zielstatus (erlaubt: {allowed})": "Statut cible non valide (autorisés : {allowed})",
   "Ungültiger Zustand": "État non valide",
   "Ungültiger Zustand (höchstens 200 Zeichen)": "État non valide (200 caractères maximum)",
@@ -3762,6 +3762,7 @@
   "{count} ausgewählt": "{count} sélectionnés",
   "{count} ausgewählt – zusammenführen als": "{count} sélectionnés – fusionner sous",
   "{count} bekannt · {price}": "{count} connus · {price}",
+  "{count} bestellt": "{count} commandés",
   "{count} endgültig gelöscht": "{count} supprimés définitivement",
   "{count} endgültig löschen?": "Supprimer définitivement {count} ?",
   "{count} entdeckt": "{count} détectée(s)",
@@ -3796,7 +3797,7 @@
   "{episode} bewerten": "Noter {episode}",
   "{episode}, Bewertung {score} von 10": "{episode}, noté {score} sur 10",
   "{failure} (keine Verbindung zum Server)": "{failure} (pas de connexion au serveur)",
-  "{failure} ({uploaded} von {n} Fotos hochgeladen)|{failure} ({uploaded} von {n} Fotos hochgeladen)": {
+  "{failure} ({uploaded} von {n} Foto hochgeladen)|{failure} ({uploaded} von {n} Fotos hochgeladen)": {
     "one": "{failure} ({uploaded} photo envoyée sur {n})",
     "many": "{failure} ({uploaded} photos envoyées sur {n})",
     "other": "{failure} ({uploaded} photos envoyées sur {n})"
@@ -3861,7 +3862,7 @@
   "{name}: {state}": "{name} : {state}",
   "{name}: {state} (Klicken zum Umschalten)": "{name} : {state} (cliquer pour changer)",
   "{number} existiert bereits ({status}). Bitte den vorhandenen Eintrag bearbeiten.": "{number} existe déjà ({status}). Modifie l'entrée existante.",
-  "{n} Anfragen in der letzten Stunde|{n} Anfragen in der letzten Stunde": {
+  "{n} Anfrage in der letzten Stunde|{n} Anfragen in der letzten Stunde": {
     "one": "{n} requête durant la dernière heure",
     "many": "{n} requêtes durant la dernière heure",
     "other": "{n} requêtes durant la dernière heure"
@@ -3946,12 +3947,7 @@
     "many": "{n} navigateurs",
     "other": "{n} navigateurs"
   },
-  "{n} Bände|{n} Bände": {
-    "one": "{n} tome",
-    "many": "{n} tomes",
-    "other": "{n} tomes"
-  },
-  "{n} Einträge|{n} Einträge": {
+  "{n} Eintrag|{n} Einträge": {
     "one": "{n} entrée",
     "many": "{n} entrées",
     "other": "{n} entrées"
@@ -3986,12 +3982,12 @@
     "many": "{n} d’épisodes",
     "other": "{n} épisodes"
   },
-  "{n} Fotos von {volume} öffnen|{n} Fotos von {volume} öffnen": {
+  "{n} Foto von {volume} öffnen|{n} Fotos von {volume} öffnen": {
     "one": "Ouvrir {n} photo de {volume}",
     "many": "Ouvrir {n} photos de {volume}",
     "other": "Ouvrir {n} photos de {volume}"
   },
-  "{n} Fotos|{n} Fotos": {
+  "{n} Foto|{n} Fotos": {
     "one": "{n} photo",
     "many": "{n} photos",
     "other": "{n} photos"
@@ -4050,11 +4046,6 @@
     "one": "{n} série avec des tomes manquants",
     "many": "{n} séries avec des tomes manquants",
     "other": "{n} séries avec des tomes manquants"
-  },
-  "{n} Reihen|{n} Reihen": {
-    "one": "{n} série",
-    "many": "{n} séries",
-    "other": "{n} séries"
   },
   "{n} Reihe|{n} Reihen": {
     "many": "{n} séries",
@@ -4295,7 +4286,7 @@
   },
   "{updated} von {volumes} mit offiziellen Daten aktualisiert.": "{updated} sur {volumes} mis à jour avec les données officielles.",
   "{username} (du)": "{username} (toi)",
-  "{username}: {status}, {n} Folgen|{username}: {status}, {n} Folgen": {
+  "{username}: {status}, {n} Folge|{username}: {status}, {n} Folgen": {
     "one": "{username} : {status}, {n} épisode",
     "many": "{username} : {status}, {n} épisodes",
     "other": "{username} : {status}, {n} épisodes"
@@ -4350,7 +4341,7 @@
   "{warning} Das Einspielen überschreibt die aktuelle SQLite-Datenbank ({file}) und Coverbilder mit dem Stand aus dem ausgewählten ZIP-Archiv. Das Backup wird zuerst geprüft; danach siehst du, was es enthält, und bestätigst die Wiederherstellung.": "{warning} La restauration écrase la base de données SQLite actuelle ({file}) et les couvertures avec l'état de l'archive ZIP choisie. La sauvegarde est d'abord vérifiée ; ensuite tu vois ce qu'elle contient et tu confirmes la restauration.",
   "{watched} von bisher {aired} ausgestrahlten Folgen gesehen": "{watched} épisodes vus sur les {aired} diffusés jusqu'ici",
   "{watched} von unbekannt vielen Folgen gesehen": "{watched} épisodes vus sur un nombre inconnu",
-  "{watched} von {n} Folgen gesehen|{watched} von {n} Folgen gesehen": {
+  "{watched} von {n} Folge gesehen|{watched} von {n} Folgen gesehen": {
     "one": "{watched} sur {n} épisode vu",
     "many": "{watched} sur {n} épisodes vus",
     "other": "{watched} sur {n} épisodes vus"
@@ -4421,6 +4412,7 @@
   "„{query}“ in der Sammlung zeigen": "Afficher « {query} » dans la collection",
   "„{title} {volume}“ als gekauft markiert": "« {title} {volume} » marqué comme acheté",
   "„{title} {volume}“ kommt nicht mehr auf die Einkaufsliste": "« {title} {volume} » ne figure plus sur la liste d'achats",
+  "„{title}“": "« {title} »",
   "„{title}“ Band {volume} als gelesen markiert": "« {title} » tome {volume} marqué comme lu",
   "„{title}“ als gelesen markiert": "« {title} » marqué comme lu",
   "„{title}“ als gelesen markiert (gelesen am {date})": "« {title} » marqué comme lu (lu le {date})",
@@ -4437,6 +4429,7 @@
   "„{title}“ nicht mehr im Besitz": "« {title} » n'est plus possédé",
   "„{title}“ steht schon in deiner Sammlung.": "« {title} » est déjà dans ta collection.",
   "„{title}“ wiederhergestellt": "« {title} » restauré",
+  "„{title}“ wirklich entfernen? Der Band kommt mit Besitz und Lesestatus aller Benutzer in den Papierkorb (30 Tage wiederherstellbar).": "Vraiment supprimer « {title} » ? Le tome part à la corbeille avec la possession et l'état de lecture de tous les utilisateurs (récupérable pendant 30 jours).",
   "„{title}“ {entry} endgültig löschen": "Supprimer définitivement {entry} de « {title} »",
   "„{title}“ {entry} wiederherstellen": "Restaurer {entry} de « {title} »",
   "„{title}“ {vols} angelegt": "« {title} » créé {vols}",

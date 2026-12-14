@@ -7,7 +7,7 @@ const { qstr } = require('../lib/query');
 
 // The wished series with what is already known to be missing (shopping list)
 const WISHED_SERIES_SQL = `
-    SELECT m.id, m.title, m.cover_image, m.publisher, m.wish_priority, m.total_volumes, m.manga_passion_id, m.language, m.currency,
+    SELECT m.id, m.shelf_id, m.title, m.cover_image, m.publisher, m.wish_priority, m.total_volumes, m.manga_passion_id, m.language, m.currency,
            COALESCE(SUM(CASE WHEN v.status = 'Fehlt' THEN 1 ELSE 0 END), 0) AS known_missing_count,
            COALESCE(SUM(CASE WHEN v.status = 'Fehlt' THEN COALESCE(v.price, 0) ELSE 0 END), 0) AS known_missing_cost
     FROM mangas m

@@ -46,6 +46,7 @@ import { dialogEntryOnTop } from './hooks/useDialogA11y';
 import usePullToRefresh, { useForegroundRefresh, PULL_THRESHOLD_PX } from './hooks/usePullToRefresh';
 import { invalidateShelves } from './utils/shelfScope';
 import { notify } from './utils/notify';
+import { withoutPendingBuys } from './utils/shoppingPending';
 import useDashboardScan from './hooks/useDashboardScan';
 import useAccountDialogRequests from './hooks/useAccountDialogRequests';
 import useAccountDefaults from './hooks/useAccountDefaults';
@@ -217,6 +218,9 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
     shoppingSearch, setShoppingSearch, buyingIds, shoppingError, offlineLastUpdated, cacheWriteFailed, pendingPurchases, failedPurchases,
     fetchShoppingList, handleQuickBuy, handleAddBought, syncPendingPurchases
   } = useShoppingList({ user, setNetworkOffline, fetchMangas, shelfFilter, onShelfMissing });
+  // volumes just marked "Gekauft" (still in their undo time) leave the tab and bottom bar counts at once
+  const [pendingBuys, setPendingBuys] = useState(() => new Set());
+  const badgeShopping = useMemo(() => withoutPendingBuys(shoppingData, pendingBuys), [shoppingData, pendingBuys]);
 
   const {
     radarData, loadingRadar, radarError, radarPublisherFilter, setRadarPublisherFilter, radarStatusFilter, setRadarStatusFilter,
@@ -594,7 +598,7 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
         setMobileMenuOpen={setMobileMenuOpen}
         setSearch={setSearch}
         setView={setView}
-        shoppingData={shoppingData}
+        shoppingData={badgeShopping}
         user={user}
       />
 
@@ -639,7 +643,7 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
           onSelectView={setView}
           mangaCount={mangas.length}
           animeCount={anime.list.length}
-          shoppingData={shoppingData}
+          shoppingData={badgeShopping}
           radarData={radarData}
         />}
 
@@ -783,6 +787,7 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
         normalizePubName={normalizePubName}
         setActiveMainView={setView}
         scanRef={shopScanRef}
+        onPendingBuys={setPendingBuys}
         canEdit={canQuickBuy}
         handleQuickBuy={handleQuickBuy}
         handleAddBought={handleAddBought}
@@ -996,7 +1001,7 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
           <ConfirmDialog
             isOpen
             title={t('Manga löschen')}
-            message={t('Möchtest du "{title}" wirklich löschen? Die Reihe kommt mit allen Bänden in den Papierkorb (30 Tage wiederherstellbar).', { title: deleteTarget.title })}
+            message={t('Möchtest du „{title}“ wirklich löschen? Die Reihe kommt mit allen Bänden in den Papierkorb (30 Tage wiederherstellbar).', { title: deleteTarget.title })}
             confirmLabel={t('Löschen')}
             cancelLabel={t('Abbrechen')}
             isDanger={true}

@@ -25,7 +25,7 @@ export function localDateString(d = new Date()) {
 
 export function volumeDeleteConfirmText(vol) {
   if (!vol) return t('Diesen Band wirklich entfernen? Der Band kommt mit Besitz und Lesestatus aller Benutzer in den Papierkorb (30 Tage wiederherstellbar).');
-  return t('"{title}" wirklich entfernen? Der Band kommt mit Besitz und Lesestatus aller Benutzer in den Papierkorb (30 Tage wiederherstellbar).', { title: getVolumeDisplayTitle(vol) });
+  return t('„{title}“ wirklich entfernen? Der Band kommt mit Besitz und Lesestatus aller Benutzer in den Papierkorb (30 Tage wiederherstellbar).', { title: getVolumeDisplayTitle(vol) });
 }
 
 // i18n

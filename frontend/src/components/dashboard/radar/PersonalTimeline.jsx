@@ -126,6 +126,8 @@ export default function PersonalTimeline({
             // euro only: other edition currencies are not converted
             const groupTotalVisible = visibleItems.reduce((sum, it) => sum + (editionCurrency(it) === 'EUR' ? (it.price || 0) : 0), 0);
             const groupPreorderedVisible = visibleItems.filter(it => isOrderedStatus(it.status)).length;
+            // "Bestellt" counts too: the pill says "bestellt" unless every one of them is a pre-order
+            const groupOnlyPreorders = visibleItems.every(it => !isOrderedStatus(it.status) || it.status === 'Vorbestellt');
 
             return (
               <div key={group.key} className="space-y-3.5">
@@ -148,7 +150,7 @@ export default function PersonalTimeline({
                     {groupPreorderedVisible > 0 && (
                       <span className="inline-flex items-center gap-1 bg-sky-500/15 border border-sky-500/30 text-sky-300 font-semibold px-2.5 py-1 rounded-xl">
                         <Package className="w-3 h-3 text-sky-400" />
-                        <span>{t('{count} Vorbestellt', { count: groupPreorderedVisible })}</span>
+                        <span>{groupOnlyPreorders ? t('{count} Vorbestellt', { count: groupPreorderedVisible }) : t('{count} bestellt', { count: groupPreorderedVisible })}</span>
                       </span>
                     )}
                     <span className="inline-flex items-center gap-1 bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-mono font-bold px-2.5 py-1 rounded-xl">

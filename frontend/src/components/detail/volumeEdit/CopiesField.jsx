@@ -4,7 +4,8 @@ import { ApiError, apiFetch, readJson } from '../../../utils/api';
 import { formatDate, formatMoney, currencySymbol } from '../../../utils/format';
 import { conditionLabel } from '../../../utils/enumLabels';
 import { VOLUME_CONDITIONS } from '../../../utils/volumeHelpers';
-import { isValidPriceInput } from './editorUtils';
+import { isValidPriceInput, priceError } from './editorUtils';
+import { priceInputText } from '../../../utils/volumeFormHelpers';
 import { t } from '../../../i18n/index.js';
 import { serverText } from '../../../i18n/serverText.js';
 
@@ -24,7 +25,7 @@ export const canChangeCopy = (copy, user, canEdit) => Boolean(canEdit && user)
   && (copy.owner_user_id === null || copy.owner_user_id === user.id || user.role === 'admin');
 
 const formOf = (copy) => ({
-  price: copy.price === null || copy.price === undefined ? '' : String(copy.price).replace('.', ','),
+  price: priceInputText(copy.price),
   purchase_date: copy.purchase_date || '',
   condition: copy.condition || '',
   lend: copy.lent_to ? (copy.lent_to_user_id ? String(copy.lent_to_user_id) : OTHER_PERSON) : NOT_LENT,
@@ -141,7 +142,7 @@ export default function CopiesField({ volumeId, mangaId, copies: initialCopies, 
 
   /** Stores the open form; true when it was stored, false when it shows an error. */
   const save = async (copy) => {
-    if (!isValidPriceInput(form.price)) { setError(t('Ungültiger Preis')); return false; }
+    if (!isValidPriceInput(form.price)) { setError(priceError()); return false; }
     if (form.lend === OTHER_PERSON && !form.lend_name.trim()) { setError(t('Bitte einen Namen eingeben')); return false; }
     setBusy(true);
     setError('');

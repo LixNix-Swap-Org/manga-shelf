@@ -161,7 +161,7 @@ export default function PersonalSummary({
             <h2 className="text-lg font-bold text-white flex items-center gap-2">
               <span>{t('Meine Vorbestellungen & Lieferungen')}</span>
               {radarData && (
-                <span className="bg-sky-500/20 text-sky-300 text-xs px-2.5 py-0.5 rounded-full border border-sky-500/30 font-mono font-bold">
+                <span className="bg-sky-500/20 text-sky-300 text-xs px-2.5 py-0.5 rounded-full border border-sky-500/30 font-mono font-bold whitespace-nowrap shrink-0">
                   {formatCount(radarData.total_releases, 'Band', 'Bände')}
                 </span>
               )}

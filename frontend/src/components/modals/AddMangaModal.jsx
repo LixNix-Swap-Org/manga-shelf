@@ -625,6 +625,13 @@ export default function AddMangaModal({ isOpen, onClose, onSuccess, onSeriesCrea
                   data-autofocus
                   value={form.title}
                   onChange={e => { const value = e.target.value; setForm(prev => ({ ...prev, title: value })); }}
+                  onKeyDown={e => {
+                    // Enter in the title searches (like "Auto-Fill") instead of submitting the form: that created a
+                    // bare series without volumes, cover or publisher before the hits were even shown
+                    if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
+                    e.preventDefault();
+                    if (!lookingUp && !applying) handleLookupMetadata();
+                  }}
                 />
                 <button
                   type="button"

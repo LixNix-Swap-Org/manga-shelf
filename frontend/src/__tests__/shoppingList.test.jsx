@@ -1286,3 +1286,30 @@ describe('ShoppingListView "Nicht kaufen"', () => {
     expect(document.querySelector('[data-setting-note]')).toBeNull();
   });
 });
+
+describe('ShoppingListView on a shelf the user only views', () => {
+  it('shows no "Gekauft" or "Nicht kaufen" on entries the server marks can_edit false; the others keep them', () => {
+    const p = props({ shoppingData: list([row(), row({ id: 2, volume_number: '2', isbn: '9783551000028', can_edit: false })]) });
+    renderView(p);
+    expect(screen.getAllByRole('button', { name: /^Gekauft/ })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: /Nicht kaufen/ })).toHaveLength(1);
+    expect(screen.getByText(/Band 2/)).toBeTruthy();
+  });
+});
+
+describe('ShoppingListView totals while a buy can be undone', () => {
+  it('the header counts and sums without the pending buy at once, undo adds it back; onPendingBuys follows', async () => {
+    vi.useFakeTimers();
+    const onPendingBuys = vi.fn();
+    const p = props({ onPendingBuys });
+    renderView(p);
+    expect(screen.getByText('2 Bände')).toBeTruthy();
+    fireEvent.click(screen.getAllByRole('button', { name: /^Gekauft/ })[0]);
+    expect(screen.getByText('1 Band')).toBeTruthy();
+    expect(screen.getAllByText(/7,00\s€/).length).toBeGreaterThan(0);
+    expect([...onPendingBuys.mock.calls.at(-1)[0]]).toEqual([1]);
+    fireEvent.click(screen.getByRole('button', { name: 'Rückgängig' }));
+    expect(screen.getByText('2 Bände')).toBeTruthy();
+    expect([...onPendingBuys.mock.calls.at(-1)[0]]).toEqual([]);
+  });
+});

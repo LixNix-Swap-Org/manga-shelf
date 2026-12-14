@@ -9,7 +9,6 @@
   "\"{name}\" ist beschädigt": "“{name}” è danneggiato",
   "\"{name}\" ist größer als im Archiv angegeben": "“{name}” è più grande di quanto indicato nell’archivio",
   "\"{name}\" ist kleiner als im Archiv angegeben": "“{name}” è più piccolo di quanto indicato nell’archivio",
-  "\"{title}\" wirklich entfernen? Der Band kommt mit Besitz und Lesestatus aller Benutzer in den Papierkorb (30 Tage wiederherstellbar).": "Rimuovere davvero “{title}”? Il volume finisce nel cestino insieme a possesso e stato di lettura di tutti gli utenti (ripristinabile per 30 giorni).",
   "(Backup, Update)": "(backup, aggiornamento)",
   "(Ungelesen)": "(Non letto)",
   "(aktuell v{version})": "(attuale v{version})",
@@ -345,6 +344,7 @@
     "many": "Anche {n} edizioni speciali/cofanetti",
     "other": "Anche {n} edizioni speciali/cofanetti"
   },
+  "Auf Crunchyroll ansehen": "Guarda su Crunchyroll",
   "Auf Crunchyroll suchen": "Cerca su Crunchyroll",
   "Auf Einkaufsliste setzen": "Metti nella lista della spesa",
   "Auf Katalogstand zurücksetzen": "Ripristina i valori del catalogo",
@@ -416,7 +416,7 @@
   "Auto-Fill": "Auto-compila",
   "Auto-Fit": "Auto-adatta",
   "Auto-Fit: Alle Bände passen sich dynamisch an die Bildschirmbreite an": "Auto-adatta: tutti i volumi si adattano dinamicamente alla larghezza dello schermo",
-  "Auto-Fit: {n} Reihen für {items}|Auto-Fit: {n} Reihen für {items}": {
+  "Auto-Fit: {n} Reihe für {items}|Auto-Fit: {n} Reihen für {items}": {
     "one": "Auto-adatta: {n} fila per {items}",
     "many": "Auto-adatta: {n} file per {items}",
     "other": "Auto-adatta: {n} file per {items}"
@@ -561,9 +561,6 @@
   "Benachrichtigungen": "Notifiche",
   "Benachrichtigungen sind im Browser blockiert, es erscheint nur ein Hinweis in der App.": "Le notifiche sono bloccate nel browser, compare solo un avviso nell'app.",
   "Benutzer": "Utenti",
-  "Benutzer \"{username}\" erfolgreich angelegt!": "Utente “{username}” creato!",
-  "Benutzer \"{username}\" löschen": "Elimina l’utente “{username}”",
-  "Benutzer \"{username}\" wurde gelöscht.": "L’utente “{username}” è stato eliminato.",
   "Benutzer anlegen und verwalten": "Crea e gestisci utenti",
   "Benutzer auswählen...": "Scegli utente…",
   "Benutzer erstellen": "Crea utente",
@@ -571,6 +568,9 @@
   "Benutzer nicht gefunden": "Utente non trovato",
   "Benutzer zum Teilen": "Utente con cui condividere",
   "Benutzer {username} löschen": "Elimina l’utente {username}",
+  "Benutzer „{username}“ erfolgreich angelegt!": "Utente “{username}” creato!",
+  "Benutzer „{username}“ löschen": "Elimina l’utente “{username}”",
+  "Benutzer „{username}“ wurde gelöscht.": "L’utente “{username}” è stato eliminato.",
   "Benutzerliste konnte nicht geladen werden": "Impossibile caricare l’elenco degli utenti",
   "Benutzerliste konnte nicht geladen werden.": "Impossibile caricare l’elenco degli utenti.",
   "Benutzername": "Nome utente",
@@ -1395,7 +1395,7 @@
   "Folge {episode} gibt es bei diesem Eintrag nicht.": "L’episodio {episode} non esiste per questa voce.",
   "Folge {episode} ist noch nicht erschienen (bisher ist eine Folge ausgestrahlt).": "L’episodio {episode} non è ancora uscito (finora è andato in onda un episodio).",
   "Folge {episode} ist noch nicht erschienen (bisher sind {aired} Folgen ausgestrahlt).": "L’episodio {episode} non è ancora uscito (finora sono andati in onda {aired} episodi).",
-  "Folge {episode} liegt über den {n} Folgen dieses Eintrags.|Folge {episode} liegt über den {n} Folgen dieses Eintrags.": {
+  "Folge {episode} liegt über der {n} Folge dieses Eintrags.|Folge {episode} liegt über den {n} Folgen dieses Eintrags.": {
     "one": "L’episodio {episode} supera l’unico episodio di questa voce.",
     "many": "L’episodio {episode} supera i {n} episodi di questa voce.",
     "other": "L’episodio {episode} supera i {n} episodi di questa voce."
@@ -1819,7 +1819,7 @@
   "Keine Bände mit diesen Filtereinstellungen gefunden.": "Nessun volume corrisponde a queste impostazioni di filtro.",
   "Keine Datei hochgeladen": "Nessun file caricato",
   "Keine Dateien hochgeladen": "Nessun file caricato",
-  "Keine Daten für \"{query}\" auf Manga Passion gefunden.": "Nessun dato trovato per “{query}” su Manga Passion.",
+  "Keine Daten für „{query}“ auf Manga Passion gefunden.": "Nessun dato trovato per “{query}” su Manga Passion.",
   "Keine Daten zu dieser ISBN gefunden.": "Nessun dato trovato per questo ISBN.",
   "Keine Edition": "Nessuna edizione",
   "Keine Editionen gefunden.": "Nessuna edizione trovata.",
@@ -2159,9 +2159,9 @@
   "Mystery": "Mistero",
   "Mängelexemplar": "Copia difettosa",
   "Mängelexemplar / Stempel": "Copia difettosa / Timbro",
-  "Möchtest du \"{title}\" wirklich löschen? Die Reihe kommt mit allen Bänden in den Papierkorb (30 Tage wiederherstellbar).": "Vuoi davvero eliminare “{title}”? La serie finisce nel cestino con tutti i volumi (ripristinabile per 30 giorni).",
   "Möchtest du alle fehlenden Erscheinungsdaten, Jahre, Seitenzahlen und Preise für die Bände dieser Reihe automatisch ausfüllen?": "Vuoi compilare automaticamente tutte le date di uscita, gli anni, il numero di pagine e i prezzi mancanti per i volumi di questa serie?",
-  "Möchtest du den Benutzer \"{username}\" wirklich löschen? Sein Lesestatus wird gelöscht; Bände, die nur dieser Benutzer besitzt, gehen an einen Verwalter oder ein anderes Mitglied ihres Regals über. Ist dort niemand mehr, gelten sie als „Fehlt“.": "Vuoi davvero eliminare l’utente “{username}”? Il suo stato di lettura viene eliminato; i volumi posseduti solo da questo utente passano a un gestore o a un altro membro del loro scaffale. Se lì non rimane nessuno, saranno considerati “Mancante”.",
+  "Möchtest du den Benutzer „{username}“ wirklich löschen? Sein Lesestatus wird gelöscht; Bände, die nur dieser Benutzer besitzt, gehen an einen Verwalter oder ein anderes Mitglied ihres Regals über. Ist dort niemand mehr, gelten sie als „Fehlt“.": "Vuoi davvero eliminare l’utente “{username}”? Il suo stato di lettura viene eliminato; i volumi posseduti solo da questo utente passano a un gestore o a un altro membro del loro scaffale. Se lì non rimane nessuno, saranno considerati “Mancante”.",
+  "Möchtest du „{title}“ wirklich löschen? Die Reihe kommt mit allen Bänden in den Papierkorb (30 Tage wiederherstellbar).": "Vuoi davvero eliminare “{title}”? La serie finisce nel cestino con tutti i volumi (ripristinabile per 30 giorni).",
   "NEU": "NUOVO",
   "Nach Art filtern": "Filtra per tipo",
   "Nach Tag filtern": "Filtra per tag",
@@ -2259,8 +2259,8 @@
   "Neues Image holen und den Container neu starten:": "Scarica la nuova immagine e riavvia il container:",
   "Neues Passwort": "Nuova password",
   "Neues Passwort (mind. 8 Zeichen)": "Nuova password (min. 8 caratteri)",
-  "Neues Passwort für \"{username}\" gesetzt. {username} wurde auf allen Geräten abgemeldet.": "Nuova password impostata per “{username}”. {username} è stato disconnesso su tutti i dispositivi.",
   "Neues Passwort für {username}": "Nuova password per {username}",
+  "Neues Passwort für „{username}“ gesetzt. {username} wurde auf allen Geräten abgemeldet.": "Nuova password impostata per “{username}”. {username} è stato disconnesso su tutti i dispositivi.",
   "Neues Passwort wiederholen": "Ripeti la nuova password",
   "Neues Regal": "Nuovo scaffale",
   "Neuheit": "Novità",
@@ -2510,7 +2510,7 @@
   "Quellen verbinden (später möglich)": "Collega le fonti (si può fare anche dopo)",
   "Radar": "Radar",
   "Radar – Release-Radar": "Radar – Release Radar",
-  "Radar – Release-Radar, {n} Termine|Radar – Release-Radar, {n} Termine": {
+  "Radar – Release-Radar, {n} Termin|Radar – Release-Radar, {n} Termine": {
     "one": "Radar – Release Radar, {n} uscita",
     "many": "Radar – Release Radar, {n} uscite",
     "other": "Radar – Release Radar, {n} uscite"
@@ -2581,9 +2581,9 @@
   "Release-Radar konnte nicht geladen werden": "Impossibile caricare il Release Radar",
   "Rolle": "Ruolo",
   "Rolle konnte nicht geändert werden": "Impossibile cambiare il ruolo",
-  "Rolle von \"{username}\" auf Admin ändern": "Cambia il ruolo di “{username}” in Admin",
-  "Rolle von \"{username}\" ist jetzt {role}.": "Il ruolo di “{username}” ora è {role}.",
   "Rolle von {username}": "Ruolo di {username}",
+  "Rolle von „{username}“ auf Admin ändern": "Cambia il ruolo di “{username}” in Admin",
+  "Rolle von „{username}“ ist jetzt {role}.": "Il ruolo di “{username}” ora è {role}.",
   "Romantik": "Romantico",
   "Rückgabe rückgängig gemacht": "Restituzione annullata",
   "Rückgängig": "Annulla",
@@ -2764,7 +2764,6 @@
   "Sitzungen": "Sessioni",
   "Sitzungen konnten nicht beendet werden": "Impossibile terminare le sessioni",
   "Snapshot \"{filename}\" erfolgreich wiederhergestellt! ({mangas} Mangas, {uploads} Uploads)": "Snapshot \"{filename}\" ripristinato con successo! ({mangas} manga, {uploads} upload)",
-  "Snapshot \"{filename}\" wirklich dauerhaft vom Server löschen?": "Eliminare definitivamente dal server lo snapshot “{filename}”?",
   "Snapshot erstellt und geprüft": "Snapshot creato e verificato",
   "Snapshot gelöscht": "Snapshot eliminato",
   "Snapshot konnte nicht erstellt werden": "Impossibile creare lo snapshot",
@@ -2772,6 +2771,7 @@
   "Snapshot {filename} herunterladen": "Scarica lo snapshot {filename}",
   "Snapshot {filename} löschen": "Elimina lo snapshot {filename}",
   "Snapshot {filename} wiederherstellen": "Ripristina lo snapshot {filename}",
+  "Snapshot „{filename}“ wirklich dauerhaft vom Server löschen?": "Eliminare definitivamente dal server lo snapshot “{filename}”?",
   "Snapshot „{name}“": "Snapshot “{name}”",
   "Snapshot-Datei nicht gefunden": "File dello snapshot non trovato",
   "Snapshots": "Snapshot",
@@ -3087,7 +3087,7 @@
   "Ungültiger Preis": "Prezzo non valido",
   "Ungültiger Preis (z. B. 7,99)": "Prezzo non valido (ad es. 7,99)",
   "Ungültiger Preis „{value}“": "Prezzo non valido “{value}”",
-  "Ungültiger Preis, z. B. 7,50": "Prezzo non valido, ad es. 7,50",
+  "Ungültiger Preis, z. B. 7,50 (höchstens {max})": "Prezzo non valido, ad es. 7,50 (massimo {max})",
   "Ungültiger Sammelstatus (erlaubt: {allowed})": "Stato della collezione non valido (consentiti: {allowed})",
   "Ungültiger Sprachcode (zwei Buchstaben, z. B. de)": "Codice lingua non valido (due lettere, ad es. it)",
   "Ungültiger Status (erlaubt: {allowed})": "Stato non valido (consentiti: {allowed})",
@@ -3106,7 +3106,7 @@
   "Ungültiger Zeitraum": "Periodo non valido",
   "Ungültiger Zielpreis": "Prezzo obiettivo non valido",
   "Ungültiger Zielpreis „{value}“": "Prezzo obiettivo non valido “{value}”",
-  "Ungültiger Zielpreis, z. B. 5,00": "Prezzo obiettivo non valido, ad es. 5,00",
+  "Ungültiger Zielpreis, z. B. 5,00 (höchstens {max})": "Prezzo obiettivo non valido, ad es. 5,00 (massimo {max})",
   "Ungültiger Zielstatus (erlaubt: {allowed})": "Stato di destinazione non valido (consentiti: {allowed})",
   "Ungültiger Zustand": "Condizione non valida",
   "Ungültiger Zustand (höchstens 200 Zeichen)": "Condizione non valida (al massimo 200 caratteri)",
@@ -3762,6 +3762,7 @@
   "{count} ausgewählt": "{count} selezionati",
   "{count} ausgewählt – zusammenführen als": "Selezionate: {count} – unisci come",
   "{count} bekannt · {price}": "{count} noti · {price}",
+  "{count} bestellt": "Ordinati: {count}",
   "{count} endgültig gelöscht": "Eliminati definitivamente: {count}",
   "{count} endgültig löschen?": "Eliminare definitivamente {count}?",
   "{count} entdeckt": "Rilevati: {count}",
@@ -3796,7 +3797,7 @@
   "{episode} bewerten": "Vota {episode}",
   "{episode}, Bewertung {score} von 10": "{episode}, voto {score} su 10",
   "{failure} (keine Verbindung zum Server)": "{failure} (nessuna connessione al server)",
-  "{failure} ({uploaded} von {n} Fotos hochgeladen)|{failure} ({uploaded} von {n} Fotos hochgeladen)": {
+  "{failure} ({uploaded} von {n} Foto hochgeladen)|{failure} ({uploaded} von {n} Fotos hochgeladen)": {
     "one": "{failure} ({uploaded} su {n} foto caricata)",
     "many": "{failure} ({uploaded} su {n} foto caricate)",
     "other": "{failure} ({uploaded} su {n} foto caricate)"
@@ -3861,7 +3862,7 @@
   "{name}: {state}": "{name}: {state}",
   "{name}: {state} (Klicken zum Umschalten)": "{name}: {state} (clicca per cambiare)",
   "{number} existiert bereits ({status}). Bitte den vorhandenen Eintrag bearbeiten.": "{number} esiste già ({status}). Modifica la voce esistente.",
-  "{n} Anfragen in der letzten Stunde|{n} Anfragen in der letzten Stunde": {
+  "{n} Anfrage in der letzten Stunde|{n} Anfragen in der letzten Stunde": {
     "one": "{n} richiesta nell’ultima ora",
     "many": "{n} richieste nell’ultima ora",
     "other": "{n} richieste nell’ultima ora"
@@ -3946,12 +3947,7 @@
     "many": "{n} browser",
     "other": "{n} browser"
   },
-  "{n} Bände|{n} Bände": {
-    "one": "{n} volume",
-    "many": "{n} volumi",
-    "other": "{n} volumi"
-  },
-  "{n} Einträge|{n} Einträge": {
+  "{n} Eintrag|{n} Einträge": {
     "one": "{n} voce",
     "many": "{n} voci",
     "other": "{n} voci"
@@ -3986,12 +3982,12 @@
     "many": "{n} episodi",
     "other": "{n} episodi"
   },
-  "{n} Fotos von {volume} öffnen|{n} Fotos von {volume} öffnen": {
+  "{n} Foto von {volume} öffnen|{n} Fotos von {volume} öffnen": {
     "one": "Apri {n} foto di {volume}",
     "many": "Apri {n} foto di {volume}",
     "other": "Apri {n} foto di {volume}"
   },
-  "{n} Fotos|{n} Fotos": {
+  "{n} Foto|{n} Fotos": {
     "one": "{n} foto",
     "many": "{n} foto",
     "other": "{n} foto"
@@ -4050,11 +4046,6 @@
     "one": "{n} serie con volumi mancanti",
     "many": "{n} serie con volumi mancanti",
     "other": "{n} serie con volumi mancanti"
-  },
-  "{n} Reihen|{n} Reihen": {
-    "one": "{n} serie",
-    "many": "{n} serie",
-    "other": "{n} serie"
   },
   "{n} Reihe|{n} Reihen": {
     "many": "{n} serie",
@@ -4295,7 +4286,7 @@
   },
   "{updated} von {volumes} mit offiziellen Daten aktualisiert.": "{updated} su {volumes} aggiornati con dati ufficiali.",
   "{username} (du)": "{username} (tu)",
-  "{username}: {status}, {n} Folgen|{username}: {status}, {n} Folgen": {
+  "{username}: {status}, {n} Folge|{username}: {status}, {n} Folgen": {
     "one": "{username}: {status}, {n} episodio",
     "many": "{username}: {status}, {n} episodi",
     "other": "{username}: {status}, {n} episodi"
@@ -4350,7 +4341,7 @@
   "{warning} Das Einspielen überschreibt die aktuelle SQLite-Datenbank ({file}) und Coverbilder mit dem Stand aus dem ausgewählten ZIP-Archiv. Das Backup wird zuerst geprüft; danach siehst du, was es enthält, und bestätigst die Wiederherstellung.": "{warning} Il ripristino sovrascrive il database SQLite attuale ({file}) e le copertine con lo stato dell’archivio ZIP scelto. Il backup viene prima verificato; poi vedi cosa contiene e confermi il ripristino.",
   "{watched} von bisher {aired} ausgestrahlten Folgen gesehen": "Visti {watched} dei {aired} episodi andati in onda finora",
   "{watched} von unbekannt vielen Folgen gesehen": "Visti {watched} episodi su un totale sconosciuto",
-  "{watched} von {n} Folgen gesehen|{watched} von {n} Folgen gesehen": {
+  "{watched} von {n} Folge gesehen|{watched} von {n} Folgen gesehen": {
     "one": "Visti {watched} su {n} episodio",
     "many": "Visti {watched} su {n} episodi",
     "other": "Visti {watched} su {n} episodi"
@@ -4421,6 +4412,7 @@
   "„{query}“ in der Sammlung zeigen": "Mostra «{query}» nella collezione",
   "„{title} {volume}“ als gekauft markiert": "“{title} {volume}” segnato come acquistato",
   "„{title} {volume}“ kommt nicht mehr auf die Einkaufsliste": "“{title} {volume}” non è più nella lista della spesa",
+  "„{title}“": "“{title}”",
   "„{title}“ Band {volume} als gelesen markiert": "«{title}» volume {volume} segnato come letto",
   "„{title}“ als gelesen markiert": "“{title}” segnato come letto",
   "„{title}“ als gelesen markiert (gelesen am {date})": "“{title}” segnato come letto (letto il {date})",
@@ -4437,6 +4429,7 @@
   "„{title}“ nicht mehr im Besitz": "“{title}” non più posseduto",
   "„{title}“ steht schon in deiner Sammlung.": "“{title}” è già nella tua collezione.",
   "„{title}“ wiederhergestellt": "“{title}” ripristinato",
+  "„{title}“ wirklich entfernen? Der Band kommt mit Besitz und Lesestatus aller Benutzer in den Papierkorb (30 Tage wiederherstellbar).": "Rimuovere davvero “{title}”? Il volume finisce nel cestino insieme a possesso e stato di lettura di tutti gli utenti (ripristinabile per 30 giorni).",
   "„{title}“ {entry} endgültig löschen": "Elimina definitivamente “{title}” {entry}",
   "„{title}“ {entry} wiederherstellen": "Ripristina “{title}” {entry}",
   "„{title}“ {vols} angelegt": "«{title}» creato {vols}",

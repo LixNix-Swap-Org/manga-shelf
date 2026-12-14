@@ -64,7 +64,7 @@ export default function SecondLocation({ copy, disabled = false, onSaved }) {
         className={`rounded-xl border p-3 text-xs ${healthy ? 'border-emerald-500/30 bg-emerald-500/5 text-emerald-50' : 'border-slate-800 bg-slate-900/40'}`}
       >
         <p className="font-semibold text-white mb-2">{t('Zweiter Speicherort')}</p>
-        <div className="flex gap-2 items-center">
+        <div className="flex flex-col sm:flex-row gap-2 sm:items-center">
           <label htmlFor={inputId} className="sr-only">{t('Ordner für Kopien')}</label>
           <input
             id={inputId}
@@ -77,10 +77,10 @@ export default function SecondLocation({ copy, disabled = false, onSaved }) {
             spellCheck={false}
             autoComplete="off"
             placeholder={t('z. B. E:\\Manga-Backups oder /mnt/nas/manga')}
-            className="input-field bg-slate-950 font-mono text-base sm:text-xs py-2 min-w-0 flex-1"
+            className="input-field bg-slate-950 font-mono text-base sm:text-xs py-2 min-w-0 w-full sm:w-auto sm:flex-1"
           />
           {!locked && (
-            <button type="submit" disabled={disabled || saving || unchanged} className="btn-secondary text-xs py-2 px-3 shrink-0">
+            <button type="submit" disabled={disabled || saving || unchanged} className="btn-secondary text-xs py-2 px-3 shrink-0 self-end sm:self-auto min-h-[40px] sm:min-h-0">
               {t('Speichern')}
             </button>
           )}

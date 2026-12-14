@@ -137,13 +137,16 @@ export default function PublishersModal({ onClose, user, onChanged }) {
             {visible.map(p => (
               <li key={p.name} className="flex items-center gap-3 rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-2 text-sm">
                 {isAdmin && (
-                  <input
-                    type="checkbox"
-                    className="w-4 h-4 accent-brand-500"
-                    checked={selected.includes(p.name)}
-                    onChange={() => toggle(p.name)}
-                    aria-label={t('{name} auswählen', { name: p.name })}
-                  />
+                  // the label carries the 44 px touch area (an input has no ::before)
+                  <label className="hit-44 flex items-center shrink-0">
+                    <input
+                      type="checkbox"
+                      className="w-4 h-4 accent-brand-500"
+                      checked={selected.includes(p.name)}
+                      onChange={() => toggle(p.name)}
+                      aria-label={t('{name} auswählen', { name: p.name })}
+                    />
+                  </label>
                 )}
                 <span className="flex-1 min-w-0">
                   <span className="text-white font-medium break-words">{p.name}</span>
@@ -166,7 +169,7 @@ export default function PublishersModal({ onClose, user, onChanged }) {
                   <li key={a.alias} className="flex items-center gap-2 text-xs text-slate-300">
                     <span className="font-mono text-slate-400">{a.alias}</span> → <span className="text-white">{a.canonical}</span>
                     {isAdmin && (
-                      <button type="button" onClick={() => removeAlias(a.alias)} disabled={busy} className="ml-auto text-slate-400 hover:text-rose-300" aria-label={t('Schreibweise „{alias}“ entfernen', { alias: a.alias })}>
+                      <button type="button" onClick={() => removeAlias(a.alias)} disabled={busy} className="hit-44 ml-auto text-slate-400 hover:text-rose-300" aria-label={t('Schreibweise „{alias}“ entfernen', { alias: a.alias })}>
                         <X className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
                     )}

@@ -229,7 +229,7 @@ describe('trash toasts', () => {
       activeVolume: { id: 5, volume_number: '3', type: 'volume', status: 'Fehlt', images: [] }, mangaId: 1, canEdit: true, onClose, onSuccess
     }));
     await act(() => result.current.handleDeleteVolume(null, 5));
-    expect(confirmSpy.mock.calls[0][0]).toMatch(/"Band 3" wirklich entfernen\? .*Papierkorb \(30 Tage wiederherstellbar\)/);
+    expect(confirmSpy.mock.calls[0][0]).toMatch(/„Band 3“ wirklich entfernen\? .*Papierkorb \(30 Tage wiederherstellbar\)/);
     expect(onClose).toHaveBeenCalledTimes(1);
     const toast = toasts.last();
     expect(toast).toMatchObject({ kind: 'success', message: '„Band 3“ in den Papierkorb gelegt', action: { label: 'Rückgängig' } });

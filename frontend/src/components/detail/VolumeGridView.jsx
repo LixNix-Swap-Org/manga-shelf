@@ -422,10 +422,10 @@ export default function VolumeGridView({
                     onClick={(e) => { e.stopPropagation(); openVolumeGallery(vol); }}
                     className="hit-44 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-brand-300 bg-brand-950/60 border border-brand-500/30 text-[10px] hover:bg-brand-900/80 transition-colors font-medium cursor-pointer"
                     title={t('Fotogalerie öffnen')}
-                    aria-label={tn('{n} Fotos von {volume} öffnen', '{n} Fotos von {volume} öffnen', vol.images.length, { volume: getVolumeDisplayTitle(vol) })}
+                    aria-label={tn('{n} Foto von {volume} öffnen', '{n} Fotos von {volume} öffnen', vol.images.length, { volume: getVolumeDisplayTitle(vol) })}
                   >
                     <Camera className="w-3 h-3 text-brand-400" />
-                    <span>{tn('{n} Fotos', '{n} Fotos', vol.images.length)}</span>
+                    <span>{tn('{n} Foto', '{n} Fotos', vol.images.length)}</span>
                   </button>
                 )}
               </div>

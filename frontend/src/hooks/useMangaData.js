@@ -121,7 +121,7 @@ export function changedFormFields(base, current) {
 }
 
 export const seriesDeleteConfirmText = (title) =>
-  t('Möchtest du "{title}" wirklich löschen? Die Reihe kommt mit allen Bänden in den Papierkorb (30 Tage wiederherstellbar).', { title });
+  t('Möchtest du „{title}“ wirklich löschen? Die Reihe kommt mit allen Bänden in den Papierkorb (30 Tage wiederherstellbar).', { title });
 
 /**
  * Users whose ownership marks a move of the series into `shelfId` deletes (GET /api/mangas/:id/shelf-move):

@@ -228,7 +228,7 @@ export default function TodoList({ enabled = true, shelfId = null, reloadKey, on
         )}
       </ul>
       {(expanded || data.items.length > shown.length) && (
-        <button type="button" onClick={() => setExpanded((v) => !v)} aria-expanded={expanded} className="mt-2 text-xs font-semibold text-amber-300 hover:text-amber-200">
+        <button type="button" onClick={() => setExpanded((v) => !v)} aria-expanded={expanded} className="hit-44 mt-2 text-xs font-semibold text-amber-300 hover:text-amber-200">
           {expanded ? t('Weniger zeigen') : t('Alle {count} zeigen', { count: data.items.length })}
         </button>
       )}

@@ -498,8 +498,10 @@ export function continueTarget(anime, { search = true } = {}) {
   if (mine?.status === 'Gesehen') return null;
   if (anime.episodes > 0 && (mine?.episodes_watched || 0) >= anime.episodes) return null;
   const watch = anime.watch || {};
-  if (watch.next_url) return { url: watch.next_url, kind: 'episode', label: t('Weiter auf Crunchyroll') };
-  if (watch.series_url) return { url: watch.series_url, kind: 'series', label: t('Weiter auf Crunchyroll') };
+  // nothing watched yet: there is nothing to go on with, the button starts watching
+  const label = (mine?.episodes_watched || 0) > 0 ? t('Weiter auf Crunchyroll') : t('Auf Crunchyroll ansehen');
+  if (watch.next_url) return { url: watch.next_url, kind: 'episode', label };
+  if (watch.series_url) return { url: watch.series_url, kind: 'series', label };
   if (!search) return null;
   const title = anime.title_english || anime.title_romaji || anime.title;
   const url = watch.search_url || (title ? crunchyroll()?.searchUrl(title) : null);
