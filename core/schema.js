@@ -6,6 +6,7 @@ const { normalizeIsbn } = require('./lib/isbn');
 const { migrateLegacyReadStatus } = require('./lib/owners');
 const { parseLanguage, DEFAULT_LANGUAGE } = require('./lib/language');
 const { backfillCatalog, CATALOG_TRIGGERS_SQL, ANIME_LINK_TRIGGERS_SQL, CATALOG_TRIGGERS_V3_SQL, MARK_SERIES_LOCAL, MARK_VOLUMES_LOCAL, ADOPT_SERIES_SQL, ADOPT_VOLUME_SQL } = require('./lib/catalog');
+const { YEAR_LOG_TABLE_SQL, YEAR_LOG_TRIGGERS, YEAR_LOG_TRIGGERS_SQL } = require('./lib/yearLog');
 const { MARK_VIEWS_SQL, MARK_VIEWS, MARK_FOLLOW_TRIGGERS_SQL, MARK_FOLLOW_TRIGGERS, marksOnCatalog, chaptersOnCatalog } = require('./lib/marks');
 const { SERIES_WISHES_SQL, WISH_TRIGGERS_SQL } = require('./lib/wishes');
 const { COPIES_TABLE_SQL, OWNERS_VIEW_SQL, OWNERS_VIEW_LENT_SQL, OWNERS_VIEW_FIRST_SQL, COPY_TRIGGERS, COPY_TRIGGERS_SQL, copiesInPlace } = require('./lib/copies');
@@ -1794,6 +1795,30 @@ function migrationList(log = silentLog) {
                 // 'buy' ("Doch kaufen"). 1 = on, as before (each person decides, like show_todo)
                 const cols = new Set(d.prepare('PRAGMA table_info(users)').all().map(c => c.name));
                 if (!cols.has('shop_special_editions')) d.exec('ALTER TABLE users ADD COLUMN shop_special_editions INTEGER NOT NULL DEFAULT 1;');
+            }
+        },
+        {
+            version: 73,
+            name: 'add_year_log',
+            up: (d) => {
+                // the year log for the year recap (core/lib/yearLog.js): chapters, episodes, finished anime, lendings and the
+                // purchases of copies that go, which the other tables forget by December. Lendings and removed copies come
+                // from triggers on volume_copies and volumes; the lendings there are now start the log, dated as lent
+                d.exec(YEAR_LOG_TABLE_SQL);
+                for (const name of YEAR_LOG_TRIGGERS) d.exec(`DROP TRIGGER IF EXISTS ${name};`);
+                d.exec(YEAR_LOG_TRIGGERS_SQL);
+                d.exec(`
+                    INSERT INTO year_log (user_id, kind, day, copy_id, volume_id, catalog_volume_id, title, volume_number, person_user_id, person_name)
+                    SELECT c.owner_user_id, 'lent', c.lent_at, c.id, v.id, v.catalog_volume_id, COALESCE(m.title, cs.title), v.volume_number,
+                           c.lent_to_user_id, c.lent_to_name
+                    FROM volume_copies c
+                    JOIN volumes v ON v.id = c.volume_id
+                    LEFT JOIN mangas m ON m.id = v.manga_id
+                    LEFT JOIN catalog_volumes cv ON cv.id = v.catalog_volume_id
+                    LEFT JOIN catalog_series cs ON cs.id = cv.series_id
+                    WHERE c.owner_user_id IS NOT NULL AND c.lent_at IS NOT NULL
+                      AND NOT EXISTS (SELECT 1 FROM year_log y WHERE y.kind = 'lent' AND y.copy_id = c.id AND y.ended_day IS NULL);
+                `);
             }
         }
     ];

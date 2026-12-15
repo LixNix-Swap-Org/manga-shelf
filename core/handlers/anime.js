@@ -654,10 +654,12 @@ function updateProgress(ctx, { params, body }) {
             if (above !== undefined) throw episodeAboveTotal(above, anime.episodes);
         }
         checkAired(ctx, anime, userId, { watched: marks ? undefined : watched, marks, episodeScores });
+        // the undo of "Von deiner Liste entfernt" brings an old state back: not watched today (the year log keeps the first time)
+        const comesBack = body.restore === true && !ctx.db.prepare('SELECT 1 FROM anime_progress WHERE anime_id = ? AND user_id = ?').get(id, userId);
         return writeProgress(ctx, id, userId, {
             status: body.status, episodes_watched: marks ? undefined : watched, watched_episodes: marks, episode_scores: episodeScores, score, notes, audio_language: audio, subtitle_language: subtitle,
             rating_visibility: visibility, public_comment: publicComment
-        });
+        }, { log: !comesBack });
     });
     listSync.schedulePush(ctx, userId, id);
     const progress = store.progressOf(saved);

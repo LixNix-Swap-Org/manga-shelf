@@ -243,6 +243,7 @@ test('an older-schema backup is migrated to the latest version on restore', asyn
     const coverReset = t.mock.method(require('../services/coverCache'), 'reset');
     const data = await snapshotDbBuffer((d) => {
         d.exec(`
+            DROP TRIGGER trg_year_log_volume_gone;
             DROP VIEW volume_owners;
             DROP TABLE volume_copies;
             DROP TRIGGER trg_volumes_copies_status;

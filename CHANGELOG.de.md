@@ -2,6 +2,11 @@
 
 Die vollständige Liste jeder Version ab 4.0.0 auf Deutsch, für „Was ist neu“ in der App. Versionen, Abschnitte und Punkte entsprechen `CHANGELOG.md`; „Für alle“ und die Hinweise vor dem Update (`### Before updating (de)`) stehen dort.
 
+## Unreleased
+
+### Änderungen
+- **Jahresprotokoll für den Jahresrückblick** (Migration 73, `year_log`, `core/lib/yearLog.js`): Was die anderen Tabellen bis Dezember vergessen, wird pro Person festgehalten: gelesene Kapitel pro Tag und Webtoon (`PUT /api/mangas/:id/chapters`), Folgen und Minuten pro Tag und Anime sowie „Gesehen“ (`writeProgress`; ein AniList-Abgleich wird mit seinem `updatedAt` datiert, der Crunchyroll-Verlauf mit `watched_at`), jede Ausleihe eines persönlichen Exemplars mit Ausleiher und Rückgabe (Trigger, damit Sammel-Verleihen, Schnell-Verleihen und Rückgängig dabei sind) und der Kauf eines persönlichen Exemplars, das wieder geht (Statuswechsel, Entfernen, gelöschte Reihe). Ein am selben Tag gesenkter Zähler nimmt den Eintrag des Tages zurück, eine innerhalb von zwei Minuten zurückgenommene Ausleihe verschwindet, Importe und das Rückgängig von „Von deiner Liste entfernt“ schreiben nichts. `GET /api/stats/year` antwortet mit `chapters`, `watched` (fehlt für ein anderes Konto, das seine Anime-Liste nicht teilt), `lent` (an wen ein Konto am meisten verliehen hat, nur in der eigenen Antwort) und zählt die Käufe inzwischen weggegangener Exemplare in `bought` mit (ohne Regalfilter). Die Einträge gehen mit ihrem Konto. In der App ändert sich noch nichts; die Ansicht des Rückblicks folgt mit eigenem Entwurf.
+
 ## 4.5.0 – 2026-12-10
 
 ### Manga Passion

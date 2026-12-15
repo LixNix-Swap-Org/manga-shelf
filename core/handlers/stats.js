@@ -6,6 +6,7 @@ const { badRequest, notFound } = require('../errors');
 const access = require('../lib/access');
 const { qstr } = require('../lib/query');
 const { zonedToday } = require('../radar');
+const yearLog = require('../lib/yearLog');
 
 /** Last `count` months (YYYY-MM) up to and including `now`, oldest first. */
 function lastMonthKeys(now, count) {
@@ -692,6 +693,18 @@ function yearReview(realCtx, { query } = {}) {
         if (c.currency === 'EUR') bought.total += Number(c.price) || 0;
         else bought.other_currency++;
     }
+    // what only the year log knows (core/lib/yearLog.js): chapters, episodes, finished anime, lendings, and the purchases
+    // of copies removed since. Those purchases have no shelf any more, so they count only without a shelf filter.
+    const own = user.id === realCtx.user.id;
+    const shareAnime = own || Boolean(realCtx.db.prepare('SELECT share_anime_activity AS s FROM users WHERE id = ?').get(user.id)?.s);
+    const logged = yearLog.yearFigures(realCtx, user.id, year, { anime: shareAnime, own });
+    for (const y of yearLog.loggedYears(realCtx, user.id)) years.add(y);
+    const unfiltered = qstr(q.shelf_id) === undefined || qstr(q.shelf_id) === '';
+    if (unfiltered) {
+        bought.volumes += logged.gone_bought.volumes;
+        bought.total += logged.gone_bought.total;
+        bought.other_currency += logged.gone_bought.other_currency;
+    }
     bought.total = round2(bought.total);
 
     return {
@@ -703,7 +716,10 @@ function yearReview(realCtx, { query } = {}) {
             read: { volumes, pages, previous_year: previous, started },
             best_month: bestMonth,
             top_series: topSeries,
-            bought
+            bought,
+            chapters: { read: logged.chapters },
+            ...(shareAnime ? { watched: { episodes: logged.episodes, minutes: logged.minutes, finished: logged.anime_finished } } : {}),
+            lent: logged.lent
         }
     };
 }
