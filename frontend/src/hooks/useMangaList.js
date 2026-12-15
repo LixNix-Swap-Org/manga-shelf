@@ -168,7 +168,7 @@ export default function useMangaList({ user, canEdit, onRestored }) {
     e?.preventDefault?.();
     e?.stopPropagation?.();
     if (!canEditRef.current) return false;
-    if (!confirmed && !confirm(t('Möchtest du "{title}" wirklich löschen? Die Reihe kommt mit allen Bänden in den Papierkorb (30 Tage wiederherstellbar).', { title }))) {
+    if (!confirmed && !confirm(t('Möchtest du „{title}“ wirklich löschen? Die Reihe kommt mit allen Bänden in den Papierkorb (30 Tage wiederherstellbar).', { title }))) {
       return false;
     }
 

@@ -1,6 +1,14 @@
 import { inferVolumeType } from './volumeHelpers.js';
 import { t } from '../i18n/index.js';
 
+/** A stored price as the editor shows it: 6.9 -> '6,90', 7 -> '7', null -> '' (the price fields read a comma like a dot). */
+export const priceInputText = (value) => {
+  if (value === null || value === undefined || value === '') return '';
+  const n = Number(value);
+  if (!Number.isFinite(n)) return String(value);
+  return Number.isInteger(n) ? String(n) : n.toFixed(2).replace('.', ',');
+};
+
 /** Form state of the volume editor for a volume (strings for inputs, cover first in the image list). */
 export const buildVolumeForm = (vol) => {
   const rawImages = Array.isArray(vol.images) ? vol.images : (vol.cover_image ? [vol.cover_image] : []);
@@ -14,7 +22,7 @@ export const buildVolumeForm = (vol) => {
     type: detectedType,
     volume_number: vol.volume_number || '',
     status: vol.status || 'Vorhanden', // i18n-ignore: stored status value
-    price: vol.price !== null && vol.price !== undefined ? String(vol.price) : '',
+    price: priceInputText(vol.price),
     publisher: vol.publisher || '',
     condition: vol.condition || '',
     release_date: vol.release_date || '',
@@ -28,7 +36,7 @@ export const buildVolumeForm = (vol) => {
     // a special: the regular volume it stands after; '' = at the end (volumes.sort_after NULL)
     sort_after: vol.sort_after !== null && vol.sort_after !== undefined ? String(vol.sort_after) : '',
     priority: String(vol.priority || 0),
-    target_price: vol.target_price !== null && vol.target_price !== undefined ? String(vol.target_price) : '',
+    target_price: priceInputText(vol.target_price),
     // "Nicht kaufen" on the shopping list: 'skip', 'buy' or '' (volumes.buy_choice NULL)
     buy_choice: vol.buy_choice || '',
     cover_image: vol.cover_image || (volImages.length > 0 ? volImages[0] : ''),
@@ -92,7 +100,7 @@ export const applyLookupToForm = (prev, d, { forceCover = false } = {}) => {
   }
   const hasPrice = prev.price && !samePrice(prev.price, '0');
   if (d.price && (!hasPrice || isSchuber)) {
-    setField('price', d.price, t('Kaufpreis ({price} €)', { price: d.price }), samePrice);
+    setField('price', priceInputText(d.price), t('Kaufpreis ({price} €)', { price: priceInputText(d.price) }), samePrice);
   }
   if (d.publisher) setField('publisher', d.publisher, t('Verlag'));
   if (d.notes && (!prev.notes || isSchuber || PLACEHOLDER_NOTES.includes(prev.notes))) {

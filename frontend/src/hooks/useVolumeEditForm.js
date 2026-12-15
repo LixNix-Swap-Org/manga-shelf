@@ -107,7 +107,7 @@ export default function useVolumeEditForm({ activeVolume, mangaId, canEdit, onCl
     }
     if (failure || problems.length > 0) {
       const parts = [];
-      if (failure) parts.push(uploaded > 0 ? tn('{failure} ({uploaded} von {n} Fotos hochgeladen)', '{failure} ({uploaded} von {n} Fotos hochgeladen)', accepted.length, { failure, uploaded }) : failure);
+      if (failure) parts.push(uploaded > 0 ? tn('{failure} ({uploaded} von {n} Foto hochgeladen)', '{failure} ({uploaded} von {n} Fotos hochgeladen)', accepted.length, { failure, uploaded }) : failure);
       if (problems.length > 0) parts.push(t('Nicht hochgeladen: {files}', { files: problems.join(', ') }));
       setPhotoError({ text: parts.join('. ') });
     }
@@ -233,7 +233,7 @@ export default function useVolumeEditForm({ activeVolume, mangaId, canEdit, onCl
       } else {
         setAutofillMessage({
           type: 'warning',
-          text: payloadText(result, 'message') || t('Keine Daten für "{query}" auf Manga Passion gefunden.', { query: form.volume_number || isbn || targetUrl })
+          text: payloadText(result, 'message') || t('Keine Daten für „{query}“ auf Manga Passion gefunden.', { query: form.volume_number || isbn || targetUrl })
         });
       }
     } catch (err) {

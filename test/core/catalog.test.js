@@ -259,3 +259,43 @@ test('a volume written without a type or with a blank one links to the regular c
     d.prepare("UPDATE volumes SET type = '' WHERE volume_number = '4'").run();
     assert.equal(d.prepare('SELECT count(*) AS n FROM catalog_volumes').get().n, 4);
 });
+
+test('migration 73: a row linking to a shared entry takes its source values into empty fields, never a value a shelf wrote', () => {
+    const conn = fresh();
+    conn.exec(`
+        INSERT INTO mangas (id, title, publisher, language, manga_passion_id, shelf_id) VALUES (1, 'Kaiju No. 8', 'Carlsen', 'de', 900, 1);
+        INSERT INTO volumes (id, manga_id, volume_number, cover_image, pages, status) VALUES (11, 1, '1', '/uploads/mp-cov-1.jpg', 192, 'Vorhanden');
+    `);
+    const entry = conn.prepare('SELECT catalog_volume_id AS id FROM volumes WHERE id = 11').get().id;
+    // the cover came from Manga Passion, the page count was typed in shelf 1
+    conn.prepare(`UPDATE catalog_volumes SET source_fields = '["cover_image"]' WHERE id = ?`).run(entry);
+    conn.exec(`
+        INSERT INTO mangas (id, title, publisher, language, manga_passion_id, shelf_id) VALUES (2, 'Kaiju No. 8', 'Carlsen', 'de', 900, 2);
+        INSERT INTO volumes (id, manga_id, volume_number, status) VALUES (21, 2, '1', 'Fehlt');
+    `);
+    const row = conn.prepare('SELECT catalog_volume_id, cover_image, pages, local_fields FROM volumes WHERE id = 21').get();
+    assert.equal(row.catalog_volume_id, entry);
+    assert.equal(row.cover_image, '/uploads/mp-cov-1.jpg', 'the source cover fills the empty field');
+    assert.equal(row.pages, null, 'a value of another shelf never reaches the row');
+    assert.deepEqual(JSON.parse(row.local_fields), ['pages']);
+    // the cover is not local, so the next source value reaches the row
+    conn.prepare(`UPDATE catalog_volumes SET cover_image = '/uploads/mp-cov-2.jpg' WHERE id = ?`).run(entry);
+    assert.equal(conn.prepare('SELECT cover_image FROM volumes WHERE id = 21').get().cover_image, '/uploads/mp-cov-2.jpg');
+    // a cover the row already keeps as its own (local) is left alone on a relink
+    conn.exec(`UPDATE volumes SET cover_image = NULL, local_fields = '["cover_image","pages"]' WHERE id = 21`);
+    conn.exec(`UPDATE volumes SET volume_number = '1 ' WHERE id = 21`);
+    assert.equal(conn.prepare('SELECT cover_image FROM volumes WHERE id = 21').get().cover_image, null);
+
+    // rows linked before the migration: an empty local field takes the source value once, a filled one stays
+    conn.exec(`
+        INSERT INTO mangas (id, title, publisher, language, manga_passion_id, shelf_id) VALUES (3, 'Kaiju No. 8', 'Carlsen', 'de', 900, 2);
+        INSERT INTO volumes (id, manga_id, volume_number, cover_image, status) VALUES (31, 3, '1', '/uploads/eigenes.jpg', 'Fehlt');
+    `);
+    conn.exec(`UPDATE volumes SET local_fields = '["cover_image","pages"]' WHERE id = 31`);
+    const migration = schema.migrationList(quiet).find(m => m.version === 73);
+    migration.up(conn);
+    const before = conn.prepare('SELECT cover_image, local_fields FROM volumes WHERE id = 21').get();
+    assert.deepEqual([before.cover_image, JSON.parse(before.local_fields)], ['/uploads/mp-cov-2.jpg', ['pages']]);
+    const own = conn.prepare('SELECT cover_image, local_fields FROM volumes WHERE id = 31').get();
+    assert.deepEqual([own.cover_image, JSON.parse(own.local_fields)], ['/uploads/eigenes.jpg', ['cover_image', 'pages']]);
+});

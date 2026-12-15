@@ -242,7 +242,7 @@ export default function UserManagementModal({ isOpen, onClose, currentUser }) {
       });
       const data = await readJson(res);
       if (res.ok) {
-        showResult('', t('Benutzer "{username}" erfolgreich angelegt!', { username: newUser.username.trim() }));
+        showResult('', t('Benutzer „{username}“ erfolgreich angelegt!', { username: newUser.username.trim() }));
         setNewUser(EMPTY_USER);
         setCreateConfirm('');
         await fetchUsers();
@@ -273,7 +273,7 @@ export default function UserManagementModal({ isOpen, onClose, currentUser }) {
         const newRole = data?.user?.role || role;
         setUsersList(prev => prev.map(u => (u.id === target.id ? { ...u, role: newRole } : u)));
         if (confirming) closePromote();
-        showResult('', t('Rolle von "{username}" ist jetzt {role}.', { username: target.username, role: roleLabel(newRole) }));
+        showResult('', t('Rolle von „{username}“ ist jetzt {role}.', { username: target.username, role: roleLabel(newRole) }));
       } else if (confirming && isConfirmError(data)) {
         rejectConfirm(rowConfirmRef, setRowConfirmError, errorMessage(res, data, t('Rolle konnte nicht geändert werden')));
       } else {
@@ -353,7 +353,7 @@ export default function UserManagementModal({ isOpen, onClose, currentUser }) {
         // only an own reset answers with a token: it revokes the old one, and the app build continues with the new one
         rememberToken(data, { rotate: true });
         closeReset();
-        showResult('', t('Neues Passwort für "{username}" gesetzt. {username} wurde auf allen Geräten abgemeldet.', { username: target.username }));
+        showResult('', t('Neues Passwort für „{username}“ gesetzt. {username} wurde auf allen Geräten abgemeldet.', { username: target.username }));
       } else if (confirming && isConfirmError(data)) {
         rejectConfirm(rowConfirmRef, setRowConfirmError, errorMessage(res, data, t('Passwort konnte nicht zurückgesetzt werden')));
       } else {
@@ -379,7 +379,7 @@ export default function UserManagementModal({ isOpen, onClose, currentUser }) {
         setUsersList(prev => prev.filter(u => u.id !== target.id));
         if (resetTargetId === target.id) closeReset();
         if (promoteTargetId === target.id) closePromote();
-        showResult('', t('Benutzer "{username}" wurde gelöscht.', { username: target.username }));
+        showResult('', t('Benutzer „{username}“ wurde gelöscht.', { username: target.username }));
       } else {
         showResult(errorMessage(res, data, t('Fehler beim Löschen des Benutzers')));
         if (res.status === 404) fetchUsers();
@@ -722,7 +722,7 @@ export default function UserManagementModal({ isOpen, onClose, currentUser }) {
                             onClick={() => setDeleteTarget(u)}
                             disabled={Boolean(pending)}
                             className="hit-44 p-1.5 hover:bg-red-500/20 text-slate-400 hover:text-red-400 rounded-lg transition-colors"
-                            title={t('Benutzer "{username}" löschen', { username: u.username })}
+                            title={t('Benutzer „{username}“ löschen', { username: u.username })}
                             aria-label={t('Benutzer {username} löschen', { username: u.username })}
                           >
                             <Trash className="w-3.5 h-3.5" aria-hidden="true" />
@@ -781,7 +781,7 @@ export default function UserManagementModal({ isOpen, onClose, currentUser }) {
                         className="mt-3 pt-3 border-t border-slate-800 space-y-2"
                       >
                         <p className="text-[11px] font-semibold text-slate-300">
-                          {t('Rolle von "{username}" auf Admin ändern', { username: u.username })}
+                          {t('Rolle von „{username}“ auf Admin ändern', { username: u.username })}
                         </p>
                         <ConfirmPasswordField
                           id={`${fieldId}-promote-${u.id}`}
@@ -827,7 +827,7 @@ export default function UserManagementModal({ isOpen, onClose, currentUser }) {
       <ConfirmDialog
         isOpen={deleteTarget !== null}
         title={t('Benutzer {username} löschen', { username: deleteTarget?.username ?? '' })}
-        message={t('Möchtest du den Benutzer "{username}" wirklich löschen? Sein Lesestatus wird gelöscht; Bände, die nur dieser Benutzer besitzt, gehen an einen Verwalter oder ein anderes Mitglied ihres Regals über. Ist dort niemand mehr, gelten sie als „Fehlt“.', { username: deleteTarget?.username ?? '' })}
+        message={t('Möchtest du den Benutzer „{username}“ wirklich löschen? Sein Lesestatus wird gelöscht; Bände, die nur dieser Benutzer besitzt, gehen an einen Verwalter oder ein anderes Mitglied ihres Regals über. Ist dort niemand mehr, gelten sie als „Fehlt“.', { username: deleteTarget?.username ?? '' })}
         confirmLabel={t('Löschen')}
         cancelLabel={t('Abbrechen')}
         onConfirm={() => {

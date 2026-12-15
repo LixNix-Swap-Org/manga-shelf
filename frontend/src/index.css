@@ -403,3 +403,18 @@ html:has(header[data-sticky-header]) { scroll-padding-top: calc(var(--sticky-hea
 .notices-folded [data-notice] {
   display: none;
 }
+
+/* The bulk bar's actions scroll sideways on phones and short screens: fade the side that holds more buttons
+   (data-more of BulkActionBar), so the row shows that it goes on. */
+[data-bulk-actions][data-more='end'] {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+}
+[data-bulk-actions][data-more='start'] {
+  -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 2.5rem), transparent);
+  mask-image: linear-gradient(to left, #000 calc(100% - 2.5rem), transparent);
+}
+[data-bulk-actions][data-more='both'] {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);
+}

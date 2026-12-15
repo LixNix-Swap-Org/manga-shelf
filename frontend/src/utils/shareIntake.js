@@ -92,7 +92,7 @@ export function displaySeriesTitle(answer, link) {
   return fromSlug && fromSlug === title ? capitalizeWords(title) : title;
 }
 
-export const aboveTotalText = (episode, total) => tn('Folge {episode} liegt über den {n} Folgen dieses Eintrags.', 'Folge {episode} liegt über den {n} Folgen dieses Eintrags.', total, { episode, n: total });
+export const aboveTotalText = (episode, total) => tn('Folge {episode} liegt über der {n} Folge dieses Eintrags.', 'Folge {episode} liegt über den {n} Folgen dieses Eintrags.', total, { episode, n: total });
 
 /** True when the shared episode is not watched yet, so saving it raises the counter (else the dialog offers "Link merken"). */
 export const raisesCounter = (before, episode) => !episodeMarks.isWatched(before, Number(episode));

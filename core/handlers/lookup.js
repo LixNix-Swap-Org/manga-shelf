@@ -47,6 +47,17 @@ function idNumber(id, prefix) {
     return m ? Number(m[1]) : null;
 }
 
+// name parts of an author line ("Kiriko Nananan", "Nananan, Kiriko"): accents folded, words of 3+ letters
+const authorWords = (author) => new Set(String(author || '').normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u).filter((word) => word.length >= 3));
+/** Both hits name an author and share a name part. */
+function sameAuthor(a, b) {
+    const words = authorWords(a.author);
+    if (words.size === 0) return false;
+    for (const word of authorWords(b.author)) if (words.has(word)) return true;
+    return false;
+}
+
 function foldPairs(mpHits, gatewayHits) {
     const matches = (mp, hit) => Boolean(mp.title) && titleScore(mp.title, titlesOf(hit)) >= FOLD_SCORE;
     const pairs = new Map();
@@ -54,10 +65,18 @@ function foldPairs(mpHits, gatewayHits) {
         if (hit.source !== 'anilist' && hit.source !== 'mal') return;
         // a manhwa or manhua stands for the webtoon, the Manga Passion hit for the German print edition: both stay pickable
         if (hit.series_format === 'webtoon') return;
-        const targets = mpHits.map((mp, j) => j).filter((j) => matches(mpHits[j], hit));
+        let targets = mpHits.map((mp, j) => j).filter((j) => matches(mpHits[j], hit));
+        // several editions with the title: the one with the same author, when exactly one has it
+        if (targets.length > 1) {
+            const byAuthor = targets.filter((j) => sameAuthor(mpHits[j], hit));
+            if (byAuthor.length === 1) targets = byAuthor;
+        }
         if (targets.length !== 1) return;
-        const rival = gatewayHits.some((other, k) => k !== i && other.source === hit.source && matches(mpHits[targets[0]], other));
-        if (!rival) pairs.set(i, targets[0]);
+        const mp = mpHits[targets[0]];
+        const rivals = gatewayHits.filter((other, k) => k !== i && other.source === hit.source && matches(mp, other));
+        // several works of one source share the title ("Blue"): the author decides, and only for exactly this one
+        if (rivals.length && (!sameAuthor(mp, hit) || rivals.some((other) => sameAuthor(mp, other)))) return;
+        pairs.set(i, targets[0]);
     });
     for (const [i, j] of [...pairs]) {
         if (gatewayHits[i].source !== 'mal') continue;

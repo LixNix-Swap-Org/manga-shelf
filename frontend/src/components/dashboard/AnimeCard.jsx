@@ -81,7 +81,7 @@ function AnimeCard({ anime, canEdit, onOpen, onPlusOne, onStatusChange, userId, 
           <p className="text-[11px] text-slate-400 flex items-center gap-1.5 mt-0.5 min-w-0">
             <span className="truncate">{formatYearLine(anime) || '–'}</span>
             {anime.manga_id && (
-              <Link to={`/manga/${anime.manga_id}`} className="text-brand-300 hover:text-brand-200 shrink-0" title={t('Zur verknüpften Reihe')} aria-label={t('Zur verknüpften Reihe')}>
+              <Link to={`/manga/${anime.manga_id}`} className="hit-44 text-brand-300 hover:text-brand-200 shrink-0" title={t('Zur verknüpften Reihe')} aria-label={t('Zur verknüpften Reihe')}>
                 <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
               </Link>
             )}
@@ -99,7 +99,7 @@ function AnimeCard({ anime, canEdit, onOpen, onPlusOne, onStatusChange, userId, 
               )}
             </span>
             {!movie && (
-              <span className="font-mono whitespace-nowrap shrink-0 ml-2" aria-label={anime.episodes > 0 ? tn('{watched} von {n} Folgen gesehen', '{watched} von {n} Folgen gesehen', anime.episodes, { watched, n: anime.episodes }) : aired ? t('{watched} von bisher {aired} ausgestrahlten Folgen gesehen', { watched, aired }) : t('{watched} von unbekannt vielen Folgen gesehen', { watched })}>
+              <span className="font-mono whitespace-nowrap shrink-0 ml-2" aria-label={anime.episodes > 0 ? tn('{watched} von {n} Folge gesehen', '{watched} von {n} Folgen gesehen', anime.episodes, { watched, n: anime.episodes }) : aired ? t('{watched} von bisher {aired} ausgestrahlten Folgen gesehen', { watched, aired }) : t('{watched} von unbekannt vielen Folgen gesehen', { watched })}>
                 {episodeAt || progressText(watched, anime.episodes, aired)}
               </span>
             )}
@@ -126,7 +126,7 @@ function AnimeCard({ anime, canEdit, onOpen, onPlusOne, onStatusChange, userId, 
               <span
                 key={o.user_id}
                 aria-hidden="true"
-                title={tn('{username}: {status}, {n} Folgen', '{username}: {status}, {n} Folgen', o.episodes_watched, { username: o.username, status: animeProgressLabel(o.status), n: o.episodes_watched })}
+                title={tn('{username}: {status}, {n} Folge', '{username}: {status}, {n} Folgen', o.episodes_watched, { username: o.username, status: animeProgressLabel(o.status), n: o.episodes_watched })}
                 className="px-1 h-4 min-w-4 rounded-full text-[9px] font-bold flex items-center justify-center text-slate-950"
                 style={{ background: ownerColor(o.user_id) }}
               >
@@ -165,14 +165,15 @@ function AnimeCard({ anime, canEdit, onOpen, onPlusOne, onStatusChange, userId, 
               </button>
             )}
             <label className="sr-only" htmlFor={`${titleId}-status`}>{t('Status für {title}', { title })}</label>
-            {/* phones: a short "Status" button (the card names the status above); the native select lies invisible on top
-                of it, so a tap opens the same list as before. Tablets and PCs keep the visible select. */}
+            {/* phones and tablets (below 1280 px, where the card is too narrow for "Status wählen"): a short "Status" button
+                (the card names the status above); the native select lies invisible on top of it, so a tap opens the same
+                list as before. Wide screens keep the visible select. */}
             <div className="relative min-w-0 flex-1">
               <select
                 id={`${titleId}-status`}
                 value={mine?.status || ''}
                 onChange={(e) => onStatusChange(anime, e.target.value)}
-                className="peer input-field text-base sm:text-xs py-1.5 px-2 min-w-0 w-full max-sm:absolute max-sm:inset-0 max-sm:z-10 max-sm:h-full max-sm:opacity-0 max-sm:cursor-pointer"
+                className="peer input-field text-base sm:text-xs py-1.5 px-2 min-w-0 w-full max-xl:absolute max-xl:inset-0 max-xl:z-10 max-xl:h-full max-xl:opacity-0 max-xl:cursor-pointer"
               >
                 {!mine && <option value="">{t('Status wählen')}</option>}
                 {PROGRESS_STATUSES.map((s) => {
@@ -183,7 +184,7 @@ function AnimeCard({ anime, canEdit, onOpen, onPlusOne, onStatusChange, userId, 
               <span
                 aria-hidden="true"
                 data-status-button
-                className="sm:hidden flex items-center justify-center gap-1 h-10 rounded-lg bg-slate-950/70 border border-slate-700/80 text-sm text-slate-200 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-400 peer-hover:border-slate-600"
+                className="xl:hidden flex items-center justify-center gap-1 h-10 sm:h-8 rounded-lg bg-slate-950/70 border border-slate-700/80 text-sm sm:text-xs text-slate-200 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-400 peer-hover:border-slate-600"
               >
                 {t('Status')}
                 <ChevronDown className="w-3.5 h-3.5 text-slate-400" />

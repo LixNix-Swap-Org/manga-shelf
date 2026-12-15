@@ -35,8 +35,8 @@ export default function ShelfSpine({
     const gapDate = formatShortDate(gapMeta?.release_date);
     const gapDetails = [gapPrice, gapDate].filter(Boolean).join(' • ');
     const gapTitle = gapDetails
-      ? t('{gap}: Band {number} ({details})', { gap: gapLabel(gapsOfficial), number: item.gapNumber, details: gapDetails })
-      : t('{gap}: Band {number}', { gap: gapLabel(gapsOfficial), number: item.gapNumber });
+      ? t('{gap}: Band {number} ({details})', { gap: gapLabel(gapsOfficial, gapMeta), number: item.gapNumber, details: gapDetails })
+      : t('{gap}: Band {number}', { gap: gapLabel(gapsOfficial, gapMeta), number: item.gapNumber });
     // max-width x books per row must exceed the ~950px container so full rows fill it; partial rows stay capped
     let ghostWidthClass;
     if (isFitSingleRow) {

@@ -1,6 +1,6 @@
 import { buildVolumeForm } from '../../../utils/volumeFormHelpers';
 import { apiFetch, failureText, readJson } from '../../../utils/api';
-import { formatDate } from '../../../utils/format';
+import { formatDate, formatNumber } from '../../../utils/format';
 import { t, tn } from '../../../i18n/index.js';
 import { serverText } from '../../../i18n/serverText.js';
 
@@ -33,10 +33,16 @@ export const parsePriceInput = (val) => {
   if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
   if (!/^\d+(\.\d{1,2})?$/.test(s)) return NaN;
   const num = Number(s);
-  return num <= 99999 ? num : NaN;
+  return num <= MAX_PRICE ? num : NaN;
 };
 
+/** Highest price core/lib/validate.js parsePrice takes. */
+export const MAX_PRICE = 99999;
+
 export const isValidPriceInput = (val) => !Number.isNaN(parsePriceInput(val));
+
+/** The error of an invalid price field, with an example and the upper limit. */
+export const priceError = () => t('Ungültiger Preis, z. B. 7,50 (höchstens {max})', { max: formatNumber(MAX_PRICE) });
 
 /** "Einsortieren nach Band" as core/lib/validate.js parseSortAfter reads it: empty, or 0 to 5000 with one decimal. */
 export const isValidSortAfterInput = (val) => {
@@ -70,8 +76,8 @@ export const validateVolumeForm = (form, initial = null) => {
   const num = String(form.volume_number ?? '').trim();
   if (!num) errors.volume_number = t('Bitte eine Bandnummer eingeben.');
   else if (num.length > 80 && !unchanged(form, initial, 'volume_number')) errors.volume_number = t('Höchstens 80 Zeichen.');
-  if (!isValidPriceInput(form.price) && !unchanged(form, initial, 'price')) errors.price = t('Ungültiger Preis, z. B. 7,50');
-  if (!isValidPriceInput(form.target_price) && !unchanged(form, initial, 'target_price')) errors.target_price = t('Ungültiger Zielpreis, z. B. 5,00');
+  if (!isValidPriceInput(form.price) && !unchanged(form, initial, 'price')) errors.price = priceError();
+  if (!isValidPriceInput(form.target_price) && !unchanged(form, initial, 'target_price')) errors.target_price = t('Ungültiger Zielpreis, z. B. 5,00 (höchstens {max})', { max: formatNumber(MAX_PRICE) });
   if (form.type === 'special' && !isValidSortAfterInput(form.sort_after) && !unchanged(form, initial, 'sort_after')) {
     errors.sort_after = t('Bandnummer von 0 bis 5000, z. B. 12');
   }

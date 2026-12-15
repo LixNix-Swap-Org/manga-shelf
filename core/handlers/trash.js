@@ -55,7 +55,7 @@ function list(ctx, { query } = {}) {
     // The list needs a few fields of each payload, so SQLite reads them (json_extract) instead of the whole JSON being
     // parsed per row; a payload that is no valid JSON reads as empty, as parsePayload does.
     const rows = ctx.db.prepare(`
-        SELECT t.id, t.kind, t.ref_id, t.manga_id, t.title, t.deleted_at, t.deleted_by,
+        SELECT t.id, t.kind, t.ref_id, t.manga_id, t.title, t.deleted_at, t.deleted_by, t.shelf_id AS entry_shelf,
                u.username AS deleted_by_name, m.id IS NOT NULL AS series_live, p.*
         FROM trash t
         LEFT JOIN users u ON u.id = t.deleted_by
@@ -78,6 +78,8 @@ function list(ctx, { query } = {}) {
         ORDER BY t.deleted_at DESC, t.id DESC
     `).all(...scope.params);
     const trashedSeries = new Set(rows.filter(r => r.kind === 'manga').map(r => r.ref_id));
+    // restoring and deleting need editor rights in the entry's shelf: a viewer sees the entry without the buttons
+    const editable = new Set(access.accessibleShelfIds(ctx, 'editor'));
     const items = rows.map((row) => {
         const base = {
             id: row.id,
@@ -88,7 +90,8 @@ function list(ctx, { query } = {}) {
             deleted_at: row.deleted_at,
             deleted_by: row.deleted_by,
             deleted_by_name: row.deleted_by_name || null,
-            purge_at: purgeDate(row.deleted_at)
+            purge_at: purgeDate(row.deleted_at),
+            can_edit: editable.has(row.entry_shelf)
         };
         if (row.kind === 'manga') {
             return {

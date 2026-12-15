@@ -9,7 +9,6 @@
   "\"{name}\" ist beschädigt": "“{name}” 파일이 손상되었어요",
   "\"{name}\" ist größer als im Archiv angegeben": "“{name}” 파일이 아카이브에 적힌 크기보다 커요",
   "\"{name}\" ist kleiner als im Archiv angegeben": "“{name}” 파일이 아카이브에 적힌 크기보다 작아요",
-  "\"{title}\" wirklich entfernen? Der Band kommt mit Besitz und Lesestatus aller Benutzer in den Papierkorb (30 Tage wiederherstellbar).": "“{title}” 권을 정말 삭제할까요? 모든 사용자의 보유·읽음 상태와 함께 휴지통으로 이동해요 (30일 동안 복원 가능).",
   "(Backup, Update)": "(백업, 업데이트)",
   "(Ungelesen)": "(안 읽음)",
   "(aktuell v{version})": "(현재 v{version})",
@@ -325,6 +324,7 @@
   "Auch {n} Sonderausgabe/Schuber|Auch {n} Sonderausgaben/Schuber": {
     "other": "특별판/박스 세트도 {n}개"
   },
+  "Auf Crunchyroll ansehen": "Crunchyroll에서 보기",
   "Auf Crunchyroll suchen": "Crunchyroll에서 검색",
   "Auf Einkaufsliste setzen": "쇼핑 목록에 올리기",
   "Auf Katalogstand zurücksetzen": "카탈로그 값으로 되돌리기",
@@ -394,7 +394,7 @@
   "Auto-Fill": "자동 채우기",
   "Auto-Fit": "자동 맞춤",
   "Auto-Fit: Alle Bände passen sich dynamisch an die Bildschirmbreite an": "자동 맞춤: 모든 권이 화면 너비에 맞게 자동으로 조정돼요",
-  "Auto-Fit: {n} Reihen für {items}|Auto-Fit: {n} Reihen für {items}": {
+  "Auto-Fit: {n} Reihe für {items}|Auto-Fit: {n} Reihen für {items}": {
     "other": "자동 맞춤: {items}에 대해 {n}줄"
   },
   "Automatisch": "자동",
@@ -459,6 +459,7 @@
   "Band wurde|Bände wurden": {
     "other": "권은"
   },
+  "Band {from} bis {to} angekündigt": "{from}~{to}권 발표됨",
   "Band {from} bis {to} einzeln zeigen": "{from}~{to}권을 하나씩 보기",
   "Band {from} bis {to} fehlen": "{from}~{to}권 없음",
   "Band {from} bis {to} zuklappen": "{from}~{to}권 접기",
@@ -523,9 +524,6 @@
   "Benachrichtigungen": "알림",
   "Benachrichtigungen sind im Browser blockiert, es erscheint nur ein Hinweis in der App.": "브라우저에서 알림이 차단되어 앱 안의 알림만 표시됩니다.",
   "Benutzer": "사용자",
-  "Benutzer \"{username}\" erfolgreich angelegt!": "사용자 “{username}”을(를) 만들었어요!",
-  "Benutzer \"{username}\" löschen": "사용자 “{username}” 삭제",
-  "Benutzer \"{username}\" wurde gelöscht.": "사용자 “{username}”을(를) 삭제했어요.",
   "Benutzer anlegen und verwalten": "사용자 만들기 및 관리",
   "Benutzer auswählen...": "사용자 선택…",
   "Benutzer erstellen": "사용자 만들기",
@@ -533,6 +531,9 @@
   "Benutzer nicht gefunden": "사용자를 찾을 수 없어요",
   "Benutzer zum Teilen": "공유할 사용자",
   "Benutzer {username} löschen": "사용자 {username} 삭제",
+  "Benutzer „{username}“ erfolgreich angelegt!": "사용자 “{username}”을(를) 만들었어요!",
+  "Benutzer „{username}“ löschen": "사용자 “{username}” 삭제",
+  "Benutzer „{username}“ wurde gelöscht.": "사용자 “{username}”을(를) 삭제했어요.",
   "Benutzerliste konnte nicht geladen werden": "사용자 목록을 불러오지 못했어요",
   "Benutzerliste konnte nicht geladen werden.": "사용자 목록을 불러오지 못했어요.",
   "Benutzername": "사용자 이름",
@@ -565,6 +566,7 @@
   "Besitzer: {names}": "보유자: {names}",
   "Besitzt: {owners}": "보유: {owners}",
   "Bestellt": "주문함",
+  "Bestellt ({count})": "주문함 ({count})",
   "Bestätigen": "확인",
   "Besucher": "방문자",
   "Besucher- und Gastkonten bekommen kein eigenes Regal, weil sie darin nichts anlegen können. Bitte das Haushaltsregal oder das Regal eines Benutzers wählen.": "방문자·게스트 계정은 아무것도 추가할 수 없어서 자기 책장을 받지 않아요. 가정 책장이나 다른 사용자의 책장을 선택하세요.",
@@ -1327,7 +1329,7 @@
   "Folge {episode} gibt es bei diesem Eintrag nicht.": "이 항목에는 {episode}화가 없어요.",
   "Folge {episode} ist noch nicht erschienen (bisher ist eine Folge ausgestrahlt).": "{episode}화는 아직 방영되지 않았습니다(지금까지 1화가 방영됨).",
   "Folge {episode} ist noch nicht erschienen (bisher sind {aired} Folgen ausgestrahlt).": "{episode}화는 아직 방영되지 않았습니다(지금까지 {aired}화가 방영됨).",
-  "Folge {episode} liegt über den {n} Folgen dieses Eintrags.|Folge {episode} liegt über den {n} Folgen dieses Eintrags.": {
+  "Folge {episode} liegt über der {n} Folge dieses Eintrags.|Folge {episode} liegt über den {n} Folgen dieses Eintrags.": {
     "other": "{episode}화는 이 항목의 총 {n}화를 넘어요."
   },
   "Folge {episode} · {when}": "{episode}화 · {when}",
@@ -1737,7 +1739,7 @@
   "Keine Bände mit diesen Filtereinstellungen gefunden.": "이 필터 설정에 해당하는 권이 없어요.",
   "Keine Datei hochgeladen": "업로드된 파일이 없어요",
   "Keine Dateien hochgeladen": "업로드된 파일이 없어요",
-  "Keine Daten für \"{query}\" auf Manga Passion gefunden.": "Manga Passion에서 “{query}”에 대한 데이터를 찾지 못했어요.",
+  "Keine Daten für „{query}“ auf Manga Passion gefunden.": "Manga Passion에서 “{query}”에 대한 데이터를 찾지 못했어요.",
   "Keine Daten zu dieser ISBN gefunden.": "이 ISBN에 대한 데이터를 찾지 못했어요.",
   "Keine Edition": "판 없음",
   "Keine Editionen gefunden.": "판을 찾지 못했어요.",
@@ -2065,9 +2067,9 @@
   "Mystery": "미스터리",
   "Mängelexemplar": "파손품",
   "Mängelexemplar / Stempel": "파손품 / 도장",
-  "Möchtest du \"{title}\" wirklich löschen? Die Reihe kommt mit allen Bänden in den Papierkorb (30 Tage wiederherstellbar).": "“{title}”을(를) 정말 삭제할까요? 시리즈가 모든 권과 함께 휴지통으로 이동해요 (30일 동안 복원 가능).",
   "Möchtest du alle fehlenden Erscheinungsdaten, Jahre, Seitenzahlen und Preise für die Bände dieser Reihe automatisch ausfüllen?": "이 시리즈의 모든 권에 대해 빠진 발매일, 연도, 쪽수, 가격을 자동으로 채울까요?",
-  "Möchtest du den Benutzer \"{username}\" wirklich löschen? Sein Lesestatus wird gelöscht; Bände, die nur dieser Benutzer besitzt, gehen an einen Verwalter oder ein anderes Mitglied ihres Regals über. Ist dort niemand mehr, gelten sie als „Fehlt“.": "사용자 “{username}”을(를) 정말 삭제할까요? 읽음 상태는 삭제되고, 이 사용자만 보유한 권은 그 책장의 관리자나 다른 멤버에게 넘어가요. 그곳에 아무도 없으면 “미보유”로 처리돼요.",
+  "Möchtest du den Benutzer „{username}“ wirklich löschen? Sein Lesestatus wird gelöscht; Bände, die nur dieser Benutzer besitzt, gehen an einen Verwalter oder ein anderes Mitglied ihres Regals über. Ist dort niemand mehr, gelten sie als „Fehlt“.": "사용자 “{username}”을(를) 정말 삭제할까요? 읽음 상태는 삭제되고, 이 사용자만 보유한 권은 그 책장의 관리자나 다른 멤버에게 넘어가요. 그곳에 아무도 없으면 “미보유”로 처리돼요.",
+  "Möchtest du „{title}“ wirklich löschen? Die Reihe kommt mit allen Bänden in den Papierkorb (30 Tage wiederherstellbar).": "“{title}”을(를) 정말 삭제할까요? 시리즈가 모든 권과 함께 휴지통으로 이동해요 (30일 동안 복원 가능).",
   "NEU": "새 기능",
   "Nach Art filtern": "종류별로 필터링",
   "Nach Tag filtern": "태그로 필터",
@@ -2165,8 +2167,8 @@
   "Neues Image holen und den Container neu starten:": "새 이미지를 받아서 컨테이너를 다시 시작해 주세요:",
   "Neues Passwort": "새 비밀번호",
   "Neues Passwort (mind. 8 Zeichen)": "새 비밀번호 (8자 이상)",
-  "Neues Passwort für \"{username}\" gesetzt. {username} wurde auf allen Geräten abgemeldet.": "“{username}”의 새 비밀번호를 설정했어요. {username}은(는) 모든 기기에서 로그아웃되었어요.",
   "Neues Passwort für {username}": "{username}의 새 비밀번호",
+  "Neues Passwort für „{username}“ gesetzt. {username} wurde auf allen Geräten abgemeldet.": "“{username}”의 새 비밀번호를 설정했어요. {username}은(는) 모든 기기에서 로그아웃되었어요.",
   "Neues Passwort wiederholen": "새 비밀번호 확인",
   "Neues Regal": "새 책장",
   "Neuheit": "신간",
@@ -2412,7 +2414,7 @@
   "Quellen verbinden (später möglich)": "출처 연결 (나중에 가능)",
   "Radar": "레이더",
   "Radar – Release-Radar": "레이더 – Release Radar",
-  "Radar – Release-Radar, {n} Termine|Radar – Release-Radar, {n} Termine": {
+  "Radar – Release-Radar, {n} Termin|Radar – Release-Radar, {n} Termine": {
     "other": "레이더 – Release Radar, 일정 {n}건"
   },
   "Rasteransicht": "그리드 보기",
@@ -2479,9 +2481,9 @@
   "Release-Radar konnte nicht geladen werden": "Release Radar를 불러오지 못했어요",
   "Rolle": "역할",
   "Rolle konnte nicht geändert werden": "역할을 변경하지 못했어요",
-  "Rolle von \"{username}\" auf Admin ändern": "“{username}”의 역할을 관리자로 변경",
-  "Rolle von \"{username}\" ist jetzt {role}.": "“{username}”의 역할이 이제 {role}이에요.",
   "Rolle von {username}": "{username}의 역할",
+  "Rolle von „{username}“ auf Admin ändern": "“{username}”의 역할을 관리자로 변경",
+  "Rolle von „{username}“ ist jetzt {role}.": "“{username}”의 역할이 이제 {role}이에요.",
   "Romantik": "로맨스",
   "Rückgabe rückgängig gemacht": "반납이 취소되었습니다",
   "Rückgängig": "되돌리기",
@@ -2656,7 +2658,6 @@
   "Sitzungen": "세션",
   "Sitzungen konnten nicht beendet werden": "세션을 종료하지 못했어요",
   "Snapshot \"{filename}\" erfolgreich wiederhergestellt! ({mangas} Mangas, {uploads} Uploads)": "스냅샷 “{filename}”을(를) 복원했어요! (만화 {mangas}개, 업로드 {uploads}개)",
-  "Snapshot \"{filename}\" wirklich dauerhaft vom Server löschen?": "스냅샷 “{filename}”을(를) 서버에서 영구 삭제할까요?",
   "Snapshot erstellt und geprüft": "스냅샷을 만들고 검사했어요",
   "Snapshot gelöscht": "스냅샷을 삭제했어요",
   "Snapshot konnte nicht erstellt werden": "스냅샷을 만들지 못했어요",
@@ -2664,6 +2665,7 @@
   "Snapshot {filename} herunterladen": "스냅샷 {filename} 다운로드",
   "Snapshot {filename} löschen": "스냅샷 {filename} 삭제",
   "Snapshot {filename} wiederherstellen": "스냅샷 {filename} 복원",
+  "Snapshot „{filename}“ wirklich dauerhaft vom Server löschen?": "스냅샷 “{filename}”을(를) 서버에서 영구 삭제할까요?",
   "Snapshot „{name}“": "스냅샷 “{name}”",
   "Snapshot-Datei nicht gefunden": "스냅샷 파일을 찾을 수 없어요",
   "Snapshots": "스냅샷",
@@ -2975,7 +2977,7 @@
   "Ungültiger Preis": "올바르지 않은 가격이에요",
   "Ungültiger Preis (z. B. 7,99)": "올바르지 않은 가격이에요 (예: 7,99)",
   "Ungültiger Preis „{value}“": "올바르지 않은 가격 “{value}”",
-  "Ungültiger Preis, z. B. 7,50": "올바르지 않은 가격이에요, 예: 7,50",
+  "Ungültiger Preis, z. B. 7,50 (höchstens {max})": "올바르지 않은 가격이에요, 예: 7,50, 최대 {max}",
   "Ungültiger Sammelstatus (erlaubt: {allowed})": "올바르지 않은 수집 상태예요 (허용: {allowed})",
   "Ungültiger Sprachcode (zwei Buchstaben, z. B. de)": "올바르지 않은 언어 코드예요 (알파벳 두 글자, 예: de)",
   "Ungültiger Status (erlaubt: {allowed})": "올바르지 않은 상태예요 (허용: {allowed})",
@@ -2994,7 +2996,7 @@
   "Ungültiger Zeitraum": "잘못된 기간입니다",
   "Ungültiger Zielpreis": "올바르지 않은 목표 가격이에요",
   "Ungültiger Zielpreis „{value}“": "올바르지 않은 목표 가격 “{value}”",
-  "Ungültiger Zielpreis, z. B. 5,00": "올바르지 않은 목표 가격이에요, 예: 5,00",
+  "Ungültiger Zielpreis, z. B. 5,00 (höchstens {max})": "올바르지 않은 목표 가격이에요, 예: 5,00, 최대 {max}",
   "Ungültiger Zielstatus (erlaubt: {allowed})": "올바르지 않은 목표 상태예요 (허용: {allowed})",
   "Ungültiger Zustand": "상태가 올바르지 않아요",
   "Ungültiger Zustand (höchstens 200 Zeichen)": "올바르지 않은 컨디션이에요 (최대 200자)",
@@ -3573,6 +3575,7 @@
   "z. B. 978-3-551-78901-2": "예: 978-3-551-78901-2",
   "z. B. Abenteuer, Fantasy – Enter fügt hinzu": "예: 모험, 판타지 – Enter로 추가",
   "z. B. Carlsen": "예: Carlsen",
+  "z. B. E:\\Manga-Backups": "예: E:\\Manga-Backups",
   "z. B. E:\\Manga-Backups oder /mnt/nas/manga": "예: E:\\Manga-Backups 또는 /mnt/nas/manga",
   "z. B. Erstauflage mit Postkarte, Limited Variant Cover": "예: 엽서가 포함된 초판, Limited Variant Cover",
   "z. B. Felix": "예: 민수",
@@ -3609,7 +3612,6 @@
   "{count} Bilder": "이미지 {count}개",
   "{count} Konten brauchen nach der Wiederherstellung einen Passwort-Reset (kein Passwort in der Sicherung): {names} und {more} weitere.": "복원 후 계정 {count}개의 비밀번호를 재설정해야 해요 (백업에 비밀번호가 없어요): {names} 외 {more}개.",
   "{count} Konten brauchen nach der Wiederherstellung einen Passwort-Reset (kein Passwort in der Sicherung): {names}.": "복원 후 계정 {count}개의 비밀번호를 재설정해야 해요 (백업에 비밀번호가 없어요): {names}.",
-  "{count} Vorbestellt": "예약 구매 {count}",
   "{count} aktualisiert": "{count} 업데이트됨",
   "{count} als gekauft abhaken": "{count} 구매로 체크",
   "{count} als gelesen markiert": "{count} 읽음으로 표시됨",
@@ -3620,6 +3622,7 @@
   "{count} ausgewählt": "{count} 선택됨",
   "{count} ausgewählt – zusammenführen als": "{count} 선택됨 – 병합할 이름",
   "{count} bekannt · {price}": "{count} 확인됨 · {price}",
+  "{count} bestellt": "주문 {count}",
   "{count} endgültig gelöscht": "{count} 영구 삭제됨",
   "{count} endgültig löschen?": "{count} 영구 삭제할까요?",
   "{count} entdeckt": "{count} 발견",
@@ -3654,7 +3657,7 @@
   "{episode} bewerten": "{episode} 평가",
   "{episode}, Bewertung {score} von 10": "{episode}, 평점 {score}/10",
   "{failure} (keine Verbindung zum Server)": "{failure} (서버에 연결되어 있지 않아요)",
-  "{failure} ({uploaded} von {n} Fotos hochgeladen)|{failure} ({uploaded} von {n} Fotos hochgeladen)": {
+  "{failure} ({uploaded} von {n} Foto hochgeladen)|{failure} ({uploaded} von {n} Fotos hochgeladen)": {
     "other": "{failure} (사진 {n}장 중 {uploaded}장 업로드됨)"
   },
   "{files} entfernt ({size})": "{files} 제거됨 ({size})",
@@ -3717,7 +3720,7 @@
   "{name}: {state}": "{name}: {state}",
   "{name}: {state} (Klicken zum Umschalten)": "{name}: {state} (클릭하여 전환)",
   "{number} existiert bereits ({status}). Bitte den vorhandenen Eintrag bearbeiten.": "{number}이(가) 이미 있어요 ({status}). 기존 항목을 편집해 주세요.",
-  "{n} Anfragen in der letzten Stunde|{n} Anfragen in der letzten Stunde": {
+  "{n} Anfrage in der letzten Stunde|{n} Anfragen in der letzten Stunde": {
     "other": "최근 1시간 동안 요청 {n}건"
   },
   "{n} Anime|{n} Anime": {
@@ -3768,10 +3771,7 @@
   "{n} Browser|{n} Browser": {
     "other": "브라우저 {n}개"
   },
-  "{n} Bände|{n} Bände": {
-    "other": "{n}권"
-  },
-  "{n} Einträge|{n} Einträge": {
+  "{n} Eintrag|{n} Einträge": {
     "other": "항목 {n}개"
   },
   "{n} Extra wie Schuber oder Sonderband|{n} Extras wie Schuber oder Sonderbände": {
@@ -3792,10 +3792,10 @@
   "{n} Folge|{n} Folgen": {
     "other": "{n}화"
   },
-  "{n} Fotos von {volume} öffnen|{n} Fotos von {volume} öffnen": {
+  "{n} Foto von {volume} öffnen|{n} Fotos von {volume} öffnen": {
     "other": "{volume}의 사진 {n}장 열기"
   },
-  "{n} Fotos|{n} Fotos": {
+  "{n} Foto|{n} Fotos": {
     "other": "사진 {n}장"
   },
   "{n} Jahr|{n} Jahre": {
@@ -3830,9 +3830,6 @@
   },
   "{n} Reihe mit fehlenden Bänden|{n} Reihen mit fehlenden Bänden": {
     "other": "빠진 권이 있는 시리즈 {n}개"
-  },
-  "{n} Reihen|{n} Reihen": {
-    "other": "시리즈 {n}개"
   },
   "{n} Reihe|{n} Reihen": {
     "other": "{n}개 시리즈"
@@ -4001,7 +3998,7 @@
   },
   "{updated} von {volumes} mit offiziellen Daten aktualisiert.": "{volumes}권 중 {updated}권을 공식 데이터로 업데이트했어요.",
   "{username} (du)": "{username} (나)",
-  "{username}: {status}, {n} Folgen|{username}: {status}, {n} Folgen": {
+  "{username}: {status}, {n} Folge|{username}: {status}, {n} Folgen": {
     "other": "{username}: {status}, {n}화"
   },
   "{vols} von „{title}“ geändert": "「{title}」 {vols} 변경됨",
@@ -4046,7 +4043,7 @@
   "{warning} Das Einspielen überschreibt die aktuelle SQLite-Datenbank ({file}) und Coverbilder mit dem Stand aus dem ausgewählten ZIP-Archiv. Das Backup wird zuerst geprüft; danach siehst du, was es enthält, und bestätigst die Wiederherstellung.": "{warning} 복원하면 현재 SQLite 데이터베이스({file})와 표지 이미지가 선택한 ZIP 아카이브의 상태로 덮어써져요. 백업을 먼저 검사하고, 그 후 내용을 확인한 다음 복원을 승인해요.",
   "{watched} von bisher {aired} ausgestrahlten Folgen gesehen": "지금까지 방영된 {aired}화 중 {watched}화 시청",
   "{watched} von unbekannt vielen Folgen gesehen": "총 화수 미상 중 {watched}화 시청",
-  "{watched} von {n} Folgen gesehen|{watched} von {n} Folgen gesehen": {
+  "{watched} von {n} Folge gesehen|{watched} von {n} Folgen gesehen": {
     "other": "{n}화 중 {watched}화 시청"
   },
   "Ähnlich wie „{title}“ in deiner Sammlung": "컬렉션의 “{title}”과(와) 비슷함",
@@ -4111,6 +4108,7 @@
   "„{query}“ in der Sammlung zeigen": "컬렉션에서 “{query}” 보기",
   "„{title} {volume}“ als gekauft markiert": "“{title} {volume}”을(를) 구매함으로 표시했어요",
   "„{title} {volume}“ kommt nicht mehr auf die Einkaufsliste": "“{title} {volume}”을(를) 쇼핑 목록에서 뺐어요",
+  "„{title}“": "“{title}”",
   "„{title}“ Band {volume} als gelesen markiert": "「{title}」{volume}권을 읽음으로 표시했습니다",
   "„{title}“ als gelesen markiert": "“{title}”을(를) 읽음으로 표시했어요",
   "„{title}“ als gelesen markiert (gelesen am {date})": "“{title}”을(를) 읽음으로 표시했어요 ({date}에 읽음)",
@@ -4127,6 +4125,7 @@
   "„{title}“ nicht mehr im Besitz": "“{title}”을(를) 더 이상 보유하지 않아요",
   "„{title}“ steht schon in deiner Sammlung.": "‘{title}’은(는) 이미 컬렉션에 있습니다.",
   "„{title}“ wiederhergestellt": "“{title}”을(를) 복원했어요",
+  "„{title}“ wirklich entfernen? Der Band kommt mit Besitz und Lesestatus aller Benutzer in den Papierkorb (30 Tage wiederherstellbar).": "“{title}” 권을 정말 삭제할까요? 모든 사용자의 보유·읽음 상태와 함께 휴지통으로 이동해요 (30일 동안 복원 가능).",
   "„{title}“ {entry} endgültig löschen": "“{title}” {entry} 영구 삭제",
   "„{title}“ {entry} wiederherstellen": "“{title}” {entry} 복원",
   "„{title}“ {vols} angelegt": "「{title}」 {vols} 추가됨",

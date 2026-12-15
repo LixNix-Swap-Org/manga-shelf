@@ -32,6 +32,8 @@ import ScanListPanel, { KIND_STYLE } from './shopping/ScanListPanel';
 import OthersOwnSection from './shopping/OthersOwnSection';
 import NotBuyingSection from './shopping/NotBuyingSection';
 import { useHelpTexts } from '../../utils/helpTexts';
+import { canEditEntry } from '../../utils/shelfRights';
+import { withoutPendingBuys } from '../../utils/shoppingPending';
 import { FROM_SHOPPING, COVER_FALLBACK, PrintSheet, ListProgress, WishedSeriesSection } from './shopping/ShoppingSections';
 
 const PAGE_STEP = 50;
@@ -94,7 +96,8 @@ export default function ShoppingListView({
   onClearShelf,
   readOnlySeries = null,
   people = null,
-  scanRef = null
+  scanRef = null,
+  onPendingBuys = null
 }) {
   const userId = user?.id ?? null;
   const ownerChoices = useMemo(() => ownerOptions(people, user), [people, user]);
@@ -421,6 +424,7 @@ export default function ShoppingListView({
     if (fetchMangas) fetchMangas();
   };
   /** "Doch kaufen" and the undo of "Nicht kaufen": back to the default, or 'buy' against the setting that hides special editions. */
+  const skipToasts = useRef(new Map());
   const restoreItem = async (item) => {
     if (restoring.has(item.id) || isOfflineMode) return;
     setRestoring((prev) => new Set(prev).add(item.id));
@@ -431,6 +435,10 @@ export default function ShoppingListView({
       return;
     }
     setSkipHidden((prev) => withoutId(prev, item.id));
+    // "Doch kaufen" below answers the "kommt nicht mehr auf die Einkaufsliste" toast of this volume: it goes too
+    const skipToast = skipToasts.current.get(item.id);
+    skipToasts.current.delete(item.id);
+    if (skipToast !== undefined) notify.dismiss(skipToast);
     refreshAfterChoice();
   };
   const skipItem = async (item) => {
@@ -442,10 +450,10 @@ export default function ShoppingListView({
       if (error) notify.error(error);
       return;
     }
-    notify.success(t('„{title} {volume}“ kommt nicht mehr auf die Einkaufsliste', { title: item.manga_title, volume: getVolumeDisplayTitle(item) }), {
+    skipToasts.current.set(item.id, notify.success(t('„{title} {volume}“ kommt nicht mehr auf die Einkaufsliste', { title: item.manga_title, volume: getVolumeDisplayTitle(item) }), {
       duration: UNDO_MS,
       action: { label: t('Rückgängig'), onClick: () => restoreItem({ id: item.id, type: item.type }) }
-    });
+    }));
     refreshAfterChoice();
   };
   const notBuying = useMemo(() => shoppingData?.skipped || [], [shoppingData]);
@@ -475,11 +483,16 @@ export default function ShoppingListView({
   }, []);
   const loadFailed = !shoppingData && !loadingShopping && (Boolean(shoppingError) || loadSettled);
 
+  // bought volumes waiting out their undo time leave the header totals (and, through the dashboard, the badges) at once
+  const pendingBuys = useMemo(() => new Set([...deferred.map((d) => d.id), ...inFlight]), [deferred, inFlight]);
+  const shownTotals = useMemo(() => withoutPendingBuys(shoppingData, pendingBuys), [shoppingData, pendingBuys]);
+
   // Filters
   const wishedSeries = useMemo(() => shoppingData?.wished_series || [], [shoppingData]);
+  // the chips count without the buys still in their undo time, like the header (shownTotals below)
   const publisherChips = useMemo(
-    () => mergeWishedPublisherChips(recountPublishers(shoppingData, normalizePubName), wishedSeries, normalizePubName),
-    [shoppingData, normalizePubName, wishedSeries]
+    () => mergeWishedPublisherChips(recountPublishers(shownTotals, normalizePubName), wishedSeries, normalizePubName),
+    [shownTotals, normalizePubName, wishedSeries]
   );
   const activePublisher = shoppingData ? resolvePublisherFilter(shoppingPublisherFilter, publisherChips) : shoppingPublisherFilter;
   useEffect(() => {
@@ -493,6 +506,10 @@ export default function ShoppingListView({
     [items, searchTerm, activePublisher, normalizePubName, prioritySort]
   );
   const hiddenIds = useMemo(() => new Set([...deferred.map((d) => d.id), ...inFlight, ...skipHidden]), [deferred, inFlight, skipHidden]);
+  const pendingRef = useRef(onPendingBuys);
+  pendingRef.current = onPendingBuys;
+  useEffect(() => { pendingRef.current?.(pendingBuys); }, [pendingBuys]);
+  useEffect(() => () => pendingRef.current?.(new Set()), []);
   const visibleItems = useMemo(() => filteredItems.filter((item) => !hiddenIds.has(item.id)), [filteredItems, hiddenIds]);
   const resetKey = JSON.stringify([searchTerm, activePublisher, prioritySort]);
   const itemPages = useProgressiveList(visibleItems, { step: PAGE_STEP, resetKey });
@@ -749,7 +766,7 @@ export default function ShoppingListView({
               <span>{t('Einkaufsliste & Wunschbände')}</span>
               {shoppingData && (
                 <span id="shop-total-pill" className="whitespace-nowrap bg-emerald-500/20 text-emerald-300 text-xs px-2.5 py-0.5 rounded-full border border-emerald-500/30">
-                  {formatCount(shoppingData.total_missing, 'Band', 'Bände')}
+                  {formatCount(shownTotals.total_missing, 'Band', 'Bände')}
                 </span>
               )}
             </h2>
@@ -766,7 +783,7 @@ export default function ShoppingListView({
           <div className="bg-slate-950/70 border border-slate-800 px-4 py-2 rounded-xl text-right flex-1 sm:flex-initial">
             <p className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">{t('Geschätzter Gesamtpreis')}</p>
             <p className="text-lg font-extrabold text-emerald-400 font-mono">
-              {formatEuro(shoppingData?.total_cost ?? 0)}
+              {formatEuro(shownTotals?.total_cost ?? 0)}
             </p>
             <OtherCurrencies list={shoppingData?.other_currencies} />
           </div>
@@ -827,7 +844,8 @@ export default function ShoppingListView({
       </div>
 
       {/* Shopping Filters Bar */}
-      <div className="glass-panel p-3 sm:p-4 rounded-2xl border border-slate-800/80 flex flex-col sm:flex-row justify-between items-center gap-3">
+      {/* tablets and small PCs: the publisher chips get a row of their own (with "Für wen?" the first row is full) */}
+      <div className="glass-panel p-3 sm:p-4 rounded-2xl border border-slate-800/80 flex flex-col sm:flex-row sm:flex-wrap xl:flex-nowrap justify-between items-center gap-3">
         {/* Search */}
         <div className="relative flex items-center gap-2 bg-slate-950/70 border border-slate-800 rounded-xl pr-3 w-full sm:w-72 sm:shrink-0 focus-within:ring-2 focus-within:ring-brand-400 focus-within:border-brand-400">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" aria-hidden="true" />
@@ -878,7 +896,7 @@ export default function ShoppingListView({
 
         {/* Publisher Filter Chips */}
         {publisherChips.length > 0 && (
-          <div className="flex items-center gap-1.5 overflow-x-auto w-full sm:w-auto p-1 -my-1 no-scrollbar">
+          <div className="flex items-center gap-1.5 overflow-x-auto w-full xl:w-auto xl:min-w-0 xl:flex-initial p-1 -my-1 no-scrollbar">
             <button
               type="button"
               onClick={() => setShoppingPublisherFilter('ALL')}
@@ -889,7 +907,7 @@ export default function ShoppingListView({
                   : 'bg-slate-800/60 text-slate-400 hover:text-white border border-slate-700/50'
               }`}
             >
-              {t('Alle Verlage ({count})', { count: (shoppingData.items?.length || 0) + wishedSeries.length })}
+              {t('Alle Verlage ({count})', { count: (shownTotals.items?.length || 0) + wishedSeries.length })}
             </button>
             {publisherChips.map(p => {
               const active = activePublisher !== 'ALL' && activePublisher.toLowerCase() === String(p.publisher).toLowerCase();
@@ -1071,7 +1089,7 @@ export default function ShoppingListView({
                   </div>
 
                   {/* Quick Buy and "Nicht kaufen": one row, 36 px high on touch screens; the ⊘ takes 50×48 px around it (its ::before reaches 7 px past the padding box, inside the 1 px border) */}
-                  {canEdit && (
+                  {canEditEntry(canEdit, item) && (
                     <div className="mt-2.5 flex items-stretch gap-2.5">
                       <button
                         type="button"

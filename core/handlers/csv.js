@@ -47,7 +47,7 @@ const SERIES_DETAILS_SELECT = `
 const EXPORT_SELECT = `
     SELECT m.id AS manga_id, m.title AS series, m.publisher AS series_publisher, NULLIF(TRIM(v.publisher), '') AS publisher, m.author,
            CASE WHEN v.id IS NULL THEN '${SERIES_ROW_TYPE}' ELSE v.type END AS type, v.volume_number, v.status, v.isbn,
-           v.price, v.target_price, NULLIF(v.priority, 0) AS priority, v.release_date, v.release_year, v.purchase_date,
+           v.price, v.target_price, NULLIF(v.priority, 0) AS priority, v.buy_choice, v.release_date, v.release_year, v.purchase_date,
            v.condition, v.pages, v.notes, m.wish_priority AS series_wish,
            v.cover_image, v.images, v.manga_passion_volume_id AS mp_volume_id, v.language AS volume_language, v.sort_after,
            (SELECT GROUP_CONCAT(u.username, ', ') FROM shelf_volume_reads vr JOIN users u ON u.id = vr.user_id WHERE vr.volume_id = v.id) AS readers,
@@ -288,8 +288,9 @@ function importCsv(ctx, { body }) {
     const updateWish = ctx.db.prepare('UPDATE mangas SET wish_priority = ?, updated_by = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?');
     const insertVolume = ctx.db.prepare(`
         INSERT INTO volumes (manga_id, volume_number, isbn, price, release_date, release_year, condition, pages, publisher,
-                             purchase_date, status, notes, type, priority, target_price, cover_image, images, manga_passion_volume_id, language, sort_after)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                             purchase_date, status, notes, type, priority, target_price, cover_image, images, manga_passion_volume_id, language, sort_after,
+                             buy_choice)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
 
     // v2.19.1 kept "Band 3" next to "3" in one series; when a file carries both, each row stays a volume of its own
@@ -415,7 +416,8 @@ function importCsv(ctx, { body }) {
             const volumePublisher = normalizePublisher(r.publisher);
             const ins = insertVolume.run(series.id, r.volume_number, r.isbn, r.price, r.release_date, r.release_year, r.condition,
                 r.pages, volumePublisher && publisherKey(volumePublisher) !== series.pubKey ? volumePublisher : null,
-                r.purchase_date, r.status, r.notes, r.type, r.priority, r.target_price, r.cover_image, r.images, r.manga_passion_volume_id, r.language, r.sort_after);
+                r.purchase_date, r.status, r.notes, r.type, r.priority, r.target_price, r.cover_image, r.images, r.manga_passion_volume_id, r.language, r.sort_after,
+                r.buy_choice ?? null);
             const newVolumeId = Number(ins.lastInsertRowid);
             for (const userId of ownerIds) {
                 addOwner(loopDb, newVolumeId, userId, { price: r.price, purchase_date: r.purchase_date, condition: r.condition });

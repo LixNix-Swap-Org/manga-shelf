@@ -9,7 +9,6 @@
   "\"{name}\" ist beschädigt": "“{name}” is beschadigd",
   "\"{name}\" ist größer als im Archiv angegeben": "“{name}” is groter dan opgegeven in het archief",
   "\"{name}\" ist kleiner als im Archiv angegeben": "“{name}” is kleiner dan opgegeven in het archief",
-  "\"{title}\" wirklich entfernen? Der Band kommt mit Besitz und Lesestatus aller Benutzer in den Papierkorb (30 Tage wiederherstellbar).": "“{title}” echt verwijderen? Het deel gaat met bezit en leesstatus van alle gebruikers naar de prullenbak (30 dagen te herstellen).",
   "(Backup, Update)": "(back-up, update)",
   "(Ungelesen)": "(Ongelezen)",
   "(aktuell v{version})": "(huidig v{version})",
@@ -335,6 +334,7 @@
     "one": "Ook {n} speciale uitgave/box set",
     "other": "Ook {n} speciale uitgaven/box sets"
   },
+  "Auf Crunchyroll ansehen": "Bekijken op Crunchyroll",
   "Auf Crunchyroll suchen": "Zoeken op Crunchyroll",
   "Auf Einkaufsliste setzen": "Op de kooplijst zetten",
   "Auf Katalogstand zurücksetzen": "Terugzetten naar catalogus",
@@ -405,7 +405,7 @@
   "Auto-Fill": "Auto-aanvullen",
   "Auto-Fit": "Auto-fit",
   "Auto-Fit: Alle Bände passen sich dynamisch an die Bildschirmbreite an": "Auto-fit: alle delen passen zich dynamisch aan de schermbreedte aan",
-  "Auto-Fit: {n} Reihen für {items}|Auto-Fit: {n} Reihen für {items}": {
+  "Auto-Fit: {n} Reihe für {items}|Auto-Fit: {n} Reihen für {items}": {
     "one": "Auto-fit: {n} rij voor {items}",
     "other": "Auto-fit: {n} rijen voor {items}"
   },
@@ -475,6 +475,7 @@
     "one": "deel is",
     "other": "delen zijn"
   },
+  "Band {from} bis {to} angekündigt": "Delen {from} tot {to} aangekondigd",
   "Band {from} bis {to} einzeln zeigen": "Delen {from} tot {to} afzonderlijk tonen",
   "Band {from} bis {to} fehlen": "Delen {from} tot {to} ontbreken",
   "Band {from} bis {to} zuklappen": "Delen {from} tot {to} inklappen",
@@ -542,9 +543,6 @@
   "Benachrichtigungen": "Meldingen",
   "Benachrichtigungen sind im Browser blockiert, es erscheint nur ein Hinweis in der App.": "Meldingen zijn in de browser geblokkeerd, er verschijnt alleen een melding in de app.",
   "Benutzer": "Gebruikers",
-  "Benutzer \"{username}\" erfolgreich angelegt!": "Gebruiker “{username}” succesvol aangemaakt!",
-  "Benutzer \"{username}\" löschen": "Gebruiker “{username}” verwijderen",
-  "Benutzer \"{username}\" wurde gelöscht.": "Gebruiker “{username}” is verwijderd.",
   "Benutzer anlegen und verwalten": "Gebruikers aanmaken en beheren",
   "Benutzer auswählen...": "Gebruiker kiezen…",
   "Benutzer erstellen": "Gebruiker aanmaken",
@@ -552,6 +550,9 @@
   "Benutzer nicht gefunden": "Gebruiker niet gevonden",
   "Benutzer zum Teilen": "Gebruiker om mee te delen",
   "Benutzer {username} löschen": "Gebruiker {username} verwijderen",
+  "Benutzer „{username}“ erfolgreich angelegt!": "Gebruiker “{username}” succesvol aangemaakt!",
+  "Benutzer „{username}“ löschen": "Gebruiker “{username}” verwijderen",
+  "Benutzer „{username}“ wurde gelöscht.": "Gebruiker “{username}” is verwijderd.",
   "Benutzerliste konnte nicht geladen werden": "Gebruikerslijst kon niet worden geladen",
   "Benutzerliste konnte nicht geladen werden.": "Gebruikerslijst kon niet worden geladen.",
   "Benutzername": "Gebruikersnaam",
@@ -585,6 +586,7 @@
   "Besitzer: {names}": "Eigenaren: {names}",
   "Besitzt: {owners}": "Bezit: {owners}",
   "Bestellt": "Besteld",
+  "Bestellt ({count})": "Besteld ({count})",
   "Bestätigen": "Bevestigen",
   "Besucher": "Bezoeker",
   "Besucher- und Gastkonten bekommen kein eigenes Regal, weil sie darin nichts anlegen können. Bitte das Haushaltsregal oder das Regal eines Benutzers wählen.": "Bezoekers- en gastaccounts krijgen geen eigen plank, omdat ze er niets aan kunnen toevoegen. Kies de plank van het huishouden of de plank van een gebruiker.",
@@ -1361,7 +1363,7 @@
   "Folge {episode} gibt es bei diesem Eintrag nicht.": "Aflevering {episode} bestaat niet bij dit item.",
   "Folge {episode} ist noch nicht erschienen (bisher ist eine Folge ausgestrahlt).": "Aflevering {episode} is nog niet uitgezonden (tot nu toe is er één aflevering uitgezonden).",
   "Folge {episode} ist noch nicht erschienen (bisher sind {aired} Folgen ausgestrahlt).": "Aflevering {episode} is nog niet uitgezonden (tot nu toe zijn er {aired} afleveringen uitgezonden).",
-  "Folge {episode} liegt über den {n} Folgen dieses Eintrags.|Folge {episode} liegt über den {n} Folgen dieses Eintrags.": {
+  "Folge {episode} liegt über der {n} Folge dieses Eintrags.|Folge {episode} liegt über den {n} Folgen dieses Eintrags.": {
     "one": "Aflevering {episode} ligt boven de {n} aflevering van dit item.",
     "other": "Aflevering {episode} ligt boven de {n} afleveringen van dit item."
   },
@@ -1778,7 +1780,7 @@
   "Keine Bände mit diesen Filtereinstellungen gefunden.": "Geen delen gevonden met deze filterinstellingen.",
   "Keine Datei hochgeladen": "Geen bestand geupload",
   "Keine Dateien hochgeladen": "Geen bestanden geupload",
-  "Keine Daten für \"{query}\" auf Manga Passion gefunden.": "Geen gegevens gevonden voor “{query}” op Manga Passion.",
+  "Keine Daten für „{query}“ auf Manga Passion gefunden.": "Geen gegevens gevonden voor “{query}” op Manga Passion.",
   "Keine Daten zu dieser ISBN gefunden.": "Geen gegevens gevonden voor dit ISBN.",
   "Keine Edition": "Geen editie",
   "Keine Editionen gefunden.": "Geen edities gevonden.",
@@ -2112,9 +2114,9 @@
   "Mystery": "Mystery",
   "Mängelexemplar": "Beschadigd exemplaar",
   "Mängelexemplar / Stempel": "Beschadigd exemplaar / stempel",
-  "Möchtest du \"{title}\" wirklich löschen? Die Reihe kommt mit allen Bänden in den Papierkorb (30 Tage wiederherstellbar).": "Wil je “{title}” echt verwijderen? De reeks gaat met alle delen naar de prullenbak (30 dagen te herstellen).",
   "Möchtest du alle fehlenden Erscheinungsdaten, Jahre, Seitenzahlen und Preise für die Bände dieser Reihe automatisch ausfüllen?": "Wil je alle ontbrekende verschijningsdata, jaren, aantallen pagina’s en prijzen voor de delen van deze reeks automatisch invullen?",
-  "Möchtest du den Benutzer \"{username}\" wirklich löschen? Sein Lesestatus wird gelöscht; Bände, die nur dieser Benutzer besitzt, gehen an einen Verwalter oder ein anderes Mitglied ihres Regals über. Ist dort niemand mehr, gelten sie als „Fehlt“.": "Wil je de gebruiker “{username}” echt verwijderen? Diens leesstatus wordt verwijderd; delen die alleen deze gebruiker bezit, gaan over naar een beheerder of een ander lid van hun plank. Is daar niemand meer, dan gelden ze als “Ontbreekt”.",
+  "Möchtest du den Benutzer „{username}“ wirklich löschen? Sein Lesestatus wird gelöscht; Bände, die nur dieser Benutzer besitzt, gehen an einen Verwalter oder ein anderes Mitglied ihres Regals über. Ist dort niemand mehr, gelten sie als „Fehlt“.": "Wil je de gebruiker “{username}” echt verwijderen? Diens leesstatus wordt verwijderd; delen die alleen deze gebruiker bezit, gaan over naar een beheerder of een ander lid van hun plank. Is daar niemand meer, dan gelden ze als “Ontbreekt”.",
+  "Möchtest du „{title}“ wirklich löschen? Die Reihe kommt mit allen Bänden in den Papierkorb (30 Tage wiederherstellbar).": "Wil je “{title}” echt verwijderen? De reeks gaat met alle delen naar de prullenbak (30 dagen te herstellen).",
   "NEU": "NIEUW",
   "Nach Art filtern": "Filteren op type",
   "Nach Tag filtern": "Filteren op tag",
@@ -2212,8 +2214,8 @@
   "Neues Image holen und den Container neu starten:": "Haal de nieuwe image op en start de container opnieuw op:",
   "Neues Passwort": "Nieuw wachtwoord",
   "Neues Passwort (mind. 8 Zeichen)": "Nieuw wachtwoord (min. 8 tekens)",
-  "Neues Passwort für \"{username}\" gesetzt. {username} wurde auf allen Geräten abgemeldet.": "Nieuw wachtwoord ingesteld voor “{username}”. {username} is op alle apparaten uitgelogd.",
   "Neues Passwort für {username}": "Nieuw wachtwoord voor {username}",
+  "Neues Passwort für „{username}“ gesetzt. {username} wurde auf allen Geräten abgemeldet.": "Nieuw wachtwoord ingesteld voor “{username}”. {username} is op alle apparaten uitgelogd.",
   "Neues Passwort wiederholen": "Nieuw wachtwoord herhalen",
   "Neues Regal": "Nieuwe plank",
   "Neuheit": "Nieuw",
@@ -2461,7 +2463,7 @@
   "Quellen verbinden (später möglich)": "Bronnen verbinden (later mogelijk)",
   "Radar": "Radar",
   "Radar – Release-Radar": "Radar – Release Radar",
-  "Radar – Release-Radar, {n} Termine|Radar – Release-Radar, {n} Termine": {
+  "Radar – Release-Radar, {n} Termin|Radar – Release-Radar, {n} Termine": {
     "one": "Radar – Release Radar, {n} datum",
     "other": "Radar – Release Radar, {n} data"
   },
@@ -2530,9 +2532,9 @@
   "Release-Radar konnte nicht geladen werden": "Release Radar kon niet worden geladen",
   "Rolle": "Rol",
   "Rolle konnte nicht geändert werden": "Rol kon niet worden gewijzigd",
-  "Rolle von \"{username}\" auf Admin ändern": "Rol van “{username}” wijzigen in Beheerder",
-  "Rolle von \"{username}\" ist jetzt {role}.": "Rol van “{username}” is nu {role}.",
   "Rolle von {username}": "Rol van {username}",
+  "Rolle von „{username}“ auf Admin ändern": "Rol van “{username}” wijzigen in Beheerder",
+  "Rolle von „{username}“ ist jetzt {role}.": "Rol van “{username}” is nu {role}.",
   "Romantik": "Romantiek",
   "Rückgabe rückgängig gemacht": "Teruggave ongedaan gemaakt",
   "Rückgängig": "Ongedaan maken",
@@ -2710,7 +2712,6 @@
   "Sitzungen": "Sessies",
   "Sitzungen konnten nicht beendet werden": "Sessies konden niet worden beëindigd",
   "Snapshot \"{filename}\" erfolgreich wiederhergestellt! ({mangas} Mangas, {uploads} Uploads)": "Snapshot “{filename}” succesvol hersteld! ({mangas} manga’s, {uploads} uploads)",
-  "Snapshot \"{filename}\" wirklich dauerhaft vom Server löschen?": "Snapshot “{filename}” echt definitief van de server verwijderen?",
   "Snapshot erstellt und geprüft": "Snapshot gemaakt en gecontroleerd",
   "Snapshot gelöscht": "Snapshot verwijderd",
   "Snapshot konnte nicht erstellt werden": "Snapshot kon niet worden gemaakt",
@@ -2718,6 +2719,7 @@
   "Snapshot {filename} herunterladen": "Snapshot {filename} downloaden",
   "Snapshot {filename} löschen": "Snapshot {filename} verwijderen",
   "Snapshot {filename} wiederherstellen": "Snapshot {filename} herstellen",
+  "Snapshot „{filename}“ wirklich dauerhaft vom Server löschen?": "Snapshot “{filename}” echt definitief van de server verwijderen?",
   "Snapshot „{name}“": "Snapshot “{name}”",
   "Snapshot-Datei nicht gefunden": "Snapshotbestand niet gevonden",
   "Snapshots": "Snapshots",
@@ -3031,7 +3033,7 @@
   "Ungültiger Preis": "Ongeldige prijs",
   "Ungültiger Preis (z. B. 7,99)": "Ongeldige prijs (bijv. 7,99)",
   "Ungültiger Preis „{value}“": "Ongeldige prijs “{value}”",
-  "Ungültiger Preis, z. B. 7,50": "Ongeldige prijs, bijv. 7,50",
+  "Ungültiger Preis, z. B. 7,50 (höchstens {max})": "Ongeldige prijs, bijv. 7,50 (hoogstens {max})",
   "Ungültiger Sammelstatus (erlaubt: {allowed})": "Ongeldige collectiestatus (toegestaan: {allowed})",
   "Ungültiger Sprachcode (zwei Buchstaben, z. B. de)": "Ongeldige taalcode (twee letters, bijv. nl)",
   "Ungültiger Status (erlaubt: {allowed})": "Ongeldige status (toegestaan: {allowed})",
@@ -3050,7 +3052,7 @@
   "Ungültiger Zeitraum": "Ongeldige periode",
   "Ungültiger Zielpreis": "Ongeldige streefprijs",
   "Ungültiger Zielpreis „{value}“": "Ongeldige doelprijs “{value}”",
-  "Ungültiger Zielpreis, z. B. 5,00": "Ongeldige streefprijs, bijv. 5,00",
+  "Ungültiger Zielpreis, z. B. 5,00 (höchstens {max})": "Ongeldige streefprijs, bijv. 5,00 (hoogstens {max})",
   "Ungültiger Zielstatus (erlaubt: {allowed})": "Ongeldige doelstatus (toegestaan: {allowed})",
   "Ungültiger Zustand": "Ongeldige staat",
   "Ungültiger Zustand (höchstens 200 Zeichen)": "Ongeldige conditie (hoogstens 200 tekens)",
@@ -3644,6 +3646,7 @@
   "z. B. 978-3-551-78901-2": "bijv. 978-3-551-78901-2",
   "z. B. Abenteuer, Fantasy – Enter fügt hinzu": "bijv. Avontuur, Fantasy – Enter voegt toe",
   "z. B. Carlsen": "bijv. Carlsen",
+  "z. B. E:\\Manga-Backups": "bijv. E:\\Manga-Backups",
   "z. B. E:\\Manga-Backups oder /mnt/nas/manga": "bijv. E:\\Manga-Backups of /mnt/nas/manga",
   "z. B. Erstauflage mit Postkarte, Limited Variant Cover": "bijv. eerste druk met ansichtkaart, limited variant cover",
   "z. B. Felix": "bijv. Felix",
@@ -3680,7 +3683,6 @@
   "{count} Bilder": "{count} afbeeldingen",
   "{count} Konten brauchen nach der Wiederherstellung einen Passwort-Reset (kein Passwort in der Sicherung): {names} und {more} weitere.": "{count} accounts hebben na het herstel een wachtwoordreset nodig (geen wachtwoord in de back-up): {names} en {more} meer.",
   "{count} Konten brauchen nach der Wiederherstellung einen Passwort-Reset (kein Passwort in der Sicherung): {names}.": "{count} accounts hebben na het herstel een wachtwoordreset nodig (geen wachtwoord in de back-up): {names}.",
-  "{count} Vorbestellt": "{count} voorbesteld",
   "{count} aktualisiert": "{count} bijgewerkt",
   "{count} als gekauft abhaken": "{count} als gekocht afvinken",
   "{count} als gelesen markiert": "{count} als gelezen gemarkeerd",
@@ -3691,6 +3693,7 @@
   "{count} ausgewählt": "{count} geselecteerd",
   "{count} ausgewählt – zusammenführen als": "{count} geselecteerd – samenvoegen als",
   "{count} bekannt · {price}": "{count} bekend · {price}",
+  "{count} bestellt": "{count} besteld",
   "{count} endgültig gelöscht": "{count} definitief verwijderd",
   "{count} endgültig löschen?": "{count} definitief verwijderen?",
   "{count} entdeckt": "{count} gevonden",
@@ -3725,7 +3728,7 @@
   "{episode} bewerten": "{episode} beoordelen",
   "{episode}, Bewertung {score} von 10": "{episode}, beoordeeld met {score} van 10",
   "{failure} (keine Verbindung zum Server)": "{failure} (geen verbinding met de server)",
-  "{failure} ({uploaded} von {n} Fotos hochgeladen)|{failure} ({uploaded} von {n} Fotos hochgeladen)": {
+  "{failure} ({uploaded} von {n} Foto hochgeladen)|{failure} ({uploaded} von {n} Fotos hochgeladen)": {
     "one": "{failure} ({uploaded} van {n} foto geupload)",
     "other": "{failure} ({uploaded} van {n} foto's geupload)"
   },
@@ -3789,7 +3792,7 @@
   "{name}: {state}": "{name}: {state}",
   "{name}: {state} (Klicken zum Umschalten)": "{name}: {state} (klik om te wisselen)",
   "{number} existiert bereits ({status}). Bitte den vorhandenen Eintrag bearbeiten.": "{number} bestaat al ({status}). Bewerk het bestaande item.",
-  "{n} Anfragen in der letzten Stunde|{n} Anfragen in der letzten Stunde": {
+  "{n} Anfrage in der letzten Stunde|{n} Anfragen in der letzten Stunde": {
     "one": "{n} verzoek in het laatste uur",
     "other": "{n} verzoeken in het laatste uur"
   },
@@ -3857,11 +3860,7 @@
     "one": "{n} browser",
     "other": "{n} browsers"
   },
-  "{n} Bände|{n} Bände": {
-    "one": "{n} deel",
-    "other": "{n} delen"
-  },
-  "{n} Einträge|{n} Einträge": {
+  "{n} Eintrag|{n} Einträge": {
     "one": "{n} item",
     "other": "{n} items"
   },
@@ -3889,11 +3888,11 @@
     "one": "{n} aflevering",
     "other": "{n} afleveringen"
   },
-  "{n} Fotos von {volume} öffnen|{n} Fotos von {volume} öffnen": {
+  "{n} Foto von {volume} öffnen|{n} Fotos von {volume} öffnen": {
     "one": "{n} foto van {volume} openen",
     "other": "{n} foto's van {volume} openen"
   },
-  "{n} Fotos|{n} Fotos": {
+  "{n} Foto|{n} Fotos": {
     "one": "{n} foto",
     "other": "{n} foto's"
   },
@@ -3940,10 +3939,6 @@
   "{n} Reihe mit fehlenden Bänden|{n} Reihen mit fehlenden Bänden": {
     "one": "{n} reeks met ontbrekende delen",
     "other": "{n} reeksen met ontbrekende delen"
-  },
-  "{n} Reihen|{n} Reihen": {
-    "one": "{n} reeks",
-    "other": "{n} reeksen"
   },
   "{n} Reihe|{n} Reihen": {
     "one": "{n} reeks",
@@ -4148,7 +4143,7 @@
   },
   "{updated} von {volumes} mit offiziellen Daten aktualisiert.": "{updated} van {volumes} bijgewerkt met officiële gegevens.",
   "{username} (du)": "{username} (jij)",
-  "{username}: {status}, {n} Folgen|{username}: {status}, {n} Folgen": {
+  "{username}: {status}, {n} Folge|{username}: {status}, {n} Folgen": {
     "one": "{username}: {status}, {n} aflevering",
     "other": "{username}: {status}, {n} afleveringen"
   },
@@ -4198,7 +4193,7 @@
   "{warning} Das Einspielen überschreibt die aktuelle SQLite-Datenbank ({file}) und Coverbilder mit dem Stand aus dem ausgewählten ZIP-Archiv. Das Backup wird zuerst geprüft; danach siehst du, was es enthält, und bestätigst die Wiederherstellung.": "{warning} Terugzetten overschrijft de huidige SQLite-database ({file}) en coverafbeeldingen met de stand uit het gekozen ZIP-archief. De back-up wordt eerst gecontroleerd; daarna zie je wat erin zit en bevestig je het herstel.",
   "{watched} von bisher {aired} ausgestrahlten Folgen gesehen": "{watched} van de {aired} tot nu toe uitgezonden afleveringen gezien",
   "{watched} von unbekannt vielen Folgen gesehen": "{watched} van een onbekend aantal afleveringen gezien",
-  "{watched} von {n} Folgen gesehen|{watched} von {n} Folgen gesehen": {
+  "{watched} von {n} Folge gesehen|{watched} von {n} Folgen gesehen": {
     "one": "{watched} van {n} aflevering gezien",
     "other": "{watched} van {n} afleveringen gezien"
   },
@@ -4266,6 +4261,7 @@
   "„{query}“ in der Sammlung zeigen": "“{query}” in de collectie tonen",
   "„{title} {volume}“ als gekauft markiert": "“{title} {volume}” als gekocht gemarkeerd",
   "„{title} {volume}“ kommt nicht mehr auf die Einkaufsliste": "“{title} {volume}” staat niet meer op de kooplijst",
+  "„{title}“": "“{title}”",
   "„{title}“ Band {volume} als gelesen markiert": "‘{title}’ deel {volume} als gelezen gemarkeerd",
   "„{title}“ als gelesen markiert": "“{title}” als gelezen gemarkeerd",
   "„{title}“ als gelesen markiert (gelesen am {date})": "“{title}” als gelezen gemarkeerd (gelezen op {date})",
@@ -4282,6 +4278,7 @@
   "„{title}“ nicht mehr im Besitz": "“{title}” niet meer in bezit",
   "„{title}“ steht schon in deiner Sammlung.": "‘{title}’ staat al in je verzameling.",
   "„{title}“ wiederhergestellt": "“{title}” hersteld",
+  "„{title}“ wirklich entfernen? Der Band kommt mit Besitz und Lesestatus aller Benutzer in den Papierkorb (30 Tage wiederherstellbar).": "“{title}” echt verwijderen? Het deel gaat met bezit en leesstatus van alle gebruikers naar de prullenbak (30 dagen te herstellen).",
   "„{title}“ {entry} endgültig löschen": "“{title}” {entry} definitief verwijderen",
   "„{title}“ {entry} wiederherstellen": "“{title}” {entry} herstellen",
   "„{title}“ {vols} angelegt": "‘{title}’ {vols} aangemaakt",

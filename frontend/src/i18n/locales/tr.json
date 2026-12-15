@@ -9,7 +9,6 @@
   "\"{name}\" ist beschädigt": "“{name}” bozuk",
   "\"{name}\" ist größer als im Archiv angegeben": "“{name}” arşivde belirtilenden büyük",
   "\"{name}\" ist kleiner als im Archiv angegeben": "“{name}” arşivde belirtilenden küçük",
-  "\"{title}\" wirklich entfernen? Der Band kommt mit Besitz und Lesestatus aller Benutzer in den Papierkorb (30 Tage wiederherstellbar).": "“{title}” gerçekten kaldırılsın mı? Cilt, tüm kullanıcıların sahiplik ve okuma durumuyla birlikte çöp kutusuna taşınır (30 gün boyunca geri yüklenebilir).",
   "(Backup, Update)": "(yedek, güncelleme)",
   "(Ungelesen)": "(Okunmadı)",
   "(aktuell v{version})": "(şu an v{version})",
@@ -335,6 +334,7 @@
     "one": "Ayrıca {n} özel baskı/kutu seti",
     "other": "Ayrıca {n} özel baskı/kutu seti"
   },
+  "Auf Crunchyroll ansehen": "Crunchyroll'da izle",
   "Auf Crunchyroll suchen": "Crunchyroll'da ara",
   "Auf Einkaufsliste setzen": "Alışveriş listesine koy",
   "Auf Katalogstand zurücksetzen": "Katalog değerlerine dön",
@@ -405,7 +405,7 @@
   "Auto-Fill": "Otomatik doldur",
   "Auto-Fit": "Otomatik sığdır",
   "Auto-Fit: Alle Bände passen sich dynamisch an die Bildschirmbreite an": "Otomatik sığdır: tüm ciltler ekran genişliğine dinamik olarak uyum sağlar",
-  "Auto-Fit: {n} Reihen für {items}|Auto-Fit: {n} Reihen für {items}": {
+  "Auto-Fit: {n} Reihe für {items}|Auto-Fit: {n} Reihen für {items}": {
     "one": "Otomatik sığdır: {items} için {n} sıra",
     "other": "Otomatik sığdır: {items} için {n} sıra"
   },
@@ -475,6 +475,7 @@
     "one": "cilt",
     "other": "cilt"
   },
+  "Band {from} bis {to} angekündigt": "{from}–{to}. ciltler duyuruldu",
   "Band {from} bis {to} einzeln zeigen": "{from}–{to}. ciltleri tek tek göster",
   "Band {from} bis {to} fehlen": "{from}–{to}. ciltler eksik",
   "Band {from} bis {to} zuklappen": "{from}–{to}. ciltleri daralt",
@@ -542,9 +543,6 @@
   "Benachrichtigungen": "Bildirimler",
   "Benachrichtigungen sind im Browser blockiert, es erscheint nur ein Hinweis in der App.": "Bildirimler tarayıcıda engellenmiş, yalnızca uygulamada bir uyarı görünür.",
   "Benutzer": "Kullanıcılar",
-  "Benutzer \"{username}\" erfolgreich angelegt!": "“{username}” kullanıcısı başarıyla oluşturuldu!",
-  "Benutzer \"{username}\" löschen": "“{username}” kullanıcısını sil",
-  "Benutzer \"{username}\" wurde gelöscht.": "“{username}” kullanıcısı silindi.",
   "Benutzer anlegen und verwalten": "Kullanıcı oluştur ve yönet",
   "Benutzer auswählen...": "Kullanıcı seç…",
   "Benutzer erstellen": "Kullanıcı oluştur",
@@ -552,6 +550,9 @@
   "Benutzer nicht gefunden": "Kullanıcı bulunamadı",
   "Benutzer zum Teilen": "Paylaşılacak kullanıcı",
   "Benutzer {username} löschen": "{username} kullanıcısını sil",
+  "Benutzer „{username}“ erfolgreich angelegt!": "“{username}” kullanıcısı başarıyla oluşturuldu!",
+  "Benutzer „{username}“ löschen": "“{username}” kullanıcısını sil",
+  "Benutzer „{username}“ wurde gelöscht.": "“{username}” kullanıcısı silindi.",
   "Benutzerliste konnte nicht geladen werden": "Kullanıcı listesi yüklenemedi",
   "Benutzerliste konnte nicht geladen werden.": "Kullanıcı listesi yüklenemedi.",
   "Benutzername": "Kullanıcı adı",
@@ -585,6 +586,7 @@
   "Besitzer: {names}": "Sahipler: {names}",
   "Besitzt: {owners}": "Sahibi: {owners}",
   "Bestellt": "Sipariş edildi",
+  "Bestellt ({count})": "Sipariş edildi ({count})",
   "Bestätigen": "Onayla",
   "Besucher": "Ziyaretçi",
   "Besucher- und Gastkonten bekommen kein eigenes Regal, weil sie darin nichts anlegen können. Bitte das Haushaltsregal oder das Regal eines Benutzers wählen.": "Ziyaretçi ve misafir hesapları, içine hiçbir şey ekleyemedikleri için kendi raflarını almaz. Lütfen hane rafını veya bir kullanıcının rafını seçin.",
@@ -1361,7 +1363,7 @@
   "Folge {episode} gibt es bei diesem Eintrag nicht.": "Bu kayıtta {episode}. bölüm yok.",
   "Folge {episode} ist noch nicht erschienen (bisher ist eine Folge ausgestrahlt).": "{episode}. bölüm henüz yayınlanmadı (şimdiye kadar bir bölüm yayınlandı).",
   "Folge {episode} ist noch nicht erschienen (bisher sind {aired} Folgen ausgestrahlt).": "{episode}. bölüm henüz yayınlanmadı (şimdiye kadar {aired} bölüm yayınlandı).",
-  "Folge {episode} liegt über den {n} Folgen dieses Eintrags.|Folge {episode} liegt über den {n} Folgen dieses Eintrags.": {
+  "Folge {episode} liegt über der {n} Folge dieses Eintrags.|Folge {episode} liegt über den {n} Folgen dieses Eintrags.": {
     "one": "{episode}. bölüm, bu kaydın {n} bölümünü aşıyor.",
     "other": "{episode}. bölüm, bu kaydın {n} bölümünü aşıyor."
   },
@@ -1778,7 +1780,7 @@
   "Keine Bände mit diesen Filtereinstellungen gefunden.": "Bu filtre ayarlarına uyan cilt bulunamadı.",
   "Keine Datei hochgeladen": "Dosya yüklenmedi",
   "Keine Dateien hochgeladen": "Dosya yüklenmedi",
-  "Keine Daten für \"{query}\" auf Manga Passion gefunden.": "Manga Passion'da “{query}” için veri bulunamadı.",
+  "Keine Daten für „{query}“ auf Manga Passion gefunden.": "Manga Passion'da “{query}” için veri bulunamadı.",
   "Keine Daten zu dieser ISBN gefunden.": "Bu ISBN için veri bulunamadı.",
   "Keine Edition": "Baskı yok",
   "Keine Editionen gefunden.": "Baskı bulunamadı.",
@@ -2112,9 +2114,9 @@
   "Mystery": "Gizem",
   "Mängelexemplar": "Hasarlı kopya",
   "Mängelexemplar / Stempel": "Hasarlı kopya / damga",
-  "Möchtest du \"{title}\" wirklich löschen? Die Reihe kommt mit allen Bänden in den Papierkorb (30 Tage wiederherstellbar).": "“{title}” gerçekten silinsin mi? Seri, tüm ciltleriyle birlikte çöp kutusuna taşınır (30 gün boyunca geri yüklenebilir).",
   "Möchtest du alle fehlenden Erscheinungsdaten, Jahre, Seitenzahlen und Preise für die Bände dieser Reihe automatisch ausfüllen?": "Bu serinin ciltleri için eksik tüm yayın tarihlerini, yılları, sayfa sayılarını ve fiyatları otomatik doldurmak ister misin?",
-  "Möchtest du den Benutzer \"{username}\" wirklich löschen? Sein Lesestatus wird gelöscht; Bände, die nur dieser Benutzer besitzt, gehen an einen Verwalter oder ein anderes Mitglied ihres Regals über. Ist dort niemand mehr, gelten sie als „Fehlt“.": "“{username}” kullanıcısını gerçekten silmek ister misin? Okuma durumu silinir; yalnızca bu kullanıcının sahip olduğu ciltler, bulundukları rafın yöneticisine veya başka bir üyesine geçer. Orada kimse kalmadıysa “Eksik” sayılır.",
+  "Möchtest du den Benutzer „{username}“ wirklich löschen? Sein Lesestatus wird gelöscht; Bände, die nur dieser Benutzer besitzt, gehen an einen Verwalter oder ein anderes Mitglied ihres Regals über. Ist dort niemand mehr, gelten sie als „Fehlt“.": "“{username}” kullanıcısını gerçekten silmek ister misin? Okuma durumu silinir; yalnızca bu kullanıcının sahip olduğu ciltler, bulundukları rafın yöneticisine veya başka bir üyesine geçer. Orada kimse kalmadıysa “Eksik” sayılır.",
+  "Möchtest du „{title}“ wirklich löschen? Die Reihe kommt mit allen Bänden in den Papierkorb (30 Tage wiederherstellbar).": "“{title}” gerçekten silinsin mi? Seri, tüm ciltleriyle birlikte çöp kutusuna taşınır (30 gün boyunca geri yüklenebilir).",
   "NEU": "YENİ",
   "Nach Art filtern": "Türe göre filtrele",
   "Nach Tag filtern": "Etikete göre filtrele",
@@ -2212,8 +2214,8 @@
   "Neues Image holen und den Container neu starten:": "Yeni imajı çek ve kapsayıcıyı yeniden başlat:",
   "Neues Passwort": "Yeni parola",
   "Neues Passwort (mind. 8 Zeichen)": "Yeni parola (en az 8 karakter)",
-  "Neues Passwort für \"{username}\" gesetzt. {username} wurde auf allen Geräten abgemeldet.": "“{username}” için yeni parola belirlendi. {username} tüm cihazlarda oturumdan çıkarıldı.",
   "Neues Passwort für {username}": "{username} için yeni parola",
+  "Neues Passwort für „{username}“ gesetzt. {username} wurde auf allen Geräten abgemeldet.": "“{username}” için yeni parola belirlendi. {username} tüm cihazlarda oturumdan çıkarıldı.",
   "Neues Passwort wiederholen": "Yeni parolayı tekrarla",
   "Neues Regal": "Yeni raf",
   "Neuheit": "Yeni",
@@ -2461,7 +2463,7 @@
   "Quellen verbinden (später möglich)": "Kaynakları bağla (sonra da yapılabilir)",
   "Radar": "Radar",
   "Radar – Release-Radar": "Radar – Release Radar",
-  "Radar – Release-Radar, {n} Termine|Radar – Release-Radar, {n} Termine": {
+  "Radar – Release-Radar, {n} Termin|Radar – Release-Radar, {n} Termine": {
     "one": "Radar – Release Radar, {n} tarih",
     "other": "Radar – Release Radar, {n} tarih"
   },
@@ -2530,9 +2532,9 @@
   "Release-Radar konnte nicht geladen werden": "Release Radar yüklenemedi",
   "Rolle": "Rol",
   "Rolle konnte nicht geändert werden": "Rol değiştirilemedi",
-  "Rolle von \"{username}\" auf Admin ändern": "“{username}” kullanıcısının rolünü Yönetici yap",
-  "Rolle von \"{username}\" ist jetzt {role}.": "“{username}” kullanıcısının rolü artık {role}.",
   "Rolle von {username}": "{username} kullanıcısının rolü",
+  "Rolle von „{username}“ auf Admin ändern": "“{username}” kullanıcısının rolünü Yönetici yap",
+  "Rolle von „{username}“ ist jetzt {role}.": "“{username}” kullanıcısının rolü artık {role}.",
   "Romantik": "Romantik",
   "Rückgabe rückgängig gemacht": "İade geri alındı",
   "Rückgängig": "Geri al",
@@ -2710,7 +2712,6 @@
   "Sitzungen": "Oturumlar",
   "Sitzungen konnten nicht beendet werden": "Oturumlar sonlandırılamadı",
   "Snapshot \"{filename}\" erfolgreich wiederhergestellt! ({mangas} Mangas, {uploads} Uploads)": "Anlık görüntü \"{filename}\" başarıyla geri yüklendi! ({mangas} manga, {uploads} yükleme)",
-  "Snapshot \"{filename}\" wirklich dauerhaft vom Server löschen?": "“{filename}” anlık görüntüsü sunucudan kalıcı olarak silinsin mi?",
   "Snapshot erstellt und geprüft": "Anlık görüntü oluşturuldu ve doğrulandı",
   "Snapshot gelöscht": "Anlık görüntü silindi",
   "Snapshot konnte nicht erstellt werden": "Anlık görüntü oluşturulamadı",
@@ -2718,6 +2719,7 @@
   "Snapshot {filename} herunterladen": "{filename} anlık görüntüsünü indir",
   "Snapshot {filename} löschen": "{filename} anlık görüntüsünü sil",
   "Snapshot {filename} wiederherstellen": "{filename} anlık görüntüsünü geri yükle",
+  "Snapshot „{filename}“ wirklich dauerhaft vom Server löschen?": "“{filename}” anlık görüntüsü sunucudan kalıcı olarak silinsin mi?",
   "Snapshot „{name}“": "Anlık görüntü “{name}”",
   "Snapshot-Datei nicht gefunden": "Anlık görüntü dosyası bulunamadı",
   "Snapshots": "Anlık görüntüler",
@@ -3031,7 +3033,7 @@
   "Ungültiger Preis": "Geçersiz fiyat",
   "Ungültiger Preis (z. B. 7,99)": "Geçersiz fiyat (örn. 7,99)",
   "Ungültiger Preis „{value}“": "Geçersiz fiyat “{value}”",
-  "Ungültiger Preis, z. B. 7,50": "Geçersiz fiyat, örn. 7,50",
+  "Ungültiger Preis, z. B. 7,50 (höchstens {max})": "Geçersiz fiyat, örn. 7,50 (en fazla {max})",
   "Ungültiger Sammelstatus (erlaubt: {allowed})": "Geçersiz koleksiyon durumu (izin verilen: {allowed})",
   "Ungültiger Sprachcode (zwei Buchstaben, z. B. de)": "Geçersiz dil kodu (iki harf, örn. tr)",
   "Ungültiger Status (erlaubt: {allowed})": "Geçersiz durum (izin verilen: {allowed})",
@@ -3050,7 +3052,7 @@
   "Ungültiger Zeitraum": "Geçersiz dönem",
   "Ungültiger Zielpreis": "Geçersiz hedef fiyat",
   "Ungültiger Zielpreis „{value}“": "Geçersiz hedef fiyat “{value}”",
-  "Ungültiger Zielpreis, z. B. 5,00": "Geçersiz hedef fiyat, örn. 5,00",
+  "Ungültiger Zielpreis, z. B. 5,00 (höchstens {max})": "Geçersiz hedef fiyat, örn. 5,00 (en fazla {max})",
   "Ungültiger Zielstatus (erlaubt: {allowed})": "Geçersiz hedef durum (izin verilen: {allowed})",
   "Ungültiger Zustand": "Geçersiz durum",
   "Ungültiger Zustand (höchstens 200 Zeichen)": "Geçersiz kondisyon (en fazla 200 karakter)",
@@ -3644,6 +3646,7 @@
   "z. B. 978-3-551-78901-2": "örn. 978-3-551-78901-2",
   "z. B. Abenteuer, Fantasy – Enter fügt hinzu": "örn. Macera, Fantezi – Enter ekler",
   "z. B. Carlsen": "örn. Carlsen",
+  "z. B. E:\\Manga-Backups": "ör. E:\\Manga-Backups",
   "z. B. E:\\Manga-Backups oder /mnt/nas/manga": "ör. E:\\Manga-Backups veya /mnt/nas/manga",
   "z. B. Erstauflage mit Postkarte, Limited Variant Cover": "örn. Kartpostallı ilk baskı, Limited Variant Cover",
   "z. B. Felix": "örn. Felix",
@@ -3680,7 +3683,6 @@
   "{count} Bilder": "{count} görsel",
   "{count} Konten brauchen nach der Wiederherstellung einen Passwort-Reset (kein Passwort in der Sicherung): {names} und {more} weitere.": "{count} hesabın geri yüklemeden sonra parolasının sıfırlanması gerekiyor (yedekte parola yok): {names} ve {more} tane daha.",
   "{count} Konten brauchen nach der Wiederherstellung einen Passwort-Reset (kein Passwort in der Sicherung): {names}.": "{count} hesabın geri yüklemeden sonra parolasının sıfırlanması gerekiyor (yedekte parola yok): {names}.",
-  "{count} Vorbestellt": "{count} ön sipariş",
   "{count} aktualisiert": "{count} güncellendi",
   "{count} als gekauft abhaken": "{count} tanesini satın alındı olarak işaretle",
   "{count} als gelesen markiert": "{count} okundu olarak işaretlendi",
@@ -3691,6 +3693,7 @@
   "{count} ausgewählt": "{count} seçildi",
   "{count} ausgewählt – zusammenführen als": "{count} seçildi – şu adla birleştir",
   "{count} bekannt · {price}": "{count} bilinen · {price}",
+  "{count} bestellt": "{count} sipariş",
   "{count} endgültig gelöscht": "{count} kalıcı olarak silindi",
   "{count} endgültig löschen?": "{count} kalıcı olarak silinsin mi?",
   "{count} entdeckt": "{count} bulundu",
@@ -3725,7 +3728,7 @@
   "{episode} bewerten": "{episode} puanla",
   "{episode}, Bewertung {score} von 10": "{episode}, puan {score}/10",
   "{failure} (keine Verbindung zum Server)": "{failure} (sunucuyla bağlantı yok)",
-  "{failure} ({uploaded} von {n} Fotos hochgeladen)|{failure} ({uploaded} von {n} Fotos hochgeladen)": {
+  "{failure} ({uploaded} von {n} Foto hochgeladen)|{failure} ({uploaded} von {n} Fotos hochgeladen)": {
     "one": "{failure} ({n} fotoğraftan {uploaded} tanesi yüklendi)",
     "other": "{failure} ({n} fotoğraftan {uploaded} tanesi yüklendi)"
   },
@@ -3789,7 +3792,7 @@
   "{name}: {state}": "{name}: {state}",
   "{name}: {state} (Klicken zum Umschalten)": "{name}: {state} (değiştirmek için tıkla)",
   "{number} existiert bereits ({status}). Bitte den vorhandenen Eintrag bearbeiten.": "{number} zaten var ({status}). Lütfen mevcut kaydı düzenle.",
-  "{n} Anfragen in der letzten Stunde|{n} Anfragen in der letzten Stunde": {
+  "{n} Anfrage in der letzten Stunde|{n} Anfragen in der letzten Stunde": {
     "one": "Son bir saatte {n} istek",
     "other": "Son bir saatte {n} istek"
   },
@@ -3857,11 +3860,7 @@
     "one": "{n} tarayıcı",
     "other": "{n} tarayıcı"
   },
-  "{n} Bände|{n} Bände": {
-    "one": "{n} cilt",
-    "other": "{n} cilt"
-  },
-  "{n} Einträge|{n} Einträge": {
+  "{n} Eintrag|{n} Einträge": {
     "one": "{n} kayıt",
     "other": "{n} kayıt"
   },
@@ -3889,11 +3888,11 @@
     "one": "{n} bölüm",
     "other": "{n} bölüm"
   },
-  "{n} Fotos von {volume} öffnen|{n} Fotos von {volume} öffnen": {
+  "{n} Foto von {volume} öffnen|{n} Fotos von {volume} öffnen": {
     "one": "{volume} için {n} fotoğrafı aç",
     "other": "{volume} için {n} fotoğrafı aç"
   },
-  "{n} Fotos|{n} Fotos": {
+  "{n} Foto|{n} Fotos": {
     "one": "{n} fotoğraf",
     "other": "{n} fotoğraf"
   },
@@ -3940,10 +3939,6 @@
   "{n} Reihe mit fehlenden Bänden|{n} Reihen mit fehlenden Bänden": {
     "one": "{n} eksik cildi olan seri",
     "other": "{n} eksik cildi olan seri"
-  },
-  "{n} Reihen|{n} Reihen": {
-    "one": "{n} seri",
-    "other": "{n} seri"
   },
   "{n} Reihe|{n} Reihen": {
     "one": "{n} seri",
@@ -4148,7 +4143,7 @@
   },
   "{updated} von {volumes} mit offiziellen Daten aktualisiert.": "{volumes} içinden {updated} resmî verilerle güncellendi.",
   "{username} (du)": "{username} (sen)",
-  "{username}: {status}, {n} Folgen|{username}: {status}, {n} Folgen": {
+  "{username}: {status}, {n} Folge|{username}: {status}, {n} Folgen": {
     "one": "{username}: {status}, {n} bölüm",
     "other": "{username}: {status}, {n} bölüm"
   },
@@ -4198,7 +4193,7 @@
   "{warning} Das Einspielen überschreibt die aktuelle SQLite-Datenbank ({file}) und Coverbilder mit dem Stand aus dem ausgewählten ZIP-Archiv. Das Backup wird zuerst geprüft; danach siehst du, was es enthält, und bestätigst die Wiederherstellung.": "{warning} Geri yükleme, mevcut SQLite veritabanını ({file}) ve kapak görsellerini seçilen ZIP arşivindeki durumla değiştirir. Yedek önce kontrol edilir; ardından içeriğini görür ve geri yüklemeyi onaylarsın.",
   "{watched} von bisher {aired} ausgestrahlten Folgen gesehen": "şimdiye kadar yayımlanan {aired} bölümün {watched} tanesi izlendi",
   "{watched} von unbekannt vielen Folgen gesehen": "bilinmeyen sayıdaki bölümden {watched} izlendi",
-  "{watched} von {n} Folgen gesehen|{watched} von {n} Folgen gesehen": {
+  "{watched} von {n} Folge gesehen|{watched} von {n} Folgen gesehen": {
     "one": "{n} bölümün {watched} tanesi izlendi",
     "other": "{n} bölümün {watched} tanesi izlendi"
   },
@@ -4266,6 +4261,7 @@
   "„{query}“ in der Sammlung zeigen": "Koleksiyonda “{query}” göster",
   "„{title} {volume}“ als gekauft markiert": "“{title} {volume}” satın alındı olarak işaretlendi",
   "„{title} {volume}“ kommt nicht mehr auf die Einkaufsliste": "“{title} {volume}” artık alışveriş listesinde değil",
+  "„{title}“": "“{title}”",
   "„{title}“ Band {volume} als gelesen markiert": "“{title}” {volume}. cilt okundu olarak işaretlendi",
   "„{title}“ als gelesen markiert": "“{title}” okundu olarak işaretlendi",
   "„{title}“ als gelesen markiert (gelesen am {date})": "“{title}” okundu olarak işaretlendi (okunma tarihi {date})",
@@ -4282,6 +4278,7 @@
   "„{title}“ nicht mehr im Besitz": "“{title}” artık sahip olunmuyor",
   "„{title}“ steht schon in deiner Sammlung.": "“{title}” zaten koleksiyonunda.",
   "„{title}“ wiederhergestellt": "“{title}” geri yüklendi",
+  "„{title}“ wirklich entfernen? Der Band kommt mit Besitz und Lesestatus aller Benutzer in den Papierkorb (30 Tage wiederherstellbar).": "“{title}” gerçekten kaldırılsın mı? Cilt, tüm kullanıcıların sahiplik ve okuma durumuyla birlikte çöp kutusuna taşınır (30 gün boyunca geri yüklenebilir).",
   "„{title}“ {entry} endgültig löschen": "“{title}” {entry} kalıcı olarak sil",
   "„{title}“ {entry} wiederherstellen": "“{title}” {entry} geri yükle",
   "„{title}“ {vols} angelegt": "“{title}” {vols} eklendi",

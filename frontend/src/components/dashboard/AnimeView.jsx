@@ -159,7 +159,7 @@ export default function AnimeView({
 
   return (
     <section aria-labelledby="anime-view-heading" className="pb-6">
-      <div className="flex flex-col lg:flex-row lg:items-center gap-3 mb-4">
+      <div className="flex flex-col xl:flex-row xl:items-center gap-3 mb-4">
         <h2 id="anime-view-heading" className="text-lg font-bold text-white flex items-center gap-2 shrink-0">
           <Tv className="w-5 h-5 text-fuchsia-400" aria-hidden="true" /> {showKinds ? t('Anime & Serien') : t('Anime')}
         </h2>

@@ -9,7 +9,6 @@
   "\"{name}\" ist beschädigt": "\"{name}\" está corrompido",
   "\"{name}\" ist größer als im Archiv angegeben": "\"{name}\" é maior do que o informado no arquivo",
   "\"{name}\" ist kleiner als im Archiv angegeben": "\"{name}\" é menor do que o informado no arquivo",
-  "\"{title}\" wirklich entfernen? Der Band kommt mit Besitz und Lesestatus aller Benutzer in den Papierkorb (30 Tage wiederherstellbar).": "Remover “{title}” mesmo? O volume vai para a lixeira, com a posse e o status de leitura de todos os usuários (pode ser restaurado por 30 dias).",
   "(Backup, Update)": "(backup, atualização)",
   "(Ungelesen)": "(Não lido)",
   "(aktuell v{version})": "(atual v{version})",
@@ -345,6 +344,7 @@
     "many": "Também {n} edições especiais/box sets",
     "other": "Também {n} edições especiais/box sets"
   },
+  "Auf Crunchyroll ansehen": "Assistir na Crunchyroll",
   "Auf Crunchyroll suchen": "Buscar no Crunchyroll",
   "Auf Einkaufsliste setzen": "Colocar na lista de compras",
   "Auf Katalogstand zurücksetzen": "Restaurar valores do catálogo",
@@ -416,7 +416,7 @@
   "Auto-Fill": "Auto-Fill",
   "Auto-Fit": "Auto-Fit",
   "Auto-Fit: Alle Bände passen sich dynamisch an die Bildschirmbreite an": "Auto-Fit: todos os volumes se ajustam dinamicamente à largura da tela",
-  "Auto-Fit: {n} Reihen für {items}|Auto-Fit: {n} Reihen für {items}": {
+  "Auto-Fit: {n} Reihe für {items}|Auto-Fit: {n} Reihen für {items}": {
     "one": "Auto-Fit: {n} linha para {items}",
     "many": "Auto-Fit: {n} linhas para {items}",
     "other": "Auto-Fit: {n} linhas para {items}"
@@ -491,6 +491,7 @@
     "many": "volumes foram",
     "other": "volumes foram"
   },
+  "Band {from} bis {to} angekündigt": "Volumes {from} a {to} anunciados",
   "Band {from} bis {to} einzeln zeigen": "Mostrar os volumes {from} a {to} um por um",
   "Band {from} bis {to} fehlen": "Faltam os volumes {from} a {to}",
   "Band {from} bis {to} zuklappen": "Recolher os volumes {from} a {to}",
@@ -561,9 +562,6 @@
   "Benachrichtigungen": "Notificações",
   "Benachrichtigungen sind im Browser blockiert, es erscheint nur ein Hinweis in der App.": "As notificações estão bloqueadas no navegador, só aparece um aviso no app.",
   "Benutzer": "Usuários",
-  "Benutzer \"{username}\" erfolgreich angelegt!": "Usuário \"{username}\" criado com sucesso!",
-  "Benutzer \"{username}\" löschen": "Excluir usuário \"{username}\"",
-  "Benutzer \"{username}\" wurde gelöscht.": "O usuário \"{username}\" foi excluído.",
   "Benutzer anlegen und verwalten": "Criar e gerenciar usuários",
   "Benutzer auswählen...": "Escolher usuário…",
   "Benutzer erstellen": "Criar usuário",
@@ -571,6 +569,9 @@
   "Benutzer nicht gefunden": "Usuário não encontrado",
   "Benutzer zum Teilen": "Usuário para compartilhar",
   "Benutzer {username} löschen": "Excluir usuário {username}",
+  "Benutzer „{username}“ erfolgreich angelegt!": "Usuário “{username}” criado com sucesso!",
+  "Benutzer „{username}“ löschen": "Excluir usuário “{username}”",
+  "Benutzer „{username}“ wurde gelöscht.": "O usuário “{username}” foi excluído.",
   "Benutzerliste konnte nicht geladen werden": "Não foi possível carregar a lista de usuários",
   "Benutzerliste konnte nicht geladen werden.": "Não foi possível carregar a lista de usuários.",
   "Benutzername": "Nome de usuário",
@@ -605,6 +606,7 @@
   "Besitzer: {names}": "Donos: {names}",
   "Besitzt: {owners}": "Possui: {owners}",
   "Bestellt": "Pedido",
+  "Bestellt ({count})": "Pedido ({count})",
   "Bestätigen": "Confirmar",
   "Besucher": "Visitante",
   "Besucher- und Gastkonten bekommen kein eigenes Regal, weil sie darin nichts anlegen können. Bitte das Haushaltsregal oder das Regal eines Benutzers wählen.": "Contas de visitante e de convidado não recebem uma estante própria, porque não podem adicionar nada nela. Escolha a estante da casa ou a estante de um usuário.",
@@ -1395,7 +1397,7 @@
   "Folge {episode} gibt es bei diesem Eintrag nicht.": "O episódio {episode} não existe neste item.",
   "Folge {episode} ist noch nicht erschienen (bisher ist eine Folge ausgestrahlt).": "O episódio {episode} ainda não foi ao ar (até agora foi ao ar um episódio).",
   "Folge {episode} ist noch nicht erschienen (bisher sind {aired} Folgen ausgestrahlt).": "O episódio {episode} ainda não foi ao ar (até agora foram ao ar {aired} episódios).",
-  "Folge {episode} liegt über den {n} Folgen dieses Eintrags.|Folge {episode} liegt über den {n} Folgen dieses Eintrags.": {
+  "Folge {episode} liegt über der {n} Folge dieses Eintrags.|Folge {episode} liegt über den {n} Folgen dieses Eintrags.": {
     "one": "O episódio {episode} está acima do total de {n} episódio deste item.",
     "many": "O episódio {episode} está acima do total de {n} episódios deste item.",
     "other": "O episódio {episode} está acima do total de {n} episódios deste item."
@@ -1819,7 +1821,7 @@
   "Keine Bände mit diesen Filtereinstellungen gefunden.": "Nenhum volume encontrado com estes filtros.",
   "Keine Datei hochgeladen": "Nenhum arquivo enviado",
   "Keine Dateien hochgeladen": "Nenhum arquivo enviado",
-  "Keine Daten für \"{query}\" auf Manga Passion gefunden.": "Nenhum dado encontrado no Manga Passion para \"{query}\".",
+  "Keine Daten für „{query}“ auf Manga Passion gefunden.": "Nenhum dado encontrado no Manga Passion para “{query}”.",
   "Keine Daten zu dieser ISBN gefunden.": "Nenhum dado encontrado para este ISBN.",
   "Keine Edition": "Sem edição",
   "Keine Editionen gefunden.": "Nenhuma edição encontrada.",
@@ -2159,9 +2161,9 @@
   "Mystery": "Mistério",
   "Mängelexemplar": "Exemplar com defeito",
   "Mängelexemplar / Stempel": "Exemplar com defeito / Carimbo",
-  "Möchtest du \"{title}\" wirklich löschen? Die Reihe kommt mit allen Bänden in den Papierkorb (30 Tage wiederherstellbar).": "Quer mesmo excluir \"{title}\"? A série vai para a lixeira com todos os volumes (pode ser restaurada por 30 dias).",
   "Möchtest du alle fehlenden Erscheinungsdaten, Jahre, Seitenzahlen und Preise für die Bände dieser Reihe automatisch ausfüllen?": "Quer preencher automaticamente todas as datas de lançamento, anos, números de páginas e preços que faltam nos volumes desta série?",
-  "Möchtest du den Benutzer \"{username}\" wirklich löschen? Sein Lesestatus wird gelöscht; Bände, die nur dieser Benutzer besitzt, gehen an einen Verwalter oder ein anderes Mitglied ihres Regals über. Ist dort niemand mehr, gelten sie als „Fehlt“.": "Quer mesmo excluir o usuário \"{username}\"? O status de leitura dele será excluído; volumes que só esse usuário possui passam para um gestor ou outro membro da estante deles. Se não restar ninguém lá, ficam como “Faltando”.",
+  "Möchtest du den Benutzer „{username}“ wirklich löschen? Sein Lesestatus wird gelöscht; Bände, die nur dieser Benutzer besitzt, gehen an einen Verwalter oder ein anderes Mitglied ihres Regals über. Ist dort niemand mehr, gelten sie als „Fehlt“.": "Quer mesmo excluir o usuário “{username}”? O status de leitura dele será excluído; volumes que só esse usuário possui passam para um gestor ou outro membro da estante deles. Se não restar ninguém lá, ficam como “Faltando”.",
+  "Möchtest du „{title}“ wirklich löschen? Die Reihe kommt mit allen Bänden in den Papierkorb (30 Tage wiederherstellbar).": "Quer mesmo excluir “{title}”? A série vai para a lixeira com todos os volumes (pode ser restaurada por 30 dias).",
   "NEU": "NOVO",
   "Nach Art filtern": "Filtrar por tipo",
   "Nach Tag filtern": "Filtrar por tag",
@@ -2259,8 +2261,8 @@
   "Neues Image holen und den Container neu starten:": "Baixe a nova imagem e reinicie o contêiner:",
   "Neues Passwort": "Nova senha",
   "Neues Passwort (mind. 8 Zeichen)": "Nova senha (mín. 8 caracteres)",
-  "Neues Passwort für \"{username}\" gesetzt. {username} wurde auf allen Geräten abgemeldet.": "Nova senha definida para \"{username}\". {username} foi desconectado em todos os dispositivos.",
   "Neues Passwort für {username}": "Nova senha para {username}",
+  "Neues Passwort für „{username}“ gesetzt. {username} wurde auf allen Geräten abgemeldet.": "Nova senha definida para “{username}”. {username} foi desconectado em todos os dispositivos.",
   "Neues Passwort wiederholen": "Repetir a nova senha",
   "Neues Regal": "Nova estante",
   "Neuheit": "Lançamento",
@@ -2510,7 +2512,7 @@
   "Quellen verbinden (später möglich)": "Conectar fontes (possível depois)",
   "Radar": "Radar",
   "Radar – Release-Radar": "Radar – Release Radar",
-  "Radar – Release-Radar, {n} Termine|Radar – Release-Radar, {n} Termine": {
+  "Radar – Release-Radar, {n} Termin|Radar – Release-Radar, {n} Termine": {
     "one": "Radar – Release Radar, {n} data",
     "many": "Radar – Release Radar, {n} datas",
     "other": "Radar – Release Radar, {n} datas"
@@ -2581,9 +2583,9 @@
   "Release-Radar konnte nicht geladen werden": "Não foi possível carregar o Release Radar",
   "Rolle": "Função",
   "Rolle konnte nicht geändert werden": "Não foi possível alterar a função",
-  "Rolle von \"{username}\" auf Admin ändern": "Alterar a função de \"{username}\" para Admin",
-  "Rolle von \"{username}\" ist jetzt {role}.": "A função de \"{username}\" agora é {role}.",
   "Rolle von {username}": "Função de {username}",
+  "Rolle von „{username}“ auf Admin ändern": "Alterar a função de “{username}” para Admin",
+  "Rolle von „{username}“ ist jetzt {role}.": "A função de “{username}” agora é {role}.",
   "Romantik": "Romance",
   "Rückgabe rückgängig gemacht": "Devolução desfeita",
   "Rückgängig": "Desfazer",
@@ -2764,7 +2766,6 @@
   "Sitzungen": "Sessões",
   "Sitzungen konnten nicht beendet werden": "Não foi possível encerrar as sessões",
   "Snapshot \"{filename}\" erfolgreich wiederhergestellt! ({mangas} Mangas, {uploads} Uploads)": "Snapshot \"{filename}\" restaurado com sucesso! ({mangas} mangás, {uploads} uploads)",
-  "Snapshot \"{filename}\" wirklich dauerhaft vom Server löschen?": "Excluir o snapshot \"{filename}\" do servidor de forma permanente?",
   "Snapshot erstellt und geprüft": "Snapshot criado e verificado",
   "Snapshot gelöscht": "Snapshot excluído",
   "Snapshot konnte nicht erstellt werden": "Não foi possível criar o snapshot",
@@ -2772,6 +2773,7 @@
   "Snapshot {filename} herunterladen": "Baixar snapshot {filename}",
   "Snapshot {filename} löschen": "Excluir snapshot {filename}",
   "Snapshot {filename} wiederherstellen": "Restaurar snapshot {filename}",
+  "Snapshot „{filename}“ wirklich dauerhaft vom Server löschen?": "Excluir o snapshot “{filename}” do servidor de forma permanente?",
   "Snapshot „{name}“": "Snapshot “{name}”",
   "Snapshot-Datei nicht gefunden": "Arquivo do snapshot não encontrado",
   "Snapshots": "Snapshots",
@@ -3087,7 +3089,7 @@
   "Ungültiger Preis": "Preço inválido",
   "Ungültiger Preis (z. B. 7,99)": "Preço inválido (p. ex. 7,99)",
   "Ungültiger Preis „{value}“": "Preço inválido “{value}”",
-  "Ungültiger Preis, z. B. 7,50": "Preço inválido, p. ex. 7,50",
+  "Ungültiger Preis, z. B. 7,50 (höchstens {max})": "Preço inválido, p. ex. 7,50 (no máximo {max})",
   "Ungültiger Sammelstatus (erlaubt: {allowed})": "Status da coleção inválido (permitidos: {allowed})",
   "Ungültiger Sprachcode (zwei Buchstaben, z. B. de)": "Código de idioma inválido (duas letras, p. ex. de)",
   "Ungültiger Status (erlaubt: {allowed})": "Status inválido (permitidos: {allowed})",
@@ -3106,7 +3108,7 @@
   "Ungültiger Zeitraum": "Período inválido",
   "Ungültiger Zielpreis": "Preço-alvo inválido",
   "Ungültiger Zielpreis „{value}“": "Preço-alvo inválido “{value}”",
-  "Ungültiger Zielpreis, z. B. 5,00": "Preço-alvo inválido, p. ex. 5,00",
+  "Ungültiger Zielpreis, z. B. 5,00 (höchstens {max})": "Preço-alvo inválido, p. ex. 5,00 (no máximo {max})",
   "Ungültiger Zielstatus (erlaubt: {allowed})": "Status de destino inválido (permitidos: {allowed})",
   "Ungültiger Zustand": "Estado inválido",
   "Ungültiger Zustand (höchstens 200 Zeichen)": "Condição inválida (no máximo 200 caracteres)",
@@ -3715,6 +3717,7 @@
   "z. B. 978-3-551-78901-2": "p. ex. 978-3-551-78901-2",
   "z. B. Abenteuer, Fantasy – Enter fügt hinzu": "p. ex. Aventura, Fantasia – Enter adiciona",
   "z. B. Carlsen": "p. ex. Panini",
+  "z. B. E:\\Manga-Backups": "ex.: E:\\Manga-Backups",
   "z. B. E:\\Manga-Backups oder /mnt/nas/manga": "ex.: E:\\Manga-Backups ou /mnt/nas/manga",
   "z. B. Erstauflage mit Postkarte, Limited Variant Cover": "p. ex. primeira edição com cartão-postal, capa variante limitada",
   "z. B. Felix": "p. ex. Felix",
@@ -3751,7 +3754,6 @@
   "{count} Bilder": "{count} imagens",
   "{count} Konten brauchen nach der Wiederherstellung einen Passwort-Reset (kein Passwort in der Sicherung): {names} und {more} weitere.": "{count} contas precisam de redefinição de senha após a restauração (sem senha no backup): {names} e mais {more}.",
   "{count} Konten brauchen nach der Wiederherstellung einen Passwort-Reset (kein Passwort in der Sicherung): {names}.": "{count} contas precisam de redefinição de senha após a restauração (sem senha no backup): {names}.",
-  "{count} Vorbestellt": "{count} pré-encomendados",
   "{count} aktualisiert": "{count} atualizadas",
   "{count} als gekauft abhaken": "Riscar {count} como comprados",
   "{count} als gelesen markiert": "Marcados como lidos: {count}",
@@ -3762,6 +3764,7 @@
   "{count} ausgewählt": "{count} selecionados",
   "{count} ausgewählt – zusammenführen als": "{count} selecionados – mesclar como",
   "{count} bekannt · {price}": "{count} conhecidos · {price}",
+  "{count} bestellt": "{count} encomendados",
   "{count} endgültig gelöscht": "Excluídos definitivamente: {count}",
   "{count} endgültig löschen?": "Excluir {count} definitivamente?",
   "{count} entdeckt": "Encontrados: {count}",
@@ -3796,7 +3799,7 @@
   "{episode} bewerten": "Avaliar {episode}",
   "{episode}, Bewertung {score} von 10": "{episode}, nota {score} de 10",
   "{failure} (keine Verbindung zum Server)": "{failure} (sem conexão com o servidor)",
-  "{failure} ({uploaded} von {n} Fotos hochgeladen)|{failure} ({uploaded} von {n} Fotos hochgeladen)": {
+  "{failure} ({uploaded} von {n} Foto hochgeladen)|{failure} ({uploaded} von {n} Fotos hochgeladen)": {
     "one": "{failure} ({uploaded} de {n} foto enviada)",
     "many": "{failure} ({uploaded} de {n} fotos enviadas)",
     "other": "{failure} ({uploaded} de {n} fotos enviadas)"
@@ -3861,7 +3864,7 @@
   "{name}: {state}": "{name}: {state}",
   "{name}: {state} (Klicken zum Umschalten)": "{name}: {state} (clique para alternar)",
   "{number} existiert bereits ({status}). Bitte den vorhandenen Eintrag bearbeiten.": "{number} já existe ({status}). Edite o registro existente.",
-  "{n} Anfragen in der letzten Stunde|{n} Anfragen in der letzten Stunde": {
+  "{n} Anfrage in der letzten Stunde|{n} Anfragen in der letzten Stunde": {
     "one": "{n} requisição na última hora",
     "many": "{n} requisições na última hora",
     "other": "{n} requisições na última hora"
@@ -3946,12 +3949,7 @@
     "many": "{n} navegadores",
     "other": "{n} navegadores"
   },
-  "{n} Bände|{n} Bände": {
-    "one": "{n} volume",
-    "many": "{n} volumes",
-    "other": "{n} volumes"
-  },
-  "{n} Einträge|{n} Einträge": {
+  "{n} Eintrag|{n} Einträge": {
     "one": "{n} item",
     "many": "{n} itens",
     "other": "{n} itens"
@@ -3986,12 +3984,12 @@
     "many": "{n} de episódios",
     "other": "{n} episódios"
   },
-  "{n} Fotos von {volume} öffnen|{n} Fotos von {volume} öffnen": {
+  "{n} Foto von {volume} öffnen|{n} Fotos von {volume} öffnen": {
     "one": "Abrir {n} foto de {volume}",
     "many": "Abrir {n} fotos de {volume}",
     "other": "Abrir {n} fotos de {volume}"
   },
-  "{n} Fotos|{n} Fotos": {
+  "{n} Foto|{n} Fotos": {
     "one": "{n} foto",
     "many": "{n} fotos",
     "other": "{n} fotos"
@@ -4050,11 +4048,6 @@
     "one": "{n} série com volumes faltando",
     "many": "{n} séries com volumes faltando",
     "other": "{n} séries com volumes faltando"
-  },
-  "{n} Reihen|{n} Reihen": {
-    "one": "{n} série",
-    "many": "{n} séries",
-    "other": "{n} séries"
   },
   "{n} Reihe|{n} Reihen": {
     "many": "{n} séries",
@@ -4295,7 +4288,7 @@
   },
   "{updated} von {volumes} mit offiziellen Daten aktualisiert.": "{updated} de {volumes} atualizados com dados oficiais.",
   "{username} (du)": "{username} (você)",
-  "{username}: {status}, {n} Folgen|{username}: {status}, {n} Folgen": {
+  "{username}: {status}, {n} Folge|{username}: {status}, {n} Folgen": {
     "one": "{username}: {status}, {n} episódio",
     "many": "{username}: {status}, {n} episódios",
     "other": "{username}: {status}, {n} episódios"
@@ -4350,7 +4343,7 @@
   "{warning} Das Einspielen überschreibt die aktuelle SQLite-Datenbank ({file}) und Coverbilder mit dem Stand aus dem ausgewählten ZIP-Archiv. Das Backup wird zuerst geprüft; danach siehst du, was es enthält, und bestätigst die Wiederherstellung.": "{warning} A restauração sobrescreve o banco de dados SQLite atual ({file}) e as imagens de capa com o estado do arquivo ZIP escolhido. O backup é verificado primeiro; depois você vê o que ele contém e confirma a restauração.",
   "{watched} von bisher {aired} ausgestrahlten Folgen gesehen": "{watched} episódios assistidos dos {aired} exibidos até agora",
   "{watched} von unbekannt vielen Folgen gesehen": "{watched} de um número desconhecido de episódios assistidos",
-  "{watched} von {n} Folgen gesehen|{watched} von {n} Folgen gesehen": {
+  "{watched} von {n} Folge gesehen|{watched} von {n} Folgen gesehen": {
     "one": "{watched} de {n} episódio assistido",
     "many": "{watched} de {n} episódios assistidos",
     "other": "{watched} de {n} episódios assistidos"
@@ -4421,6 +4414,7 @@
   "„{query}“ in der Sammlung zeigen": "Mostrar “{query}” na coleção",
   "„{title} {volume}“ als gekauft markiert": "“{title} {volume}” marcado como comprado",
   "„{title} {volume}“ kommt nicht mehr auf die Einkaufsliste": "“{title} {volume}” não está mais na lista de compras",
+  "„{title}“": "“{title}”",
   "„{title}“ Band {volume} als gelesen markiert": "“{title}” volume {volume} marcado como lido",
   "„{title}“ als gelesen markiert": "“{title}” marcado como lido",
   "„{title}“ als gelesen markiert (gelesen am {date})": "“{title}” marcado como lido (lido em {date})",
@@ -4437,6 +4431,7 @@
   "„{title}“ nicht mehr im Besitz": "Você não possui mais “{title}”",
   "„{title}“ steht schon in deiner Sammlung.": "“{title}” já está na sua coleção.",
   "„{title}“ wiederhergestellt": "“{title}” restaurado",
+  "„{title}“ wirklich entfernen? Der Band kommt mit Besitz und Lesestatus aller Benutzer in den Papierkorb (30 Tage wiederherstellbar).": "Remover “{title}” mesmo? O volume vai para a lixeira, com a posse e o status de leitura de todos os usuários (pode ser restaurado por 30 dias).",
   "„{title}“ {entry} endgültig löschen": "Excluir definitivamente “{title}” ({entry})",
   "„{title}“ {entry} wiederherstellen": "Restaurar “{title}” ({entry})",
   "„{title}“ {vols} angelegt": "“{title}” criado {vols}",

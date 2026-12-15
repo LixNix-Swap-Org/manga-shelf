@@ -541,6 +541,15 @@ export default function DashboardHeader({
                 chooseQuick(quick.items[activeQuick]);
                 return;
               }
+              // "Enter öffnen" without a chosen entry: exactly one matching series opens at once
+              if (e.key === 'Enter' && quickOpen && !searchOnline && search.trim()) {
+                const series = quick.items.filter((item) => item.kind === 'series');
+                if (series.length === 1) {
+                  e.preventDefault();
+                  chooseQuick(series[0]);
+                  return;
+                }
+              }
               if (e.key === 'Enter' && activeMainView !== 'shelf' && !searchOnline && search.trim()) {
                 e.preventDefault();
                 setQuickOpen(false);
@@ -598,7 +607,17 @@ export default function DashboardHeader({
                 onClose={() => searchInputRef.current?.blur()}
                 narrow={narrow}
                 anchorRef={searchInputRef}
-                showAll={String(search || '').trim() ? { count: matchCount } : null}
+                showAll={String(search || '').trim() ? {
+                  count: matchCount,
+                  // from the shopping list, anime or radar the hits are in the collection: go there
+                  onShow: () => {
+                    searchInputRef.current?.blur();
+                    if (activeMainView !== 'shelf') {
+                      setQuickOpen(false);
+                      setView('shelf');
+                    }
+                  }
+                } : null}
                 online={quickOnline ? {
                   section: quickOnline.render ? quickOnline.render({ close: () => { setQuickOpen(false); searchInputRef.current?.blur(); } }) : null,
                   query: String(search || '').trim(),

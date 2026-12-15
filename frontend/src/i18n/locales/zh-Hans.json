@@ -9,7 +9,6 @@
   "\"{name}\" ist beschädigt": "“{name}”已损坏",
   "\"{name}\" ist größer als im Archiv angegeben": "“{name}”比压缩包中标明的更大",
   "\"{name}\" ist kleiner als im Archiv angegeben": "“{name}”比压缩包中标明的更小",
-  "\"{title}\" wirklich entfernen? Der Band kommt mit Besitz und Lesestatus aller Benutzer in den Papierkorb (30 Tage wiederherstellbar).": "确定要移除“{title}”吗？该卷连同所有用户的拥有和阅读状态会移入回收站（30 天内可恢复）。",
   "(Backup, Update)": "（备份、更新）",
   "(Ungelesen)": "（未读）",
   "(aktuell v{version})": "（当前为 v{version}）",
@@ -325,6 +324,7 @@
   "Auch {n} Sonderausgabe/Schuber|Auch {n} Sonderausgaben/Schuber": {
     "other": "另加 {n} 个Special Edition/套盒"
   },
+  "Auf Crunchyroll ansehen": "在 Crunchyroll 观看",
   "Auf Crunchyroll suchen": "在 Crunchyroll 上搜索",
   "Auf Einkaufsliste setzen": "加入购物清单",
   "Auf Katalogstand zurücksetzen": "恢复为目录中的值",
@@ -394,7 +394,7 @@
   "Auto-Fill": "自动填充",
   "Auto-Fit": "自适应",
   "Auto-Fit: Alle Bände passen sich dynamisch an die Bildschirmbreite an": "自适应：所有卷会随屏幕宽度动态调整",
-  "Auto-Fit: {n} Reihen für {items}|Auto-Fit: {n} Reihen für {items}": {
+  "Auto-Fit: {n} Reihe für {items}|Auto-Fit: {n} Reihen für {items}": {
     "other": "自适应：{items} 共 {n} 行"
   },
   "Automatisch": "自动",
@@ -459,6 +459,7 @@
   "Band wurde|Bände wurden": {
     "other": "卷"
   },
+  "Band {from} bis {to} angekündigt": "第 {from} 至 {to} 卷已公布",
   "Band {from} bis {to} einzeln zeigen": "逐卷显示第 {from} 至 {to} 卷",
   "Band {from} bis {to} fehlen": "缺少第 {from} 至 {to} 卷",
   "Band {from} bis {to} zuklappen": "收起第 {from} 至 {to} 卷",
@@ -523,9 +524,6 @@
   "Benachrichtigungen": "通知",
   "Benachrichtigungen sind im Browser blockiert, es erscheint nur ein Hinweis in der App.": "浏览器已屏蔽通知，只会在应用内显示提示。",
   "Benutzer": "用户",
-  "Benutzer \"{username}\" erfolgreich angelegt!": "已成功创建用户“{username}”！",
-  "Benutzer \"{username}\" löschen": "删除用户“{username}”",
-  "Benutzer \"{username}\" wurde gelöscht.": "用户“{username}”已被删除。",
   "Benutzer anlegen und verwalten": "创建和管理用户",
   "Benutzer auswählen...": "选择用户…",
   "Benutzer erstellen": "创建用户",
@@ -533,6 +531,9 @@
   "Benutzer nicht gefunden": "未找到用户",
   "Benutzer zum Teilen": "共享对象",
   "Benutzer {username} löschen": "删除用户 {username}",
+  "Benutzer „{username}“ erfolgreich angelegt!": "已成功创建用户“{username}”！",
+  "Benutzer „{username}“ löschen": "删除用户“{username}”",
+  "Benutzer „{username}“ wurde gelöscht.": "用户“{username}”已被删除。",
   "Benutzerliste konnte nicht geladen werden": "无法加载用户列表",
   "Benutzerliste konnte nicht geladen werden.": "无法加载用户列表。",
   "Benutzername": "用户名",
@@ -565,6 +566,7 @@
   "Besitzer: {names}": "拥有者：{names}",
   "Besitzt: {owners}": "拥有者：{owners}",
   "Bestellt": "已订购",
+  "Bestellt ({count})": "已订购 ({count})",
   "Bestätigen": "确认",
   "Besucher": "访客",
   "Besucher- und Gastkonten bekommen kein eigenes Regal, weil sie darin nichts anlegen können. Bitte das Haushaltsregal oder das Regal eines Benutzers wählen.": "访客账户无法添加任何内容，因此不会获得独立书架。请选择家庭书架或某位用户的书架。",
@@ -1327,7 +1329,7 @@
   "Folge {episode} gibt es bei diesem Eintrag nicht.": "该条目没有第 {episode} 集。",
   "Folge {episode} ist noch nicht erschienen (bisher ist eine Folge ausgestrahlt).": "第 {episode} 集尚未播出（目前已播出 1 集）。",
   "Folge {episode} ist noch nicht erschienen (bisher sind {aired} Folgen ausgestrahlt).": "第 {episode} 集尚未播出（目前已播出 {aired} 集）。",
-  "Folge {episode} liegt über den {n} Folgen dieses Eintrags.|Folge {episode} liegt über den {n} Folgen dieses Eintrags.": {
+  "Folge {episode} liegt über der {n} Folge dieses Eintrags.|Folge {episode} liegt über den {n} Folgen dieses Eintrags.": {
     "other": "第 {episode} 集超出了该条目共 {n} 集的范围。"
   },
   "Folge {episode} · {when}": "第 {episode} 集 · {when}",
@@ -1737,7 +1739,7 @@
   "Keine Bände mit diesen Filtereinstellungen gefunden.": "没有找到符合这些筛选条件的卷。",
   "Keine Datei hochgeladen": "未上传文件",
   "Keine Dateien hochgeladen": "未上传文件",
-  "Keine Daten für \"{query}\" auf Manga Passion gefunden.": "在 Manga Passion 上没有找到“{query}”的数据。",
+  "Keine Daten für „{query}“ auf Manga Passion gefunden.": "在 Manga Passion 上没有找到“{query}”的数据。",
   "Keine Daten zu dieser ISBN gefunden.": "没有找到该 ISBN 的数据。",
   "Keine Edition": "无版本",
   "Keine Editionen gefunden.": "未找到版本。",
@@ -2065,9 +2067,9 @@
   "Mystery": "悬疑",
   "Mängelexemplar": "瑕疵品",
   "Mängelexemplar / Stempel": "瑕疵品 / 印章",
-  "Möchtest du \"{title}\" wirklich löschen? Die Reihe kommt mit allen Bänden in den Papierkorb (30 Tage wiederherstellbar).": "确定要删除“{title}”吗？该系列连同所有卷会移入回收站（30 天内可恢复）。",
   "Möchtest du alle fehlenden Erscheinungsdaten, Jahre, Seitenzahlen und Preise für die Bände dieser Reihe automatisch ausfüllen?": "要自动补全该系列各卷缺失的发售日期、年份、页数和价格吗？",
-  "Möchtest du den Benutzer \"{username}\" wirklich löschen? Sein Lesestatus wird gelöscht; Bände, die nur dieser Benutzer besitzt, gehen an einen Verwalter oder ein anderes Mitglied ihres Regals über. Ist dort niemand mehr, gelten sie als „Fehlt“.": "确定要删除用户“{username}”吗？其阅读状态将被删除；仅由该用户拥有的卷会转给其所在书架的管理者或其他成员。若那里已无人，这些卷会算作“缺失”。",
+  "Möchtest du den Benutzer „{username}“ wirklich löschen? Sein Lesestatus wird gelöscht; Bände, die nur dieser Benutzer besitzt, gehen an einen Verwalter oder ein anderes Mitglied ihres Regals über. Ist dort niemand mehr, gelten sie als „Fehlt“.": "确定要删除用户“{username}”吗？其阅读状态将被删除；仅由该用户拥有的卷会转给其所在书架的管理者或其他成员。若那里已无人，这些卷会算作“缺失”。",
+  "Möchtest du „{title}“ wirklich löschen? Die Reihe kommt mit allen Bänden in den Papierkorb (30 Tage wiederherstellbar).": "确定要删除“{title}”吗？该系列连同所有卷会移入回收站（30 天内可恢复）。",
   "NEU": "新",
   "Nach Art filtern": "按类型筛选",
   "Nach Tag filtern": "按标签筛选",
@@ -2165,8 +2167,8 @@
   "Neues Image holen und den Container neu starten:": "拉取新镜像，然后重启容器：",
   "Neues Passwort": "新密码",
   "Neues Passwort (mind. 8 Zeichen)": "新密码（至少 8 个字符）",
-  "Neues Passwort für \"{username}\" gesetzt. {username} wurde auf allen Geräten abgemeldet.": "已为“{username}”设置新密码。{username} 已在所有设备上退出登录。",
   "Neues Passwort für {username}": "{username} 的新密码",
+  "Neues Passwort für „{username}“ gesetzt. {username} wurde auf allen Geräten abgemeldet.": "已为“{username}”设置新密码。{username} 已在所有设备上退出登录。",
   "Neues Passwort wiederholen": "重复新密码",
   "Neues Regal": "新书架",
   "Neuheit": "新刊",
@@ -2412,7 +2414,7 @@
   "Quellen verbinden (später möglich)": "连接来源（以后也可以）",
   "Radar": "雷达",
   "Radar – Release-Radar": "雷达——Release Radar",
-  "Radar – Release-Radar, {n} Termine|Radar – Release-Radar, {n} Termine": {
+  "Radar – Release-Radar, {n} Termin|Radar – Release-Radar, {n} Termine": {
     "other": "雷达——Release Radar，{n} 个发售日"
   },
   "Rasteransicht": "网格视图",
@@ -2479,9 +2481,9 @@
   "Release-Radar konnte nicht geladen werden": "无法加载 Release Radar",
   "Rolle": "角色",
   "Rolle konnte nicht geändert werden": "无法更改角色",
-  "Rolle von \"{username}\" auf Admin ändern": "将“{username}”的角色改为管理员",
-  "Rolle von \"{username}\" ist jetzt {role}.": "“{username}”的角色现在是{role}。",
   "Rolle von {username}": "{username} 的角色",
+  "Rolle von „{username}“ auf Admin ändern": "将“{username}”的角色改为管理员",
+  "Rolle von „{username}“ ist jetzt {role}.": "“{username}”的角色现在是{role}。",
   "Romantik": "恋爱",
   "Rückgabe rückgängig gemacht": "已撤销归还",
   "Rückgängig": "撤销",
@@ -2656,7 +2658,6 @@
   "Sitzungen": "会话",
   "Sitzungen konnten nicht beendet werden": "无法结束会话",
   "Snapshot \"{filename}\" erfolgreich wiederhergestellt! ({mangas} Mangas, {uploads} Uploads)": "快照“{filename}”恢复成功！（{mangas} 部漫画，{uploads} 个上传文件）",
-  "Snapshot \"{filename}\" wirklich dauerhaft vom Server löschen?": "确定要从服务器上永久删除快照“{filename}”吗？",
   "Snapshot erstellt und geprüft": "快照已创建并验证",
   "Snapshot gelöscht": "快照已删除",
   "Snapshot konnte nicht erstellt werden": "无法创建快照",
@@ -2664,6 +2665,7 @@
   "Snapshot {filename} herunterladen": "下载快照 {filename}",
   "Snapshot {filename} löschen": "删除快照 {filename}",
   "Snapshot {filename} wiederherstellen": "恢复快照 {filename}",
+  "Snapshot „{filename}“ wirklich dauerhaft vom Server löschen?": "确定要从服务器上永久删除快照“{filename}”吗？",
   "Snapshot „{name}“": "快照“{name}”",
   "Snapshot-Datei nicht gefunden": "未找到快照文件",
   "Snapshots": "快照",
@@ -2975,7 +2977,7 @@
   "Ungültiger Preis": "价格无效",
   "Ungültiger Preis (z. B. 7,99)": "价格无效（例如 7.99）",
   "Ungültiger Preis „{value}“": "无效的价格“{value}”",
-  "Ungültiger Preis, z. B. 7,50": "价格无效，例如 7.50",
+  "Ungültiger Preis, z. B. 7,50 (höchstens {max})": "价格无效，例如 7.50，最多 {max}",
   "Ungültiger Sammelstatus (erlaubt: {allowed})": "无效的收集状态（允许：{allowed}）",
   "Ungültiger Sprachcode (zwei Buchstaben, z. B. de)": "语言代码无效（两个字母，例如 zh）",
   "Ungültiger Status (erlaubt: {allowed})": "无效的状态（允许：{allowed}）",
@@ -2994,7 +2996,7 @@
   "Ungültiger Zeitraum": "无效的时间范围",
   "Ungültiger Zielpreis": "目标价格无效",
   "Ungültiger Zielpreis „{value}“": "无效的目标价格“{value}”",
-  "Ungültiger Zielpreis, z. B. 5,00": "目标价格无效，例如 5.00",
+  "Ungültiger Zielpreis, z. B. 5,00 (höchstens {max})": "目标价格无效，例如 5.00，最多 {max}",
   "Ungültiger Zielstatus (erlaubt: {allowed})": "无效的目标状态（允许：{allowed}）",
   "Ungültiger Zustand": "品相无效",
   "Ungültiger Zustand (höchstens 200 Zeichen)": "品相无效（最多 200 个字符）",
@@ -3573,6 +3575,7 @@
   "z. B. 978-3-551-78901-2": "例如 978-3-551-78901-2",
   "z. B. Abenteuer, Fantasy – Enter fügt hinzu": "例如 冒险、奇幻——按回车添加",
   "z. B. Carlsen": "例如 Carlsen",
+  "z. B. E:\\Manga-Backups": "例如 E:\\Manga-Backups",
   "z. B. E:\\Manga-Backups oder /mnt/nas/manga": "例如 E:\\Manga-Backups 或 /mnt/nas/manga",
   "z. B. Erstauflage mit Postkarte, Limited Variant Cover": "例如 初版附明信片、限定变体封面",
   "z. B. Felix": "例如 小明",
@@ -3609,7 +3612,6 @@
   "{count} Bilder": "{count} 张图片",
   "{count} Konten brauchen nach der Wiederherstellung einen Passwort-Reset (kein Passwort in der Sicherung): {names} und {more} weitere.": "恢复后有 {count} 个账户需要重置密码（备份中没有密码）：{names} 等另外 {more} 个。",
   "{count} Konten brauchen nach der Wiederherstellung einen Passwort-Reset (kein Passwort in der Sicherung): {names}.": "恢复后有 {count} 个账户需要重置密码（备份中没有密码）：{names}。",
-  "{count} Vorbestellt": "{count} 已预订",
   "{count} aktualisiert": "已更新 {count}",
   "{count} als gekauft abhaken": "将 {count} 勾选为已购",
   "{count} als gelesen markiert": "已将 {count} 标记为已读",
@@ -3620,6 +3622,7 @@
   "{count} ausgewählt": "已选择 {count} 项",
   "{count} ausgewählt – zusammenführen als": "已选择 {count} 项——合并为",
   "{count} bekannt · {price}": "已知 {count} · {price}",
+  "{count} bestellt": "{count} 已订购",
   "{count} endgültig gelöscht": "已永久删除 {count}",
   "{count} endgültig löschen?": "要永久删除 {count} 吗？",
   "{count} entdeckt": "发现 {count}",
@@ -3654,7 +3657,7 @@
   "{episode} bewerten": "为{episode}评分",
   "{episode}, Bewertung {score} von 10": "{episode}，评分 {score}/10",
   "{failure} (keine Verbindung zum Server)": "{failure}（无法连接服务器）",
-  "{failure} ({uploaded} von {n} Fotos hochgeladen)|{failure} ({uploaded} von {n} Fotos hochgeladen)": {
+  "{failure} ({uploaded} von {n} Foto hochgeladen)|{failure} ({uploaded} von {n} Fotos hochgeladen)": {
     "other": "{failure}（已上传 {uploaded}/{n} 张照片）"
   },
   "{files} entfernt ({size})": "已移除 {files}（{size}）",
@@ -3717,7 +3720,7 @@
   "{name}: {state}": "{name}：{state}",
   "{name}: {state} (Klicken zum Umschalten)": "{name}：{state}（点击切换）",
   "{number} existiert bereits ({status}). Bitte den vorhandenen Eintrag bearbeiten.": "{number} 已存在（{status}）。请编辑现有条目。",
-  "{n} Anfragen in der letzten Stunde|{n} Anfragen in der letzten Stunde": {
+  "{n} Anfrage in der letzten Stunde|{n} Anfragen in der letzten Stunde": {
     "other": "过去一小时共 {n} 次请求"
   },
   "{n} Anime|{n} Anime": {
@@ -3768,10 +3771,7 @@
   "{n} Browser|{n} Browser": {
     "other": "{n} 个浏览器"
   },
-  "{n} Bände|{n} Bände": {
-    "other": "{n} 卷"
-  },
-  "{n} Einträge|{n} Einträge": {
+  "{n} Eintrag|{n} Einträge": {
     "other": "{n} 个条目"
   },
   "{n} Extra wie Schuber oder Sonderband|{n} Extras wie Schuber oder Sonderbände": {
@@ -3792,10 +3792,10 @@
   "{n} Folge|{n} Folgen": {
     "other": "{n} 集"
   },
-  "{n} Fotos von {volume} öffnen|{n} Fotos von {volume} öffnen": {
+  "{n} Foto von {volume} öffnen|{n} Fotos von {volume} öffnen": {
     "other": "打开 {volume} 的 {n} 张照片"
   },
-  "{n} Fotos|{n} Fotos": {
+  "{n} Foto|{n} Fotos": {
     "other": "{n} 张照片"
   },
   "{n} Jahr|{n} Jahre": {
@@ -3830,9 +3830,6 @@
   },
   "{n} Reihe mit fehlenden Bänden|{n} Reihen mit fehlenden Bänden": {
     "other": "{n} 个系列缺卷"
-  },
-  "{n} Reihen|{n} Reihen": {
-    "other": "{n} 个系列"
   },
   "{n} Reihe|{n} Reihen": {
     "other": "{n} 个系列"
@@ -4001,7 +3998,7 @@
   },
   "{updated} von {volumes} mit offiziellen Daten aktualisiert.": "已用官方数据更新 {updated}/{volumes}。",
   "{username} (du)": "{username}（你）",
-  "{username}: {status}, {n} Folgen|{username}: {status}, {n} Folgen": {
+  "{username}: {status}, {n} Folge|{username}: {status}, {n} Folgen": {
     "other": "{username}：{status}，{n} 集"
   },
   "{vols} von „{title}“ geändert": "《{title}》{vols}已修改",
@@ -4046,7 +4043,7 @@
   "{warning} Das Einspielen überschreibt die aktuelle SQLite-Datenbank ({file}) und Coverbilder mit dem Stand aus dem ausgewählten ZIP-Archiv. Das Backup wird zuerst geprüft; danach siehst du, was es enthält, und bestätigst die Wiederherstellung.": "{warning} 恢复会用所选 ZIP 压缩包中的内容覆盖当前的 SQLite 数据库（{file}）和封面图片。系统会先检查备份；之后你可以查看其内容并确认恢复。",
   "{watched} von bisher {aired} ausgestrahlten Folgen gesehen": "已看 {watched} 集（目前已播出 {aired} 集）",
   "{watched} von unbekannt vielen Folgen gesehen": "已看 {watched} 集（总集数未知）",
-  "{watched} von {n} Folgen gesehen|{watched} von {n} Folgen gesehen": {
+  "{watched} von {n} Folge gesehen|{watched} von {n} Folgen gesehen": {
     "other": "已看 {watched}/{n} 集"
   },
   "Ähnlich wie „{title}“ in deiner Sammlung": "与你收藏中的“{title}”相似",
@@ -4111,6 +4108,7 @@
   "„{query}“ in der Sammlung zeigen": "在收藏中显示“{query}”",
   "„{title} {volume}“ als gekauft markiert": "已将“{title} {volume}”标记为已购",
   "„{title} {volume}“ kommt nicht mehr auf die Einkaufsliste": "“{title} {volume}”已移出购物清单",
+  "„{title}“": "“{title}”",
   "„{title}“ Band {volume} als gelesen markiert": "已将《{title}》第 {volume} 卷标为已读",
   "„{title}“ als gelesen markiert": "已将“{title}”标记为已读",
   "„{title}“ als gelesen markiert (gelesen am {date})": "已将“{title}”标记为已读（阅读日期 {date}）",
@@ -4127,6 +4125,7 @@
   "„{title}“ nicht mehr im Besitz": "不再拥有“{title}”",
   "„{title}“ steht schon in deiner Sammlung.": "“{title}”已在你的收藏中。",
   "„{title}“ wiederhergestellt": "已恢复“{title}”",
+  "„{title}“ wirklich entfernen? Der Band kommt mit Besitz und Lesestatus aller Benutzer in den Papierkorb (30 Tage wiederherstellbar).": "确定要移除“{title}”吗？该卷连同所有用户的拥有和阅读状态会移入回收站（30 天内可恢复）。",
   "„{title}“ {entry} endgültig löschen": "永久删除“{title}”（{entry}）",
   "„{title}“ {entry} wiederherstellen": "恢复“{title}”（{entry}）",
   "„{title}“ {vols} angelegt": "已新建《{title}》，{vols}",

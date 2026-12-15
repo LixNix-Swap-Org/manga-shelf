@@ -979,8 +979,9 @@ const scenarios = [
             assert.equal((await ed('PUT', `/mangas/${edId}`, { description: 'Geheimtext von Ed' })).status, 200);
             const joinId = await newSeries(admin, 'Kern Katalog Reihe Neu', { publisher: 'Kern Katalog Verlag', shelf_id: adminShelf });
             assert.equal((await ed('DELETE', `/mangas/${edId}`)).status, 200);
-            // only the source values are offered (author and volume count), never ed's text
-            assert.deepEqual(flags(await detail(admin, joinId)), [true, true, ['author', 'total_volumes']]);
+            // only the source values reach the new row (author and volume count fill its empty fields when it links,
+            // migration 73), never ed's text; so nothing is left to offer
+            assert.deepEqual(flags(await detail(admin, joinId)), [true, true, []]);
             assert.deepEqual((await admin('POST', `/mangas/${joinId}/catalog-reset`, {})).body.local_fields, []);
             const joined = await detail(admin, joinId);
             assert.deepEqual([joined.description, joined.author, joined.total_volumes], [null, 'Kern Quelle', 21]);

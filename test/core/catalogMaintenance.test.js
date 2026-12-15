@@ -66,6 +66,29 @@ test('a deleted series takes its catalog entry along, also from the trash; marks
     await core.close();
 });
 
+test('a series restored after the daily purge comes back whole: copies, prices, covers, dates and wish', async () => {
+    const { core, admin, newSeries, newVolume, purge } = await setup();
+    const id = await newSeries('Wartung Ganz', { author: 'Autorin', cover_image: 'https://example.org/c.jpg', wish_priority: 2 });
+    const owned = await newVolume(id, '1', { status: 'Vorhanden', price: 7.5, isbn: '9783551000001', release_date: '2026-01-05' });
+    await newVolume(id, '2', { status: 'Fehlt', price: 8, release_date: '2026-04-01', cover_image: 'https://example.org/v2.jpg' });
+    const copy = (await admin('GET', `/mangas/${id}`)).body.volumes.find(v => v.id === owned).copies[0];
+    assert.equal((await admin('PUT', `/volumes/${owned}/copies/${copy.id}`, { price: 6.9, condition: 'Gut' })).status, 200);
+    const before = (await admin('GET', `/mangas/${id}`)).body;
+    const pick = (m) => ({
+        title: m.title, author: m.author, cover: m.cover_image, wish: m.my_wish?.priority ?? m.wish_priority,
+        volumes: m.volumes.map(v => [v.volume_number, v.status, v.price, v.isbn, v.release_date, v.cover_image,
+            (v.copies || []).map(c => [c.price ?? c.purchase_price, c.condition])])
+    });
+    const trashed = (await admin('DELETE', `/mangas/${id}`)).body.trash_id;
+    const purged = purge();
+    assert.deepEqual(purged, { volumes: 2, series: 1 }, 'the daily purge takes the entry of the trashed series');
+    assert.equal((await admin('POST', `/trash/${trashed}/restore`)).status, 200);
+    const after = (await admin('GET', `/mangas/${id}`)).body;
+    assert.deepEqual(pick(after), pick(before));
+    assert.equal(core.conn.prepare('SELECT count(*) AS n FROM volumes WHERE manga_id = ? AND catalog_volume_id IS NULL').get(id).n, 0);
+    await core.close();
+});
+
 test('a catalog volume a renumbered row left behind goes, a bulk undo relinks the deleted volumes', async () => {
     const { core, admin, newSeries, newVolume, purge } = await setup();
     const id = await newSeries('Wartung Bände');

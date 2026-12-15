@@ -122,7 +122,7 @@ export default function BottomNav({
             type="button"
             id={id('btn-mobile-radar')}
             aria-current={radarActive ? 'page' : undefined}
-            aria-label={releaseCount > 0 ? tn('Radar – Release-Radar, {n} Termine', 'Radar – Release-Radar, {n} Termine', releaseCount) : t('Radar – Release-Radar')}
+            aria-label={releaseCount > 0 ? tn('Radar – Release-Radar, {n} Termin', 'Radar – Release-Radar, {n} Termine', releaseCount) : t('Radar – Release-Radar')}
             onClick={() => go('radar')}
             className={itemClass(radarActive)}
           >

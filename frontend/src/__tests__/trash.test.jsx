@@ -32,6 +32,16 @@ beforeEach(() => {
 const calls = (method) => fetchMock.mock.calls.filter(([, init = {}]) => (init.method || 'GET') === method).map(([url]) => String(url).replace(/^.*\/api/, '/api'));
 
 describe('TrashModal', () => {
+  it('an entry of a shelf the user only views (can_edit false) is listed without restore and delete buttons', async () => {
+    trash = [{ ...items()[0], can_edit: false }, { ...items()[0], id: 4, ref_id: 8, manga_id: 8, title: 'Frieren' }];
+    render(<TrashModal onClose={vi.fn()} user={{ id: 1, role: 'admin' }} />);
+    const list = await screen.findByRole('list', { name: 'Gelöschte Einträge' });
+    const [viewOnly, own] = within(list).getAllByRole('listitem');
+    expect(viewOnly.textContent).toMatch(/One Piece/);
+    expect(within(viewOnly).queryAllByRole('button')).toHaveLength(0);
+    expect(within(own).getAllByRole('button').length).toBeGreaterThan(0);
+  });
+
   it('labels series and volumes and says when an entry goes for good', async () => {
     expect(trashEntryLabel(items()[0])).toBe('Reihe · 12 Einträge');
     expect(trashEntryLabel(items()[1])).toBe('Band 5');

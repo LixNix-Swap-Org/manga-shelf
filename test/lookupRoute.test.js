@@ -394,6 +394,18 @@ test('rankLookupHits: a fold needs a unique pair; a MyAnimeList hit next to an A
     const malOnly = rankLookupHits('Blue', [mp(1, 'Blue')], [mal(60, 'Blue')]);
     assert.deepEqual([malOnly.length, malOnly[0].work_key, malOnly[0].mal_id, malOnly[0].anilist_id], [1, 'mal:60', 60, undefined]);
 
+    // several works share the title: the one by the edition's author is folded, the others stay
+    const byAuthor = rankLookupHits('Blue', [{ ...mp(1, 'Blue'), author: 'Kiriko Nananan' }, mp(2, 'Blue Lock')],
+        [al(10, 'Blue', { author: 'Naoki Yamamoto' }), al(11, 'Blue', { author: 'Kiriko Nananan' }), al(12, 'BLUE', { author: 'Dong-Jun Kim' })]);
+    assert.deepEqual(byAuthor.filter((h) => h.source === 'anilist').map((h) => h.id).sort(), ['al_10', 'al_12']);
+    assert.deepEqual([byAuthor.find((h) => h.id === 'mp_1').work_key, byAuthor.find((h) => h.id === 'mp_1').also_on], ['anilist:11', ['anilist']]);
+    const twoByAuthor = rankLookupHits('Blue', [{ ...mp(1, 'Blue'), author: 'Kiriko Nananan' }],
+        [al(10, 'Blue', { author: 'Kiriko Nananan' }), al(11, 'Blue', { author: 'Nananan Kiriko' })]);
+    assert.ok(twoByAuthor.every((h) => !h.also_on), 'two hits by the same author: no fold');
+    const twoEditionsOneAuthor = rankLookupHits('Monster', [{ ...mp(1, 'Monster'), author: 'Naoki Urasawa' }, { ...mp(2, 'Monster'), author: 'Jemand' }],
+        [al(10, 'Monster', { author: 'Urasawa Naoki' })]);
+    assert.deepEqual(twoEditionsOneAuthor.map((h) => [h.id, h.also_on]), [['mp_1', ['anilist']], ['mp_2', undefined]]);
+
     // a manhwa stands for the webtoon, the Manga Passion hit for the German print edition: both stay pickable
     const webtoon = rankLookupHits('Solo Leveling', [mp(1, 'Solo Leveling')], [al(10, 'Solo Leveling', { series_format: 'webtoon', total_chapters: 201 })]);
     assert.deepEqual(webtoon.map((h) => [h.id, h.series_format, h.also_on]), [['mp_1', undefined, undefined], ['al_10', 'webtoon', undefined]]);
