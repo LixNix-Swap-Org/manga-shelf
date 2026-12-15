@@ -1843,6 +1843,35 @@ function migrationList(log = silentLog) {
                 }
                 if (taken) log.info(`[Database Migration] v73: ${taken} series and volumes took empty fields from the catalog`);
             }
+        },
+        {
+            version: 74,
+            name: 'add_two_factor',
+            up: (d) => {
+                // sign-in with a second factor (services/twoFactor.js, Einstellungen → Konto): one row per account that set up
+                // a code app. `secret` is the TOTP key sealed with secret.key (utils/secretBox.js); `enabled_at` NULL = set up
+                // but not confirmed yet (`pending_at`, ms); `last_step` = the 30 s step of the last code taken, so no code works
+                // twice; `recovery_salt` salts the scrypt hashes of the recovery codes, one row per code in
+                // user_recovery_codes (`used_at` once taken). Both go with the account.
+                d.exec(`
+                    CREATE TABLE IF NOT EXISTS user_totp (
+                        user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+                        secret TEXT NOT NULL,
+                        enabled_at INTEGER,
+                        pending_at INTEGER,
+                        last_step INTEGER,
+                        recovery_salt TEXT
+                    );
+                    CREATE TABLE IF NOT EXISTS user_recovery_codes (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                        code_hash TEXT NOT NULL,
+                        created_at INTEGER NOT NULL,
+                        used_at INTEGER
+                    );
+                    CREATE INDEX IF NOT EXISTS idx_user_recovery_codes_user ON user_recovery_codes (user_id);
+                `);
+            }
         }
     ];
 }

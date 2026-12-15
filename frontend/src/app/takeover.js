@@ -73,12 +73,25 @@ async function call(session, path, options = {}) {
   return options.raw ? result.res : result.data;
 }
 
-/** Signs in at the server: { base, token, user }. */
+const sessionOf = (base, data, fetchImpl) => {
+  if (!data?.token || !data.user) throw new TakeoverError(t('Der Server hat keine Sitzung für die App ausgegeben (Version zu alt?).'));
+  return { base, token: data.token, user: data.user, fetchImpl };
+};
+
+/**
+ * Signs in at the server: { base, token, user }. With the second factor on, it throws a TakeoverError with the code
+ * TWO_FACTOR_REQUIRED whose `data.ticket` goes to remoteSecondFactor together with the code.
+ */
 export async function remoteLogin({ url, username, password, fetchImpl }) {
   const base = checkedBase(url);
   const data = await call({ base, fetchImpl }, '/api/auth/login', { method: 'POST', body: { username, password } });
-  if (!data?.token || !data.user) throw new TakeoverError(t('Der Server hat keine Sitzung für die App ausgegeben (Version zu alt?).'));
-  return { base, token: data.token, user: data.user, fetchImpl };
+  return sessionOf(base, data, fetchImpl);
+}
+
+/** Second step of a sign-in with the second factor: the ticket of remoteLogin's refusal and an app or recovery code. */
+export async function remoteSecondFactor({ base, ticket, code, fetchImpl }) {
+  const data = await call({ base, fetchImpl }, '/api/auth/login/second-factor', { method: 'POST', body: { ticket, code } });
+  return sessionOf(base, data, fetchImpl);
 }
 
 /**

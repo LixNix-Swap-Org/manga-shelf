@@ -99,6 +99,7 @@ Admins add further accounts under Users: **Editor** (changes the collection), **
 | `backup` | create a snapshot now |
 | `benutzer` | list users with their role |
 | `passwort-reset <name>` | random new password (shown in the terminal, otherwise written to a file in the data folder); ends the user's sessions and calendar feed address |
+| `zweiter-faktor-aus <name>` | turn off the sign-in with a second factor for `<name>` (phone and recovery codes lost); afterwards the password alone signs in |
 | `admin <name>` | make `<name>` an admin, only when there is none |
 | `rollback-aufraeumen [bestaetigen]` | check `manga.db` and delete a leftover `manga.db.bak` |
 | `katalog [log\|aufraeumen]` | figures of the catalog; `log` shows what the merge at the update papered over, `aufraeumen` deletes entries no series shows and nobody has marks on (the daily maintenance does it too) |

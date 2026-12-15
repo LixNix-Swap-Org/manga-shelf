@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useId } from 'react';
-import { Users, UserPlus, Shield, User, Lock, X, Trash, KeyRound, RefreshCw, Library } from 'lucide-react';
+import { Users, UserPlus, Shield, ShieldOff, User, Lock, X, Trash, KeyRound, RefreshCw, Library } from 'lucide-react';
 import useDialogA11y from '../../hooks/useDialogA11y';
 import { apiFetch, failureText, rememberToken } from '../../utils/api';
 import { formatDay } from '../../utils/format';
@@ -107,6 +107,13 @@ export default function UserManagementModal({ isOpen, onClose, currentUser }) {
   const [resetTargetId, setResetTargetId] = useState(null);
   const [resetPassword, setResetPassword] = useState('');
   const [promoteTargetId, setPromoteTargetId] = useState(null);
+  const [factorTargetId, setFactorTargetId] = useState(null);
+  const factorOpenerRef = useRef(null);
+  const factorFormRef = useRef(null);
+  // the user list scrolls in a short box: an opened question shows its buttons too
+  useEffect(() => {
+    if (factorTargetId !== null) factorFormRef.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [factorTargetId]);
   const [rowConfirm, setRowConfirm] = useState('');
   const [rowConfirmError, setRowConfirmError] = useState('');
   const [createConfirm, setCreateConfirm] = useState('');
@@ -293,6 +300,7 @@ export default function UserManagementModal({ isOpen, onClose, currentUser }) {
       showResult('');
       setResetTargetId(null);
       setResetPassword('');
+      setFactorTargetId(null);
       clearRowConfirm();
       promoteOpenerRef.current = select;
       setPromoteTargetId(target.id);
@@ -320,7 +328,53 @@ export default function UserManagementModal({ isOpen, onClose, currentUser }) {
   const openReset = (target) => {
     setResetTargetId(prev => (prev === target.id ? null : target.id));
     setResetPassword('');
+    setFactorTargetId(null);
     closePromote();
+  };
+
+  // "Zweiten Faktor zurücksetzen": only for another account with the second factor on, always with the own password
+  const openFactorReset = (target, button) => {
+    showResult('');
+    setResetTargetId(null);
+    setResetPassword('');
+    closePromote();
+    factorOpenerRef.current = button;
+    setFactorTargetId(prev => (prev === target.id ? null : target.id));
+  };
+
+  const closeFactorReset = (refocus = true) => {
+    setFactorTargetId(null);
+    clearRowConfirm();
+    if (refocus) factorOpenerRef.current?.focus();
+  };
+
+  const handleFactorReset = async (e, target) => {
+    e.preventDefault();
+    setRowConfirmError('');
+    if (!rowConfirm) {
+      rejectConfirm(rowConfirmRef, setRowConfirmError, t('Bitte das aktuelle Passwort eingeben'));
+      return;
+    }
+    setPending(target.id, 'two-factor');
+    try {
+      const res = await apiFetch(`/api/users/${target.id}/two-factor/reset`, { method: 'POST', body: { current_password: rowConfirm } });
+      const data = await readJson(res);
+      if (res.ok) {
+        setUsersList(prev => prev.map(u => (u.id === target.id ? { ...u, two_factor: false } : u)));
+        closeFactorReset(false);
+        showResult('', t('Der zweite Faktor von „{username}“ ist aus. {username} meldet sich jetzt nur mit dem Passwort an.', { username: target.username }));
+      } else if (isConfirmError(data)) {
+        rejectConfirm(rowConfirmRef, setRowConfirmError, errorMessage(res, data, t('Der zweite Faktor konnte nicht zurückgesetzt werden.')));
+      } else {
+        closeFactorReset(false);
+        showResult(errorMessage(res, data, t('Der zweite Faktor konnte nicht zurückgesetzt werden.')));
+        if (res.status === 404 || res.status === 409) fetchUsers();
+      }
+    } catch (_) {
+      showResult(t('Netzwerkfehler – bitte erneut versuchen.'));
+    } finally {
+      setPending(target.id, null);
+    }
   };
 
   const closeReset = () => {
@@ -379,6 +433,7 @@ export default function UserManagementModal({ isOpen, onClose, currentUser }) {
         setUsersList(prev => prev.filter(u => u.id !== target.id));
         if (resetTargetId === target.id) closeReset();
         if (promoteTargetId === target.id) closePromote();
+        if (factorTargetId === target.id) closeFactorReset(false);
         showResult('', t('Benutzer „{username}“ wurde gelöscht.', { username: target.username }));
       } else {
         showResult(errorMessage(res, data, t('Fehler beim Löschen des Benutzers')));
@@ -628,6 +683,7 @@ export default function UserManagementModal({ isOpen, onClose, currentUser }) {
                 const pending = pendingIds[u.id];
                 const resetOpen = resetTargetId === u.id;
                 const promoteOpen = promoteTargetId === u.id;
+                const factorOpen = factorTargetId === u.id && Boolean(u.two_factor);
                 const resetButtons = (
                   <>
                     <button type="submit" disabled={Boolean(pending)} className="btn-primary text-xs py-1.5 px-3">
@@ -666,6 +722,11 @@ export default function UserManagementModal({ isOpen, onClose, currentUser }) {
                                 {t('Du')}
                               </span>
                             )}
+                            {u.two_factor && (
+                              <span className="shrink-0 text-[10px] font-bold bg-emerald-500/15 text-emerald-300 px-1.5 py-0.5 rounded border border-emerald-600/40" title={t('Anmeldung mit zweitem Faktor ist an')}>
+                                {t('2FA')}
+                              </span>
+                            )}
                           </div>
                           <span className="text-[10px] text-slate-400">
                             {t('Erstellt am {date}', { date: formatCreated(u.created_at) })}
@@ -700,6 +761,20 @@ export default function UserManagementModal({ isOpen, onClose, currentUser }) {
                               ? <option value={u.role}>{u.role === 'guest' ? t('Gast (alte Rolle)') : u.role}</option>
                               : null}
                           </select>
+                        )}
+
+                        {!isSelf && u.two_factor && (
+                          <button
+                            type="button"
+                            onClick={e => openFactorReset(u, e.currentTarget)}
+                            disabled={Boolean(pending)}
+                            aria-expanded={factorOpen}
+                            aria-label={t('Zweiten Faktor von {username} zurücksetzen', { username: u.username })}
+                            title={t('Zweiten Faktor zurücksetzen')}
+                            className="hit-44 p-1.5 hover:bg-slate-700/60 text-slate-400 hover:text-white rounded-lg transition-colors"
+                          >
+                            <ShieldOff className="w-3.5 h-3.5" aria-hidden="true" />
+                          </button>
                         )}
 
                         {!isSelf && (
@@ -766,6 +841,42 @@ export default function UserManagementModal({ isOpen, onClose, currentUser }) {
                         <p className="text-[10px] text-slate-400">
                           {t('Mindestens {minPasswordLength} Zeichen. {username} wird danach auf allen Geräten abgemeldet.', { minPasswordLength: MIN_PASSWORD_LENGTH, username: u.username })}
                         </p>
+                      </form>
+                    )}
+
+                    {factorOpen && (
+                      <form
+                        ref={factorFormRef}
+                        onSubmit={e => handleFactorReset(e, u)}
+                        onKeyDown={e => {
+                          if (e.key !== 'Escape') return;
+                          e.preventDefault();
+                          e.stopPropagation();
+                          closeFactorReset();
+                        }}
+                        className="mt-3 pt-3 border-t border-slate-800 space-y-2"
+                      >
+                        <p className="text-[11px] text-slate-300">
+                          {t('Zweiten Faktor von „{username}“ ausschalten? {username} meldet sich danach nur mit dem Passwort an und kann den zweiten Faktor neu einrichten. Bestehende Anmeldungen bleiben.', { username: u.username })}
+                        </p>
+                        <ConfirmPasswordField
+                          id={`${fieldId}-factor-${u.id}`}
+                          username={currentUser?.username}
+                          value={rowConfirm}
+                          onChange={setRowConfirm}
+                          error={rowConfirmError}
+                          inputRef={rowConfirmRef}
+                          autoFocus
+                          labelClassName="block text-[11px] font-semibold text-slate-400 mb-1"
+                        />
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button type="submit" disabled={Boolean(pending)} className="btn-danger text-xs py-1.5 px-3">
+                            {t('Zurücksetzen')}
+                          </button>
+                          <button type="button" onClick={() => closeFactorReset()} className="btn-secondary text-xs py-1.5 px-3">
+                            {t('Abbrechen')}
+                          </button>
+                        </div>
                       </form>
                     )}
 

@@ -12,8 +12,13 @@ const fill = (current, next, repeat) => {
 
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 const reply = (status, body) => vi.fn(async () => json(status, body));
-// the Konto tab also lists the sign-ins (SignInsList): answered apart, so the mocks see only the password requests
-const withSignIns = (fetchMock) => vi.fn(async (url, init) => (url === '/api/auth/sessions' ? json(200, { sessions: [], push_only: [] }) : fetchMock(url, init)));
+// the Konto tab also lists the sign-ins (SignInsList) and the second factor: answered apart, so the mocks see only the
+// password requests
+const withSignIns = (fetchMock) => vi.fn(async (url, init) => {
+  if (url === '/api/auth/sessions') return json(200, { sessions: [], push_only: [] });
+  if (url === '/api/auth/two-factor') return json(200, { enabled: false, recovery_left: 0, recovery_total: 10 });
+  return fetchMock(url, init);
+});
 
 describe('ChangePasswordModal', () => {
   it('renders nothing while closed', () => {

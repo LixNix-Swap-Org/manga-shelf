@@ -5,13 +5,15 @@ import { notify } from '../utils/notify';
 import { formatCount } from '../utils/format';
 import { getLocalRuntime } from '../local/localTransport';
 import {
-  remoteLogin, inspectTransfer, finishTransfer, cancelTransfer, serverHasData, mergeCsv, pullFromServer
+  checkedBase, remoteLogin, remoteSecondFactor, inspectTransfer, finishTransfer, cancelTransfer, serverHasData, mergeCsv, pullFromServer
 } from './takeover';
 import { saveServer, findServerByUrl, hostLabel, originOf } from './serverStore';
 import { TAKEOVER } from './takeoverTexts';
 import { rich } from '../i18n/react.jsx';
 import { t } from '../i18n/index.js';
 import { payloadText } from '../i18n/serverText.js';
+import { needsSecondFactor, secondFactorExpired } from '../utils/twoFactor';
+import SecondFactorForm from '../components/common/SecondFactorForm';
 
 const ICONS = { push: CloudUpload, merge: GitMerge, pull: CloudDownload };
 
@@ -23,6 +25,8 @@ function LoginForm({ onLoggedIn, busy, setBusy }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  // second factor on: the server took the password and waits for the code (ticket of its answer)
+  const [second, setSecond] = useState(null);
   const submit = async (e) => {
     e.preventDefault();
     setError('');
@@ -31,11 +35,38 @@ function LoginForm({ onLoggedIn, busy, setBusy }) {
       const session = await remoteLogin({ url, username, password });
       onLoggedIn(session, password);
     } catch (err) {
-      setError(err.message);
+      if (needsSecondFactor(err?.data)) setSecond({ base: checkedBase(url), ticket: err.data.ticket });
+      else setError(err.message);
     } finally {
       setBusy(false);
     }
   };
+  const sendCode = async (code) => {
+    setBusy(true);
+    try {
+      const session = await remoteSecondFactor({ base: second.base, ticket: second.ticket, code });
+      onLoggedIn(session, password);
+      return '';
+    } catch (err) {
+      const left = err?.data?.tries_left;
+      if (secondFactorExpired(err?.data) || err?.status === 429 || left === 0) {
+        setSecond(null);
+        setError(err.message);
+        return '';
+      }
+      return err.message;
+    } finally {
+      setBusy(false);
+    }
+  };
+  if (second) {
+    return (
+      <div className="space-y-3" aria-label={t('Am Server anmelden')} role="group">
+        <p className="text-sm text-slate-300">{t('Passwort stimmt. Jetzt den Code aus deiner Authenticator-App.')}</p>
+        <SecondFactorForm compact onSubmit={sendCode} onBack={() => { setSecond(null); setError(''); }} />
+      </div>
+    );
+  }
   return (
     <form onSubmit={submit} className="space-y-3" aria-label={t('Am Server anmelden')}>
       {error && <p role="alert" className="text-sm text-red-300">{error}</p>}

@@ -33,7 +33,7 @@ Every variable is optional. Sources in order of priority: the command line of th
 | `MAL_CLIENT_ID`, `GOOGLE_BOOKS_KEY`, `TMDB_API_KEY` | empty | Instance API keys; win over keys stored in the interface. |
 | `MANGA_SHELF_CACHE_DIR` | system cache | Headless server only: where the web portal is unpacked. |
 
-Not read by the server: `REMOTE_URL`, `REMOTE_HOST`, `REMOTE_PORT`, `REMOTE_USER`, `REMOTE_PASS`, `REMOTE_ALLOW_HTTP` for `scripts/check-remote.js`, `seed-remote.js` and `verify-remote.js`; `CHROME_BIN` or `PUPPETEER_EXECUTABLE_PATH` for the browser tests.
+Not read by the server: `REMOTE_URL`, `REMOTE_HOST`, `REMOTE_PORT`, `REMOTE_USER`, `REMOTE_PASS`, `REMOTE_OTP` (the code of an account with the second factor on), `REMOTE_ALLOW_HTTP` for `scripts/check-remote.js`, `seed-remote.js` and `verify-remote.js`; `CHROME_BIN` or `PUPPETEER_EXECUTABLE_PATH` for the browser tests.
 
 ## Ports
 
@@ -65,6 +65,7 @@ As an admin under **Backups**:
 
 * **Sessions:** a JWT in the `httpOnly` cookie `token` (browser) or as a bearer token (apps), valid 7 days, checked against the database on every request. Logout blocks the token; a password change, a password reset, "End all sessions" and a restore end sessions. The signing key is `JWT_SECRET` or `<DATA_DIR>/secret.key` (0600).
 * **First setup** only with the setup code; afterwards it has no effect.
+* **Second factor (optional, per account):** Settings → Account turns on a code from an authenticator app (TOTP, 6 digits, 30 s) plus ten single-use recovery codes. A sign-in then asks for the code only after the right password; wrong codes count toward the same lock as wrong passwords. The app key is encrypted with the signing key (`secret.key`), the recovery codes are stored as scrypt hashes. After a restore on a server with another `secret.key` only the recovery codes work; then turn it off and set it up again. An admin can reset it for another account in the user management; for an admin without phone and codes the console has `zweiter-faktor-aus <name>`.
 * **Origin check:** writing API requests a browser sends from another origin are rejected; CORS only for `CORS_ORIGIN` and the app origins. Security headers include a CSP, Permissions-Policy, COOP and HSTS over HTTPS.
 * **Rate limits** per address and per account (brute-force protection without locking out the admin) and per-account limits for external lookups. They depend on correct client addresses, hence `TRUST_PROXY`. A general limit per client in front of every route (`RATE_LIMIT_UMBRELLA`, default 1200 API, 3000 web app and 24000 cover requests per minute) is a flood guard; it is set high enough that clients sharing one address behind a proxy, or an app taking over a large collection, do not reach it.
 * **Uploads:** images up to 15 MB, checked by magic bytes, EXIF/GPS stripped, random file names, a CSP of their own under `/uploads`; image downloads from URLs are SSRF-safe.

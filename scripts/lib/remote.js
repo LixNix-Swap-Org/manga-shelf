@@ -128,8 +128,13 @@ class RemoteClient {
         return { status: res.status, ok: res.status >= 200 && res.status < 300, data, text, headers: res.headers };
     }
 
-    async login(username, password) {
-        const res = await this.request('POST', '/api/auth/login', { username, password });
+    /** Signs in; an account with the second factor on needs `code` (REMOTE_OTP: a code from the app or a recovery code). */
+    async login(username, password, { code = process.env.REMOTE_OTP } = {}) {
+        let res = await this.request('POST', '/api/auth/login', { username, password });
+        if (res.status === 401 && res.data?.code === 'TWO_FACTOR_REQUIRED') {
+            if (!code) throw new Error(`Für "${username}" ist der zweite Faktor eingeschaltet: bitte REMOTE_OTP mit dem Code aus der App (oder einem Wiederherstellungscode) setzen.`);
+            res = await this.request('POST', '/api/auth/login/second-factor', { ticket: res.data.ticket, code: String(code) });
+        }
         const cookies = res.headers.getSetCookie().map(c => c.split(';')[0]).filter(Boolean);
         if (!res.ok || cookies.length === 0) {
             throw new Error(`Login als "${username}" fehlgeschlagen (Status ${res.status}): ${res.data?.error || res.text || ''}`.trim());
