@@ -1,6 +1,6 @@
-import { useState, useId } from 'react';
+import { lazy, Suspense, useState, useId } from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, User, Lock, ArrowRight, Info, Server, RefreshCw, ShieldExclamationPoint } from 'lucide-react';
+import { BookOpen, User, Lock, ArrowRight, Info, Server, RefreshCw, ShieldCheck, ShieldExclamationPoint } from 'lucide-react';
 import { MESSAGES } from './appShell';
 import { apiFetch, readJson, rememberToken, isAppMode } from './utils/api';
 import { useDocumentTitle } from './components/common/PageChrome';
@@ -8,8 +8,10 @@ import useConnection from './app/useConnection';
 import { hostLabel, isSecureEnough, INSECURE_URL_TEXT } from './app/serverStore';
 import { PROBE_ERRORS, needsLoginAtAddress, getActiveBase } from './app/connection';
 import LanguageSelect from './components/common/LanguageSelect';
-import { t } from './i18n/index.js';
+import { t, tn } from './i18n/index.js';
 import { serverText } from './i18n/serverText.js';
+import { notify } from './utils/notify';
+import { needsSecondFactor, secondFactorExpired, RECOVERY_LOW } from './utils/twoFactor';
 
 /** App build: the address in use is plain http outside the home network, where a token is never sent. */
 export const insecureAddress = (base = getActiveBase()) => Boolean(base) && !isSecureEnough(base);
@@ -61,6 +63,9 @@ function ServerInfo({ onRetry }) {
   );
 }
 
+// the code step (second factor on): its own chunk, loaded only when the server asks for a code
+const SecondFactorForm = lazy(() => import('./components/common/SecondFactorForm'));
+
 // the input fills the whole box (the icon lets taps through), so a tap anywhere in it focuses the field
 const FIELD_ICON_CLASS = 'absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none';
 
@@ -75,11 +80,66 @@ export default function Login({ onLogin, notice, onRetry }) {
   const usernameId = useId();
   const passwordId = useId();
   const errorId = useId();
+  // second factor on: the password was right, the code step holds the short ticket of the server
+  const [secondStep, setSecondStep] = useState(null);
 
   const fail = (message, invalid = false) => {
     setError(message);
     setFieldsInvalid(invalid);
     setAttempt((n) => n + 1);
+  };
+
+  // a session from either step: wait for the session check, so a cookie the browser refused does not leave the form
+  // silently as it was
+  const finish = async (data) => {
+    rememberToken(data);
+    const outcome = await onLogin();
+    if (outcome && outcome.status !== 'online' && outcome.status !== 'offline') {
+      setSecondStep(null);
+      fail(t(outcome.status === 'unauthorized' ? MESSAGES.cookieRejected : MESSAGES.loginUnconfirmed)); // i18n-dynamic
+      return;
+    }
+    if (data?.method === 'recovery' && Number.isInteger(data.recovery_left)) {
+      const left = data.recovery_left;
+      const text = tn('Angemeldet mit einem Wiederherstellungscode. Noch {n} Code übrig.', 'Angemeldet mit einem Wiederherstellungscode. Noch {n} Codes übrig.', left);
+      if (left <= RECOVERY_LOW) notify.error(`${text} ${t('Erzeuge unter Einstellungen → Konto neue Codes.')}`);
+      else notify.info(text);
+    }
+  };
+
+  // second step: the code from the app or a recovery code; answers an error text for the field, or ends the step
+  const sendCode = async (code) => {
+    let res;
+    try {
+      res = await apiFetch('/api/auth/login/second-factor', { method: 'POST', body: { ticket: secondStep.ticket, code } });
+    } catch (_) {
+      return t('Verbindungsfehler zum Server');
+    }
+    const data = await readJson(res);
+    if (res.ok) {
+      await finish(data);
+      return '';
+    }
+    if (secondFactorExpired(data) || res.status === 429) {
+      // the ticket is gone (expired, used up, password changed) or the account is locked: start over with the password
+      setSecondStep(null);
+      fail(serverText(data) || t('Anmeldung fehlgeschlagen'));
+      return '';
+    }
+    const text = serverText(data) || t('Anmeldung fehlgeschlagen');
+    const left = Number.isInteger(data?.tries_left) ? data.tries_left : null;
+    if (left === 0) {
+      setSecondStep(null);
+      fail(`${text} ${t('Die Anmeldung ist abgelaufen. Bitte Benutzername und Passwort noch einmal eingeben.')}`);
+      return '';
+    }
+    return left !== null && left < 3 ? `${text} ${tn('Noch {n} Versuch.', 'Noch {n} Versuche.', left)}` : text;
+  };
+
+  const backToPassword = (otherAccount = false) => {
+    setSecondStep(null);
+    setError('');
+    if (otherAccount) setUsername('');
   };
 
   const handleSubmit = async (e) => {
@@ -100,12 +160,10 @@ export default function Login({ onLogin, notice, onRetry }) {
       });
       const data = await readJson(res);
       if (res.ok) {
-        rememberToken(data);
-        // Wait for the session check, so a cookie the browser refused does not leave the form silently as it was
-        const outcome = await onLogin();
-        if (outcome && outcome.status !== 'online' && outcome.status !== 'offline') {
-          fail(t(outcome.status === 'unauthorized' ? MESSAGES.cookieRejected : MESSAGES.loginUnconfirmed)); // i18n-dynamic
-        }
+        await finish(data);
+      } else if (needsSecondFactor(data)) {
+        setSecondStep({ ticket: data.ticket, username });
+        setPassword('');
       } else {
         fail(serverText(data) || (res.status === 401 ? t('Ungültige Anmeldedaten') : t('Anmeldung fehlgeschlagen')), res.status === 400 || res.status === 401);
       }
@@ -119,30 +177,50 @@ export default function Login({ onLogin, notice, onRetry }) {
   return (
     <main className="flex min-h-screen items-center justify-center p-4 bg-gradient-to-b from-[#0b0f19] via-[#0f172a] to-[#0b0f19]">
       <div className="glass-panel p-8 sm:p-10 rounded-3xl w-full max-w-md border border-slate-700/80 shadow-2xl relative">
-        <div className="text-center mb-8">
-          <div className="mx-auto w-16 h-16 rounded-2xl bg-gradient-to-tr from-brand-600 to-sky-400 flex items-center justify-center mb-4 shadow-xl shadow-brand-500/25">
-            <BookOpen className="w-8 h-8 text-white" aria-hidden="true" />
+        {secondStep ? (
+          <div className="text-center mb-7">
+            <div className="mx-auto w-16 h-16 rounded-2xl bg-gradient-to-tr from-brand-600 to-sky-400 flex items-center justify-center mb-4 shadow-xl shadow-brand-500/25">
+              <ShieldCheck className="w-8 h-8 text-white" aria-hidden="true" />
+            </div>
+            <h1 className="text-2xl font-extrabold text-white tracking-tight">{t('Noch ein Schritt')}</h1>
+            <p className="text-sm text-slate-400 mt-1">{t('Passwort stimmt. Jetzt den Code aus deiner Authenticator-App.')}</p>
           </div>
-          <h1 className="text-2xl font-extrabold text-white tracking-tight">{t('Manga Shelf')}</h1>
-          <p className="text-sm text-slate-400 mt-1">{t('Melde dich bei deiner Sammlung an')}</p>
-        </div>
+        ) : (
+          <div className="text-center mb-8">
+            <div className="mx-auto w-16 h-16 rounded-2xl bg-gradient-to-tr from-brand-600 to-sky-400 flex items-center justify-center mb-4 shadow-xl shadow-brand-500/25">
+              <BookOpen className="w-8 h-8 text-white" aria-hidden="true" />
+            </div>
+            <h1 className="text-2xl font-extrabold text-white tracking-tight">{t('Manga Shelf')}</h1>
+            <p className="text-sm text-slate-400 mt-1">{t('Melde dich bei deiner Sammlung an')}</p>
+          </div>
+        )}
 
         {isAppMode() && <ServerInfo onRetry={onRetry} />}
 
-        {notice && !error && (
+        {notice && !error && !secondStep && (
           <div role="status" className="flex items-start gap-2 bg-sky-500/10 border border-sky-500/40 text-sky-200 p-3.5 rounded-xl mb-6 text-sm text-left">
             <Info className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />
             <span>{notice}</span>{/* App passes the notice translated */}
           </div>
         )}
 
-        {error && (
+        {secondStep && (
+          <>
+            <div className="flex items-center justify-between gap-2 bg-slate-950/60 border border-slate-700/70 rounded-xl px-3.5 py-2.5 mb-5 text-xs">
+              <span className="text-slate-400 min-w-0 truncate">{t('Konto:')} <strong className="text-slate-200">{secondStep.username}</strong></span>
+              <button type="button" onClick={() => backToPassword(true)} className="shrink-0 font-semibold text-sky-300 hover:text-sky-200">{t('Anderes Konto')}</button>
+            </div>
+            <Suspense fallback={null}><SecondFactorForm onSubmit={sendCode} onBack={() => backToPassword()} /></Suspense>
+          </>
+        )}
+
+        {error && !secondStep && (
           <div key={attempt} id={errorId} role="alert" className="bg-red-500/15 border border-red-500/40 text-red-300 p-3.5 rounded-xl mb-6 text-sm text-center">
             {error}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        {!secondStep && <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label htmlFor={usernameId} className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
               {t('Benutzername')}
@@ -207,7 +285,7 @@ export default function Login({ onLogin, notice, onRetry }) {
               </>
             )}
           </button>
-        </form>
+        </form>}
 
         <LanguageSelect className="justify-center mt-6" />
       </div>

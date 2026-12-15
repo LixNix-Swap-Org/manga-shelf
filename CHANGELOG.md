@@ -3,7 +3,7 @@
 ## Unreleased
 
 ### Für alle
-- **Anmeldung mit zweitem Faktor (zum Testen):** Unter Einstellungen → Konto kann jedes Konto zusätzlich zum Passwort einen Code aus einer Authenticator-App verlangen. Dazu gibt es zehn Wiederherstellungscodes für den Fall, dass das Handy weg ist. Admins können den zweiten Faktor eines anderen Kontos zurücksetzen.
+- **Anmeldung mit zweitem Faktor (zum Testen):** Unter Einstellungen → Konto kann jedes Konto zusätzlich zum Passwort einen Code aus einer Authenticator-App verlangen. Dazu gibt es zehn Wiederherstellungscodes für den Fall, dass das Handy weg ist. Admins können den zweiten Faktor eines anderen Kontos zurücksetzen. Die Anmeldung fragt nach dem Passwort nach dem Code, auch in der Handy- und Desktop-App; ältere App-Versionen zeigen dann nur einen Hinweis zum Aktualisieren.
 - **Nur noch Knöpfe, die auch gehen:** In einem Regal, das du nur ansehen darfst, zeigen Einkaufsliste, Papierkorb und „Sammlung aufräumen“ keine Knöpfe mehr, die der Server danach ablehnt („Gekauft“, „Nicht kaufen“, „Wiederherstellen“, „Endgültig löschen“, „Beheben“). Die Einträge siehst du weiter.
 - **Enter macht, was man erwartet:** Enter im Titelfeld von „Neuer Manga“ sucht online, statt sofort eine leere Reihe anzulegen. Enter in der Suche oben öffnet den einzigen Treffer.
 - **Einkaufsliste sofort richtig:** Nach „Gekauft“ stimmen Bandzahl, Summe und die Zahl am Reiter sofort, nicht erst nach 30 Sekunden; „Rückgängig“ zählt den Band wieder dazu. Nach „Doch kaufen“ verschwindet der alte „Nicht kaufen“-Hinweis. [Zur Einkaufsliste](app:einkauf)

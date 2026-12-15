@@ -19,6 +19,8 @@ import { useDefaultLanguage } from '../common/LanguagePill';
 import { EDITION_LANGUAGES, languageName, setDefaultLanguage, withCurrent } from '../../utils/editions';
 import { CalendarFeeds, DevicesSection, ResetViewField, SettingsHelp, SettingsSection, SettingsSubheading, SignedInAs, WhoSeesWhat } from './SettingsExtras';
 import { OPEN_SYSTEM_EVENT } from '../../utils/adminNotices';
+// the second factor of the own account: its own chunk, loaded with the tab "Konto"
+const TwoFactorSection = lazy(() => import('./TwoFactorSection'));
 
 // apps only (feature-detected): the Crunchyroll history card and its sync code load on demand; other builds drop them
 const CrunchyrollCard = WATCH_BUILD ? lazy(() => import('../../app/watch/CrunchyrollCard')) : null;
@@ -646,7 +648,7 @@ function PrivacyTab({ offline = false }) {
   );
 }
 
-/** "Konto" (with a server only): who is signed in, the own password and the devices of the account. */
+/** "Konto" (with a server only): who is signed in, the own password, the second factor and the devices of the account. */
 function AccountTab({ user, onClose }) {
   return (
     <div className="space-y-4">
@@ -654,6 +656,7 @@ function AccountTab({ user, onClose }) {
       <SettingsSection title={t('Passwort ändern')} scope="account" first>
         <PasswordForm onClose={onClose} />
       </SettingsSection>
+      {!user?.offline && <Suspense fallback={null}><TwoFactorSection user={user} /></Suspense>}
       {!user?.offline && <DevicesSection user={user} />}
     </div>
   );

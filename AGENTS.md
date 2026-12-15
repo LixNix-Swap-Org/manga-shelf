@@ -342,7 +342,7 @@ manga-shelf/
 │       ├── appShell.js           # app shell helpers: pending logout, clear the cover cache, return targets, runBeforeLogout, MESSAGES
 │       ├── Dashboard.jsx         # dashboard container (hooks + components, ?view=, dialogs); the tool dialogs are components/dashboard/DashboardToolDialogs.jsx, the anime dialogs DashboardAnimeDialogs.jsx, scans and shares hooks/useDashboardScan.js, the account dialog requests hooks/useAccountDialogRequests.js
 │       ├── MangaDetail.jsx       # container of the detail view; page helpers (scroll per history entry, duplicates, back link) in components/detail/detailPage.js, the dialogs in DetailDialogs.jsx, VolumesHeader.jsx and VolumesEmptyState.jsx for the "Bände" tab
-│       ├── Login.jsx             # login form
+│       ├── Login.jsx             # login form; with the second factor on, the code step (SecondFactorForm, lazy) after the right password
 │       ├── Setup.jsx             # first setup (setup code, admin, connect sources)
 │       ├── fonts/                # self-hosted Plus Jakarta Sans (woff2, OFL.txt)
 │       ├── i18n/                 # translation: the German source text is the key; German needs no catalog
@@ -438,6 +438,7 @@ manga-shelf/
 │       │   ├── api.js            # API client: apiFetch/get/post/put/del/upload, transport web/remote/local, TIMEOUTS, assetUrl/assetImgProps, downloadFile
 │       │   ├── backupUpload.js   # shared uploadAndInspectBackup: multipart <= 16 MB, 16 MB chunked upload + retry (408/429/502/503/504; 429 waits for Retry-After, 2–30 s)/abort above, used by BackupRestoreModal and app/takeover.js
 │       │   ├── adminNotices.js   # GET /api/system/notices, OPEN_SYSTEM_EVENT, per-session/per-version hiding of the admin cards
+│       │   ├── twoFactor.js      # input helpers of the second factor: app code (6 digits) and recovery code shaping, needsSecondFactor/secondFactorExpired, the saved codes text file, isPhoneLike
 │       │   ├── webPush.js        # browser side of the Web Push reminders: support check, subscribe/unsubscribe, texts, logout hook
 │       │   ├── fieldMessages.js  # installFieldMessages (main.jsx): one capture listener per document replaces the own form field messages of the browser (required, min/max, step, url …) with texts in the UI language; the next input clears them
 │       │   ├── notify.js         # toasts: notify.error/success/info/update/dismiss/subscribe, notifyResponseError
@@ -486,6 +487,7 @@ manga-shelf/
 │           │   ├── Toaster.jsx   # toasts from utils/notify.js (z-[70], above a visible #bulk-action-bar)
 │           │   ├── PageChrome.jsx # SkipLink, useDocumentTitle, usePageHeading
 │           │   ├── CoverImage.jsx # cover <img> with its own error state and candidate list
+│           │   ├── SecondFactorForm.jsx # the code step of a sign-in (app code sends itself at 6 digits, or a recovery code): Login.jsx and TakeoverDialog.jsx of the apps
 │           │   ├── ConnectQr.jsx # QR code "Mit App verbinden" (footer entry; with `id`/`buttonClass` the button on the settings tab "Konto")
 │           │   ├── FilePickerButton.jsx # file picker as a real button
 │           │   ├── LanguageSelect.jsx # language choice (native select, languages in their own spelling, "Gerätesprache"): Login, Setup, LocalSetup, ServerScreen, LocalScreen, account tab Sprache
@@ -575,10 +577,11 @@ manga-shelf/
 │               ├── WebPushSwitch.jsx # browser switch "Push-Mitteilungen in diesem Browser" (Web Push, greyed out without HTTPS or push support; Wann/Uhrzeit/Wochenende, kinds stacked under "Melden", admin kind apart, "Test senden" last)
 │               ├── SettingsHelp.jsx # help text of a settings field: below 640 px the first sentence + "Mehr", null when "Erklärtexte anzeigen" is off (useHelpTexts)
 │               ├── SettingsExtras.jsx # parts of the settings dialog: SCOPE_LABELS/ScopePill (scope pill per section), SettingsSection (h3 + pill), SettingsSubheading (h4 + pill), ResetViewField (utils/viewReset.js, reload, reopens on "Allgemein"), WhoSeesWhat (follows useAccountDefaults), CalendarFeeds (the CalendarFeedPanel of the radar), SignedInAs, DevicesSection (ConnectQr, SignInsList, POST /api/auth/logout-others)
+│               ├── TwoFactorSection.jsx # "Anmeldung mit zweitem Faktor" in Konto (lazy): state, "Einschalten" in three steps (password, QR code or otpauth link on phones + key, the ten codes), "Neue Codes erzeugen", "Ausschalten"; hidden when the server has no /api/auth/two-factor
 │               ├── SignInsList.jsx # "Wo du angemeldet bist" in Konto → Geräte: GET /api/auth/sessions, "zuletzt aktiv", bell line (push hour and mode, or the reminders of the app at APP_REMINDER_HOUR = REMINDER_HOUR), "Abmelden" per device with one inline question, "Entfernen" for push without a sign-in; other sign-ins of the same name and kind are one row (`groupSignIns`: count, newest activity, oldest start, `groupBellText`, "Alle abmelden" = one DELETE each after one question, "Einzeln zeigen" lists them with their own button), this device stays alone on top; the tab "Allgemein" points there from "Benachrichtigungen" ("Zu den Geräten")
 │               ├── ChangePasswordModal.jsx # only a re-export of AccountModal
 │               ├── ApiKeyCard.jsx # card per provider (useApiKeys; `collapsible` = row with status dot that opens the card, used in the settings and in SystemModal); personal AniList card with ListSync (toggle, state, "Jetzt abgleichen")
-│               ├── UserManagementModal.jsx # create users (role, shelf mode household/personal/share_same/share_mutual with a text each), role, password reset, delete
+│               ├── UserManagementModal.jsx # create users (role, shelf mode household/personal/share_same/share_mutual with a text each), role, password reset, reset of the second factor ("2FA" mark, own password), delete
 │               ├── BackupRestoreModal.jsx # snapshots, ZIP upload, two-step restore, undo, CSV tab
 │               ├── backup/       # parts of the backup dialog (SnapshotList, RestoreConfirm, CsvImportPanel, DownloadLink, SecondLocation)
 │               │   └── backupHelpers.js # error texts, manifest summary, undo entry
