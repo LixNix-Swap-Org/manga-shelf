@@ -12,7 +12,7 @@ const TABLE_LAYERS = {
         'anime_airings', 'anime_work_links'],
     shelf: ['shelves', 'shelf_members', 'shelf_invites', 'shelf_share_links', 'mangas', 'volumes', 'trash', 'mp_volume_watch'],
     person: ['users', 'volume_copies', 'volume_reads', 'chapter_progress', 'anime_progress', 'anime_tags', 'anime_sync',
-        'user_api_credentials', 'calendar_feeds', 'saved_filters', 'series_wishes', 'push_subscriptions', 'push_announced', 'lend_recent', 'user_sessions'],
+        'user_api_credentials', 'calendar_feeds', 'saved_filters', 'series_wishes', 'push_subscriptions', 'push_announced', 'lend_recent', 'user_sessions', 'user_totp', 'user_recovery_codes'],
     technical: ['app_settings', 'schema_migrations', 'data_versions', 'api_cache', 'manga_passion_cache', 'sqlite_sequence',
         'sqlite_stat1', 'sqlite_stat4']
 };
@@ -39,6 +39,8 @@ const ACCOUNT_REFERENCES = {
     'anime_sync.user_id': 'CASCADE',
     'user_api_credentials.user_id': 'CASCADE',
     'user_sessions.user_id': 'CASCADE',
+    'user_totp.user_id': 'CASCADE',
+    'user_recovery_codes.user_id': 'CASCADE',
     'calendar_feeds.user_id': 'CASCADE',
     'saved_filters.user_id': 'CASCADE',
     'push_subscriptions.user_id': 'CASCADE',

@@ -82,6 +82,7 @@ Admins create accounts in the user management ("Benutzer") as Admin, Editor or G
 * **Shelf filter:** with more than one shelf the collection toolbar has a shelf filter, remembered per server and account. Statistics, trash, shopping list and the pre-order radar then show "Regal: <name>" with a button that shows every shelf again; "Zurücksetzen" clears the filter.
 * **Trash:** deleted series go back into their shelf when restored, and only while you may still edit there; deleting a shelf (only an empty one, never the household shelf) also removes what is left in its trash.
 * **Deleting an account:** volumes only that account owned go to another member of their shelf, otherwise they become "Fehlt"; its shelves go to another member who can manage them, or to the deleting admin.
+* **Sign-in with a second factor:** each account can turn it on under Settings → Account ("Anmeldung mit zweitem Faktor"): scan the QR code with an authenticator app (Google Authenticator, Microsoft Authenticator, Aegis, 2FAS …), confirm one code, keep the ten recovery codes. Every new sign-in, in the browser, the phone app and the desktop app, then asks for the 6-digit code after the password; devices already signed in stay signed in. A lost phone: sign in with a recovery code, or an admin resets it in the user management. See [Security model](configuration.md#security-model).
 
 ## API keys
 

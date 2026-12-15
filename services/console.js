@@ -87,9 +87,10 @@ async function cmdBackup(arg, out) {
 }
 
 async function cmdUsers(arg, out) {
-    const users = db.prepare('SELECT username, role FROM users ORDER BY username COLLATE NOCASE').all();
+    const users = db.prepare('SELECT id, username, role FROM users ORDER BY username COLLATE NOCASE').all();
     if (!users.length) out('Keine Benutzer vorhanden.');
-    for (const u of users) out(`  ${u.username} (${ROLE_NAMES[u.role] || u.role})`);
+    const withSecondFactor = require('./twoFactor').enabledUserIds(db);
+    for (const u of users) out(`  ${u.username} (${ROLE_NAMES[u.role] || u.role})${withSecondFactor.has(u.id) ? ' · zweiter Faktor an' : ''}`);
     return true;
 }
 
@@ -129,6 +130,25 @@ async function cmdPasswordReset(name, out, { revealSecrets } = {}) {
     const file = writeResetFile(user.username, password);
     out(`Neues Passwort für „${user.username}“ steht in ${file} (nur für den Server-Benutzer lesbar, z. B. per SFTP abholen).`);
     out('Bitte direkt nach dem Login ändern und die Datei löschen; alle Sitzungen dieses Benutzers wurden beendet.');
+    return true;
+}
+
+function cmdTwoFactorOff(name, out) {
+    if (!name) {
+        out('Aufruf: zweiter-faktor-aus <Benutzername>');
+        return false;
+    }
+    const user = findUser(name);
+    if (!user) {
+        out(`Benutzer „${name}“ nicht gefunden ("benutzer" listet alle).`);
+        return false;
+    }
+    if (!require('./twoFactor').disable(db, user.id)) {
+        out(`„${user.username}“ hat keinen zweiten Faktor eingeschaltet.`);
+        return true;
+    }
+    log.info(`Second factor of user "${user.username}" turned off from the console`);
+    out(`Zweiter Faktor für „${user.username}“ ausgeschaltet. Die Anmeldung geht jetzt wieder nur mit dem Passwort; unter Einstellungen → Konto lässt er sich neu einrichten.`);
     return true;
 }
 
@@ -428,6 +448,7 @@ const COMMANDS = [
     { names: ['backup', 'sichern'], usage: 'backup', text: 'Erstellt jetzt einen Snapshot (wie „Snapshot erstellen“)', run: cmdBackup },
     { names: ['benutzer', 'users'], usage: 'benutzer', text: 'Listet alle Benutzer mit Rolle', run: cmdUsers },
     { names: ['passwort-reset', 'reset-password'], usage: 'passwort-reset <name>', text: 'Setzt ein zufälliges Passwort (im Terminal angezeigt, sonst als Datei im Datenordner)', run: cmdPasswordReset },
+    { names: ['zweiter-faktor-aus', '2fa-off'], usage: 'zweiter-faktor-aus <name>', text: 'Schaltet die Anmeldung mit zweitem Faktor für <name> aus (Handy und Wiederherstellungscodes weg)', run: cmdTwoFactorOff },
     { names: ['admin', 'promote'], usage: 'admin <name>', text: 'Macht <name> zum Administrator, nur wenn es keinen gibt', run: cmdPromote },
     { names: ['rollback-aufraeumen', 'rollback-cleanup'], usage: 'rollback-aufraeumen [bestaetigen]', text: 'Prüft manga.db und löscht danach eine liegengebliebene manga.db.bak', run: cmdRollbackCleanup },
     { names: ['katalog', 'catalog'], usage: 'katalog [log|aufraeumen]', text: 'Zahlen zum Katalog, das Protokoll der Zusammenführung, verwaiste Einträge jetzt löschen', run: cmdCatalog },

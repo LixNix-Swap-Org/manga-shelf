@@ -30,6 +30,7 @@ const listSync = require('../core/anime/listSync');
 const { parseProfileBody, saveProfile, readProfile } = require('../core/lib/locales');
 const access = require('../core/lib/access');
 const sessions = require('../services/sessions');
+const twoFactor = require('../services/twoFactor');
 
 const ROLES = ['admin', 'editor', 'visitor', 'guest'];
 const ROLE_ERROR = msg('Ungültige Rolle (erlaubt: {allowed})', { allowed: ROLES.join(', ') });
@@ -170,12 +171,161 @@ router.post('/auth/login', async (req, res) => {
     const user = findUserByName(db, username);
     const valid = await bcrypt.compare(password, user ? user.password_hash : DUMMY_HASH);
     if (!user || !valid) throw new HttpError(401, 'Ungültige Anmeldedaten', 'INVALID_CREDENTIALS');
+
+    // Second factor on: the password was right, but there is no session yet. The attempt stays counted until the code
+    // is right too (POST /auth/login/second-factor). An app too old for this shows the text and stays signed out.
+    if (twoFactor.isEnabled(db, user.id)) {
+        log.info('Passwort richtig, zweiter Faktor gefragt', { user: user.username, ip });
+        return sendError(res, 401, TWO_FACTOR_REQUIRED, 'TWO_FACTOR_REQUIRED', { ticket: twoFactor.signTicket(user), expires_in: twoFactor.TICKET_SECONDS });
+    }
     loginGuard.succeeded(account, ip);
     loginLimiter.refund(req);
 
     // Signed with the session version read together with the hash: a reset during the compare ends this session
     const session = issueSession(req, res, user);
     res.json({ success: true, user: { id: user.id, username: user.username, role: user.role }, ...session });
+});
+
+const TWO_FACTOR_REQUIRED = 'Für dieses Konto ist die Anmeldung mit zweitem Faktor eingeschaltet. Diese App-Version kann den Code noch nicht abfragen – bitte die App aktualisieren.';
+const TWO_FACTOR_TEXTS = {
+    TWO_FACTOR_EXPIRED: 'Die Anmeldung ist abgelaufen. Bitte Benutzername und Passwort noch einmal eingeben.',
+    TWO_FACTOR_INVALID: 'Der Code stimmt nicht.',
+    TWO_FACTOR_USED: 'Dieser Code wurde schon benutzt. Bitte auf den nächsten Code der App warten.',
+    TWO_FACTOR_UNREADABLE: 'Der Code aus der App lässt sich auf diesem Server nicht mehr prüfen (zum Beispiel nach einem Backup von einem anderen Server). Bitte einen Wiederherstellungscode verwenden.',
+    TWO_FACTOR_MISSING: 'Bitte den Code eingeben.'
+};
+const REASON_CODES = { invalid: 'TWO_FACTOR_INVALID', used: 'TWO_FACTOR_USED', unreadable: 'TWO_FACTOR_UNREADABLE', off: 'TWO_FACTOR_INVALID' };
+const codeRefused = (reason) => {
+    const code = REASON_CODES[reason] || 'TWO_FACTOR_INVALID';
+    return { code, error: TWO_FACTOR_TEXTS[code] };
+};
+
+// Second step of a sign-in with the second factor on: the ticket of the first step plus a code from the app or a
+// recovery code. Wrong codes count toward the same lock as wrong passwords; a ticket takes at most 5 tries.
+router.post('/auth/login/second-factor', async (req, res) => {
+    const { ticket, code } = req.body || {};
+    if (typeof code !== 'string' || !code.trim()) throw badRequest(TWO_FACTOR_TEXTS.TWO_FACTOR_MISSING, 'TWO_FACTOR_MISSING');
+    const expired = () => sendError(res, 401, TWO_FACTOR_TEXTS.TWO_FACTOR_EXPIRED, 'TWO_FACTOR_EXPIRED');
+    const decoded = twoFactor.takeTicketTry(ticket);
+    if (!decoded) return expired();
+    const account = accountKey(decoded.username);
+    const ip = clientIp(req);
+    const lock = loginGuard.check(account, ip);
+    if (lock.locked) return tooManyLoginFailures(res, lock.retryAfter);
+    loginGuard.attempt(account, ip);
+
+    const current = () => {
+        const row = db.prepare('SELECT id, username, role, password_changed_at FROM users WHERE id = ?').get(decoded.id);
+        return row && sameUsername(row.username, decoded.username) && (row.password_changed_at || 0) === decoded.pv ? row : null;
+    };
+    if (!current()) return expired();
+    const result = await twoFactor.verifyCode(db, decoded.id, code.trim());
+    if (!result.ok) {
+        if (result.reason === 'off') return expired();
+        const refused = codeRefused(result.reason);
+        log.warn('Zweiter Faktor abgelehnt', { user: decoded.username, ip, reason: result.reason });
+        return sendError(res, 401, refused.error, refused.code, { tries_left: twoFactor.triesLeft(decoded.jti) });
+    }
+    // read again after the await: a password change or a restore in between ends this sign-in
+    const user = current();
+    if (!user) return expired();
+    twoFactor.useTicket(decoded.jti);
+    loginGuard.succeeded(account, ip);
+    loginLimiter.refund(req);
+    log.info('Anmeldung mit zweitem Faktor', { user: user.username, ip, method: result.method });
+    const session = issueSession(req, res, user);
+    res.json({
+        success: true,
+        user: { id: user.id, username: user.username, role: user.role },
+        method: result.method,
+        ...(result.method === 'recovery' ? { recovery_left: result.recovery_left } : {}),
+        ...session
+    });
+});
+
+// --- own second factor (Einstellungen → Konto) ---
+
+const TWO_FACTOR_SETUP_TEXTS = {
+    ALREADY_ON: 'Der zweite Faktor ist schon eingeschaltet.',
+    NO_SETUP: 'Bitte das Einschalten neu beginnen.',
+    SETUP_EXPIRED: 'Das Einschalten hat zu lange gedauert. Bitte neu beginnen.',
+    INVALID: 'Der Code stimmt nicht. Stimmt die Uhrzeit auf dem Handy?',
+    OFF: 'Der zweite Faktor ist nicht eingeschaltet.'
+};
+const setupError = (err) => {
+    if (!(err instanceof twoFactor.TwoFactorError)) return err;
+    const status = err.code === 'INVALID' ? 400 : 409;
+    return new HttpError(status, TWO_FACTOR_SETUP_TEXTS[err.code], `TWO_FACTOR_${err.code}`);
+};
+
+/** A code of the caller under the sign-in lock (wrong codes count like wrong passwords); throws 400/403/429. */
+async function confirmOwnCode(req, res, code) {
+    if (typeof code !== 'string' || !code.trim()) throw badRequest(TWO_FACTOR_TEXTS.TWO_FACTOR_MISSING, 'TWO_FACTOR_MISSING');
+    const account = accountKey(req.user.username);
+    const ip = clientIp(req);
+    const state = loginGuard.check(account, ip);
+    if (state.locked) {
+        res.setHeader('Retry-After', state.retryAfter);
+        throw new HttpError(429, 'Zu viele fehlgeschlagene Anmeldeversuche für diesen Benutzer. Bitte in einigen Minuten erneut versuchen.', 'TOO_MANY_ATTEMPTS');
+    }
+    loginGuard.attempt(account, ip);
+    const result = await twoFactor.verifyCode(db, req.user.id, code.trim());
+    if (!result.ok) {
+        if (result.reason === 'off') throw new HttpError(409, TWO_FACTOR_SETUP_TEXTS.OFF, 'TWO_FACTOR_OFF');
+        const refused = codeRefused(result.reason);
+        throw new HttpError(403, refused.error, refused.code);
+    }
+    loginGuard.succeeded(account, ip);
+    return result;
+}
+
+router.get('/auth/two-factor', requireAuth, (req, res) => {
+    res.json(twoFactor.status(db, req.user.id));
+});
+
+// Step 1 → 2 of "Einschalten": the current password, then a new key for the app (QR code / link / text)
+router.post('/auth/two-factor/setup', requireAuth, passwordChangeLimiter, async (req, res) => {
+    const user = await confirmCurrentPassword(req, res, req.body?.current_password);
+    try {
+        res.json(twoFactor.startSetup(db, user));
+    } catch (err) {
+        throw setupError(err);
+    }
+});
+
+// Step 2 → 3: the first code turns it on; the answer holds the ten recovery codes, shown only this once
+router.post('/auth/two-factor/enable', requireAuth, passwordChangeLimiter, async (req, res) => {
+    const { code } = req.body || {};
+    if (typeof code !== 'string' || !code.trim()) throw badRequest(TWO_FACTOR_TEXTS.TWO_FACTOR_MISSING, 'TWO_FACTOR_MISSING');
+    let result;
+    try {
+        result = await twoFactor.confirmSetup(db, runTransaction, req.user.id, code.trim());
+    } catch (err) {
+        throw setupError(err);
+    }
+    log.info('Zweiter Faktor eingeschaltet', { user: req.user.username, ip: clientIp(req) });
+    res.json({ success: true, ...result, recovery_left: result.recovery_codes.length });
+});
+
+// "Neue Codes erzeugen": a code from the app (or a recovery code); every old recovery code stops working
+router.post('/auth/two-factor/recovery-codes', requireAuth, passwordChangeLimiter, async (req, res) => {
+    await confirmOwnCode(req, res, req.body?.code);
+    try {
+        const result = await twoFactor.renewRecoveryCodes(db, runTransaction, req.user.id);
+        log.info('Neue Wiederherstellungscodes erzeugt', { user: req.user.username, ip: clientIp(req) });
+        res.json({ success: true, ...result, recovery_left: result.recovery_codes.length });
+    } catch (err) {
+        throw setupError(err);
+    }
+});
+
+// "Ausschalten": the current password and a code (app or recovery)
+router.post('/auth/two-factor/disable', requireAuth, passwordChangeLimiter, async (req, res) => {
+    await confirmCurrentPassword(req, res, req.body?.current_password);
+    await confirmOwnCode(req, res, req.body?.code);
+    twoFactor.disable(db, req.user.id);
+    log.info('Zweiter Faktor ausgeschaltet', { user: req.user.username, ip: clientIp(req) });
+    res.json({ success: true, ...twoFactor.status(db, req.user.id) });
 });
 
 const PASSWORD_CHANGED_MEANWHILE = 'Das Passwort wurde in der Zwischenzeit geändert. Bitte neu laden und erneut versuchen.';
@@ -291,7 +441,23 @@ function usernameInUse(name) {
 
 router.get('/users', requireAdmin, (req, res) => {
     const users = db.prepare('SELECT id, username, role, created_at FROM users ORDER BY id ASC').all();
-    res.json(users);
+    const withSecondFactor = twoFactor.enabledUserIds(db);
+    res.json(users.map(u => ({ ...u, two_factor: withSecondFactor.has(u.id) })));
+});
+
+// "Zweiten Faktor zurücksetzen" (user management): another account lost its phone and its recovery codes. Needs the
+// admin's current password; the own one goes through Einstellungen → Konto (or the console). Sign-ins stay.
+router.post('/users/:id/two-factor/reset', requireAdmin, async (req, res) => {
+    const userId = access.parseId(req.params.id);
+    if (userId === req.user.id) {
+        throw badRequest('Den eigenen zweiten Faktor bitte unter Einstellungen → Konto ausschalten.', 'TWO_FACTOR_OWN');
+    }
+    const target = db.prepare('SELECT id, username FROM users WHERE id = ?').get(userId);
+    if (!target) throw notFound('Benutzer');
+    await confirmCurrentPassword(req, res, req.body?.current_password);
+    if (!twoFactor.disable(db, userId)) throw new HttpError(409, 'Dieses Konto hat keinen zweiten Faktor eingeschaltet.', 'TWO_FACTOR_OFF');
+    log.info('Zweiter Faktor zurückgesetzt', { ...auditFields(req), user: target.username });
+    res.json({ success: true, user: { id: target.id, username: target.username, two_factor: false } });
 });
 
 router.post('/users', requireAdmin, async (req, res) => {
