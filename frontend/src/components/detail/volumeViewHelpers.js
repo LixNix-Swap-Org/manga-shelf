@@ -76,8 +76,12 @@ export function releaseVerb(dateStr, isReleased, today = new Date()) {
   return s && s < ref ? t('erschienen') : t('erscheint');
 }
 
-/** Caption of a gap: official only for a confirmed Manga Passion edition, estimated for the local fallback. */
-export function gapLabel(gapsOfficial) {
+/**
+ * Caption of a gap: official only for a confirmed Manga Passion edition, estimated for the local fallback; a volume
+ * Manga Passion lists as not released yet (`meta.is_released === false`) is announced, not missing.
+ */
+export function gapLabel(gapsOfficial, meta = null) {
+  if (meta?.is_released === false) return t('Angekündigt');
   if (gapsOfficial === true) return t('Offizielle Lücke in Reihe');
   if (gapsOfficial === false) return t('Lücke (geschätzt)');
   return t('Lücke in Reihe');

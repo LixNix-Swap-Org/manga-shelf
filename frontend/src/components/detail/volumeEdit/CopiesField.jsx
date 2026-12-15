@@ -264,7 +264,7 @@ export default function CopiesField({ volumeId, mangaId, copies: initialCopies, 
 
               {editing === copy.id && form && (
                 <div
-                  className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2"
+                  className="mt-3 grid grid-cols-1 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)_minmax(0,1.2fr)] gap-2"
                   data-busy={busy ? 'true' : undefined}
                   onKeyDown={(e) => {
                     // Enter in a field saves this copy, not the volume form around it; Escape closes only this form
@@ -285,7 +285,7 @@ export default function CopiesField({ volumeId, mangaId, copies: initialCopies, 
                     </div>
                     <div>
                       <label htmlFor={`${id}-condition`} className="block text-[11px] text-slate-400 mb-1">{t('Zustand')}</label>
-                      <select id={`${id}-condition`} className="input-field bg-slate-950" value={form.condition} onChange={setField('condition')}>
+                      <select id={`${id}-condition`} className="input-field bg-slate-950 !px-2.5" value={form.condition} onChange={setField('condition')}>
                         <option value="">{t('Keine Angabe')}</option>
                         {[...VOLUME_CONDITIONS, ...(form.condition && !VOLUME_CONDITIONS.includes(form.condition) ? [form.condition] : [])].map(c => (
                           <option key={c} value={c}>{conditionLabel(c)}</option>

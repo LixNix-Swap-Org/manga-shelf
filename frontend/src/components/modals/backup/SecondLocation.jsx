@@ -5,6 +5,7 @@ import { formatDateTime, formatMegabytes, formatNumber } from '../../../utils/fo
 import { httpErrorMessage, readJson } from './backupHelpers';
 import { t, tn } from '../../../i18n/index.js';
 import { payloadText } from '../../../i18n/serverText.js';
+import { useIsNarrow } from '../../common/BottomNav.jsx';
 
 // i18n
 export const SAME_DISK_HINT = 'Alle Backups liegen auf derselben Platte wie die Datenbank. Lade ab und zu ein Direkt-ZIP herunter oder richte unten einen zweiten Speicherort ein.';
@@ -34,6 +35,7 @@ export default function SecondLocation({ copy, disabled = false, onSaved }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const inputId = useId();
+  const narrow = useIsNarrow();
   useEffect(() => { setValue(copy?.dir || ''); }, [copy?.dir]);
   if (!copy) return null;
 
@@ -76,7 +78,8 @@ export default function SecondLocation({ copy, disabled = false, onSaved }) {
             maxLength={1024}
             spellCheck={false}
             autoComplete="off"
-            placeholder={t('z. B. E:\\Manga-Backups oder /mnt/nas/manga')}
+            // phones: one example, the two of them do not fit the full-width field at 16 px
+            placeholder={narrow ? t('z. B. E:\\Manga-Backups') : t('z. B. E:\\Manga-Backups oder /mnt/nas/manga')}
             className="input-field bg-slate-950 font-mono text-base sm:text-xs py-2 min-w-0 w-full sm:w-auto sm:flex-1"
           />
           {!locked && (

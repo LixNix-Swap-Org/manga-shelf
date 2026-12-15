@@ -30,7 +30,10 @@ export default function GapRunRow({
 }) {
   const { low, high, count, total, publisher } = gapRunSummary(run, mpGapMap, manga);
   const shoppingNumbers = shoppingGapNumbers ? run.gaps.map((g) => g.gapNumber).filter((n) => shoppingGapNumbers.has(n)) : [];
-  const title = t('Band {from} bis {to} fehlen', { from: low, to: high });
+  // announced volumes (not released yet) are not missing: their run says so and has no gap caption
+  const title = run.announced
+    ? t('Band {from} bis {to} angekündigt', { from: low, to: high })
+    : t('Band {from} bis {to} fehlen', { from: low, to: high });
   const editable = canEdit && !isOffline;
   const toggleLabel = run.expanded
     ? t('Band {from} bis {to} zuklappen', { from: low, to: high })
@@ -52,7 +55,7 @@ export default function GapRunRow({
         <span className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px]">
           <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md font-bold text-amber-300 bg-amber-950/60 border border-amber-500/30">
             <CircleExclamationPoint className="w-3 h-3 text-amber-400" aria-hidden="true" />
-            {gapLabel(gapsOfficial)}
+            {gapLabel(gapsOfficial, run.announced ? { is_released: false } : null)}
           </span>
           {total !== null && (
             <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md font-mono font-bold text-emerald-300 bg-emerald-950/60 border border-emerald-500/30">

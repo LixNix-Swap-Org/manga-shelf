@@ -459,6 +459,7 @@
   "Band wurde|Bände wurden": {
     "other": "권은"
   },
+  "Band {from} bis {to} angekündigt": "{from}~{to}권 발표됨",
   "Band {from} bis {to} einzeln zeigen": "{from}~{to}권을 하나씩 보기",
   "Band {from} bis {to} fehlen": "{from}~{to}권 없음",
   "Band {from} bis {to} zuklappen": "{from}~{to}권 접기",
@@ -565,6 +566,7 @@
   "Besitzer: {names}": "보유자: {names}",
   "Besitzt: {owners}": "보유: {owners}",
   "Bestellt": "주문함",
+  "Bestellt ({count})": "주문함 ({count})",
   "Bestätigen": "확인",
   "Besucher": "방문자",
   "Besucher- und Gastkonten bekommen kein eigenes Regal, weil sie darin nichts anlegen können. Bitte das Haushaltsregal oder das Regal eines Benutzers wählen.": "방문자·게스트 계정은 아무것도 추가할 수 없어서 자기 책장을 받지 않아요. 가정 책장이나 다른 사용자의 책장을 선택하세요.",
@@ -3573,6 +3575,7 @@
   "z. B. 978-3-551-78901-2": "예: 978-3-551-78901-2",
   "z. B. Abenteuer, Fantasy – Enter fügt hinzu": "예: 모험, 판타지 – Enter로 추가",
   "z. B. Carlsen": "예: Carlsen",
+  "z. B. E:\\Manga-Backups": "예: E:\\Manga-Backups",
   "z. B. E:\\Manga-Backups oder /mnt/nas/manga": "예: E:\\Manga-Backups 또는 /mnt/nas/manga",
   "z. B. Erstauflage mit Postkarte, Limited Variant Cover": "예: 엽서가 포함된 초판, Limited Variant Cover",
   "z. B. Felix": "예: 민수",
@@ -3609,7 +3612,6 @@
   "{count} Bilder": "이미지 {count}개",
   "{count} Konten brauchen nach der Wiederherstellung einen Passwort-Reset (kein Passwort in der Sicherung): {names} und {more} weitere.": "복원 후 계정 {count}개의 비밀번호를 재설정해야 해요 (백업에 비밀번호가 없어요): {names} 외 {more}개.",
   "{count} Konten brauchen nach der Wiederherstellung einen Passwort-Reset (kein Passwort in der Sicherung): {names}.": "복원 후 계정 {count}개의 비밀번호를 재설정해야 해요 (백업에 비밀번호가 없어요): {names}.",
-  "{count} Vorbestellt": "예약 구매 {count}",
   "{count} aktualisiert": "{count} 업데이트됨",
   "{count} als gekauft abhaken": "{count} 구매로 체크",
   "{count} als gelesen markiert": "{count} 읽음으로 표시됨",

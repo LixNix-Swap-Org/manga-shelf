@@ -98,7 +98,7 @@ export default function VolumeListView({
                   <td className="py-2 px-3 font-bold text-amber-300 text-sm">
                     {t('Band {gapNumber}', { gapNumber: item.gapNumber })}
                     <span className="block text-[10px] text-amber-400/80 font-normal">
-                      {gapLabel(gapsOfficial)}{gapDate ? ` · ${releaseVerb(gapMeta.release_date, gapMeta.is_released)} ${gapDate}` : ''}
+                      {gapLabel(gapsOfficial, gapMeta)}{gapDate ? ` · ${releaseVerb(gapMeta.release_date, gapMeta.is_released)} ${gapDate}` : ''}
                     </span>
                   </td>
                   <td className="py-2 px-3">

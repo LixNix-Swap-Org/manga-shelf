@@ -459,6 +459,7 @@
   "Band wurde|Bände wurden": {
     "other": "卷"
   },
+  "Band {from} bis {to} angekündigt": "第 {from} 至 {to} 卷已公布",
   "Band {from} bis {to} einzeln zeigen": "逐卷显示第 {from} 至 {to} 卷",
   "Band {from} bis {to} fehlen": "缺少第 {from} 至 {to} 卷",
   "Band {from} bis {to} zuklappen": "收起第 {from} 至 {to} 卷",
@@ -565,6 +566,7 @@
   "Besitzer: {names}": "拥有者：{names}",
   "Besitzt: {owners}": "拥有者：{owners}",
   "Bestellt": "已订购",
+  "Bestellt ({count})": "已订购 ({count})",
   "Bestätigen": "确认",
   "Besucher": "访客",
   "Besucher- und Gastkonten bekommen kein eigenes Regal, weil sie darin nichts anlegen können. Bitte das Haushaltsregal oder das Regal eines Benutzers wählen.": "访客账户无法添加任何内容，因此不会获得独立书架。请选择家庭书架或某位用户的书架。",
@@ -3573,6 +3575,7 @@
   "z. B. 978-3-551-78901-2": "例如 978-3-551-78901-2",
   "z. B. Abenteuer, Fantasy – Enter fügt hinzu": "例如 冒险、奇幻——按回车添加",
   "z. B. Carlsen": "例如 Carlsen",
+  "z. B. E:\\Manga-Backups": "例如 E:\\Manga-Backups",
   "z. B. E:\\Manga-Backups oder /mnt/nas/manga": "例如 E:\\Manga-Backups 或 /mnt/nas/manga",
   "z. B. Erstauflage mit Postkarte, Limited Variant Cover": "例如 初版附明信片、限定变体封面",
   "z. B. Felix": "例如 小明",
@@ -3609,7 +3612,6 @@
   "{count} Bilder": "{count} 张图片",
   "{count} Konten brauchen nach der Wiederherstellung einen Passwort-Reset (kein Passwort in der Sicherung): {names} und {more} weitere.": "恢复后有 {count} 个账户需要重置密码（备份中没有密码）：{names} 等另外 {more} 个。",
   "{count} Konten brauchen nach der Wiederherstellung einen Passwort-Reset (kein Passwort in der Sicherung): {names}.": "恢复后有 {count} 个账户需要重置密码（备份中没有密码）：{names}。",
-  "{count} Vorbestellt": "{count} 已预订",
   "{count} aktualisiert": "已更新 {count}",
   "{count} als gekauft abhaken": "将 {count} 勾选为已购",
   "{count} als gelesen markiert": "已将 {count} 标记为已读",

@@ -44,6 +44,13 @@ describe('groupGapRuns', () => {
     expect(desc[0]).toMatchObject({ isGapRun: true, key: '9-7', from: 9, to: 7 });
   });
 
+  it('announced volumes (not released yet) start a run of their own and never join the missing ones', () => {
+    const soon = { is_released: false };
+    const out = groupGapRuns([vol(10), gap(11), gap(12), gap(13), gap(14, soon), gap(15, soon), gap(16, soon), gap(17, soon)]);
+    const runs = out.filter((i) => i.isGapRun);
+    expect(runs.map((r) => [r.key, r.announced])).toEqual([['11-13', false], ['14-17', true]]);
+  });
+
   it('copes with an empty or missing list', () => {
     expect(groupGapRuns([])).toEqual([]);
     expect(groupGapRuns(undefined)).toEqual([]);
@@ -64,6 +71,14 @@ describe('GapRunRow', () => {
     expect(screen.getByText('Band 9 bis 11 fehlen')).toBeTruthy();
     expect(screen.getByText('(3 Bände)')).toBeTruthy();
     expect(screen.getByText(/zusammen 23,85/)).toBeTruthy();
+  });
+
+  it('a run of announced volumes says "angekündigt", not "fehlen"', () => {
+    render(<GapRunRow run={run([23, 24, 25, 26], { announced: true })} mpGapMap={new Map()} manga={{}} gapsOfficial canEdit />);
+    expect(screen.getByText('Band 23 bis 26 angekündigt')).toBeTruthy();
+    expect(screen.getByText('Angekündigt')).toBeTruthy();
+    expect(screen.queryByText(/fehlen/)).toBeNull();
+    expect(screen.queryByText('Offizielle Lücke in Reihe')).toBeNull();
   });
 
   it('toggles, adds the range and sends only the gaps Manga Passion reports to the shopping list', () => {

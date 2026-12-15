@@ -459,6 +459,7 @@
   "Band wurde|Bände wurden": {
     "other": "巻"
   },
+  "Band {from} bis {to} angekündigt": "{from}〜{to}巻は発表済み",
   "Band {from} bis {to} einzeln zeigen": "{from}〜{to}巻を個別に表示",
   "Band {from} bis {to} fehlen": "{from}〜{to}巻が未所持",
   "Band {from} bis {to} zuklappen": "{from}〜{to}巻をまとめる",
@@ -565,6 +566,7 @@
   "Besitzer: {names}": "所有者: {names}",
   "Besitzt: {owners}": "所持者: {owners}",
   "Bestellt": "注文済み",
+  "Bestellt ({count})": "注文済み ({count})",
   "Bestätigen": "確定",
   "Besucher": "ゲスト",
   "Besucher- und Gastkonten bekommen kein eigenes Regal, weil sie darin nichts anlegen können. Bitte das Haushaltsregal oder das Regal eines Benutzers wählen.": "ゲストアカウントは何も追加できないため、自分の本棚は作られません。家庭の本棚か、ユーザーの本棚を選んでください。",
@@ -3573,6 +3575,7 @@
   "z. B. 978-3-551-78901-2": "例: 978-3-551-78901-2",
   "z. B. Abenteuer, Fantasy – Enter fügt hinzu": "例: アドベンチャー、ファンタジー – Enterで追加",
   "z. B. Carlsen": "例: Carlsen",
+  "z. B. E:\\Manga-Backups": "例: E:\\Manga-Backups",
   "z. B. E:\\Manga-Backups oder /mnt/nas/manga": "例: E:\\Manga-Backups または /mnt/nas/manga",
   "z. B. Erstauflage mit Postkarte, Limited Variant Cover": "例: 初版(ポストカード付き)、限定バリアントカバー",
   "z. B. Felix": "例: Felix",
@@ -3609,7 +3612,6 @@
   "{count} Bilder": "{count}枚の画像",
   "{count} Konten brauchen nach der Wiederherstellung einen Passwort-Reset (kein Passwort in der Sicherung): {names} und {more} weitere.": "{count}件のアカウントは復元後にパスワードのリセットが必要です(バックアップにパスワードがありません): {names}ほか{more}件。",
   "{count} Konten brauchen nach der Wiederherstellung einen Passwort-Reset (kein Passwort in der Sicherung): {names}.": "{count}件のアカウントは復元後にパスワードのリセットが必要です(バックアップにパスワードがありません): {names}。",
-  "{count} Vorbestellt": "予約済み{count}件",
   "{count} aktualisiert": "{count}を更新しました",
   "{count} als gekauft abhaken": "{count}件を購入済みにする",
   "{count} als gelesen markiert": "{count}を既読にしました",

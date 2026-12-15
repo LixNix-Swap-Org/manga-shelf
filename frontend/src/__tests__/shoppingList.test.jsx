@@ -1304,8 +1304,12 @@ describe('ShoppingListView totals while a buy can be undone', () => {
     const p = props({ onPendingBuys });
     renderView(p);
     expect(screen.getByText('2 Bände')).toBeTruthy();
+    const allChip = () => screen.getByRole('button', { name: /^Alle Verlage/ }).textContent;
+    const before = allChip();
     fireEvent.click(screen.getAllByRole('button', { name: /^Gekauft/ })[0]);
     expect(screen.getByText('1 Band')).toBeTruthy();
+    // the publisher chips count without it too
+    expect(Number(allChip().match(/\((\d+)\)/)[1])).toBe(Number(before.match(/\((\d+)\)/)[1]) - 1);
     expect(screen.getAllByText(/7,00\s€/).length).toBeGreaterThan(0);
     expect([...onPendingBuys.mock.calls.at(-1)[0]]).toEqual([1]);
     fireEvent.click(screen.getByRole('button', { name: 'Rückgängig' }));
