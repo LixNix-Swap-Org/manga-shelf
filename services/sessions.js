@@ -77,9 +77,18 @@ function touch(db, { decoded, userId, req, now = Date.now() }) {
     return true;
 }
 
-/** Logout of this sign-in: its row goes (the token itself is refused through the revoked list). */
+/**
+ * Logout of this sign-in: its row is marked ended and stays until it expires, so every copy of its token is refused,
+ * an older one of before a renewal included (the presented token is also on the revoked list).
+ */
 function forget(db, jti) {
-    if (jti) db.prepare('DELETE FROM user_sessions WHERE jti = ?').run(jti);
+    if (jti) db.prepare('UPDATE user_sessions SET ended = 1 WHERE jti = ?').run(jti);
+}
+
+/** The sliding sign-in (middleware/auth.js renewSession): the row of a live sign-in gets its renewed token's expiry. */
+function renew(db, { jti, userId, exp }) {
+    if (!jti || !userId || !Number.isInteger(exp)) return false;
+    return db.prepare('UPDATE user_sessions SET expires_at = max(expires_at, ?) WHERE jti = ? AND user_id = ? AND ended = 0').run(exp, jti, userId).changes > 0;
 }
 
 /** All sign-ins end (a restore): every row goes. */
@@ -157,4 +166,4 @@ function setReminders(db, { jti, userId, on }) {
     return db.prepare('UPDATE user_sessions SET reminders = ? WHERE jti = ? AND user_id = ? AND ended = 0').run(on ? 1 : 0, jti, userId).changes > 0;
 }
 
-module.exports = { TOUCH_MS, describe, record, touch, forget, forgetAll, prune, list, end, dropOthersPush, setReminders };
+module.exports = { TOUCH_MS, describe, record, touch, forget, renew, forgetAll, prune, list, end, dropOthersPush, setReminders };
