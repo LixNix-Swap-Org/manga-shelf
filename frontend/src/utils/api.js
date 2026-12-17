@@ -1,4 +1,4 @@
-import { getActiveBase, setActiveBase, getToken, setToken } from '../app/connection.js';
+import { getActiveBase, setActiveBase, getToken, setToken, renewToken } from '../app/connection.js';
 import { storedModeIsLocal } from '../local/profile.js';
 import { localTransport, localUploadUrl } from '../local/localTransport.js';
 import { serverText } from '../i18n/serverText.js';
@@ -254,6 +254,8 @@ function linkSignal(signal, timeout) {
   };
 }
 
+const RENEWED_TOKEN_HEADER = 'X-Session-Token';
+
 const originOf = (url, base) => {
   try { return new URL(url, base).origin; } catch (_) { return null; }
 };
@@ -292,11 +294,15 @@ async function send(path, { body, headers, timeout, signal, ...init } = {}) {
   const merged = { ...(jsonBody ? { 'Content-Type': 'application/json' } : {}), ...headers };
   const app = isAppMode();
   const url = apiUrl(path);
+  let sentToken = '';
   if (app) {
     const token = tokenFor(url);
     merged['X-Client'] = 'app';
     // an explicit Authorization (the pending logout of another session) is kept as given
-    if (token && !merged.Authorization) merged.Authorization = `Bearer ${token}`;
+    if (token && !merged.Authorization) {
+      merged.Authorization = `Bearer ${token}`;
+      sentToken = token;
+    }
   }
   const options = { ...init };
   if (Object.keys(merged).length) options.headers = merged;
@@ -312,6 +318,8 @@ async function send(path, { body, headers, timeout, signal, ...init } = {}) {
     link.clear();
     throw failure(e, link, signal);
   }
+  // the server renewed the sign-in (30 days from the last use): the app keeps the new token
+  if (sentToken && res.status !== 401) renewToken(sentToken, res.headers?.get?.(RENEWED_TOKEN_HEADER));
   if (res.status === 401) await reportUnauthorized(path, res);
   return { res, link };
 }

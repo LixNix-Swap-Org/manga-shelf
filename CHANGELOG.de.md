@@ -2,6 +2,11 @@
 
 Die vollständige Liste jeder Version ab 4.0.0 auf Deutsch, für „Was ist neu“ in der App. Versionen, Abschnitte und Punkte entsprechen `CHANGELOG.md`; „Für alle“ und die Hinweise vor dem Update (`### Before updating (de)`) stehen dort.
 
+## Unreleased
+
+### Änderungen
+- **Gleitende Anmeldung** (`middleware/auth.js`, `services/sessions.js`): Ein Sitzungs-Token gilt 30 statt 7 Tage (das Cookie mit `maxAge` ebenso). `requireAuth` signiert ein Token, das älter als ein Tag ist, mit derselben `jti` und Sitzungsversion für weitere 30 Tage neu und schiebt `user_sessions.expires_at` mit (`renewSession`, `sessions.renew`); der Browser bekommt das neue Cookie, eine App (Bearer) den Header `X-Session-Token` (für die App-Origins per CORS freigegeben), das Token einer Cookie-Sitzung nie in einem Header. Eine Route, die selbst ein neues Token signiert oder das Cookie löscht, nimmt diese Verlängerung aus ihrer Antwort (`setAuthCookie`/`clearAuthCookie`). Der App-Build (`utils/api.js` → `renewToken` in `app/connection.js`) übernimmt das verlängerte Token nur, solange das geschickte noch gespeichert ist und das neue dieselbe `jti` und ein späteres Ablaufdatum hat, sodass eine Abmeldung, eine neue Anmeldung oder ein Serverwechsel dazwischen nie rückgängig gemacht wird; laufende Downloads laufen weiter (`downloadManager` vergleicht die Anmeldung, nicht das Token). Abmelden markiert die Zeile der Anmeldung jetzt bis zu ihrem Ablauf als beendet, statt sie zu löschen, sodass jede Kopie ihres Tokens abgewiesen wird, auch eine ältere von vor einer Verlängerung. Tokens ohne `jti` werden nicht verlängert.
+
 ## 4.5.0 – 2026-12-10
 
 ### Manga Passion
