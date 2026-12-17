@@ -45,3 +45,22 @@ export interface WebLoginPlugin {
 export interface SharedInboxPlugin {
   addListener(eventName: 'shareReceived', listener: (share: { text: string; url: string }) => void): Promise<PluginListenerHandle>;
 }
+
+/**
+ * Android only: the app updates itself from a release of this repository (frontend/src/app/appUpdate). Rejections carry
+ * code 'busy' | 'invalid' | 'cancelled' | 'network' | 'space' | 'too_big' | 'checksum' | 'package' | 'older' |
+ * 'signature' | 'not_allowed' | 'missing' | 'failed'.
+ */
+export interface AppUpdatePlugin {
+  /** The installed version, whether the person allowed installing from this app, a checked APK waiting in the cache. */
+  info(): Promise<{ versionName: string; versionCode: number; canInstall: boolean; ready: string | null }>;
+  /** "Install unknown apps" for this app; resolves when the person comes back. */
+  openInstallSettings(): Promise<{ canInstall: boolean }>;
+  /** url: a release asset of LixNix-Swap-Org/manga-shelf; sha256 from SHA256SUMS.txt; version X.Y.Z. */
+  download(options: { url: string; sha256: string; version: string }): Promise<{ version: string; versionCode: number }>;
+  cancel(): Promise<void>;
+  /** Opens the system installer with the checked APK of that version. */
+  install(options: { version: string }): Promise<void>;
+  cleanup(): Promise<void>;
+  addListener(eventName: 'progress', listener: (event: { loaded: number; total: number }) => void): Promise<PluginListenerHandle>;
+}

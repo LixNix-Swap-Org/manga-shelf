@@ -295,18 +295,19 @@ describe('signing', () => {
 });
 
 describe('native bridge', () => {
-  it('version 4: AppLauncher everywhere, WebLogin and LocalNotifications in both apps, ShareIntent on Android, SharedInbox on iOS', () => {
+  it('version 5: AppLauncher everywhere, WebLogin and LocalNotifications in both apps, ShareIntent and AppUpdate on Android, SharedInbox on iOS', () => {
     const android = bridgeOn('android');
-    assert.equal(android.version, 4);
+    assert.equal(android.version, 5);
     assert.equal(android.platform, 'android');
-    for (const name of ['ShareIntent', 'AppLauncher', 'WebLogin', 'LocalNotifications']) assert.ok(android.plugins.includes(name), name);
+    for (const name of ['ShareIntent', 'AppUpdate', 'AppLauncher', 'WebLogin', 'LocalNotifications']) assert.ok(android.plugins.includes(name), name);
     assert.ok(!android.plugins.includes('SharedInbox'));
     const ios = bridgeOn('ios');
     assert.equal(ios.platform, 'ios');
     for (const name of ['SharedInbox', 'AppLauncher', 'WebLogin', 'LocalNotifications']) assert.ok(ios.plugins.includes(name), name);
     assert.ok(!ios.plugins.includes('ShareIntent'));
+    assert.ok(!ios.plugins.includes('AppUpdate'));
     const other = bridgeOn('web');
-    for (const name of ['ShareIntent', 'SharedInbox', 'WebLogin', 'LocalNotifications']) assert.ok(!other.plugins.includes(name), name);
+    for (const name of ['ShareIntent', 'SharedInbox', 'WebLogin', 'LocalNotifications', 'AppUpdate']) assert.ok(!other.plugins.includes(name), name);
     assert.ok(other.plugins.includes('AppLauncher'));
   });
 
@@ -342,6 +343,26 @@ describe('mangashelf-native plugin package', () => {
     assert.match(swift('WebLoginPlugin'), /jsName = "WebLogin"/);
     assert.match(swift('SharedInboxPlugin'), /jsName = "SharedInbox"/);
     assert.match(java('WebLoginPlugin'), /@CapacitorPlugin\(name = "WebLogin"\)/);
+  });
+
+  it('Android AppUpdate: only release assets of this repository, checked before the system installer, never a path from JavaScript', () => {
+    const src = java('AppUpdatePlugin');
+    const manifest = read('android/app/src/main/AndroidManifest.xml');
+    assert.match(src, /@CapacitorPlugin\(name = "AppUpdate"\)/);
+    assert.match(src, /DOWNLOAD_PREFIX = "https:\/\/github\.com\/LixNix-Swap-Org\/manga-shelf\/releases\/download\/"/);
+    assert.deepEqual(quoted(/DOWNLOAD_HOSTS = [^;]*;/.exec(src)[0]), ['github.com', 'objects.githubusercontent.com', 'release-assets.githubusercontent.com']);
+    // SHA-256 of SHA256SUMS.txt, same package, newer versionCode, same signing certificates
+    assert.match(src, /new UpdateError\("checksum"/);
+    assert.match(src, /new UpdateError\("package"/);
+    assert.match(src, /new UpdateError\("older"/);
+    assert.match(src, /new UpdateError\("signature"/);
+    assert.match(src, /followSslRedirects\(false\)/);
+    // the installer gets the file of a checked version from the cache, through the app's FileProvider
+    assert.match(src, /new File\(updateDir\(\), apkName\(version\)\)/);
+    assert.match(src, /getPackageName\(\) \+ "\.fileprovider"/);
+    assert.match(read('android/app/src/main/res/xml/file_paths.xml'), /<cache-path name="[^"]+" path="\." \/>/);
+    assert.match(manifest, /android:authorities="\$\{applicationId\}\.fileprovider"/);
+    assert.match(manifest, /<uses-permission android:name="android\.permission\.REQUEST_INSTALL_PACKAGES" \/>/);
   });
 
   it('the same host allow-lists on both platforms', () => {
