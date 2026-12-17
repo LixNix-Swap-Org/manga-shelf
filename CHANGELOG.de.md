@@ -2,6 +2,11 @@
 
 Die vollständige Liste jeder Version ab 4.0.0 auf Deutsch, für „Was ist neu“ in der App. Versionen, Abschnitte und Punkte entsprechen `CHANGELOG.md`; „Für alle“ und die Hinweise vor dem Update (`### Before updating (de)`) stehen dort.
 
+## Unreleased
+
+### Apps
+- **Die Android-App aktualisiert sich ohne Play Store selbst** (`frontend/src/app/appUpdate/`, `AppUpdatePlugin` in `mobile/plugins/mangashelf-native`, Bridge-Version 5): Ein paar Sekunden nach dem Start und wenn die App wieder in den Vordergrund kommt, schaut sie höchstens einmal am Tag nach dem neuesten GitHub-Release (`api.github.com/repos/…/releases/latest`, pro Gerät in den Preferences unter `app-update` gespeichert). Hat das Release eine `manga-shelf-X.Y.Z-android.apk` und ist neuer als die installierte Version, nennt ein Fenster „Neue Version verfügbar“ die Version, die Downloadgröße und die „Für alle“-Punkte aller Versionen dazwischen (aus dem CHANGELOG beim Release-Tag; andere Sprachen bekommen die nicht technischen englischen Abschnitte). „Jetzt aktualisieren“ holt die SHA-256 der APK aus `SHA256SUMS.txt` und lässt das Plugin sie in den Cache der App laden (nur Release-Dateien dieses Repositorys, Weiterleitungen nur zu den Download-Hosts von GitHub, höchstens 300 MB) und prüfen: Prüfsumme, dasselbe Paket, ein höherer `versionCode` und genau die Signaturzertifikate der installierten App. Dann geht die Datei über den FileProvider der App an den Installer von Android; Android fragt einmal nach „Unbekannte Apps installieren“ (`REQUEST_INSTALL_PACKAGES`, das Fenster erklärt es und öffnet diese Einstellung) und vor jedem Update noch einmal, still installiert es nie. „Später“ wartet einen Tag, „Diese Version überspringen“ bis zu einer neueren Version; eine geprüfte Datei im Cache wird ohne zweiten Download installiert. Einstellungen → Allgemein hat einen Abschnitt „App-Updates“ (dieses Gerät): den Schalter der täglichen Prüfung, die installierte Version, die letzte Prüfung, „Jetzt prüfen“, „Auf X aktualisieren“ und „Wieder anzeigen“ für eine übersprungene Version. Browser, die Desktop-App und die iPhone-App haben nichts davon (der Web-Build lässt die Chunks weg). Es wirkt ab der Version nach der, die es bringt: Installierte Apps bis 4.5.0 müssen einmal von Hand aktualisiert werden.
+
 ## 4.5.0 – 2026-12-10
 
 ### Manga Passion

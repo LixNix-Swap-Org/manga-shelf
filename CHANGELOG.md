@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Für alle
+- **Die Android-App aktualisiert sich selbst:** Gibt es eine neue Version, fragt die App beim Start, ob du aktualisieren willst, und zeigt, was neu ist. Ein Tipp lädt sie von GitHub, prüft sie und öffnet die Installation, ganz ohne Play Store. Beim allerersten Mal erlaubst du Android einmal, dass Manga Shelf Apps installieren darf. „Später“ fragt am nächsten Tag wieder, „Diese Version überspringen“ erst bei der nächsten Version. Unter Einstellungen → Allgemein → „App-Updates“ siehst du deine Version und kannst selbst nachsehen. [Zu den Einstellungen](app:einstellungen)
+
+### Apps
+- **The Android app updates itself without the Play Store** (`frontend/src/app/appUpdate/`, `AppUpdatePlugin` in `mobile/plugins/mangashelf-native`, bridge version 5): a few seconds after the start, and when the app comes back to the foreground, it looks at the latest GitHub release at most once a day (`api.github.com/repos/…/releases/latest`, stored per device in Preferences `app-update`). When the release carries `manga-shelf-X.Y.Z-android.apk` and is newer than the installed version, a sheet "Neue Version verfügbar" names the version, the download size and the "Für alle" items of every version in between (the CHANGELOG at the release tag; other UI languages get the non-technical English sections). "Jetzt aktualisieren" takes the APK's SHA-256 from `SHA256SUMS.txt` and lets the plugin download it into the app's cache (only release asset URLs of this repository, redirects only to the GitHub download hosts, at most 300 MB) and check it: the checksum, the same package, a higher `versionCode` and exactly the signing certificates of the installed app. Then it hands the file to the system installer through the app's FileProvider; Android asks once for "Install unknown apps" (`REQUEST_INSTALL_PACKAGES`, the sheet explains it and opens that setting) and again before every update, it never installs silently. "Später" waits a day, "Diese Version überspringen" until a newer version; a checked file waiting in the cache is installed without a second download. Einstellungen → Allgemein has a section "App-Updates" (this device): the switch of the daily check, the installed version, the last check, "Jetzt prüfen", "Auf X aktualisieren" and "Wieder anzeigen" for a skipped version. Browsers, the desktop app and the iPhone app have none of it (the web build drops the chunks). It works from the version after the one that brings it: installed apps up to 4.5.0 have to be updated by hand once.
+
 ## 4.5.0 – 2026-12-10
 
 ### Für alle
