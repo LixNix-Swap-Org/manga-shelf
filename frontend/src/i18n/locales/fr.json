@@ -4451,5 +4451,18 @@
   "★★★ hoch": "★★★ élevée",
   "✓ Im Besitz": "✓ Possédé",
   "✕ Fehlt": "✕ Manquant",
-  "✕ Fehlt (Lücke)": "✕ Manquant (lacune)"
+  "✕ Fehlt (Lücke)": "✕ Manquant (lacune)",
+  "FrameShelf-Sync pausiert": "Synchro FrameShelf en pause",
+  "FrameShelf-Sync aktiv": "Synchro FrameShelf active",
+  "Verbinde FrameShelf dort unter Einstellungen mit dieser Instanz, um deinen Sync-Status hier zu sehen.": "Connectez FrameShelf à cette instance dans ses paramètres pour voir ici l’état de synchronisation.",
+  "Neu: {created}, aktualisiert: {updated}, geholt: {pulled}, gesendet: {pushed}": "Nouveaux : {created}, mis à jour : {updated}, reçus : {pulled}, envoyés : {pushed}",
+  "Ungültige FrameShelf-URL": "URL FrameShelf invalide",
+  "Ungültiger Sync-Bericht": "Rapport de synchronisation invalide",
+  "Erwartet: { frameshelf: { ... } }": "Attendu : { frameshelf: { ... } }",
+  "Ungültiger Wert für frameshelf.enabled": "Valeur invalide pour frameshelf.enabled",
+  "Ungültiger Wert für frameshelf.connected": "Valeur invalide pour frameshelf.connected",
+  "Ungültige Sync-Richtung für FrameShelf": "Direction de synchronisation invalide pour FrameShelf",
+  "Ungültiger Umfang für FrameShelf": "Portée invalide pour FrameShelf",
+  "Ungültiger Zeitstempel für frameshelf.last_synced_at": "Horodatage invalide pour frameshelf.last_synced_at",
+  "Ungültiger Fehlertext für frameshelf.last_error": "Texte d’erreur invalide pour frameshelf.last_error"
 }

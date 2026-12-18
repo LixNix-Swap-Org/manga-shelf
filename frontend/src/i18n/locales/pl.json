@@ -4606,5 +4606,18 @@
   "★★★ hoch": "★★★ wysoki",
   "✓ Im Besitz": "✓ Posiadane",
   "✕ Fehlt": "✕ Brakuje",
-  "✕ Fehlt (Lücke)": "✕ Brakuje (luka)"
+  "✕ Fehlt (Lücke)": "✕ Brakuje (luka)",
+  "FrameShelf-Sync pausiert": "Synchronizacja FrameShelf wstrzymana",
+  "FrameShelf-Sync aktiv": "Synchronizacja FrameShelf aktywna",
+  "Verbinde FrameShelf dort unter Einstellungen mit dieser Instanz, um deinen Sync-Status hier zu sehen.": "Połącz FrameShelf z tą instancją w jego ustawieniach, aby zobaczyć tutaj status synchronizacji.",
+  "Neu: {created}, aktualisiert: {updated}, geholt: {pulled}, gesendet: {pushed}": "Nowe: {created}, zaktualizowane: {updated}, pobrane: {pulled}, wysłane: {pushed}",
+  "Ungültige FrameShelf-URL": "Nieprawidłowy URL FrameShelf",
+  "Ungültiger Sync-Bericht": "Nieprawidłowy raport synchronizacji",
+  "Erwartet: { frameshelf: { ... } }": "Oczekiwano: { frameshelf: { ... } }",
+  "Ungültiger Wert für frameshelf.enabled": "Nieprawidłowa wartość frameshelf.enabled",
+  "Ungültiger Wert für frameshelf.connected": "Nieprawidłowa wartość frameshelf.connected",
+  "Ungültige Sync-Richtung für FrameShelf": "Nieprawidłowy kierunek synchronizacji dla FrameShelf",
+  "Ungültiger Umfang für FrameShelf": "Nieprawidłowy zakres dla FrameShelf",
+  "Ungültiger Zeitstempel für frameshelf.last_synced_at": "Nieprawidłowy znacznik czasu dla frameshelf.last_synced_at",
+  "Ungültiger Fehlertext für frameshelf.last_error": "Nieprawidłowy tekst błędu dla frameshelf.last_error"
 }

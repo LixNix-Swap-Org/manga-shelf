@@ -4451,5 +4451,18 @@
   "★★★ hoch": "★★★ alta",
   "✓ Im Besitz": "✓ Posseduto",
   "✕ Fehlt": "✕ Mancante",
-  "✕ Fehlt (Lücke)": "✕ Mancante (lacuna)"
+  "✕ Fehlt (Lücke)": "✕ Mancante (lacuna)",
+  "FrameShelf-Sync pausiert": "Sincronizzazione FrameShelf in pausa",
+  "FrameShelf-Sync aktiv": "Sincronizzazione FrameShelf attiva",
+  "Verbinde FrameShelf dort unter Einstellungen mit dieser Instanz, um deinen Sync-Status hier zu sehen.": "Collega FrameShelf a questa istanza dalle sue impostazioni per vedere qui lo stato della sincronizzazione.",
+  "Neu: {created}, aktualisiert: {updated}, geholt: {pulled}, gesendet: {pushed}": "Nuovi: {created}, aggiornati: {updated}, ricevuti: {pulled}, inviati: {pushed}",
+  "Ungültige FrameShelf-URL": "URL di FrameShelf non valido",
+  "Ungültiger Sync-Bericht": "Report di sincronizzazione non valido",
+  "Erwartet: { frameshelf: { ... } }": "Previsto: { frameshelf: { ... } }",
+  "Ungültiger Wert für frameshelf.enabled": "Valore non valido per frameshelf.enabled",
+  "Ungültiger Wert für frameshelf.connected": "Valore non valido per frameshelf.connected",
+  "Ungültige Sync-Richtung für FrameShelf": "Direzione di sincronizzazione non valida per FrameShelf",
+  "Ungültiger Umfang für FrameShelf": "Ambito non valido per FrameShelf",
+  "Ungültiger Zeitstempel für frameshelf.last_synced_at": "Timestamp non valido per frameshelf.last_synced_at",
+  "Ungültiger Fehlertext für frameshelf.last_error": "Testo di errore non valido per frameshelf.last_error"
 }

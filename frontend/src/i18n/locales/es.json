@@ -4451,5 +4451,18 @@
   "★★★ hoch": "★★★ alta",
   "✓ Im Besitz": "✓ Lo tengo",
   "✕ Fehlt": "✕ Falta",
-  "✕ Fehlt (Lücke)": "✕ Falta (hueco)"
+  "✕ Fehlt (Lücke)": "✕ Falta (hueco)",
+  "FrameShelf-Sync pausiert": "Sincronización de FrameShelf en pausa",
+  "FrameShelf-Sync aktiv": "Sincronización de FrameShelf activa",
+  "Verbinde FrameShelf dort unter Einstellungen mit dieser Instanz, um deinen Sync-Status hier zu sehen.": "Conecta FrameShelf a esta instancia desde sus ajustes para ver aquí el estado de sincronización.",
+  "Neu: {created}, aktualisiert: {updated}, geholt: {pulled}, gesendet: {pushed}": "Nuevos: {created}, actualizados: {updated}, recibidos: {pulled}, enviados: {pushed}",
+  "Ungültige FrameShelf-URL": "URL de FrameShelf no válida",
+  "Ungültiger Sync-Bericht": "Informe de sincronización no válido",
+  "Erwartet: { frameshelf: { ... } }": "Se esperaba: { frameshelf: { ... } }",
+  "Ungültiger Wert für frameshelf.enabled": "Valor no válido para frameshelf.enabled",
+  "Ungültiger Wert für frameshelf.connected": "Valor no válido para frameshelf.connected",
+  "Ungültige Sync-Richtung für FrameShelf": "Dirección de sincronización no válida para FrameShelf",
+  "Ungültiger Umfang für FrameShelf": "Alcance no válido para FrameShelf",
+  "Ungültiger Zeitstempel für frameshelf.last_synced_at": "Marca de tiempo no válida para frameshelf.last_synced_at",
+  "Ungültiger Fehlertext für frameshelf.last_error": "Texto de error no válido para frameshelf.last_error"
 }

@@ -7,6 +7,7 @@ import api, { apiFetch, isLocalMode, readJson, rememberToken } from '../../utils
 import { notify } from '../../utils/notify';
 import { ANIME_SYNC_EVENT } from '../../utils/shareIntake';
 import ApiKeyCard from './ApiKeyCard';
+import FrameShelfSyncCard from './FrameShelfSyncCard';
 import TmdbAttribution from '../TmdbAttribution';
 import { WATCH_BUILD, watchAvailable } from '../../app/watch/watchState';
 import { REMINDER_BUILD, canRemind, remindersAvailable } from '../../app/reminders/reminderState';
@@ -113,6 +114,7 @@ export function useApiKeys({ admin = false, user = true, listSync: withListSync 
   const [userKeys, setUserKeys] = useState([]);
   const [instanceKeys, setInstanceKeys] = useState([]);
   const [listSync, setListSync] = useState(null);
+  const [frameshelfSync, setFrameshelfSync] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(null);
 
@@ -130,6 +132,7 @@ export function useApiKeys({ admin = false, user = true, listSync: withListSync 
       setUserKeys(Array.isArray(own) ? own : []);
       setInstanceKeys(Array.isArray(inst?.keys) ? inst.keys : []);
       setListSync(sync?.anilist || null);
+      setFrameshelfSync(sync?.frameshelf || null);
       return sync?.anilist || null;
     } catch (err) {
       setError(err.message || t('Schlüssel konnten nicht geladen werden'));
@@ -220,9 +223,33 @@ export function useApiKeys({ admin = false, user = true, listSync: withListSync 
     }
   };
 
+  const toggleFrameshelfSync = async (on) => {
+    setBusy('sync:frameshelf');
+    try {
+      const data = await api.put('/api/anime/sync', { frameshelf: { enabled: on } });
+      if (data?.frameshelf) setFrameshelfSync(data.frameshelf);
+    } catch (err) {
+      notify.error(err);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const disconnectFrameshelfSync = async () => {
+    setBusy('sync:frameshelf');
+    try {
+      const data = await api.put('/api/anime/sync', { frameshelf: { disconnect: true } });
+      if (data?.frameshelf) setFrameshelfSync(data.frameshelf);
+    } catch (err) {
+      notify.error(err);
+    } finally {
+      setBusy(null);
+    }
+  };
+
   const guideOf = (id) => (guides || []).find((g) => g.id === id);
   return {
-    guides, guideOf, userKeys, instanceKeys, listSync, error, busy, save, remove, toggleBackground, toggleListSync, runListSync, reload: load
+    guides, guideOf, userKeys, instanceKeys, listSync, frameshelfSync, error, busy, save, remove, toggleBackground, toggleListSync, runListSync, toggleFrameshelfSync, disconnectFrameshelfSync, reload: load
   };
 }
 
@@ -323,6 +350,16 @@ function KeyCards({ isAdmin, canEdit, onOpenSystem }) {
             <Suspense fallback={null}>
               <CrunchyrollCard headingLevel={4} />
             </Suspense>
+          )}
+          {canEdit && keys.frameshelfSync && (
+            <FrameShelfSyncCard
+              sync={keys.frameshelfSync}
+              busy={keys.busy === 'sync:frameshelf'}
+              headingLevel={4}
+              onToggle={keys.toggleFrameshelfSync}
+              onDisconnect={keys.disconnectFrameshelfSync}
+              onRefresh={keys.reload}
+            />
           )}
         </div>
       </SettingsSection>

@@ -4451,5 +4451,18 @@
   "★★★ hoch": "★★★ alta",
   "✓ Im Besitz": "✓ Possuído",
   "✕ Fehlt": "✕ Faltando",
-  "✕ Fehlt (Lücke)": "✕ Faltando (lacuna)"
+  "✕ Fehlt (Lücke)": "✕ Faltando (lacuna)",
+  "FrameShelf-Sync pausiert": "Sincronização do FrameShelf pausada",
+  "FrameShelf-Sync aktiv": "Sincronização do FrameShelf ativa",
+  "Verbinde FrameShelf dort unter Einstellungen mit dieser Instanz, um deinen Sync-Status hier zu sehen.": "Conecte o FrameShelf a esta instância nas configurações dele para ver o status da sincronização aqui.",
+  "Neu: {created}, aktualisiert: {updated}, geholt: {pulled}, gesendet: {pushed}": "Novos: {created}, atualizados: {updated}, recebidos: {pulled}, enviados: {pushed}",
+  "Ungültige FrameShelf-URL": "URL do FrameShelf inválida",
+  "Ungültiger Sync-Bericht": "Relatório de sincronização inválido",
+  "Erwartet: { frameshelf: { ... } }": "Esperado: { frameshelf: { ... } }",
+  "Ungültiger Wert für frameshelf.enabled": "Valor inválido para frameshelf.enabled",
+  "Ungültiger Wert für frameshelf.connected": "Valor inválido para frameshelf.connected",
+  "Ungültige Sync-Richtung für FrameShelf": "Direção de sincronização inválida para FrameShelf",
+  "Ungültiger Umfang für FrameShelf": "Escopo inválido para FrameShelf",
+  "Ungültiger Zeitstempel für frameshelf.last_synced_at": "Carimbo de data/hora inválido para frameshelf.last_synced_at",
+  "Ungültiger Fehlertext für frameshelf.last_error": "Texto de erro inválido para frameshelf.last_error"
 }
