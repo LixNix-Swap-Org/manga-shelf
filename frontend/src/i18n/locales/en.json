@@ -4296,5 +4296,18 @@
   "★★★ hoch": "★★★ high",
   "✓ Im Besitz": "✓ Owned",
   "✕ Fehlt": "✕ Missing",
-  "✕ Fehlt (Lücke)": "✕ Missing (gap)"
+  "✕ Fehlt (Lücke)": "✕ Missing (gap)",
+  "FrameShelf-Sync pausiert": "FrameShelf sync paused",
+  "FrameShelf-Sync aktiv": "FrameShelf sync enabled",
+  "Verbinde FrameShelf dort unter Einstellungen mit dieser Instanz, um deinen Sync-Status hier zu sehen.": "Connect FrameShelf to this instance in its settings to see your sync status here.",
+  "Neu: {created}, aktualisiert: {updated}, geholt: {pulled}, gesendet: {pushed}": "New: {created}, updated: {updated}, pulled: {pulled}, pushed: {pushed}",
+  "Ungültige FrameShelf-URL": "Invalid FrameShelf URL",
+  "Ungültiger Sync-Bericht": "Invalid sync report",
+  "Erwartet: { frameshelf: { ... } }": "Expected: { frameshelf: { ... } }",
+  "Ungültiger Wert für frameshelf.enabled": "Invalid value for frameshelf.enabled",
+  "Ungültiger Wert für frameshelf.connected": "Invalid value for frameshelf.connected",
+  "Ungültige Sync-Richtung für FrameShelf": "Invalid sync direction for FrameShelf",
+  "Ungültiger Umfang für FrameShelf": "Invalid scope for FrameShelf",
+  "Ungültiger Zeitstempel für frameshelf.last_synced_at": "Invalid timestamp for frameshelf.last_synced_at",
+  "Ungültiger Fehlertext für frameshelf.last_error": "Invalid error text for frameshelf.last_error"
 }

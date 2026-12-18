@@ -4141,5 +4141,18 @@
   "★★★ hoch": "★★★ 高",
   "✓ Im Besitz": "✓ 已拥有",
   "✕ Fehlt": "✕ 缺失",
-  "✕ Fehlt (Lücke)": "✕ 缺失（缺口）"
+  "✕ Fehlt (Lücke)": "✕ 缺失（缺口）",
+  "FrameShelf-Sync pausiert": "FrameShelf 同步已暂停",
+  "FrameShelf-Sync aktiv": "FrameShelf 同步已启用",
+  "Verbinde FrameShelf dort unter Einstellungen mit dieser Instanz, um deinen Sync-Status hier zu sehen.": "在 FrameShelf 的设置中连接到此实例后，即可在此查看同步状态。",
+  "Neu: {created}, aktualisiert: {updated}, geholt: {pulled}, gesendet: {pushed}": "新增：{created}，更新：{updated}，拉取：{pulled}，推送：{pushed}",
+  "Ungültige FrameShelf-URL": "无效的 FrameShelf URL",
+  "Ungültiger Sync-Bericht": "无效的同步报告",
+  "Erwartet: { frameshelf: { ... } }": "需要格式：{ frameshelf: { ... } }",
+  "Ungültiger Wert für frameshelf.enabled": "frameshelf.enabled 的值无效",
+  "Ungültiger Wert für frameshelf.connected": "frameshelf.connected 的值无效",
+  "Ungültige Sync-Richtung für FrameShelf": "FrameShelf 同步方向无效",
+  "Ungültiger Umfang für FrameShelf": "FrameShelf 同步范围无效",
+  "Ungültiger Zeitstempel für frameshelf.last_synced_at": "frameshelf.last_synced_at 的时间戳无效",
+  "Ungültiger Fehlertext für frameshelf.last_error": "frameshelf.last_error 的错误文本无效"
 }

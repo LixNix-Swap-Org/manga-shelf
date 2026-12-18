@@ -4141,5 +4141,18 @@
   "★★★ hoch": "★★★ 高",
   "✓ Im Besitz": "✓ 所持",
   "✕ Fehlt": "✕ 未所持",
-  "✕ Fehlt (Lücke)": "✕ 未所持(欠番)"
+  "✕ Fehlt (Lücke)": "✕ 未所持(欠番)",
+  "FrameShelf-Sync pausiert": "FrameShelf同期は一時停止中",
+  "FrameShelf-Sync aktiv": "FrameShelf同期を有効",
+  "Verbinde FrameShelf dort unter Einstellungen mit dieser Instanz, um deinen Sync-Status hier zu sehen.": "FrameShelfの設定でこのインスタンスに接続すると、ここに同期状況が表示されます。",
+  "Neu: {created}, aktualisiert: {updated}, geholt: {pulled}, gesendet: {pushed}": "新規: {created}、更新: {updated}、取得: {pulled}、送信: {pushed}",
+  "Ungültige FrameShelf-URL": "FrameShelfのURLが無効です",
+  "Ungültiger Sync-Bericht": "同期レポートが無効です",
+  "Erwartet: { frameshelf: { ... } }": "期待される形式: { frameshelf: { ... } }",
+  "Ungültiger Wert für frameshelf.enabled": "frameshelf.enabledの値が無効です",
+  "Ungültiger Wert für frameshelf.connected": "frameshelf.connectedの値が無効です",
+  "Ungültige Sync-Richtung für FrameShelf": "FrameShelfの同期方向が無効です",
+  "Ungültiger Umfang für FrameShelf": "FrameShelfの対象範囲が無効です",
+  "Ungültiger Zeitstempel für frameshelf.last_synced_at": "frameshelf.last_synced_atのタイムスタンプが無効です",
+  "Ungültiger Fehlertext für frameshelf.last_error": "frameshelf.last_errorのエラー文が無効です"
 }

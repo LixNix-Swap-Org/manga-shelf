@@ -8,6 +8,7 @@ const { resolveTargetUser } = access;
 const { escapeCell } = require('../csvExchange');
 const gateway = require('../anime/gateway');
 const store = require('../anime/store');
+const frameshelfSync = require('../anime/frameshelfSync');
 const listSync = require('../anime/listSync');
 const { writeProgress, readProgress, airedEpisodeLimit, sqlNow, PROGRESS_STATUSES } = require('../anime/progress');
 const { SourceError } = require('../anime/request');
@@ -1022,19 +1023,27 @@ async function resolveLink(ctx, { body }) {
 const watchState = (ctx) => syncState.watchOf(syncState.readWatchState(ctx, ctx.user.id));
 
 function syncStateOf(ctx) {
-    return { body: { anilist: listSync.stateOf(ctx, ctx.user.id), watch: watchState(ctx) } };
+    return {
+        body: {
+            anilist: listSync.stateOf(ctx, ctx.user.id),
+            watch: watchState(ctx),
+            frameshelf: frameshelfSync.stateOf(ctx, ctx.user.id)
+        }
+    };
 }
 
 async function syncUpdate(ctx, { body }) {
     const anilist = body && body.anilist;
     const watch = body && body.watch;
+    const frameshelf = body && body.frameshelf;
     const anilistValid = anilist && typeof anilist === 'object' && typeof anilist.enabled === 'boolean';
-    if ((anilist === undefined && watch === undefined) || (anilist !== undefined && !anilistValid)) {
+    if ((anilist === undefined && watch === undefined && frameshelf === undefined) || (anilist !== undefined && !anilistValid)) {
         throw badRequest('Erwartet: { anilist: { enabled: true|false } }');
     }
     if (watch !== undefined && (!watch || typeof watch !== 'object' || typeof watch.auto_add !== 'boolean')) {
         throw badRequest('Erwartet: { watch: { auto_add: true|false } }');
     }
+    if (frameshelf !== undefined) frameshelfSync.validatePatch(frameshelf);
     const userId = ctx.user.id;
     if (watch !== undefined) {
         ctx.db.transaction(() => {
@@ -1043,8 +1052,11 @@ async function syncUpdate(ctx, { body }) {
             syncState.writeWatchState(ctx, userId, state);
         });
     }
+    const frameshelfResult = frameshelf !== undefined
+        ? ctx.db.transaction(() => frameshelfSync.update(ctx, userId, frameshelf))
+        : frameshelfSync.stateOf(ctx, userId);
     const result = anilist !== undefined ? await listSync.setEnabled(ctx, userId, anilist.enabled) : listSync.stateOf(ctx, userId);
-    return { body: { anilist: result, watch: watchState(ctx) } };
+    return { body: { anilist: result, watch: watchState(ctx), frameshelf: frameshelfResult } };
 }
 
 async function syncRun(ctx, { body }) {

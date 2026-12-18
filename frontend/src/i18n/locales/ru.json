@@ -4606,5 +4606,18 @@
   "★★★ hoch": "★★★ высокий",
   "✓ Im Besitz": "✓ В наличии",
   "✕ Fehlt": "✕ Нет в наличии",
-  "✕ Fehlt (Lücke)": "✕ Нет в наличии (пропуск)"
+  "✕ Fehlt (Lücke)": "✕ Нет в наличии (пропуск)",
+  "FrameShelf-Sync pausiert": "Синхронизация FrameShelf приостановлена",
+  "FrameShelf-Sync aktiv": "Синхронизация FrameShelf включена",
+  "Verbinde FrameShelf dort unter Einstellungen mit dieser Instanz, um deinen Sync-Status hier zu sehen.": "Подключите FrameShelf к этому экземпляру в его настройках, чтобы видеть здесь статус синхронизации.",
+  "Neu: {created}, aktualisiert: {updated}, geholt: {pulled}, gesendet: {pushed}": "Новых: {created}, обновлено: {updated}, получено: {pulled}, отправлено: {pushed}",
+  "Ungültige FrameShelf-URL": "Недопустимый URL FrameShelf",
+  "Ungültiger Sync-Bericht": "Недопустимый отчёт синхронизации",
+  "Erwartet: { frameshelf: { ... } }": "Ожидается: { frameshelf: { ... } }",
+  "Ungültiger Wert für frameshelf.enabled": "Недопустимое значение frameshelf.enabled",
+  "Ungültiger Wert für frameshelf.connected": "Недопустимое значение frameshelf.connected",
+  "Ungültige Sync-Richtung für FrameShelf": "Недопустимое направление синхронизации FrameShelf",
+  "Ungültiger Umfang für FrameShelf": "Недопустимый охват для FrameShelf",
+  "Ungültiger Zeitstempel für frameshelf.last_synced_at": "Недопустимая метка времени для frameshelf.last_synced_at",
+  "Ungültiger Fehlertext für frameshelf.last_error": "Недопустимый текст ошибки для frameshelf.last_error"
 }

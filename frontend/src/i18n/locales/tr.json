@@ -4296,5 +4296,18 @@
   "★★★ hoch": "★★★ yüksek",
   "✓ Im Besitz": "✓ Sahip olunan",
   "✕ Fehlt": "✕ Eksik",
-  "✕ Fehlt (Lücke)": "✕ Eksik (boşluk)"
+  "✕ Fehlt (Lücke)": "✕ Eksik (boşluk)",
+  "FrameShelf-Sync pausiert": "FrameShelf eşitlemesi duraklatıldı",
+  "FrameShelf-Sync aktiv": "FrameShelf eşitlemesi etkin",
+  "Verbinde FrameShelf dort unter Einstellungen mit dieser Instanz, um deinen Sync-Status hier zu sehen.": "Eşitleme durumunu burada görmek için FrameShelf ayarlarından bu sunucuya bağlanın.",
+  "Neu: {created}, aktualisiert: {updated}, geholt: {pulled}, gesendet: {pushed}": "Yeni: {created}, güncellenen: {updated}, alınan: {pulled}, gönderilen: {pushed}",
+  "Ungültige FrameShelf-URL": "Geçersiz FrameShelf URL’si",
+  "Ungültiger Sync-Bericht": "Geçersiz eşitleme raporu",
+  "Erwartet: { frameshelf: { ... } }": "Beklenen: { frameshelf: { ... } }",
+  "Ungültiger Wert für frameshelf.enabled": "frameshelf.enabled için geçersiz değer",
+  "Ungültiger Wert für frameshelf.connected": "frameshelf.connected için geçersiz değer",
+  "Ungültige Sync-Richtung für FrameShelf": "FrameShelf için geçersiz eşitleme yönü",
+  "Ungültiger Umfang für FrameShelf": "FrameShelf için geçersiz kapsam",
+  "Ungültiger Zeitstempel für frameshelf.last_synced_at": "frameshelf.last_synced_at için geçersiz zaman damgası",
+  "Ungültiger Fehlertext für frameshelf.last_error": "frameshelf.last_error için geçersiz hata metni"
 }

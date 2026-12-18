@@ -4296,5 +4296,18 @@
   "★★★ hoch": "★★★ hoog",
   "✓ Im Besitz": "✓ In bezit",
   "✕ Fehlt": "✕ Ontbreekt",
-  "✕ Fehlt (Lücke)": "✕ Ontbreekt (hiaat)"
+  "✕ Fehlt (Lücke)": "✕ Ontbreekt (hiaat)",
+  "FrameShelf-Sync pausiert": "FrameShelf-synchronisatie gepauzeerd",
+  "FrameShelf-Sync aktiv": "FrameShelf-synchronisatie actief",
+  "Verbinde FrameShelf dort unter Einstellungen mit dieser Instanz, um deinen Sync-Status hier zu sehen.": "Koppel FrameShelf in de instellingen daarvan aan deze instantie om je synchronisatiestatus hier te zien.",
+  "Neu: {created}, aktualisiert: {updated}, geholt: {pulled}, gesendet: {pushed}": "Nieuw: {created}, bijgewerkt: {updated}, opgehaald: {pulled}, verzonden: {pushed}",
+  "Ungültige FrameShelf-URL": "Ongeldige FrameShelf-URL",
+  "Ungültiger Sync-Bericht": "Ongeldig synchronisatierapport",
+  "Erwartet: { frameshelf: { ... } }": "Verwacht: { frameshelf: { ... } }",
+  "Ungültiger Wert für frameshelf.enabled": "Ongeldige waarde voor frameshelf.enabled",
+  "Ungültiger Wert für frameshelf.connected": "Ongeldige waarde voor frameshelf.connected",
+  "Ungültige Sync-Richtung für FrameShelf": "Ongeldige synchronisatierichting voor FrameShelf",
+  "Ungültiger Umfang für FrameShelf": "Ongeldige omvang voor FrameShelf",
+  "Ungültiger Zeitstempel für frameshelf.last_synced_at": "Ongeldige tijdstempel voor frameshelf.last_synced_at",
+  "Ungültiger Fehlertext für frameshelf.last_error": "Ongeldige fouttekst voor frameshelf.last_error"
 }
