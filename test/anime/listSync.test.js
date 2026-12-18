@@ -53,7 +53,8 @@ test('switching on checks the own token (Viewer) and stores the AniList user; vi
     let res = await ed('GET', '/anime/sync');
     assert.deepEqual(res.body, {
         anilist: { enabled: false, external_user_id: null, last_synced_at: null, last_error: null, last_report: null, available: true },
-        watch: { auto_add: true, last_at: null, last_platform: null, last_applied: 0, last_added: 0 }
+        watch: { auto_add: true, last_at: null, last_platform: null, last_applied: 0, last_added: 0 },
+        frameshelf: { connected: false, enabled: false, instance_url: null, direction: null, kind_filter: null, last_synced_at: null, last_error: null, last_report: null }
     });
     assert.equal((await ed('PUT', '/anime/sync', { anilist: {} })).status, 400);
     res = await ed('PUT', '/anime/sync', { anilist: { enabled: true } });
