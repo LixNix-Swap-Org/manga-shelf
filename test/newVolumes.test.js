@@ -1,4 +1,5 @@
 const test = require('node:test');
+const { mock } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
@@ -10,6 +11,11 @@ process.env.DATA_DIR = dataDir;
 
 const { db, closeDb, createCtx } = require('../db');
 const { importNewVolumes, MAX_NEW_PER_RUN } = require('../core/mangaPassion/newVolumes');
+
+const NOW = new Date('2026-12-04T10:00:00Z');
+// The edition data marks a dated volume released by the wall clock (client.js prepareEditionResult), while each run
+// here is given its own `now`. Hold the wall clock at NOW, so the dates below keep meaning the same on any test day.
+mock.timers.enable({ apis: ['Date'], now: NOW });
 
 const realFetch = global.fetch;
 let fetched = [];
@@ -25,11 +31,11 @@ test.before(() => {
 });
 test.after(() => {
     global.fetch = realFetch;
+    mock.timers.reset();
     closeDb();
     fs.rmSync(dataDir, { recursive: true, force: true });
 });
 
-const NOW = new Date('2026-12-04T10:00:00Z');
 let nextEdition = 8000;
 function seedEdition(volumes, edition = {}, { createdAt = Date.now() } = {}) {
     const id = nextEdition++;
