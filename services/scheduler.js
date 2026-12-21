@@ -741,13 +741,16 @@ function initScheduler() {
         } catch (e) {
             log.warn('[Anime] Aktualisierung fehlgeschlagen:', e);
         }
+        // the anime-only jobs pause while an admin switched the module "Anime" off (core/modules); the refresh above
+        // also keeps films and TV shows of "Filme & Serien" current, so it always runs
+        const animeOn = require('../core/modules').isEnabled(require('../db').createCtx(), 'anime');
         try {
-            await runAnimeListSyncIfDue({ shouldStop: () => stopped });
+            if (animeOn) await runAnimeListSyncIfDue({ shouldStop: () => stopped });
         } catch (e) {
             log.warn('[Anime] AniList-Abgleich fehlgeschlagen:', e);
         }
         try {
-            runNewSeasonsCheck();
+            if (animeOn) runNewSeasonsCheck();
         } catch (e) {
             log.warn('[Anime] Prüfung auf neue Staffeln fehlgeschlagen:', e);
         }

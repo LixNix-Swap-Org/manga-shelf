@@ -19,6 +19,7 @@ import { useDefaultLanguage } from '../common/LanguagePill';
 import { EDITION_LANGUAGES, languageName, setDefaultLanguage, withCurrent } from '../../utils/editions';
 import { CalendarFeeds, DevicesSection, ResetViewField, SettingsHelp, SettingsSection, SettingsSubheading, SignedInAs, WhoSeesWhat } from './SettingsExtras';
 import { OPEN_SYSTEM_EVENT } from '../../utils/adminNotices';
+import { ModulesForMe } from '../system/ModulesSection';
 
 // apps only (feature-detected): the Crunchyroll history card and its sync code load on demand; other builds drop them
 const CrunchyrollCard = WATCH_BUILD ? lazy(() => import('../../app/watch/CrunchyrollCard')) : null;
@@ -600,6 +601,9 @@ function GeneralTab({ user = null, offline = false, onShowDevices = null }) {
       </SettingsSection>
       <SettingsSection title={t('Einkaufsliste')} scope="account">
         <ShopSpecialEditionsField offline={offline} />
+      </SettingsSection>
+      <SettingsSection title={t('Bereiche für mich')} scope="account">
+        <ModulesForMe offline={offline} />
       </SettingsSection>
       {(reminders || webPush || feeds) && (
         <SettingsSection title={t('Benachrichtigungen')} Icon={BellRing}>

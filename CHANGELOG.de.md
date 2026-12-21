@@ -2,6 +2,12 @@
 
 Die vollständige Liste jeder Version ab 4.0.0 auf Deutsch, für „Was ist neu“ in der App. Versionen, Abschnitte und Punkte entsprechen `CHANGELOG.md`; „Für alle“ und die Hinweise vor dem Update (`### Before updating (de)`) stehen dort.
 
+## Unreleased
+
+### Änderungen
+- **Module („Bereiche“)** (`core/modules/`, `GET /api/modules`, `PUT /api/modules`, `PUT /api/modules/me`): Manga bleibt der Kern; Anime und „Filme & Serien“ sind Module mit je einem Manifest. Ein Admin schaltet sie unter Verwaltung → System → Bereiche (gespeichert in `app_settings` unter `modules`; Anime anfangs an, „Filme & Serien“ aus), und jedes Konto kann ein eingeschaltetes Modul unter Einstellungen → Allgemein → „Bereiche für mich“ für sich ausblenden (`users.hidden_modules`). Ein ausgeschaltetes Modul antwortet auf seinen Routen mit 404 (`MODULE_OFF`) und pausiert seine Läufe (Anime: AniList-Listenabgleich und Prüfung auf neue Staffeln); seine Daten bleiben. Ist Anime aus, verschwinden Tab, Kopfzeilen-Knopf und der Radar-Teil, die gemeinsame Liste unter `/api/anime` selbst bleibt.
+- **„Filme & Serien“ (Beta)** (Migration 73, `core/modules/films/`, `components/films/`): Filme und Serien (Anime-Zeilen der Art `movie`/`tv`) ziehen aus dem Anime-Tab in einen eigenen Tab mit den Unterreitern „Liste“, „Sammlung“, „Franchises“ und „Heute Abend“; der Anime-Tab zeigt nur noch Anime. Sammlungsexemplare (`media_copies`, Regal-Ebene, `GET`/`POST /api/films/copies`, `PUT`/`DELETE /api/films/copies/:id`) mit Format Digital, 4K UHD, Blu-ray, DVD oder Sonstiges, Edition, Steelbook/Mediabook/Boxset, Discs, EAN, Zustand, Gekauft bei, Preis, Standort, „Für wen?“ und Verleihen (digitale Exemplare behalten nur Gekauft bei, Preis und Datum). Franchises (`/api/films/franchises`) mit Erscheinungs- und chronologischer Reihenfolge. Pro Konto: „Neu anfangen“ (`rewatch_count`), „Abgebrochen bei S/F“ und Zusammenfassungen mit Spoiler-Kennzeichen (`recap_notes`). „Heute Abend“ (`POST /api/films/tonight`) schlägt für die gewählten Personen Titel aus ihren Listen vor und achtet auf verborgene Listen. Der Radar bekommt „Film-Termine“ (`GET /api/films/releases`, Kino-, Digital- und Disc-Termine von TMDB, 3 Tage zwischengespeichert). Der Detaildialog zeigt Bewertungen von IMDb, Rotten Tomatoes und Metacritic, wenn `OMDB_API_KEY` gesetzt ist (7 Tage zwischengespeichert).
+
 ## 4.5.0 – 2026-12-10
 
 ### Manga Passion

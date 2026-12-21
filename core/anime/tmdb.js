@@ -163,10 +163,35 @@ async function seasonList(ctx, id, { language = DETAIL_LANGUAGE, credential, tim
     }
 }
 
+/**
+ * Release dates of a film per country (TMDb /movie/:id/release_dates): [{ country, type, date }] with type 'cinema'
+ * (theatrical, also limited), 'digital' or 'disc' (physical); premieres and TV dates are left out. [] when unknown.
+ */
+async function releaseDates(ctx, id, { credential, timeoutMs, signal } = {}) {
+    if (!Number.isSafeInteger(Number(id))) return [];
+    const TYPES = { 2: 'cinema', 3: 'cinema', 4: 'digital', 5: 'disc' };
+    try {
+        const { json } = await get(ctx, `/movie/${Number(id)}/release_dates`, credential, { timeoutMs, signal });
+        const out = [];
+        for (const country of json && Array.isArray(json.results) ? json.results : []) {
+            if (!country || typeof country.iso_3166_1 !== 'string') continue;
+            for (const date of Array.isArray(country.release_dates) ? country.release_dates : []) {
+                const type = date && TYPES[date.type];
+                const at = date && typeof date.release_date === 'string' ? date.release_date.slice(0, 10) : null;
+                if (type && day(at)) out.push({ country: country.iso_3166_1, type, date: at });
+            }
+        }
+        return out;
+    } catch (err) {
+        if (err.kind === 'notfound') return [];
+        throw err;
+    }
+}
+
 /** Check of a key or read token: resolves { label } on 200, rejects with a SourceError (auth for a refused key). */
 async function check(ctx, secret, { timeoutMs, signal } = {}) {
     await get(ctx, '/authentication', { secret }, { timeoutMs, signal });
     return { label: `Schlüssel …${String(secret).slice(-4)}` };
 }
 
-module.exports = { search, byId, seasonList, check, normalizeHit, normalizeDetail, BASE, LABEL, POSTER_BASE, KINDS };
+module.exports = { search, byId, seasonList, releaseDates, check, normalizeHit, normalizeDetail, BASE, LABEL, POSTER_BASE, KINDS };

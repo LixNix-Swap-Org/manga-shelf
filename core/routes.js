@@ -30,6 +30,7 @@ const sharedShelf = require('./handlers/sharedShelf');
 const newVolumesNotice = require('./handlers/newVolumesNotice');
 const newSeasons = require('./anime/newSeasons');
 const copy = require('./handlers/copy');
+const modules = require('./modules');
 const { guidesHandler } = require('./sources/guides');
 const { listVolumeSearch } = require('./snapshot');
 const { HttpError, AUTH_TEXTS, notFound } = require('./errors');
@@ -178,7 +179,11 @@ const routes = [
     { method: 'GET', path: '/anime/:id/season-chain', role: 'auth', limit: 'lookup', handler: anime.seasonChainLive },
     { method: 'GET', path: '/mangas/:id/adaptations', role: 'auth', limit: 'lookup', handler: anime.adaptations },
     { method: 'GET', path: '/export/anime.csv', role: 'auth', handler: anime.exportCsv },
-    { method: 'GET', path: '/sources/guides', role: 'auth', handler: guidesHandler }
+    { method: 'GET', path: '/sources/guides', role: 'auth', handler: guidesHandler },
+
+    // built-in modules ("Bereiche", core/modules): their switches, then the routes of every module (404 while it is off)
+    ...modules.routes,
+    ...modules.moduleRoutes()
 ];
 
 // Shelf access in front of the handlers: a series or volume of a shelf the caller does not belong to answers 404, a

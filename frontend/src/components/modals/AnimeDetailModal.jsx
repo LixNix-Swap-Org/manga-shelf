@@ -47,7 +47,7 @@ function MetaRow({ label, children }) {
  */
 export default function AnimeDetailModal({
   isOpen, animeId, fallback, onClose, canEdit, mangas = [], fetchDetail, updateProgress, removeFromMyList, update, seasonSuggestion, refresh, remove, onAdd,
-  onOpenAnime, defaultVisibility, knownTags = []
+  onOpenAnime, defaultVisibility, knownTags = [], renderExtras = null
 }) {
   const [detail, setDetail] = useState(null);
   const [error, setError] = useState('');
@@ -403,6 +403,9 @@ export default function AnimeDetailModal({
                     onRemove={onRemove} onDirtyChange={setProgressDirty} defaultVisibility={accountVisibility} sharing={sharing} visibilityRef={shownVisibility} />
                 </section>
               )}
+
+              {/* a module's part of the dialog (core/modules: "Filme & Serien" for films and shows) */}
+              {renderExtras && renderExtras(anime, { reload: load })}
 
               {canEdit && kind !== 'movie' && !(anime.format === 'MOVIE' && !(anime.episodes > 1)) && (
                 <section className="mt-5 border-t border-slate-800 pt-4" aria-labelledby={`${titleId}-episodes`}>

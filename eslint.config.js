@@ -45,7 +45,9 @@ function coreRules() {
     });
     return [
         block(['core/*.js'], '/^(?!\\.\\/)|(^|\\/)\\.\\.(\\/|$)/'),
-        block(['core/**/*.js'], '/^(?!\\.\\.?\\/)|^\\.\\.?\\/(.*\\/)?\\.\\.(\\/|$)/', ['core/*.js'])
+        block(['core/**/*.js'], '/^(?!\\.\\.?\\/)|^\\.\\.?\\/(.*\\/)?\\.\\.(\\/|$)/', ['core/*.js', 'core/modules/*/*.js']),
+        // a module's own folder (core/modules/<id>/) reaches the rest of core/ with '../../', never further up
+        block(['core/modules/*/*.js'], '/^(?!\\.\\.?\\/)|^(\\.\\.\\/){3}|^(?:\\.\\/|\\.\\.\\/(?:\\.\\.\\/)?)(?!\\.\\.\\/)(?:[^\\/]+\\/)*\\.\\.(\\/|$)/')
     ];
 }
 

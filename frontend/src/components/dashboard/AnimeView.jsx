@@ -108,19 +108,27 @@ function SourceHints({ sources, listSync, onOpenAccount }) {
   );
 }
 
+// the list of the module "Filme & Serien" (core/modules/films): the same grid over the entries of kind tv and movie
+const FILM_KINDS = KIND_FILTERS.filter((k) => k !== 'anime');
+const FILM_KIND_KEY = `${KIND_FILTER_KEY}:films`;
+
 /**
  * Anime tab: toolbar (search in the list, filter by my status, sort), the grid of AnimeCard and the source hints.
- * Visitors and offline users only read.
+ * Visitors and offline users only read. `mode="films"` is the list of "Filme & Serien": own headings and kind filter,
+ * no anime-only notices (new seasons, Crunchyroll).
  */
 export default function AnimeView({
   list, loaded, loading, error, fromCache, cacheAt, sources, listSync, canEdit, user, onAdd, onPasteLink, onOpen, onPlusOne, onStatusChange, onRetry,
-  onOpenAccount, onRefresh, watchLast, onSearchAnime, onAddEntry, onOpenId
+  onOpenAccount, onRefresh, watchLast, onSearchAnime, onAddEntry, onOpenId, mode = 'anime'
 }) {
+  const films = mode === 'films';
+  const kindFilters = films ? FILM_KINDS : KIND_FILTERS;
+  const kindKey = films ? FILM_KIND_KEY : KIND_FILTER_KEY;
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState(ANIME_FILTERS[0]);
   const [sort, setSort] = useState('title');
   const [tagChoice, setTagChoice] = useState(ALL_FILTER);
-  const [kindChoice, setKindChoice] = useState(() => readSetting(KIND_FILTER_KEY, ALL_FILTER, (v) => KIND_FILTERS.includes(v)));
+  const [kindChoice, setKindChoice] = useState(() => readSetting(kindKey, ALL_FILTER, (v) => kindFilters.includes(v)));
   const [languageChoice, setLanguageChoice] = useState(() => readSetting(LANGUAGE_FILTER_KEY, ALL_FILTER));
   const showKinds = useMemo(() => hasOtherKinds(list), [list]);
   const languages = useMemo(() => audioLanguagesOf(list), [list]);
@@ -128,7 +136,7 @@ export default function AnimeView({
   const language = languages.includes(languageChoice) ? languageChoice : ALL_FILTER;
   const chooseKind = (next) => {
     setKindChoice(next);
-    writeSetting(KIND_FILTER_KEY, next);
+    writeSetting(kindKey, next);
   };
   const chooseLanguage = (next) => {
     setLanguageChoice(next);
@@ -155,21 +163,21 @@ export default function AnimeView({
       setRefreshing(false);
     }
   };
-  const lastWatch = canEdit ? watchLastText(watchLast) : null;
+  const lastWatch = canEdit && !films ? watchLastText(watchLast) : null;
 
   return (
     <section aria-labelledby="anime-view-heading" className="pb-6">
       <div className="flex flex-col lg:flex-row lg:items-center gap-3 mb-4">
         <h2 id="anime-view-heading" className="text-lg font-bold text-white flex items-center gap-2 shrink-0">
-          <Tv className="w-5 h-5 text-fuchsia-400" aria-hidden="true" /> {showKinds ? t('Anime & Serien') : t('Anime')}
+          <Tv className="w-5 h-5 text-fuchsia-400" aria-hidden="true" /> {films ? t('Filme & Serien') : showKinds ? t('Anime & Serien') : t('Anime')}
         </h2>
         <div className="flex items-center gap-2 bg-slate-950/80 border border-slate-700/80 rounded-xl px-3 py-2 flex-1 min-w-0 sm:min-w-[280px] focus-within:ring-2 focus-within:ring-brand-400">
           <Search className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
           <input
             id="anime-list-search"
             type="search"
-            aria-label={t('Anime-Liste durchsuchen')}
-            placeholder={t('In der Anime-Liste suchen...')}
+            aria-label={films ? t('Liste der Filme und Serien durchsuchen') : t('Anime-Liste durchsuchen')}
+            placeholder={films ? t('In der Liste suchen...') : t('In der Anime-Liste suchen...')}
             className="w-full min-w-0 bg-transparent border-0 p-0 text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-0 text-base sm:text-sm"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -205,7 +213,7 @@ export default function AnimeView({
                 <RefreshCw className={`w-4 h-4${refreshing ? ' animate-spin' : ''}`} aria-hidden="true" /> <span className="sr-only sm:not-sr-only">{t('Aktualisieren')}</span>
               </button>
             )}
-            {canEdit && !offline && onPasteLink && (
+            {canEdit && !offline && onPasteLink && !films && (
               <button
                 id="btn-anime-paste-link"
                 type="button"
@@ -218,20 +226,20 @@ export default function AnimeView({
             )}
             {canEdit && !offline && (
               <button id="btn-add-anime" type="button" onClick={() => onAdd()} className="btn-primary text-xs py-2 px-3 max-sm:flex-1 max-sm:h-11 max-sm:text-[15px] flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0">
-                <Plus className="w-4 h-4" aria-hidden="true" /> {t('Anime hinzufügen')}
+                <Plus className="w-4 h-4" aria-hidden="true" /> {films ? t('Titel hinzufügen') : t('Anime hinzufügen')}
               </button>
             )}
           </div>
         </div>
       </div>
 
-      <NewSeasonsNotice enabled={!offline && Boolean(user) && !isLocalMode()} canEdit={canEdit && !fromCache} onAdd={onAddEntry} onOpenId={onOpenId} />
+      <NewSeasonsNotice enabled={!films && !offline && Boolean(user) && !isLocalMode()} canEdit={canEdit && !fromCache} onAdd={onAddEntry} onOpenId={onOpenId} />
 
       {(showKinds || languages.length > 0) && (
         <div className="flex flex-wrap items-center gap-2 mb-2">
           {showKinds && (
             <div role="group" aria-label={t('Nach Art filtern')} className="flex gap-1.5 overflow-x-auto pb-1">
-              {KIND_FILTERS.map((k) => (
+              {kindFilters.map((k) => (
                 <button
                   key={k}
                   type="button"
@@ -288,7 +296,7 @@ export default function AnimeView({
       <span className="sr-only" aria-live="polite" data-testid="anime-refresh-status">{refreshing ? t('Gleiche ab…') : ''}</span>
       {!offline && <SourceHints sources={sources} listSync={listSync} onOpenAccount={onOpenAccount} />}
       {lastWatch && <p className="text-[11px] text-slate-400 mb-4 flex items-center gap-1.5" data-testid="watch-last"><History className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> {lastWatch}</p>}
-      {WATCH_BUILD && canMatch && unmatched.length > 0 && (
+      {WATCH_BUILD && canMatch && !films && unmatched.length > 0 && (
         <p className="text-xs text-sky-200 bg-sky-500/10 border border-sky-500/30 rounded-xl px-3 py-2 mb-4 flex items-start gap-2" data-testid="watch-unmatched">
           <History className="w-3.5 h-3.5 shrink-0 mt-px" aria-hidden="true" />
           <span>
@@ -319,9 +327,11 @@ export default function AnimeView({
       {loaded && !list.length && !loading && !error && (
         <div id="anime-empty" className="text-center py-16 px-6 border border-dashed border-slate-700 rounded-3xl">
           <Tv className="w-10 h-10 mx-auto text-slate-400 mb-3" aria-hidden="true" />
-          <p className="text-slate-200 font-semibold">{t('Noch keine Anime in der Liste')}</p>
+          <p className="text-slate-200 font-semibold">{films ? t('Noch keine Filme oder Serien in der Liste') : t('Noch keine Anime in der Liste')}</p>
           <p className="text-sm text-slate-400 mt-1">
-            {canEdit && !offline ? t('Über „Anime hinzufügen“ bei AniList oder MyAnimeList suchen oder einen Eintrag von Hand anlegen.') : t('Ein Bearbeiter kann Anime hinzufügen.')}
+            {films
+              ? (canEdit && !offline ? t('Über „Titel hinzufügen“ bei TMDB suchen oder einen Eintrag von Hand anlegen.') : t('Ein Bearbeiter kann Titel hinzufügen.'))
+              : (canEdit && !offline ? t('Über „Anime hinzufügen“ bei AniList oder MyAnimeList suchen oder einen Eintrag von Hand anlegen.') : t('Ein Bearbeiter kann Anime hinzufügen.'))}
           </p>
         </div>
       )}

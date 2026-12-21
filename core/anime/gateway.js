@@ -1517,5 +1517,5 @@ function forgetAccess(userId, provider) {
 module.exports = {
     searchAnime, searchManga, getAnime, refreshEntry, manualRefresh, scheduleRefresh, scheduleIdResolution, scheduleMalRefresh, scheduleOwnTmdbRefresh, refreshDue,
     adaptationsOf, seasonChainOf, discoverSeason, discoverRecommendations, sourcesState, validateCredential, forgetAccess, resetGatewayState, call, poolDown, runInBackground, generationOf, spareSearch,
-    spareDetail, tmdbLanguage, tmdbSeasons, state: () => S(), MANUAL_REFRESH_MS, SEARCH_GRACE_MS, SEARCH_SOURCES
+    spareDetail, tmdbLanguage, tmdbSeasons, searchSourcesFor, state: () => S(), MANUAL_REFRESH_MS, SEARCH_GRACE_MS, SEARCH_SOURCES
 };
