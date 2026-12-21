@@ -427,7 +427,8 @@ function stats(realCtx, { query } = {}) {
             spending: buildSpending(ctx, now),
             languages: languageStats(seriesRows, volumeRows),
             currencies: currencyStats(seriesRows, volumeRows),
-            ...animeBlock(ctx)
+            ...animeBlock(ctx),
+            ...moduleBlocks(realCtx, shelfIds)
         }
     };
 }
@@ -706,6 +707,13 @@ function yearReview(realCtx, { query } = {}) {
             bought
         }
     };
+}
+
+/** { modules: { <id>: block } } from the modules that are on (core/modules `stats` hook), only when one has something. */
+function moduleBlocks(ctx, shelfIds) {
+    const blocks = {};
+    for (const { id, value } of require('../modules').runHook(ctx, 'stats', [{ shelfIds }])) if (value) blocks[id] = value;
+    return Object.keys(blocks).length ? { modules: blocks } : {};
 }
 
 /** { anime } only when the anime list has entries (the parity tests compare /stats without it). */

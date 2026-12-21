@@ -168,3 +168,60 @@ test('ratings without OMDB_API_KEY say so; the OMDb answer is read into IMDb, Ro
     assert.deepEqual([releases.status, releases.body.reason, releases.body.events], [200, 'no_key', []]);
     assert.equal((await ed('GET', '/films/releases?from=2026-01-01&to=2026-12-31')).status, 400);
 });
+
+test('lent discs: "Zu erledigen" and the overdue push list them; leaving a shelf takes the own copies, the undo brings them back', async () => {
+    const { core, admin, ed } = await setup();
+    const { withUser } = require('../../core/ctx');
+    const { overdueLoans } = require('../../services/push');
+    const dune = await addEntry(ed, 'Dune: Part Two', 'movie');
+    await admin('PUT', '/modules', { enabled: { films: true } });
+    const disc = (await ed('POST', '/films/copies', { anime_id: dune, format: 'bluray', lent: { name: 'Lea', at: '2026-08-01' } })).body.copy;
+    assert.equal(disc.lent_to, 'Lea');
+    const fresh = (await ed('POST', '/films/copies', { anime_id: dune, format: 'dvd', lent: { name: 'Tom' } })).body.copy;
+    assert.equal(fresh.lent_to, 'Tom');
+    // the lending feeds "Zuletzt" (GET /lend/recent), as a manga lending does
+    assert.deepEqual((await ed('GET', '/lend/recent')).body.items.slice(0, 2).map((i) => i.name), ['Tom', 'Lea']);
+
+    const todo = (await ed('GET', '/todo')).body.items.filter((i) => i.module === 'films');
+    assert.equal(todo.length, 1, 'only the lending older than the loan period (90 days)');
+    assert.deepEqual({ kind: todo[0].kind, title: todo[0].title, to: todo[0].lent_to, days: todo[0].days, link: todo[0].link, volumes: todo[0].volumes },
+        { kind: 'lent', title: 'Dune: Part Two', to: 'Lea', days: 142, link: '/?view=films&tab=sammlung', volumes: [] });
+    assert.deepEqual(todo[0].copies, [{ copy_id: disc.id, path: `/api/films/copies/${disc.id}`, lent: { name: 'Lea', at: '2026-08-01' } }]);
+    const edUser = core.users.find((u) => u.username === 'ed');
+    const loans = overdueLoans(withUser(core.ctx, edUser), '2026-12-21');
+    assert.deepEqual(loans.map((l) => ({ title: l.title, name: l.name, numbers: l.numbers, overdueOn: l.overdueOn })),
+        [{ title: 'Dune: Part Two', name: 'Lea', numbers: [], overdueOn: '2026-10-30' }]);
+    // switched off: neither list names discs any more
+    await admin('PUT', '/modules', { enabled: { films: false } });
+    assert.equal((await ed('GET', '/todo')).body.items.some((i) => i.module === 'films'), false);
+    assert.equal(overdueLoans(withUser(core.ctx, edUser), '2026-12-21').length, 0);
+
+    // leaving the shelf takes ed's copies there even while the module is off; the undo brings them back with their lending
+    const left = await ed('DELETE', `/shelves/${disc.shelf_id}/members/${edUser.id}`);
+    assert.equal(left.status, 200, JSON.stringify(left.body));
+    assert.equal(core.conn.prepare('SELECT count(*) AS n FROM media_copies WHERE owner_user_id = ?').get(edUser.id).n, 0);
+    const undone = await ed('POST', '/shelves/undo', { undo_token: left.body.undo_token });
+    assert.equal(undone.status, 200, JSON.stringify(undone.body));
+    const back = core.conn.prepare('SELECT id, lent_to_name, lent_at FROM media_copies WHERE owner_user_id = ? ORDER BY id').all(edUser.id);
+    assert.deepEqual(back.map((r) => ({ ...r })), [{ id: disc.id, lent_to_name: 'Lea', lent_at: '2026-08-01' }, { id: fresh.id, lent_to_name: 'Tom', lent_at: '2026-12-21' }]);
+});
+
+test('films: the statistics block and the CSV export of the copies', async () => {
+    const { admin, ed } = await setup();
+    const dune = await addEntry(ed, 'Dune: Part Two', 'movie');
+    await ed('POST', '/anime', { title: 'Keine Kopie', kind: 'movie', episodes: 1 });
+    assert.equal((await ed('GET', '/stats')).body.modules, undefined, 'off: no block');
+    await admin('PUT', '/modules', { enabled: { films: true } });
+    assert.equal((await ed('GET', '/stats')).body.modules, undefined, 'no copy yet: no block');
+    await ed('POST', '/films/copies', { anime_id: dune, format: 'uhd', steelbook: true, price: '29,99', lent: { name: 'Lea' } });
+    await ed('POST', '/films/copies', { anime_id: dune, format: 'digital', price: 13.99, store: 'Apple TV; Store', owner_user_id: null });
+    const block = (await ed('GET', '/stats')).body.modules.films;
+    assert.deepEqual(block, { copies: 2, titles: 1, by_format: { digital: 1, uhd: 1, bluray: 0, dvd: 0, other: 0 }, spent: 43.98, lent: 1 });
+    const csv = await ed.raw('GET', '/films/export.csv');
+    assert.equal(csv.status, 200);
+    const lines = csv.text.replace(/^\ufeff/, '').trim().split('\r\n');
+    assert.equal(lines[0], 'Titel;Art;Jahr;Format;Edition;Ausgabe;Discs;EAN;Zustand;Gekauft bei;Preis;Kaufdatum;Lagerort;Für wen;Verliehen an;Verliehen seit;Regal;Notiz');
+    assert.equal(lines.length, 3);
+    assert.ok(lines.some((l) => l.startsWith('Dune: Part Two;Film;;4K UHD;;Steelbook;;;;;29,99;;;ed;Lea;2026-12-21;')), csv.text);
+    assert.ok(lines.some((l) => l.includes(';Digital;') && l.includes('"Apple TV; Store";13,99') && l.includes(';Gemeinsam;')), csv.text);
+});

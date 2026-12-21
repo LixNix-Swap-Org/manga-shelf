@@ -5,6 +5,7 @@ import OwnerStatsCard from './OwnerStatsCard';
 import KpiCards from './stats/KpiCards';
 import TopSeriesCard from './stats/TopSeriesCard';
 import AnimeStatsCard from './stats/AnimeStatsCard';
+import FilmStatsCard from './stats/FilmStatsCard';
 import AnimeInsightsCard from './stats/AnimeInsightsCard';
 import EditionsCard from './stats/EditionsCard';
 import LentCard from './stats/LentCard';
@@ -356,12 +357,15 @@ export default function StatsPage({
 
                   {statsTab === 'aktivitaet' && <ActivityCard shelfId={shelfId} />}
 
-                  {statsTab === 'anime' && !statsData.anime?.total && <EmptyTab>{t('Noch keine Anime in der Liste')}</EmptyTab>}
+                  {statsTab === 'anime' && !statsData.anime?.total && !statsData.modules?.films && <EmptyTab>{t('Noch keine Anime in der Liste')}</EmptyTab>}
                   {statsTab === 'anime' && Boolean(statsData.anime?.total) && (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <AnimeStatsCard anime={statsData.anime} />
                       <AnimeInsightsCard insights={statsData.anime?.insights} />
                     </div>
+                  )}
+                  {statsTab === 'anime' && statsData.modules?.films && (
+                    <div className={statsData.anime?.total ? 'mt-4' : ''}><FilmStatsCard films={statsData.modules.films} /></div>
                   )}
 
                   {statsTab === 'verlage' && <PublisherTab publishers={publishersList} />}

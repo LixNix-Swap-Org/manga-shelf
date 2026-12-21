@@ -1,7 +1,14 @@
 // Built-in modules ("Bereiche"): parts of the app an admin switches on or off for the whole server and every person can
-// hide for themselves. A module is a manifest in core/modules/<id>/index.js: { id, name, beta, defaultOn, routes }.
-// Its tables always exist (one migration numbering in core/schema.js), so switching it off keeps the data; its routes
-// answer 404 MODULE_OFF while it is off. Core code never names a module: it asks isEnabled() or takes moduleRoutes().
+// hide for themselves. A module is a manifest in core/modules/<id>/index.js: { id, name, beta, defaultOn, routes, hooks,
+// jobs }. Its tables always exist (one migration numbering in core/schema.js), so switching it off keeps the data; its
+// routes answer 404 MODULE_OFF while it is off. Core code never names a module: it takes moduleRoutes(), calls the
+// manifests' hooks through runHook() and asks jobEnabled() for a background job.
+// Hooks (each optional, each gets ctx first):
+//   todoLent(ctx, { day, period, shelfIds })       more `lent` entries for "Zu erledigen" (core/handlers/todo.js)
+//   overdueLoans(ctx, { day, period, shelfIds })   more overdue loans for the push reminder (services/push.js)
+//   memberLeft(ctx, shelfId, userId)               a member left a shelf: drop their data there, answer it for the undo
+//   memberBack(ctx, shelfId, saved)                the undo of memberLeft with what it answered; answers a count
+//   stats(ctx, { shelfIds })                       a block of GET /stats under `modules.<id>`, or null for none
 //   GET /modules       { modules: [{ id, name, beta, enabled, hidden, shown }], can_manage }
 //   PUT /modules       admin: { enabled: { <id>: boolean } }
 //   PUT /modules/me    { hidden: [<id>] }: the modules this account hides for itself (users.hidden_modules)
@@ -76,6 +83,28 @@ function setHidden(ctx, { body }) {
     return { body: listOf(ctx) };
 }
 
+/**
+ * Calls the hook `name` of every module that has one: [{ id, value }]. `args` is the argument list after ctx, or a
+ * function of the module id that gives it (memberBack gets each module's own saved value). A switched-off module is
+ * skipped unless `always` (a clean-up such as memberLeft has to run whatever the switch says: the tables keep the data).
+ */
+function runHook(ctx, name, args = [], { always = false } = {}) {
+    const on = always ? null : switches(ctx);
+    const out = [];
+    for (const m of MODULES) {
+        const hook = m.hooks && m.hooks[name];
+        if (typeof hook !== 'function' || (on && !on[m.id])) continue;
+        out.push({ id: m.id, value: hook(ctx, ...(typeof args === 'function' ? args(m.id) : args)) });
+    }
+    return out;
+}
+
+/** Whether a background job may run: a job a manifest names in `jobs` runs only while that module is on, any other always. */
+function jobEnabled(ctx, job) {
+    const owner = MODULES.find((m) => Array.isArray(m.jobs) && m.jobs.includes(job));
+    return !owner || isEnabled(ctx, owner.id);
+}
+
 /** The routes of every module; each answers 404 MODULE_OFF while its module is switched off. */
 function moduleRoutes() {
     const rows = [];
@@ -100,4 +129,4 @@ const routes = [
     { method: 'PUT', path: '/modules/me', role: 'auth', handler: setHidden }
 ];
 
-module.exports = { MODULES, routes, moduleRoutes, isEnabled, switches, hiddenFor, SETTING_KEY };
+module.exports = { MODULES, routes, moduleRoutes, runHook, jobEnabled, isEnabled, switches, hiddenFor, SETTING_KEY };

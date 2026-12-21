@@ -4,6 +4,7 @@
 //                                  discs?, ean?, condition?, store?, price?, purchase_date?, location?, notes?, lent? }
 //   PUT    /films/copies/:id      the same fields, each optional
 //   DELETE /films/copies/:id      answers the removed copy, so the client can put it back ("Rückgängig")
+//   GET    /films/export.csv      ?shelf_id=: the copies as a semicolon CSV (like /export/anime.csv)
 // A digital copy keeps only store, price, purchase date and notes: no EAN, condition, place, discs or lending.
 const access = require('../../lib/access');
 const { badRequest, notFound } = require('../../errors');
@@ -11,6 +12,7 @@ const { isBlank, parsePrice, parseDate, parseCondition } = require('../../lib/va
 const { qstr } = require('../../lib/query');
 const { readLending } = require('../../handlers/copies');
 const lendRecent = require('../../lib/lendRecent');
+const { escapeCell } = require('../../csvExchange');
 
 const FORMATS = ['digital', 'uhd', 'bluray', 'dvd', 'other'];
 const KINDS = ['movie', 'tv'];
@@ -166,4 +168,55 @@ function remove(ctx, { params }) {
     return { body: { success: true, copy: removed } };
 }
 
-module.exports = { list, create, update, remove, FORMATS };
+/**
+ * The block of GET /stats (module hook `stats`): copies in the shelves of the request, per format, the money spent on
+ * them (prices of every currency added as they are: the copies have no currency of their own), the discs lent out now
+ * and how many titles. null while there is no copy, so the statistics leave the block out.
+ */
+function stats(ctx, { shelfIds }) {
+    const scope = access.inShelves('shelf_id', shelfIds);
+    const rows = ctx.db.prepare(`SELECT format, count(*) AS n, COALESCE(sum(price), 0) AS spent,
+            sum(CASE WHEN lent_to_user_id IS NOT NULL OR lent_to_name IS NOT NULL THEN 1 ELSE 0 END) AS lent
+        FROM media_copies WHERE ${scope.sql} GROUP BY format`).all(...scope.params);
+    const copies = rows.reduce((sum, r) => sum + r.n, 0);
+    if (!copies) return null;
+    const titles = ctx.db.prepare(`SELECT count(DISTINCT anime_id) AS n FROM media_copies WHERE ${scope.sql}`).get(...scope.params).n;
+    const byFormat = Object.fromEntries(FORMATS.map((f) => [f, 0]));
+    for (const r of rows) byFormat[r.format] = r.n;
+    const spent = Math.round(rows.reduce((sum, r) => sum + r.spent, 0) * 100) / 100;
+    return { copies, titles, by_format: byFormat, spent, lent: rows.reduce((sum, r) => sum + r.lent, 0) };
+}
+
+// i18n: the column names stay German like the other CSV exports
+const CSV_COLUMNS = [
+    ['title', 'Titel'], ['kind', 'Art'], ['season_year', 'Jahr'], ['format', 'Format'], ['edition', 'Edition'],
+    ['extras', 'Ausgabe'], ['discs', 'Discs'], ['ean', 'EAN'], ['condition', 'Zustand'], ['store', 'Gekauft bei'],
+    ['price', 'Preis'], ['purchase_date', 'Kaufdatum'], ['location', 'Lagerort'], ['owner_name', 'Für wen'],
+    ['lent_to', 'Verliehen an'], ['lent_at', 'Verliehen seit'], ['shelf_name', 'Regal'], ['notes', 'Notiz']
+];
+
+const FORMAT_NAMES = { digital: 'Digital', uhd: '4K UHD', bluray: 'Blu-ray', dvd: 'DVD', other: 'Andere' };
+const KIND_NAMES = { movie: 'Film', tv: 'Serie' };
+const amount = (v) => (v === null || v === undefined ? null : String(Math.round(Number(v) * 100) / 100).replace('.', ','));
+
+function exportCsv(ctx, { query }) {
+    const items = list(ctx, { query }).body.items;
+    const lines = [CSV_COLUMNS.map((c) => c[1]).join(';')];
+    for (const item of items) {
+        const extras = [item.steelbook && 'Steelbook', item.mediabook && 'Mediabook', item.boxset && 'Boxset'].filter(Boolean).join(', ');
+        const values = {
+            ...item, extras, format: FORMAT_NAMES[item.format] || item.format, kind: KIND_NAMES[item.kind] || item.kind,
+            price: amount(item.price), owner_name: item.owner_user_id ? item.owner_name : 'Gemeinsam'
+        };
+        lines.push(CSV_COLUMNS.map(([key]) => escapeCell(values[key])).join(';'));
+    }
+    return {
+        headers: {
+            'Content-Type': 'text/csv; charset=utf-8',
+            'Content-Disposition': `attachment; filename="manga-shelf-filme-${ctx.now().toISOString().slice(0, 10)}.csv"`
+        },
+        body: '\ufeff' + lines.join('\r\n') + '\r\n'
+    };
+}
+
+module.exports = { list, create, update, remove, stats, exportCsv, FORMATS };

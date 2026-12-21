@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Disc3, Plus, RefreshCw, UserRound } from 'lucide-react';
-import api from '../../utils/api';
+import { Disc3, Download, Plus, RefreshCw, UserRound } from 'lucide-react';
+import api, { downloadFile } from '../../utils/api';
 import { notify } from '../../utils/notify';
 import { formatEuro } from '../../utils/format';
 import CoverImage from '../common/CoverImage';
@@ -86,6 +86,11 @@ export default function FilmCollection({ titles, user, canEdit, onOpenTitle }) {
           <p className="text-xs text-slate-400">{t('Exemplare: {count} · Wert: {value}', { count: shown.length, value: formatEuro(value, { empty: '0 €' }) })}</p>
         )}
         <div className="ml-auto flex gap-2">
+          {items && items.length > 0 && (
+            <button type="button" onClick={() => downloadFile('/api/films/export.csv').catch((err) => notify.error(err))} title={t('Als CSV exportieren')} className="hit-44 btn-secondary text-xs py-2 px-2.5">
+              <Download className="w-4 h-4" aria-hidden="true" /><span className="sr-only">{t('Als CSV exportieren')}</span>
+            </button>
+          )}
           <button type="button" onClick={load} title={t('Aktualisieren')} className="hit-44 btn-secondary text-xs py-2 px-2.5"><RefreshCw className="w-4 h-4" aria-hidden="true" /><span className="sr-only">{t('Aktualisieren')}</span></button>
           {canEdit && (
             <button id="btn-film-copy-add" type="button" onClick={() => setEditing('new')} className="btn-primary text-xs py-2 px-3 flex items-center gap-1.5">

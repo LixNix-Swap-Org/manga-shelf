@@ -1,12 +1,13 @@
 import { scanSeriesTitle } from '../../utils/scanHelpers';
 import { t } from '../../i18n/index.js';
 import { payloadText, serverText } from '../../i18n/serverText.js';
+import { MODULE_VIEWS } from '../../modules/index.js';
 
 // Vite always defines it; the guard keeps tests that render without Vite's define working.
 export const APP_VERSION = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : 'dev';
 
-// 'films' and 'filmdates' (its part of the Radar tab) belong to the module "Filme & Serien" (core/modules/films)
-export const MAIN_VIEWS = ['shelf', 'shopping', 'radar', 'anime', 'episodes', 'films', 'filmdates'];
+// the core's views, then the views of the modules (frontend/src/modules: anime, episodes, films, filmdates)
+export const MAIN_VIEWS = ['shelf', 'shopping', 'radar', ...MODULE_VIEWS];
 
 const readView = (search) => {
   try {
@@ -25,7 +26,7 @@ export const parseInitialView = (search) => {
 
 /**
  * Query string for a main view; other parameters (the shelf filters) are kept, the shelf has no `view`, and `add`
- * (open the anime dialog for a series on arrival) never survives a view change.
+ * (open the anime dialog for a series on arrival) and `tab` (a part of the films tab) never survive a view change.
  */
 export const viewSearch = (search, view) => {
   let params;
@@ -35,6 +36,8 @@ export const viewSearch = (search, view) => {
     params = new URLSearchParams();
   }
   params.delete('add');
+  // `tab` (a part of the films tab) belongs to the link that opened it
+  params.delete('tab');
   if (view === 'shelf' || !MAIN_VIEWS.includes(view)) params.delete('view');
   else params.set('view', view);
   const query = params.toString();

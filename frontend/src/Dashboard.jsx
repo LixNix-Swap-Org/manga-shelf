@@ -50,6 +50,7 @@ import useDashboardScan from './hooks/useDashboardScan';
 import useAccountDialogRequests from './hooks/useAccountDialogRequests';
 import useAccountDefaults from './hooks/useAccountDefaults';
 import useModules from './hooks/useModules';
+import { moduleById, moduleOfView } from './modules/index.js';
 import { kindOf } from './utils/animeHelpers';
 import { t } from './i18n/index.js';
 
@@ -264,6 +265,11 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
   const animeOnly = useMemo(() => (filmsShown ? anime.list.filter((a) => kindOf(a) === 'anime') : anime.list), [anime.list, filmsShown]);
   const filmList = useMemo(() => anime.list.filter((a) => kindOf(a) !== 'anime'), [anime.list]);
   const [filmsTab, setFilmsTab] = useState('liste');
+  // ?view=films&tab=sammlung (the "Öffnen" of a lent disc in "Zu erledigen") opens that part of the films tab
+  const filmsTabParam = activeMainView === 'films' ? new URLSearchParams(location.search).get('tab') : null;
+  useEffect(() => {
+    if (filmsTabParam && moduleById('films')?.tabs.includes(filmsTabParam)) setFilmsTab(filmsTabParam);
+  }, [filmsTabParam]);
   const episodeAlerts = useEpisodeAlerts(anime.list);
   const animeTagNames = useMemo(() => tagCounts(anime.list).map((x) => x.name), [anime.list]);
   const activeViewRef = useRef(activeMainView);
@@ -395,8 +401,8 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
   setViewRef.current = setView;
 
   // a view of a module that is switched off or hidden (an old link, a switch meanwhile) leads to the shelf
-  const viewHidden = modules.loaded && (((activeMainView === 'films' || activeMainView === 'filmdates') && !filmsShown)
-    || ((activeMainView === ANIME_VIEW || activeMainView === 'episodes') && !animeShown));
+  const viewModule = moduleOfView(activeMainView);
+  const viewHidden = modules.loaded && viewModule !== null && !modules.shown(viewModule);
   useEffect(() => {
     if (viewHidden) navigate({ search: viewSearch(location.search, 'shelf') }, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reacts to the switch only

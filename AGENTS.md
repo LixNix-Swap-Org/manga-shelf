@@ -142,12 +142,13 @@ manga-shelf/
 │   │   ├── guides.js             # guides for the API keys (AniList, MyAnimeList, TMDB, Google Books) as plain data: the single source of these texts
 │   │   └── credentials.js        # credential provider interface (ctx.credentials): get, instance, background, failed, used, status
 │   ├── modules/                  # built-in modules ("Bereiche"): registry, switches and one manifest per module, see Case V
-│   │   ├── index.js              # MODULES, GET/PUT /modules, PUT /modules/me, isEnabled, moduleRoutes (404 MODULE_OFF while off)
+│   │   ├── index.js              # MODULES, GET/PUT /modules, PUT /modules/me, isEnabled, moduleRoutes (404 MODULE_OFF while off), runHook (hooks of the manifests), jobEnabled (scheduler)
 │   │   ├── anime/                # module "Anime"
-│   │   │   └── index.js          # manifest only: the /anime/* list engine stays core, the switch hides the UI and pauses the anime-only jobs
+│   │   │   └── index.js          # manifest only (jobs animeListSync, newSeasons): the /anime/* list engine stays core, the switch hides the UI and pauses those jobs
 │   │   └── films/                # module "Filme & Serien" (beta, off by default)
-│   │       ├── index.js          # manifest with the /films/* routes
-│   │       ├── copies.js         # GET/POST /films/copies, PUT/DELETE /films/copies/:id (media_copies per shelf)
+│   │       ├── index.js          # manifest with the /films/* routes and the hooks (todoLent, overdueLoans, memberLeft, memberBack, stats)
+│   │       ├── copies.js         # GET/POST /films/copies, PUT/DELETE /films/copies/:id (media_copies per shelf), GET /films/export.csv, the stats block
+│   │       ├── loans.js          # lent discs in "Zu erledigen" and the overdue-loan push; the copies of a member go when they leave a shelf (undo brings them back)
 │   │       ├── franchises.js     # GET/POST /films/franchises, PUT/DELETE /films/franchises/:id
 │   │       ├── watch.js          # GET /films/entries/:id, rewatch, dropped, recaps, POST /films/tonight
 │   │       └── info.js           # OMDb ratings (instance key omdb) and GET /films/releases (TMDb release dates)
@@ -412,6 +413,7 @@ manga-shelf/
 │       │   ├── backupZip.js      # ZIP in the backup format of the server (fflate)
 │       │   ├── sanitize.js       # sanitizeImportedDatabase(conn): imported database without password hashes, API keys, AniList sync (the 'anilist' rows of anime_sync), calendar feeds, secrets; LOCAL_PASSWORD_HASH
 │       │   └── capacitor.js      # native standalone adapters (Directory.Data, secure storage, native fetch)
+│       ├── modules/              # frontend manifests of the built-in modules (core/modules): index.js (FRONTEND_MODULES, MODULE_VIEWS, moduleOfView, moduleById), anime/index.js, films/index.js (views, films tab parts)
 │       ├── hooks/                # state & actions (one topic each)
 │       │   ├── useMangaList.js   # shelf list (cache, offline copy), delete a series with a trash toast
 │       │   ├── useCollectionFilters.js # search, status/publisher/collecting/author/genre/language filters, sorting, grouping, view (localStorage + URL), publisher names
@@ -590,7 +592,7 @@ manga-shelf/
 │               │   └── backupHelpers.js # error texts, manifest summary, undo entry
 │               ├── BackupExportModal.jsx # export/import a backup in standalone mode
 │               ├── StatsPage.jsx # statistics page (/statistik/<tab>): frame, tabs, loading/error, start date, tools, shelf chip
-│               ├── stats/        # KpiCards, TopSeriesCard, PublisherTab, ReadingTab, ReadingOverTime (YearReviewCard "Mein Manga-Jahr" on top, hidden on a 404), AnimeStatsCard, EditionsCard (languages and other currencies), LentCard (lent and borrowed copies)
+│               ├── stats/        # KpiCards, TopSeriesCard, PublisherTab, ReadingTab, ReadingOverTime (YearReviewCard "Mein Manga-Jahr" on top, hidden on a 404), AnimeStatsCard, FilmStatsCard (module "Filme & Serien", `modules.films` of GET /stats), EditionsCard (languages and other currencies), LentCard (lent and borrowed copies)
 │               ├── statsFormat.js # formatting of the statistics (wrappers around utils/format.js), cssPct
 │               ├── SpendingCard.jsx # spending by purchase date
 │               ├── ShelvesModal.jsx # shelves (Verwaltung → Regale): list, create, rename, colour, members and roles (read-only accounts viewer only, no role select for a sole owner), remove and leave with the marks named
@@ -1095,6 +1097,7 @@ Everything else that lists or sums series (`/mangas`, `/mangas/volume-search`, `
 | POST | `/api/films/copies` | editor | `{ anime_id, shelf_id?, format, owner_user_id?, edition?, steelbook?, mediabook?, boxset?, discs?, ean? (8–14 digits), condition?, store?, price?, purchase_date?, location?, notes?, lent? }` (`lent` as for volume copies); only entries of kind `movie`/`tv` (else 400 `MEDIA_KIND`), a format is required (400 `MEDIA_FORMAT`); `digital` drops the disc fields and the lending → 201 `{ copy }` |
 | PUT | `/api/films/copies/:id` | editor | the same fields, each optional (editor role in the copy's shelf; a copy of a foreign shelf is 404) → `{ copy }` |
 | DELETE | `/api/films/copies/:id` | editor | → `{ success, copy }` (the removed copy, for "Rückgängig") |
+| GET | `/api/films/export.csv` | auth | the copies of `?shelf_id=` (default every shelf of the caller) as a semicolon CSV with BOM and the formula guard (columns Titel, Art, Jahr, Format, Edition, Ausgabe, Discs, EAN, Zustand, Gekauft bei, Preis, Kaufdatum, Lagerort, Für wen, Verliehen an, Verliehen seit, Regal, Notiz) |
 | GET | `/api/films/franchises` | auth | `{ items: [{ id, name, description, default_order, items: [{ anime_id, title, kind, cover_image, release_order, chronological_order, entry_kind, my_status, … }] }] }` |
 | POST | `/api/films/franchises` | editor | `{ name (≤ 120), description?, default_order?, items?: [{ anime_id, entry_kind? }] (release order, ≤ 200, no duplicates), chronological?: [anime_id] (the same ids in story order) }` → 201 `{ franchise }` |
 | PUT | `/api/films/franchises/:id` | editor | the same fields, each optional; `items` replaces the list → `{ franchise }` |
@@ -1420,9 +1423,10 @@ Commands in the Pterodactyl console (stdin of the server, `startConsole()` after
 5. **Tests:** the scenario "catalog copy" in `test/core/scenarios.js` (all three paths: own shelves only, the copy's values, `COPY_EXISTS`, the edit reaching the other row, volume sources); Vitest `catalogCopy.test.jsx`.
 
 ### 🔹 Case V: Modules ("Bereiche") and "Filme & Serien"
-* **A module** is a manifest in `core/modules/<id>/index.js` (`id`, `name`, `beta`, `defaultOn`, `routes`) listed in `MODULES` of `core/modules/index.js`; its routes are appended to `core/routes.js` through `moduleRoutes()`, which answers 404 `MODULE_OFF` while an admin switched it off. Its tables are created by a normal migration whatever the switch says, so data survives switching off. Core code never names a module; it asks `isEnabled(ctx, id)` (the scheduler pauses the AniList list sync and the new-seasons check while "Anime" is off). The interface reads `GET /api/modules` (`frontend/src/hooks/useModules.js`); admins switch in Verwaltung → System → "Bereiche", everyone hides a module for themselves in Einstellungen → Allgemein → "Bereiche für mich".
+* **A module** is a manifest in `core/modules/<id>/index.js` (`id`, `name`, `beta`, `defaultOn`, `routes`, `hooks`, `jobs`) listed in `MODULES` of `core/modules/index.js`; its routes are appended to `core/routes.js` through `moduleRoutes()`, which answers 404 `MODULE_OFF` while an admin switched it off. Its tables are created by a normal migration whatever the switch says, so data survives switching off. Core code never names a module: it calls the manifests' `hooks` through `runHook(ctx, name, args, { always })` (`todoLent` in `core/handlers/todo.js`, `overdueLoans` in `services/push.js`, `memberLeft`/`memberBack` in `core/handlers/shelves.js` with `always`, so a switched-off module still drops a leaving member's data, `stats` in `core/handlers/stats.js` as `modules.<id>`) and asks `jobEnabled(ctx, job)` for a background job a manifest names in `jobs` (the AniList list sync and the new-seasons check of "Anime"). The interface reads `GET /api/modules` (`frontend/src/hooks/useModules.js`) and takes the view ownership from `frontend/src/modules/` (`moduleOfView`: a view of a hidden module leads to the shelf); admins switch in Verwaltung → System → "Bereiche", everyone hides a module for themselves in Einstellungen → Allgemein → "Bereiche für mich".
 * **"Filme & Serien"** (beta, off by default): films and TV shows are `animes` rows of kind `movie`/`tv`, so their list, progress, ratings and refresh stay the shared `/api/anime` engine; with the module on, the Anime tab shows only kind `anime` and the tab "Filme & Serien" the rest. Module data: `media_copies`, `franchises`/`franchise_items`, `recap_notes`, `anime_progress.rewatch_count`/`dropped_*`. OMDb ratings need the instance key `omdb` (Verwaltung → System → Quellen, stored like the other instance keys in `user_api_credentials`, which migration 73 opens for `omdb`; `OMDB_API_KEY` wins); "Film-Termine" use the TMDb key of the anime sources.
-* Not in the beta: TVmaze schedules, a lending history, own radar dates, a cinema programme, Jellyfin/Plex, the copies of a member who leaves a shelf (they stay; volume copies go).
+* **Lent discs** follow the manga rules: the copy dialog offers "Zuletzt" (`GET /api/lend/recent`, a disc lending feeds it too) and the shelf's people, "Zu erledigen" lists a disc after the account's `lent_reminder_days` (entry with `module`, `link` = `/?view=films&tab=sammlung` and a `path` per copy for "Zurückbekommen"), and the push reminder names it with the overdue loans. A member who leaves a shelf loses their copies there like their volume copies; `POST /shelves/undo` brings them back with the same ids.
+* Not in the beta: TVmaze schedules, a lending history, own radar dates, a cinema programme, Jellyfin/Plex.
 
 ## 7. Build, test & release workflow
 

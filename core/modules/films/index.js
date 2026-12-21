@@ -6,12 +6,14 @@ const copies = require('./copies');
 const franchises = require('./franchises');
 const watch = require('./watch');
 const info = require('./info');
+const loans = require('./loans');
 
 const routes = [
     { method: 'GET', path: '/films/copies', role: 'auth', handler: copies.list },
     { method: 'POST', path: '/films/copies', role: 'editor', handler: copies.create },
     { method: 'PUT', path: '/films/copies/:id', role: 'editor', handler: copies.update },
     { method: 'DELETE', path: '/films/copies/:id', role: 'editor', handler: copies.remove },
+    { method: 'GET', path: '/films/export.csv', role: 'auth', handler: copies.exportCsv },
     { method: 'GET', path: '/films/franchises', role: 'auth', handler: franchises.list },
     { method: 'POST', path: '/films/franchises', role: 'editor', handler: franchises.create },
     { method: 'PUT', path: '/films/franchises/:id', role: 'editor', handler: franchises.update },
@@ -27,4 +29,8 @@ const routes = [
     { method: 'DELETE', path: '/films/recaps/:id', role: 'editor', handler: watch.removeRecap }
 ];
 
-module.exports = { id: 'films', name: 'Filme & Serien', beta: true, defaultOn: false, routes };
+// lent discs in "Zu erledigen" and the overdue-loan push; a member's copies go with them when they leave a shelf
+// and a block in the statistics; the CSV export of the copies is GET /films/export.csv
+const hooks = { todoLent: loans.todoLent, overdueLoans: loans.overdueLoans, memberLeft: loans.memberLeft, memberBack: loans.memberBack, stats: copies.stats };
+
+module.exports = { id: 'films', name: 'Filme & Serien', beta: true, defaultOn: false, routes, hooks };

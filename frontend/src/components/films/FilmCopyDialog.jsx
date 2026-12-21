@@ -3,6 +3,8 @@ import { createPortal } from 'react-dom';
 import { Disc3, Trash2, X } from 'lucide-react';
 import useDialogA11y from '../../hooks/useDialogA11y';
 import api from '../../utils/api';
+import useLendRecent from '../../hooks/useLendRecent';
+import { formatDate } from '../../utils/format';
 import { notify } from '../../utils/notify';
 import { CONDITION_VALUES, conditionLabel } from '../../utils/enumLabels';
 import { displayTitle, kindLabel } from '../../utils/animeHelpers';
@@ -31,8 +33,34 @@ function initialForm(copy, userId) {
     purchase_date: copy?.purchase_date || '',
     location: copy?.location || '',
     notes: copy?.notes || '',
-    lent: copy?.lent_to || ''
+    // null = not lent; { user_id } or { name } = the borrower; `keep` while the stored lending stays as it is
+    lend: copy?.lent_to ? 'keep' : null
   };
+}
+
+// how many people the "Verleihen" box offers as one-tap chips ("Zuletzt" first, then the shelf's other people)
+const LEND_CHIPS = 5;
+
+/**
+ * The one-tap borrowers of the box: the person lent to last and the last names without an account (useLendRecent, the
+ * same list as the manga owner menu), then the shelf's other accounts; never the copy's owner. [{ key, name, lent }]
+ */
+export function lendChips(recent, people, ownerId) {
+  const out = [];
+  const seen = new Set();
+  const add = (key, name, lent) => {
+    if (!name || seen.has(key) || out.length >= LEND_CHIPS) return;
+    seen.add(key);
+    out.push({ key, name, lent });
+  };
+  const owner = ownerId ? Number(ownerId) : null;
+  if (recent?.last && !(recent.last.user_id && Number(recent.last.user_id) === owner)) {
+    const l = recent.last;
+    add(l.user_id ? `u${l.user_id}` : `n${l.name.toLowerCase()}`, l.name, l.user_id ? { user_id: l.user_id } : { name: l.name });
+  }
+  for (const name of recent?.names || []) add(`n${name.toLowerCase()}`, name, { name });
+  for (const p of people || []) if (Number(p.user_id) !== owner) add(`u${p.user_id}`, p.username, { user_id: p.user_id });
+  return out;
 }
 
 /**
@@ -50,6 +78,11 @@ export default function FilmCopyDialog({ copy = null, titles, shelves, user, onC
   const admin = user?.role === 'admin';
   const people = (shelf?.people || []).filter((p) => admin || p.user_id === user?.id);
   const digital = form.format === 'digital';
+  const recent = useLendRecent(user);
+  const [otherName, setOtherName] = useState(null); // the typed name of "Andere Person …" while its field is open
+  const ownerId = form.owner === HOUSEHOLD ? null : form.owner;
+  const chips = lendChips(recent, shelf?.people || [], ownerId);
+  const lendName = form.lend === 'keep' ? copy?.lent_to : form.lend ? (form.lend.name || chips.find((c) => c.lent.user_id === form.lend.user_id)?.name || '') : '';
 
   const save = async (e) => {
     e.preventDefault();
@@ -65,8 +98,9 @@ export default function FilmCopyDialog({ copy = null, titles, shelves, user, onC
         steelbook: form.steelbook, mediabook: form.mediabook, boxset: form.boxset, discs: form.discs, ean: form.ean,
         condition: form.condition, location: form.location
       });
-      const lentBefore = copy?.lent_to || '';
-      if (form.lent.trim() !== lentBefore) body.lent = form.lent.trim() ? { name: form.lent.trim() } : null;
+      const typed = otherName !== null ? otherName.trim() : '';
+      if (typed) body.lent = { name: typed };
+      else if (form.lend !== 'keep' && (form.lend || copy?.lent_to)) body.lent = form.lend || null;
     }
     setBusy(true);
     try {
@@ -74,6 +108,7 @@ export default function FilmCopyDialog({ copy = null, titles, shelves, user, onC
         ? await api.put(`/api/films/copies/${copy.id}`, body)
         : await api.post('/api/films/copies', { ...body, anime_id: Number(form.anime_id), shelf_id: shelf ? shelf.id : undefined });
       notify.success(copy ? t('Gespeichert') : t('Zur Sammlung hinzugefügt'));
+      if (body.lent) recent.refresh();
       onSaved(answer.copy);
     } catch (err) {
       notify.error(err);
@@ -185,10 +220,6 @@ export default function FilmCopyDialog({ copy = null, titles, shelves, user, onC
                 <label htmlFor={`${ids}-location`} className={label}>{t('Lagerort')}</label>
                 <input id={`${ids}-location`} className="input-field w-full" value={form.location} onChange={(e) => set('location', e.target.value)} placeholder={t('z. B. Wohnzimmer, Regal 2')} />
               </div>
-              <div>
-                <label htmlFor={`${ids}-lent`} className={label}>{t('Verliehen an')}</label>
-                <input id={`${ids}-lent`} className="input-field w-full" value={form.lent} onChange={(e) => set('lent', e.target.value)} placeholder={t('Name, leer = nicht verliehen')} />
-              </div>
               <fieldset className="sm:col-span-2 flex flex-wrap gap-4">
                 <legend className="sr-only">{t('Ausgabe')}</legend>
                 {[['steelbook', t('Steelbook')], ['mediabook', t('Mediabook')], ['boxset', t('Boxset')]].map(([name, text]) => (
@@ -198,6 +229,44 @@ export default function FilmCopyDialog({ copy = null, titles, shelves, user, onC
                 ))}
               </fieldset>
             </>
+          )}
+          {!digital && (
+            <fieldset className="sm:col-span-2 rounded-xl border border-slate-700/70 bg-slate-950/40 p-3" data-testid="film-lend">
+              <legend className="px-1 text-xs font-semibold text-slate-300">{t('Verleihen')}</legend>
+              {form.lend ? (
+                <div className="flex flex-wrap items-center gap-2 text-sm text-slate-200">
+                  <span>
+                    {form.lend === 'keep' && copy?.lent_at
+                      ? t('Verliehen an {name} seit {date}', { name: lendName, date: formatDate(copy.lent_at) })
+                      : t('Wird an {name} verliehen', { name: lendName })}
+                  </span>
+                  <button type="button" onClick={() => set('lend', null)} className="btn-secondary text-xs px-3 py-1.5 ml-auto">
+                    {form.lend === 'keep' ? t('Zurückbekommen') : t('Doch nicht verleihen')}
+                  </button>
+                </div>
+              ) : otherName !== null ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  <label htmlFor={`${ids}-lend-name`} className="sr-only">{t('Name')}</label>
+                  <input id={`${ids}-lend-name`} className="input-field text-base sm:text-sm !w-auto flex-1 min-w-[10rem]" value={otherName} autoFocus
+                    onChange={(e) => setOtherName(e.target.value)} placeholder={t('Name der Person')} maxLength={100} />
+                  <button type="button" onClick={() => setOtherName(null)} className="btn-secondary text-xs px-3 py-1.5">{t('Abbrechen')}</button>
+                </div>
+              ) : (
+                <div className="flex flex-wrap items-center gap-2">
+                  {chips.length > 0 && <span className="text-xs text-slate-400">{t('Zuletzt:')}</span>}
+                  {chips.map((c) => (
+                    <button key={c.key} type="button" onClick={() => set('lend', c.lent)}
+                      className="text-xs px-3 py-1.5 rounded-full border border-slate-700 text-slate-200 hover:text-white hover:border-slate-500">
+                      {c.name}
+                    </button>
+                  ))}
+                  <button type="button" onClick={() => setOtherName('')} className="text-xs font-semibold text-sky-300 hover:text-sky-200 ml-auto">
+                    {t('Andere Person …')}
+                  </button>
+                </div>
+              )}
+              <p className="text-xs text-slate-400 mt-2">{t('Gleiche Leihfrist und Erinnerung wie bei Manga-Bänden.')}</p>
+            </fieldset>
           )}
           <div className="sm:col-span-2">
             <label htmlFor={`${ids}-notes`} className={label}>{t('Notiz')}</label>
