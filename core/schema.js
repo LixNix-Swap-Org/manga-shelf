@@ -1871,6 +1871,20 @@ function migrationList(log = silentLog) {
                 if (!progress.has('dropped_episode')) d.exec('ALTER TABLE anime_progress ADD COLUMN dropped_episode INTEGER DEFAULT NULL;');
                 const users = new Set(d.prepare('PRAGMA table_info(users)').all().map(c => c.name));
                 if (!users.has('hidden_modules')) d.exec('ALTER TABLE users ADD COLUMN hidden_modules TEXT DEFAULT NULL;');
+                // the instance key "omdb" (ratings of IMDb, Rotten Tomatoes and Metacritic): the provider check of
+                // user_api_credentials gets 'omdb', the table is rebuilt like in migration 28
+                const table = d.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'user_api_credentials'").get();
+                if (!table || table.sql.includes("'omdb'")) return;
+                const check = /(CHECK\s*\(\s*provider\s+IN\s*\()([^)]*)(\))/i;
+                const head = /^CREATE TABLE\s+(?:IF NOT EXISTS\s+)?["`]?user_api_credentials["`]?/i;
+                if (!check.test(table.sql) || !head.test(table.sql)) throw new Error('user_api_credentials: unexpected table definition, provider check not found');
+                const ddl = table.sql.replace(check, (_, open, list, close) => `${open}${list},'omdb'${close}`).replace(head, 'CREATE TABLE user_api_credentials_new');
+                const columns = d.prepare('PRAGMA table_info(user_api_credentials)').all().map(c => `"${c.name}"`).join(', ');
+                d.exec(ddl);
+                d.exec(`INSERT INTO user_api_credentials_new (${columns}) SELECT ${columns} FROM user_api_credentials;`);
+                d.exec('DROP TABLE user_api_credentials;');
+                d.exec('ALTER TABLE user_api_credentials_new RENAME TO user_api_credentials;');
+                d.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_user_api_credentials_owner ON user_api_credentials (COALESCE(user_id, 0), provider);');
             }
         }
     ];

@@ -31,7 +31,7 @@ Every variable is optional. Sources in order of priority: the command line of th
 | `ANIME_ANILIST_RPM`, `ANIME_JIKAN_RPM`, `ANIME_TMDB_RPM` | `30`, `60`, `120` | Requests per minute of the shared AniList and Jikan access and of the TMDB instance key (1 to 600). |
 | `ANIME_SOURCES` | `anilist,jikan,tmdb` | Active anime sources (`jikan` or `mal` stands for MyAnimeList, `tmdb` for films and TV shows, which also need a key); a list that does not name `tmdb` keeps TMDB off; unknown names are ignored with a warning. Without `anilist` the Crunchyroll history adds no shows by itself. |
 | `MAL_CLIENT_ID`, `GOOGLE_BOOKS_KEY`, `TMDB_API_KEY` | empty | Instance API keys; win over keys stored in the interface. |
-| `OMDB_API_KEY` | empty | OMDb key for the IMDb, Rotten Tomatoes and Metacritic ratings of the module "Filme & Serien" (beta); only from the environment. |
+| `OMDB_API_KEY` | empty | OMDb key for the IMDb, Rotten Tomatoes and Metacritic ratings of the module "Filme & Serien" (beta). Can also be stored under Verwaltung → System → Quellen; the variable wins. |
 | `MANGA_SHELF_CACHE_DIR` | system cache | Headless server only: where the web portal is unpacked. |
 
 Not read by the server: `REMOTE_URL`, `REMOTE_HOST`, `REMOTE_PORT`, `REMOTE_USER`, `REMOTE_PASS`, `REMOTE_ALLOW_HTTP` for `scripts/check-remote.js`, `seed-remote.js` and `verify-remote.js`; `CHROME_BIN` or `PUPPETEER_EXECUTABLE_PATH` for the browser tests.

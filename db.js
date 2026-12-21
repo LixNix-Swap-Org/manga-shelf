@@ -426,7 +426,7 @@ function createCtx(extra = {}) {
         http: serverHttp,
         log: require('./utils/logger'),
         // read on access: the variables may change at run time (console, tests)
-        config: { get appTimeZone() { return config.appTimeZone; }, get omdbApiKey() { return config.omdbApiKey; }, appVersion: require('./package.json').version },
+        config: { get appTimeZone() { return config.appTimeZone; }, appVersion: require('./package.json').version },
         randomId: () => crypto.randomUUID(),
         yield: () => new Promise(resolve => setImmediate(resolve)),
         ...extra

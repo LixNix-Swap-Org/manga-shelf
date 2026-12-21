@@ -1500,6 +1500,12 @@ async function validateCredential(ctx, provider, secret) {
         await requestJson(ctx, `https://www.googleapis.com/books/v1/volumes?q=isbn:9783551713629&key=${encodeURIComponent(secret)}`, {}, { label: 'Google Books' });
         return { label: `Schlüssel …${String(secret).slice(-4)}` };
     }
+    if (provider === 'omdb') {
+        // OMDb answers 401 for an unknown key; a 200 with Response "False" and a key error counts the same
+        const { json } = await requestJson(ctx, `https://www.omdbapi.com/?i=tt0111161&apikey=${encodeURIComponent(secret)}`, {}, { label: 'OMDb' });
+        if (!json || json.Response === 'False') throw new SourceError('auth', 'OMDb lehnt den Schlüssel ab (401)', { status: 401 });
+        return { label: `Schlüssel …${String(secret).slice(-4)}` };
+    }
     throw new HttpError(400, 'Unbekannter Anbieter', 'UNKNOWN_PROVIDER');
 }
 

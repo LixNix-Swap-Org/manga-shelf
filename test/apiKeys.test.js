@@ -17,7 +17,7 @@ let db;
 let sources;
 
 test.before(async () => {
-    ctx = await startTestServer({ env: { MAL_CLIENT_ID: undefined, GOOGLE_BOOKS_KEY: undefined, TMDB_API_KEY: undefined } });
+    ctx = await startTestServer({ env: { MAL_CLIENT_ID: undefined, GOOGLE_BOOKS_KEY: undefined, TMDB_API_KEY: undefined, OMDB_API_KEY: undefined } });
     sources = fakeFetch({
         anilist: (body, init) => {
             if (body.query.includes('Viewer')) {
@@ -32,7 +32,15 @@ test.before(async () => {
         tmdb: (path, init) => (path.includes(`api_key=${CLIENT_ID}`) || init.headers.Authorization === `Bearer ${TOKEN}`
             ? json({ success: true, status_code: 1, status_message: 'Success.' })
             : json({ success: false, status_code: 7, status_message: 'Invalid API key' }, { status: 401 })),
-        other: (url) => (url.startsWith('https://www.googleapis.com/books/v1/volumes') ? json({ items: [] }) : undefined)
+        other: (url) => {
+            if (url.startsWith('https://www.googleapis.com/books/v1/volumes')) return json({ items: [] });
+            if (url.startsWith('https://www.omdbapi.com/')) {
+                return url.includes('apikey=a1b2c3d4')
+                    ? json({ Response: 'True', Title: 'The Shawshank Redemption', imdbRating: '9.3', imdbVotes: '3,000,000', Ratings: [{ Source: 'Rotten Tomatoes', Value: '89%' }] })
+                    : json({ Response: 'False', Error: 'Invalid API key!' }, { status: 401 });
+            }
+            return undefined;
+        }
     });
     global.fetch = (url, init) => (String(url).startsWith(ctx.root) ? realFetch(url, init) : sources.fetch(url, init));
     admin = ctx.client();
@@ -146,7 +154,7 @@ test('instance keys: admins only, environment wins and is shown as such, live ch
     const google = await admin('PUT', '/admin/api-keys/google_books', { secret: 'AIza' + 'x'.repeat(35) });
     assert.equal(google.status, 200);
     const list = await admin('GET', '/admin/api-keys');
-    assert.deepEqual(list.body.keys.map((k) => [k.provider, k.configured, k.from_env]), [['mal', true, false], ['google_books', true, false], ['tmdb', false, false]]);
+    assert.deepEqual(list.body.keys.map((k) => [k.provider, k.configured, k.from_env]), [['mal', true, false], ['google_books', true, false], ['tmdb', false, false], ['omdb', false, false]]);
 
     const search = await kim('GET', '/anime/search?q=Berserk');
     assert.ok(search.body.sources_used.includes('mal'), 'the instance client id switches Jikan to the official API');
@@ -300,4 +308,33 @@ test('TMDb keys: personal key or read token checked at /3/authentication, TMDB_A
     }
     assert.equal((await admin2('DELETE', '/admin/api-keys/tmdb')).body.removed, true);
     assert.equal((await admin2('DELETE', '/auth/api-keys/tmdb')).body.removed, true);
+});
+
+test('the OMDb instance key: 8 characters, live check, ratings use it, the environment wins', async () => {
+    require('../routes/apiKeys').keyLimiter.reset();
+    const admin = ctx.client();
+    assert.equal((await admin('POST', '/auth/login', { username: 'admin', password: 'password123' })).status, 200);
+    assert.equal((await admin('POST', '/users', { username: 'omi', password: 'password123', role: 'editor' })).status, 200);
+    const kim = ctx.client();
+    assert.equal((await kim('POST', '/auth/login', { username: 'omi', password: 'password123' })).status, 200);
+    assert.equal((await kim('PUT', '/admin/api-keys/omdb', { secret: 'a1b2c3d4' })).status, 403);
+    assert.equal((await kim('PUT', '/auth/api-keys/omdb', { secret: 'a1b2c3d4' })).status, 400, 'no personal OMDb key');
+    const wrong = await admin('PUT', '/admin/api-keys/omdb', { secret: 'ffffffff' });
+    assert.equal(wrong.status, 400);
+    assert.equal(wrong.body.code, 'KEY_REJECTED');
+    assert.equal((await admin('PUT', '/admin/api-keys/omdb', { secret: 'a1b2c3d' })).status, 400, 'too short');
+    const saved = await admin('PUT', '/admin/api-keys/omdb', { secret: 'a1b2c3d4' });
+    assert.equal(saved.status, 200);
+    assert.equal(saved.body.label, 'Schlüssel …c3d4');
+    const { serverProvider } = require('../routes/apiKeys');
+    assert.equal(serverProvider.instance('omdb').secret, 'a1b2c3d4');
+    process.env.OMDB_API_KEY = 'b2c3d4e5';
+    try {
+        assert.equal(serverProvider.instance('omdb').secret, 'b2c3d4e5');
+        assert.equal((await admin('GET', '/admin/api-keys/omdb')).body.from_env, true);
+    } finally {
+        delete process.env.OMDB_API_KEY;
+    }
+    assert.equal((await admin('DELETE', '/admin/api-keys/omdb')).body.removed, true);
+    assert.equal(serverProvider.instance('omdb'), null);
 });

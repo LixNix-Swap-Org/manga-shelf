@@ -1,13 +1,14 @@
 // Outside information in the module "Filme & Serien": ratings from OMDb (IMDb, Rotten Tomatoes, Metacritic) and the
 // release dates of films ("Film-Termine": cinema, digital, disc) from TMDb.
 //   GET /films/entries/:id/ratings   { configured, imdb_id, ratings: { imdb: { rating, votes }, rotten_tomatoes, metacritic } | null }
-//                                    OMDb needs OMDB_API_KEY on the server (utils/config.js); cached 7 days, a miss 1 day
+//                                    OMDb needs the instance key "omdb" (Verwaltung → System → Quellen, or OMDB_API_KEY, which wins); cached 7 days, a miss 1 day
 //   GET /films/releases              ?from=YYYY-MM-DD&to=YYYY-MM-DD (at most 120 days; default today + 60 days), ?scope=list
 //                                    (default: the caller's list) | all: { events, reason, pending }
 const access = require('../../lib/access');
 const { badRequest, notFound } = require('../../errors');
 const { qstr } = require('../../lib/query');
 const cache = require('../../anime/cache');
+const { credentialsOf } = require('../../sources/credentials');
 const { requestJson } = require('../../anime/request');
 const gateway = require('../../anime/gateway');
 const tmdb = require('../../anime/tmdb');
@@ -37,7 +38,8 @@ async function ratings(ctx, { params }) {
     const id = access.parseId(params.id);
     const row = id && ctx.db.prepare('SELECT id, imdb_id FROM animes WHERE id = ?').get(id);
     if (!row) throw notFound('Titel');
-    const key = ctx.config && ctx.config.omdbApiKey;
+    const instance = credentialsOf(ctx).instance('omdb');
+    const key = instance && instance.secret;
     if (!key) return { body: { configured: false, imdb_id: row.imdb_id || null, ratings: null } };
     if (!row.imdb_id || !IMDB_ID.test(row.imdb_id)) return { body: { configured: true, imdb_id: null, ratings: null } };
     const cacheKey = `omdb:${row.imdb_id}`;
@@ -48,7 +50,9 @@ async function ratings(ctx, { params }) {
     try {
         const { json } = await requestJson(ctx, `https://www.omdbapi.com/?i=${encodeURIComponent(row.imdb_id)}&apikey=${encodeURIComponent(key)}`, { headers: { Accept: 'application/json' } }, { label: 'OMDb' });
         found = omdbRatings(json);
+        credentialsOf(ctx).used(null, 'omdb', true);
     } catch (err) {
+        if (err && err.kind === 'auth') credentialsOf(ctx).failed(null, 'omdb', err.message);
         return { body: { configured: true, imdb_id: row.imdb_id, ratings: null, error: 'unavailable' } };
     }
     cache.write(ctx, cacheKey, found, found ? 7 * DAY_MS : DAY_MS);

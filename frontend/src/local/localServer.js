@@ -14,7 +14,7 @@ const MAX_SECRET = 4096;
 const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
 // i18n
 export const NOT_LOCAL_TEXT = 'Im Modus ohne Server nicht verfügbar';
-const PROVIDER_HOSTS = { anilist: 'graphql.anilist.co', mal: 'api.myanimelist.net', google_books: 'www.googleapis.com', tmdb: 'api.themoviedb.org' };
+const PROVIDER_HOSTS = { anilist: 'graphql.anilist.co', mal: 'api.myanimelist.net', google_books: 'www.googleapis.com', tmdb: 'api.themoviedb.org', omdb: 'www.omdbapi.com' };
 
 const json = (body, status = 200, headers = {}) => ({ status, body, headers: { 'Cache-Control': 'no-store', ...headers } });
 const notLocal = () => new HttpError(404, NOT_LOCAL_TEXT, 'NOT_AVAILABLE_LOCALLY');
@@ -28,8 +28,10 @@ function providerParam(raw, allowed) {
 function cleanSecret(provider, raw) {
   if (typeof raw !== 'string') throw badRequest('Bitte den Schlüssel eingeben'); // i18n-ignore: answer text
   const secret = raw.trim();
-  if (secret.length < MIN_SECRET || secret.length > MAX_SECRET) {
-    throw badRequest(msg('Der Schlüssel muss {min} bis {max} Zeichen lang sein', { min: MIN_SECRET, max: MAX_SECRET })); // i18n-ignore: answer text
+  // OMDb keys have 8 characters; every other provider's keys are longer than MIN_SECRET (like routes/apiKeys.js)
+  const min = Math.min(MIN_SECRET, guides.guideFor(provider)?.minLength || MIN_SECRET);
+  if (secret.length < min || secret.length > MAX_SECRET) {
+    throw badRequest(msg('Der Schlüssel muss {min} bis {max} Zeichen lang sein', { min, max: MAX_SECRET })); // i18n-ignore: answer text
   }
   const wrong = guides.formatError(provider, secret);
   if (wrong) throw badRequest(wrong, 'KEY_FORMAT');
