@@ -223,14 +223,15 @@ describe('CrunchyrollCard', () => {
   });
 
   it('desktop: connected through the main process, with "connected since" and "last sync" from the state', async () => {
-    const connectedAt = new Date(2026, 9, 3, 12).getTime();
+    // a day of the current year: an older one is shown with its year
+    const connectedAt = new Date(new Date().getFullYear(), 0, 1, 0, 1).getTime();
     const desktop = fakeDesktopBridge();
     window.mangashelfDesktop = { watch: desktop.watch };
     await patchState(desktop.bridge, { enabled: true, connected_at: connectedAt, last_ok: Date.now() - 5 * 60000 });
     const section = await card();
     await within(section).findByRole('button', { name: CARD_TEXTS.disconnect });
     expect(within(section).getByTestId('crunchyroll-state').textContent).toMatch(/^verbunden · zuletzt abgeglichen vor 5 Min/);
-    expect(within(section).getByTestId('crunchyroll-since').textContent).toBe('Verbunden seit 03.10.');
+    expect(within(section).getByTestId('crunchyroll-since').textContent).toBe('Verbunden seit 01.01.');
     expect(buttonNames(section)).toEqual([CARD_TEXTS.syncNow, CARD_TEXTS.disconnect]);
   });
 
