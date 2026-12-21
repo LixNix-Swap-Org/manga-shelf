@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import api from '../utils/api';
+import api, { MODULE_OFF_EVENT } from '../utils/api';
 import { dropCache, readCache, writeCache } from '../utils/dataCache';
 
 // The built-in modules ("Bereiche", core/modules/index.js) from GET /api/modules: which parts of the app the server has
@@ -31,8 +31,9 @@ function load(fresh) {
   if (loading || (!fresh && stored())) return;
   loading = true;
   const ticket = writeCache(null, LOADING_KEY, true);
+  // no answer (offline, timeout) says nothing about the switches: the last list stays
   api.get('/api/modules')
-    .catch(() => FALLBACK)
+    .catch((err) => (err?.status === 404 ? null : stored()) || FALLBACK)
     .then((data) => {
       loading = false;
       if (readCache(null, LOADING_KEY) !== ticket) {
@@ -61,8 +62,10 @@ export async function setModulesHidden(hidden) {
 /**
  * `{ modules, canManage, loaded, shown(id), enabled(id), reload }`. `shown`: switched on and not hidden by this account;
  * while unknown, Anime counts as shown (it was always there) and the rest as hidden. `enabled: false` asks nothing.
+ * `watch`: asks again when the window comes back to the front and when a request ran into a switched-off module, so an
+ * open page follows a switch made elsewhere.
  */
-export default function useModules({ enabled = true, fresh = false } = {}) {
+export default function useModules({ enabled = true, fresh = false, watch = false } = {}) {
   const [data, setData] = useState(() => stored());
 
   useEffect(() => {
@@ -74,6 +77,20 @@ export default function useModules({ enabled = true, fresh = false } = {}) {
   useEffect(() => {
     if (enabled) load(fresh);
   }, [enabled, fresh]);
+
+  useEffect(() => {
+    if (!enabled || !watch) return undefined;
+    const again = () => load(true);
+    const front = () => { if (document.visibilityState === 'visible') load(true); };
+    document.addEventListener('visibilitychange', front);
+    window.addEventListener('focus', front);
+    window.addEventListener(MODULE_OFF_EVENT, again);
+    return () => {
+      document.removeEventListener('visibilitychange', front);
+      window.removeEventListener('focus', front);
+      window.removeEventListener(MODULE_OFF_EVENT, again);
+    };
+  }, [enabled, watch]);
 
   const list = (data || FALLBACK).modules;
   const find = useCallback((id) => list.find((m) => m.id === id) || null, [list]);

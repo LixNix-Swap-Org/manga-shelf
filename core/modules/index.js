@@ -9,6 +9,8 @@
 //   memberLeft(ctx, shelfId, userId)               a member left a shelf: drop their data there, answer it for the undo
 //   memberBack(ctx, shelfId, saved)                the undo of memberLeft with what it answered; answers a count
 //   stats(ctx, { shelfIds })                       a block of GET /stats under `modules.<id>`, or null for none
+//   lentCopies(ctx, { shelfIds })                  { lent_out, borrowed } of GET /copies/lent under `modules.<id>`
+// `kinds` of a manifest: the animes kinds that belong to the module; the anime part of GET /stats leaves them out
 //   GET /modules       { modules: [{ id, name, beta, enabled, hidden, shown }], can_manage }
 //   PUT /modules       admin: { enabled: { <id>: boolean } }
 //   PUT /modules/me    { hidden: [<id>] }: the modules this account hides for itself (users.hidden_modules)
@@ -50,6 +52,19 @@ function hiddenFor(ctx) {
     return Array.isArray(list) ? list.filter((id) => byId.has(id)) : [];
 }
 
+/** { <id>: boolean }: switched on for the server and not hidden by the caller. */
+function shownFor(ctx) {
+    const on = switches(ctx);
+    for (const id of hiddenFor(ctx)) on[id] = false;
+    return on;
+}
+
+/** The animes kinds of the modules the caller is shown (manifest `kinds`): their titles are not the anime list's. */
+function claimedKinds(ctx) {
+    const on = shownFor(ctx);
+    return MODULES.filter((m) => on[m.id]).flatMap((m) => m.kinds || []);
+}
+
 function listOf(ctx) {
     const on = switches(ctx);
     const hidden = new Set(hiddenFor(ctx));
@@ -86,10 +101,11 @@ function setHidden(ctx, { body }) {
 /**
  * Calls the hook `name` of every module that has one: [{ id, value }]. `args` is the argument list after ctx, or a
  * function of the module id that gives it (memberBack gets each module's own saved value). A switched-off module is
- * skipped unless `always` (a clean-up such as memberLeft has to run whatever the switch says: the tables keep the data).
+ * skipped unless `always` (a clean-up such as memberLeft has to run whatever the switch says: the tables keep the data),
+ * and so is one the caller hides for itself (every other hook answers something that person is shown).
  */
 function runHook(ctx, name, args = [], { always = false } = {}) {
-    const on = always ? null : switches(ctx);
+    const on = always ? null : shownFor(ctx);
     const out = [];
     for (const m of MODULES) {
         const hook = m.hooks && m.hooks[name];
@@ -129,4 +145,4 @@ const routes = [
     { method: 'PUT', path: '/modules/me', role: 'auth', handler: setHidden }
 ];
 
-module.exports = { MODULES, routes, moduleRoutes, runHook, jobEnabled, isEnabled, switches, hiddenFor, SETTING_KEY };
+module.exports = { MODULES, routes, moduleRoutes, runHook, claimedKinds, jobEnabled, isEnabled, switches, hiddenFor, SETTING_KEY };

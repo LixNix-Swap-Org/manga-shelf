@@ -50,6 +50,7 @@ import useDashboardScan from './hooks/useDashboardScan';
 import useAccountDialogRequests from './hooks/useAccountDialogRequests';
 import useAccountDefaults from './hooks/useAccountDefaults';
 import useModules from './hooks/useModules';
+import { rewatchUndo } from './components/films/rewatchUndo';
 import { moduleById, moduleOfView } from './modules/index.js';
 import { kindOf } from './utils/animeHelpers';
 import { t } from './i18n/index.js';
@@ -259,7 +260,7 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
 
   const anime = useAnimeList({ user });
   // built-in modules (GET /api/modules): with "Filme & Serien" on, films and shows leave the anime tab for their own
-  const modules = useModules({ enabled: Boolean(user) });
+  const modules = useModules({ enabled: Boolean(user), watch: true });
   const animeShown = modules.shown('anime');
   const filmsShown = modules.shown('films');
   const animeOnly = useMemo(() => (filmsShown ? anime.list.filter((a) => kindOf(a) === 'anime') : anime.list), [anime.list, filmsShown]);
@@ -565,11 +566,12 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
   const handleOpenAnime = useCallback((entry) => setAnimeDetailId(entry.id), []);
   const handleWatchNow = useCallback(async (id, { again = false } = {}) => {
     try {
+      let undo = {};
       if (again) {
-        await api.post(`/api/films/entries/${id}/rewatch`);
+        undo = rewatchUndo(id, await api.post(`/api/films/entries/${id}/rewatch`), () => anime.fetchAnime());
         anime.fetchAnime();
       } else await anime.updateProgress(id, { status: 'Schaue' });
-      notify.success(t('Viel Spaß! Steht jetzt auf „Schaue“.'));
+      notify.success(t('Viel Spaß! Steht jetzt auf „Schaue“.'), undo);
     } catch (err) {
       notify.error(err);
     }

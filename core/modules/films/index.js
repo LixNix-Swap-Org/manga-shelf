@@ -30,7 +30,7 @@ const routes = [
 ];
 
 // lent discs in "Zu erledigen" and the overdue-loan push; a member's copies go with them when they leave a shelf
-// and a block in the statistics; the CSV export of the copies is GET /films/export.csv
-const hooks = { todoLent: loans.todoLent, overdueLoans: loans.overdueLoans, memberLeft: loans.memberLeft, memberBack: loans.memberBack, stats: copies.stats };
+// and a block in the statistics; lentCopies: the discs in "Verliehen & ausgeliehen"; the CSV export of the copies is GET /films/export.csv
+const hooks = { todoLent: loans.todoLent, overdueLoans: loans.overdueLoans, memberLeft: loans.memberLeft, memberBack: loans.memberBack, stats: copies.stats, lentCopies: loans.lentCopies };
 
-module.exports = { id: 'films', name: 'Filme & Serien', beta: true, defaultOn: false, routes, hooks };
+module.exports = { id: 'films', name: 'Filme & Serien', beta: true, defaultOn: false, kinds: ['movie', 'tv'], routes, hooks };

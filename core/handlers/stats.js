@@ -1,7 +1,7 @@
 // Collection statistics (GET /stats).
 const { wishedSummary } = require('./wishlist');
 const { regularNumberedSql } = require('../lib/volumeNumber');
-const { animeStats } = require('../anime/stats');
+const { animeStats, ANIME_KINDS } = require('../anime/stats');
 const { badRequest, notFound } = require('../errors');
 const access = require('../lib/access');
 const { qstr } = require('../lib/query');
@@ -718,7 +718,8 @@ function moduleBlocks(ctx, shelfIds) {
 
 /** { anime } only when the anime list has entries (the parity tests compare /stats without it). */
 function animeBlock(ctx) {
-    const anime = animeStats(ctx);
+    const claimed = require('../modules').claimedKinds(ctx); // films and shows have their own block then
+    const anime = animeStats(ctx, ANIME_KINDS.filter((kind) => !claimed.includes(kind)));
     return anime ? { anime } : {};
 }
 

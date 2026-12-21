@@ -51,11 +51,12 @@ export default function FranchisesPanel({ entries, canEdit, onOpenTitle }) {
     .sort((a, b) => displayTitle(a).localeCompare(displayTitle(b), 'de')), [entries, current]);
 
   const replace = (franchise) => setItems((prev) => (prev || []).map((f) => (f.id === franchise.id ? franchise : f)));
-  const save = async (body) => {
+  const save = async (body, id = current.id, onSaved) => {
     setBusy(true);
     try {
-      const answer = await api.put(`/api/films/franchises/${current.id}`, body);
+      const answer = await api.put(`/api/films/franchises/${id}`, body);
       replace(answer.franchise);
+      onSaved?.();
     } catch (err) {
       notify.error(err);
     } finally {
@@ -89,9 +90,11 @@ export default function FranchisesPanel({ entries, canEdit, onOpenTitle }) {
   };
   const setKind = (animeId, entryKind) => save(itemsBody(current.items.map((i) => (i.anime_id === animeId ? { ...i, entry_kind: entryKind } : i))));
   const drop = (animeId) => {
-    const rest = current.items.filter((i) => i.anime_id !== animeId);
+    const rest = current.items.filter((i) => i.anime_id !== animeId).map((i) => ({ ...i }));
     ['release_order', 'chronological_order'].forEach((key) => [...rest].sort((a, b) => a[key] - b[key]).forEach((r, i) => { r[key] = i + 1; }));
-    save(itemsBody(rest.map((r) => ({ ...r }))));
+    const { id } = current;
+    const before = itemsBody(current.items);
+    save(itemsBody(rest), id, () => notify.success(t('Aus der Franchise genommen'), { action: { onClick: () => save(before, id) } }));
   };
   const add = () => {
     const id = Number(adding);

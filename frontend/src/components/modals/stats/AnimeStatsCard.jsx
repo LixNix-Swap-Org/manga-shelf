@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { Tv } from 'lucide-react';
+import { Clapperboard, Tv } from 'lucide-react';
 import { formatCount, formatNumber } from '../../../utils/format';
 import { t, tn } from '../../../i18n/index.js';
 
@@ -25,16 +25,17 @@ function Tile({ label, value }) {
   );
 }
 
-/** Anime card of the statistics (only when the anime list has entries). */
-export default function AnimeStatsCard({ anime }) {
+/** Anime card of the statistics (only when the anime list has entries); `films`: the same numbers for films and shows. */
+export default function AnimeStatsCard({ anime, films = false }) {
   const mineId = useId();
   if (!anime || !anime.total) return null;
   const byKind = anime.by_kind || null;
   const mixed = Boolean(byKind && ((byKind.tv || 0) + (byKind.movie || 0)) > 0);
+  const kindTiles = films ? KIND_TILES.filter(([kind]) => kind !== 'anime') : KIND_TILES;
   return (
-    <div id="stats-anime" className="p-5 rounded-2xl bg-slate-950/70 border border-slate-800">
+    <div id={films ? 'stats-films-list' : 'stats-anime'} className="p-5 rounded-2xl bg-slate-950/70 border border-slate-800">
       <h3 className="text-xs uppercase font-bold text-slate-400 tracking-wider mb-4 flex items-center gap-2">
-        <Tv className="w-4 h-4 text-fuchsia-400" aria-hidden="true" /> {t('Anime')}
+        {films ? <Clapperboard className="w-4 h-4 text-rose-300" aria-hidden="true" /> : <Tv className="w-4 h-4 text-fuchsia-400" aria-hidden="true" />} {films ? t('Filme & Serien') : t('Anime')}
       </h3>
       <div className="grid grid-cols-4 gap-2 text-center mb-4 items-end">
         <dl>
@@ -50,8 +51,8 @@ export default function AnimeStatsCard({ anime }) {
         </div>
       </div>
       {mixed && (
-        <dl className="grid grid-cols-3 gap-2 text-center mb-4" data-testid="stats-anime-kinds">
-          {KIND_TILES.map(([kind, label]) => <Tile key={kind} label={t(label)} value={byKind[kind]} />)}
+        <dl className={`grid ${films ? 'grid-cols-2' : 'grid-cols-3'} gap-2 text-center mb-4`} data-testid="stats-anime-kinds">
+          {kindTiles.map(([kind, label]) => <Tile key={kind} label={t(label)} value={byKind[kind]} />)}
         </dl>
       )}
       {anime.per_user?.length > 0 && (

@@ -58,14 +58,14 @@ export default function FilmReleasesView({ onOpenTitle }) {
       {data && !events.length && !error && !data.reason && <p className="text-sm text-slate-400">{t('Keine Termine in den nächsten 60 Tagen.')}</p>}
       <ol className="space-y-2">
         {events.map((e) => (
-          <li key={`${e.anime_id}-${e.type}-${e.date}`} className="flex items-center gap-3 p-2.5 rounded-xl border border-slate-800 bg-slate-900/60">
-            <time dateTime={e.date} className="w-24 shrink-0 text-xs font-mono text-slate-300">{formatDate(e.date)}</time>
+          <li key={`${e.anime_id}-${e.type}-${e.date}`} className="flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-1.5 p-2.5 rounded-xl border border-slate-800 bg-slate-900/60">
+            <time dateTime={e.date} className="w-20 sm:w-24 shrink-0 text-xs font-mono text-slate-300">{formatDate(e.date)}</time>
             <div className="w-9 aspect-[2/3] rounded overflow-hidden bg-slate-950 shrink-0"><CoverImage src={e.cover_image} className="w-full h-full object-cover" /></div>
-            <button type="button" onClick={() => onOpenTitle?.(e.anime_id)} className="min-w-0 flex-1 text-left">
-              <p className="text-sm font-semibold text-white truncate">{e.title}</p>
+            <button type="button" onClick={() => onOpenTitle?.(e.anime_id)} className="min-w-0 flex-1 basis-[7.5rem] text-left">
+              <p className="text-sm font-semibold text-white break-words sm:truncate" title={e.title}>{e.title}</p>
               <p className="text-[11px] text-slate-400">{[e.my_status ? animeProgressLabel(e.my_status) : null, e.country && e.country !== 'DE' ? e.country : null].filter(Boolean).join(' · ')}</p>
             </button>
-            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md border shrink-0 ${TONES[e.type]}`}>{releaseTypeName(e.type)}</span>
+            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md border shrink-0 max-sm:ml-auto ${TONES[e.type]}`}>{releaseTypeName(e.type)}</span>
           </li>
         ))}
       </ol>

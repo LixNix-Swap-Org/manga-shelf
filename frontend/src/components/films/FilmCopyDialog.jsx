@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Disc3, Trash2, X } from 'lucide-react';
 import useDialogA11y from '../../hooks/useDialogA11y';
 import api from '../../utils/api';
+import { askConfirm } from '../modals/askConfirm';
 import useLendRecent from '../../hooks/useLendRecent';
 import { formatDate } from '../../utils/format';
 import { notify } from '../../utils/notify';
@@ -14,6 +15,9 @@ import { MEDIA_FORMATS, formatName } from './filmLabels';
 const HOUSEHOLD = 'household';
 
 const label = 'block text-xs font-semibold text-slate-300 mb-1';
+
+// 12.5 -> "12,50", 9 -> "9"
+const priceText = (value) => (Number.isInteger(Number(value)) ? String(value) : Number(value).toFixed(2).replace('.', ','));
 
 function initialForm(copy, userId, titleId) {
   return {
@@ -29,7 +33,7 @@ function initialForm(copy, userId, titleId) {
     ean: copy?.ean || '',
     condition: copy?.condition || '',
     store: copy?.store || '',
-    price: copy?.price !== null && copy?.price !== undefined ? String(copy.price).replace('.', ',') : '',
+    price: copy?.price !== null && copy?.price !== undefined ? priceText(copy.price) : '',
     purchase_date: copy?.purchase_date || '',
     location: copy?.location || '',
     notes: copy?.notes || '',
@@ -69,9 +73,9 @@ export function lendChips(recent, people, ownerId) {
  */
 export default function FilmCopyDialog({ copy = null, initialTitleId = null, titles, shelves, user, onClose, onSaved, onRemoved }) {
   const ids = useId();
-  const [form, setForm] = useState(() => initialForm(copy, user?.id, initialTitleId));
+  const [initial] = useState(() => initialForm(copy, user?.id, initialTitleId));
+  const [form, setForm] = useState(initial);
   const [busy, setBusy] = useState(false);
-  const dialogRef = useDialogA11y(true, { onClose: () => { if (!busy) onClose(); } });
   const set = (name, value) => setForm((prev) => ({ ...prev, [name]: value }));
   const editable = useMemo(() => (shelves || []).filter((s) => s.role === 'owner' || s.role === 'editor'), [shelves]);
   const shelf = editable.find((s) => String(s.id) === form.shelf_id) || editable[0] || null;
@@ -82,6 +86,16 @@ export default function FilmCopyDialog({ copy = null, initialTitleId = null, tit
   const [otherName, setOtherName] = useState(null); // the typed name of "Andere Person …" while its field is open
   const ownerId = form.owner === HOUSEHOLD ? null : form.owner;
   const chips = lendChips(recent, shelf?.people || [], ownerId);
+  const dirty = Boolean(otherName?.trim()) || Object.keys(initial).some((name) => form[name] !== initial[name]);
+  // also covers "Zurückbekommen": it only counts with "Speichern"
+  const close = async () => {
+    if (busy) return;
+    if (dirty && !(await askConfirm(t('Deine Eingaben wurden noch nicht gespeichert und gehen verloren.'), {
+      title: t('Ungespeicherte Änderungen verwerfen?'), confirmLabel: t('Verwerfen')
+    }))) return;
+    onClose();
+  };
+  const dialogRef = useDialogA11y(true, { onClose: close });
   const lendName = form.lend === 'keep' ? copy?.lent_to : form.lend ? (form.lend.name || chips.find((c) => c.lent.user_id === form.lend.user_id)?.name || '') : '';
 
   const save = async (e) => {
@@ -130,14 +144,14 @@ export default function FilmCopyDialog({ copy = null, initialTitleId = null, tit
 
   return createPortal(
     <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={`${ids}-title`} tabIndex={-1}
-      onClick={(e) => { if (e.target === e.currentTarget && !busy) onClose(); }}
+      onClick={(e) => { if (e.target === e.currentTarget) close(); }}
       className="outline-none dialog-overlay z-50 bg-black/80 backdrop-blur-sm animate-fade-in">
       <form onSubmit={save} className="dialog-box glass-panel max-w-2xl rounded-2xl sm:rounded-3xl border border-slate-700/80 shadow-2xl p-5 sm:p-7 space-y-4" data-testid="film-copy-dialog">
         <div className="flex items-start justify-between gap-3">
           <h2 id={`${ids}-title`} className="text-lg font-bold text-white flex items-center gap-2">
             <Disc3 className="w-5 h-5 text-sky-300" aria-hidden="true" /> {copy ? t('Exemplar bearbeiten') : t('Zur Sammlung hinzufügen')}
           </h2>
-          <button type="button" onClick={onClose} aria-label={t('Schließen')} className="hit-44 text-slate-400 hover:text-white p-1"><X className="w-5 h-5" aria-hidden="true" /></button>
+          <button type="button" onClick={close} aria-label={t('Schließen')} className="hit-44 text-slate-400 hover:text-white p-1"><X className="w-5 h-5" aria-hidden="true" /></button>
         </div>
 
         <div>
@@ -281,7 +295,7 @@ export default function FilmCopyDialog({ copy = null, initialTitleId = null, tit
             </button>
           ) : <span />}
           <div className="flex gap-2">
-            <button type="button" onClick={onClose} disabled={busy} className="btn-secondary text-xs px-4 py-2">{t('Abbrechen')}</button>
+            <button type="button" onClick={close} disabled={busy} className="btn-secondary text-xs px-4 py-2">{t('Abbrechen')}</button>
             <button type="submit" disabled={busy} className="btn-primary text-xs px-4 py-2">{copy ? t('Speichern') : t('Hinzufügen')}</button>
           </div>
         </div>

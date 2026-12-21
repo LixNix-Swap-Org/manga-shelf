@@ -1,15 +1,18 @@
 // Watching in the module "Filme & Serien": the extras of one film or TV show, rewatching, "Abgebrochen bei", own recap
 // notes per season, and "Heute Abend" (what a group could watch tonight).
 //   GET    /films/entries/:id          { rewatch_count, dropped_season, dropped_episode, recaps, copies, franchises }
-//   POST   /films/entries/:id/rewatch  starts the entry again: status "Schaue", counter 0, rewatch_count + 1
+//   POST   /films/entries/:id/rewatch  starts the entry again: status "Schaue", counter 0, rewatch_count + 1; answers an
+//                                      undo_token, and { undo_token } takes that restart back
 //   PUT    /films/entries/:id/dropped  { season, episode } where the caller stopped (null clears it)
 //   POST   /films/entries/:id/recaps   { season_number?, body, spoiler_free? }
 //   PUT    /films/recaps/:id           the same fields; DELETE /films/recaps/:id (only own notes)
 //   POST   /films/tonight              { user_ids?, kinds?, max_minutes?, unseen_only?, owned_only?, include_tags?, exclude_tags? }
 const access = require('../../lib/access');
-const { badRequest, notFound } = require('../../errors');
+const { HttpError, badRequest, conflict, notFound } = require('../../errors');
 const { isBlank } = require('../../lib/validate');
 const { zonedToday } = require('../../radar');
+const { splitTags, normalizeTag } = require('../../lib/tags');
+const { rememberUndo } = require('../../handlers/volumes');
 
 const KINDS = ['movie', 'tv'];
 const ACTIVE = ['Geplant', 'Schaue', 'Pausiert'];
@@ -64,8 +67,32 @@ function entry(ctx, { params }) {
     };
 }
 
-function rewatch(ctx, { params }) {
+// what "Neu anfangen" overwrites, for its undo
+const REWATCH_COLUMNS = ['status', 'episodes_watched', 'watched_episodes', 'resume_url', 'resume_episode', 'started_at', 'finished_at',
+    'dropped_season', 'dropped_episode', 'rewatch_count', 'updated_at'];
+
+/** Takes a restart back with its token (ctx.undo), only while the entry has not changed since. */
+function undoRewatch(ctx, animeId, token) {
+    if (typeof token !== 'string' || !token.trim() || token.length > 100) throw badRequest('Ungültige Rückgängig-Daten', 'REWATCH_UNDO');
+    const found = ctx.undo.get(token);
+    const entry = found && found.previous && found.previous.kind === 'rewatch' && found.userId === ctx.user.id && found.previous.animeId === animeId ? found : null;
+    if (!entry || entry.expires <= ctx.now().getTime() || entry.generation !== ctx.db.generation()) {
+        throw new HttpError(410, 'Rückgängig ist nicht mehr möglich (abgelaufen oder schon ausgeführt)', 'REWATCH_UNDO_EXPIRED');
+    }
+    const { row, after } = entry.previous;
+    const now = ownProgress(ctx, animeId);
+    if (!now || REWATCH_COLUMNS.some((name) => now[name] !== after[name])) {
+        throw conflict('Das lässt sich nicht mehr rückgängig machen, weil sich der Eintrag inzwischen geändert hat', 'REWATCH_UNDO_CHANGED');
+    }
+    ctx.db.prepare(`UPDATE anime_progress SET ${REWATCH_COLUMNS.map((name) => `${name} = ?`).join(', ')} WHERE anime_id = ? AND user_id = ?`)
+        .run(...REWATCH_COLUMNS.map((name) => row[name]), animeId, ctx.user.id);
+    ctx.undo.delete(token);
+    return { body: { anime_id: animeId, rewatch_count: row.rewatch_count, status: row.status, undone: true } };
+}
+
+function rewatch(ctx, { params, body }) {
     const row = loadEntry(ctx, params.id);
+    if (body && body.undo_token !== undefined) return undoRewatch(ctx, row.id, body.undo_token);
     if (!KINDS.includes(row.kind)) throw badRequest('Nur Filme und Serien lassen sich hier neu anfangen', 'MEDIA_KIND');
     const progress = ownProgress(ctx, row.id);
     if (!progress) throw badRequest('Der Titel steht nicht auf deiner Liste', 'NOT_ON_LIST');
@@ -76,7 +103,8 @@ function rewatch(ctx, { params }) {
         WHERE anime_id = ? AND user_id = ?
     `).run(today, nowIso(ctx), row.id, ctx.user.id);
     const after = ownProgress(ctx, row.id);
-    return { body: { anime_id: row.id, previous: progress, rewatch_count: after.rewatch_count, status: after.status } };
+    const undo = rememberUndo(ctx, { kind: 'rewatch', animeId: row.id, row: progress, after }, 'viewer');
+    return { body: { anime_id: row.id, previous: progress, rewatch_count: after.rewatch_count, status: after.status, ...undo } };
 }
 
 function readNumber(value, max) {
@@ -142,16 +170,30 @@ function removeRecap(ctx, { params }) {
 function readTags(value) {
     if (value === undefined || value === null) return [];
     if (!Array.isArray(value) || value.length > 20 || value.some((tag) => typeof tag !== 'string' || tag.length > 40)) throw badRequest('Ungültige Tags', 'BAD_REQUEST');
-    return value.map((tag) => tag.trim().toLowerCase()).filter(Boolean);
+    return value.map(tagKey).filter(Boolean);
 }
 
-function genresOf(text) {
-    try {
-        const list = JSON.parse(text || '[]');
-        return Array.isArray(list) ? list.filter((g) => typeof g === 'string') : [];
-    } catch (_) {
-        return [];
-    }
+// TMDb's genres that the shared list (core/lib/tags.js GENRE_DE, manga and anime) does not name, and other German words
+const FILM_GENRES = {
+    'animation': 'animation', 'zeichentrick': 'animation', 'documentary': 'dokumentation', 'doku': 'dokumentation', 'dokumentarfilm': 'dokumentation',
+    'family': 'familie', 'kids': 'kinder', 'war': 'krieg', 'kriegsfilm': 'krieg', 'politics': 'politik', 'historie': 'historisch',
+    'liebesfilm': 'romantik', 'sci-fi': 'science-fiction', 'news': 'nachrichten'
+};
+
+/** One spelling per genre or tag: TMDb names them in English, people type German ("Comedy" and "Komödie" are the same). */
+function tagKey(text) {
+    const key = normalizeTag(text).toLowerCase();
+    return FILM_GENRES[key] || key;
+}
+
+/** The genres of an entry (animes.genres, comma-separated) as keys; "Action & Adventure" also counts as each of its parts. */
+const genreKeys = (text) => splitTags(text).flatMap((genre) => [genre, ...(genre.includes('&') ? genre.split('&') : [])]).map(tagKey).filter(Boolean);
+
+/** Whether a title can be watched by `today`: its first day, else its year; unknown counts as out. */
+function isOut(entry, today) {
+    if (entry.start_date) return String(entry.start_date).slice(0, 10) <= today;
+    if (entry.season_year) return entry.season_year <= Number(today.slice(0, 4));
+    return entry.status !== 'NOT_YET_RELEASED';
 }
 
 /** POST /films/tonight: suggestions for the caller and the people it picked, best first, each with its reasons. */
@@ -193,16 +235,17 @@ function tonight(ctx, { body }) {
     }
     const ids = new Set([...byEntry.keys(), ...owned.keys()]);
     if (!ids.size) return { body: { items: [], people: sharedIds.map((id) => ({ id, username: names.get(id) })), hidden_users: hiddenUsers } };
-    const entries = ctx.db.prepare(`SELECT id, title, title_de, kind, cover_image, season_year, duration, episodes, genres FROM animes WHERE id IN (${[...ids].map(() => '?').join(',')}) AND kind IN (${kinds.map(() => '?').join(',')})`)
+    const entries = ctx.db.prepare(`SELECT id, title, title_de, kind, cover_image, status, season_year, start_date, duration, episodes, genres FROM animes WHERE id IN (${[...ids].map(() => '?').join(',')}) AND kind IN (${kinds.map(() => '?').join(',')})`)
         .all(...ids, ...kinds);
-    const tagRows = ctx.db.prepare(`SELECT anime_id, lower(tag) AS tag FROM anime_tags WHERE anime_id IN (${[...ids].map(() => '?').join(',')})`).all(...ids);
+    const tagRows = ctx.db.prepare(`SELECT anime_id, tag FROM anime_tags WHERE anime_id IN (${[...ids].map(() => '?').join(',')})`).all(...ids);
     const tagsOf = new Map();
     for (const row of tagRows) {
         if (!tagsOf.has(row.anime_id)) tagsOf.set(row.anime_id, new Set());
-        tagsOf.get(row.anime_id).add(row.tag);
+        tagsOf.get(row.anime_id).add(tagKey(row.tag));
     }
 
     const me = Number(ctx.user.id);
+    const today = isoDay(zonedToday(ctx.now(), ctx.config.appTimeZone));
     const items = [];
     for (const e of entries) {
         const rows = byEntry.get(e.id) || [];
@@ -212,10 +255,11 @@ function tonight(ctx, { body }) {
         if (input.unseen_only && seenBy.length) continue;
         if (input.owned_only && !format) continue;
         if (!wantedBy.length && !format) continue;
+        if (!format && !isOut(e, today)) continue; // a film that only comes next year is no idea for tonight
         // owned but given up by somebody watching along, and nobody asks for it: not a suggestion
         if (!wantedBy.length && rows.some((r) => r.status === 'Abgebrochen')) continue;
         if (maxMinutes !== null && e.duration && e.duration > maxMinutes) continue;
-        const tags = new Set([...(tagsOf.get(e.id) || []), ...genresOf(e.genres).map((g) => g.toLowerCase())]);
+        const tags = new Set([...(tagsOf.get(e.id) || []), ...genreKeys(e.genres)]);
         if (include.length && !include.some((tag) => tags.has(tag))) continue;
         if (exclude.some((tag) => tags.has(tag))) continue;
         const watching = rows.filter((r) => r.status === 'Schaue').length;

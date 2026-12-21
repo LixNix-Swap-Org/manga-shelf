@@ -185,7 +185,12 @@ function lentCopies(ctx, { query } = {}) {
         .all(...scope.params).map(r => shape(r, true));
     const borrowed = ctx.db.prepare(`${select} WHERE c.lent_to_user_id = ? ${order}`)
         .all(ctx.user.id).map(r => shape(r, shelves.has(r.shelf_id)));
-    return { body: { lent_out: lentOut, borrowed } };
+    // lent copies of the modules that are on (core/modules: discs of "Filme & Serien"), only when there are any
+    const modules = {};
+    for (const { id, value } of require('../modules').runHook(ctx, 'lentCopies', [{ shelfIds }])) {
+        if (value && (value.lent_out.length || value.borrowed.length)) modules[id] = value;
+    }
+    return { body: { lent_out: lentOut, borrowed, ...(Object.keys(modules).length ? { modules } : {}) } };
 }
 
 // GET /lend/recent: whom the caller lent to last, newest first (core/lib/lendRecent.js)

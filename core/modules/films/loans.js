@@ -2,6 +2,7 @@
 //   todoLent      "Zu erledigen" (core/handlers/todo.js): a disc of the caller (or of the household) lent out for the
 //                 account's loan period or longer, per title and borrower, in the shape of the core's `lent` entries
 //   overdueLoans  the push reminder of overdue loans (services/push.js): [{ title, numbers, name, days, overdueOn }]
+//   lentCopies    "Verliehen & ausgeliehen" (GET /copies/lent): discs lent out from the shelves, and lent to the caller
 //   memberLeft    a member leaves a shelf (or is removed): their copies there go, as their manga copies do
 //   memberBack    the undo of that: the copies come back
 const access = require('../../lib/access');
@@ -66,6 +67,30 @@ function overdueLoans(ctx, { day, period, shelfIds }) {
     return [...groups.values()];
 }
 
+/** Discs of GET /copies/lent: lent out from `shelfIds`, and lent to the caller (no shelf name or link of a foreign shelf). */
+function lentCopies(ctx, { shelfIds }) {
+    const own = new Set(access.accessibleShelfIds(ctx));
+    const visible = access.visibleUserIds(ctx);
+    const see = (id) => id === null || !visible || visible.has(Number(id));
+    const select = `
+        SELECT c.id, c.anime_id, c.shelf_id, c.format, COALESCE(a.title_de, a.title) AS title, s.name AS shelf_name,
+               c.owner_user_id, o.username AS owner, c.lent_to_user_id, COALESCE(b.username, c.lent_to_name) AS lent_to, c.lent_at
+        FROM media_copies c JOIN animes a ON a.id = c.anime_id JOIN shelves s ON s.id = c.shelf_id
+        LEFT JOIN users o ON o.id = c.owner_user_id LEFT JOIN users b ON b.id = c.lent_to_user_id`;
+    const order = 'ORDER BY c.lent_at, title COLLATE NOCASE, c.id';
+    const shape = (r, mine) => ({
+        copy_id: r.id, anime_id: r.anime_id, title: r.title, format: r.format, shelf_name: mine ? r.shelf_name : null,
+        owner: see(r.owner_user_id) ? r.owner ?? null : null, lent_to: see(r.lent_to_user_id) ? r.lent_to : null, lent_at: r.lent_at,
+        link: mine ? COLLECTION_LINK : null
+    });
+    const scope = access.inShelves('c.shelf_id', shelfIds);
+    return {
+        lent_out: ctx.db.prepare(`${select} WHERE (c.lent_to_user_id IS NOT NULL OR c.lent_to_name IS NOT NULL) AND ${scope.sql} ${order}`)
+            .all(...scope.params).map((r) => shape(r, true)),
+        borrowed: ctx.db.prepare(`${select} WHERE c.lent_to_user_id = ? ${order}`).all(ctx.user.id).map((r) => shape(r, own.has(r.shelf_id)))
+    };
+}
+
 /** A member left `shelfId`: their copies there go; answers them (every column), for the undo. */
 function memberLeft(ctx, shelfId, userId) {
     const copies = ctx.db.prepare('SELECT * FROM media_copies WHERE shelf_id = ? AND owner_user_id = ? ORDER BY id').all(shelfId, userId);
@@ -92,4 +117,4 @@ function memberBack(ctx, shelfId, copies) {
     return restored;
 }
 
-module.exports = { todoLent, overdueLoans, memberLeft, memberBack, COLLECTION_LINK };
+module.exports = { todoLent, overdueLoans, lentCopies, memberLeft, memberBack, COLLECTION_LINK };

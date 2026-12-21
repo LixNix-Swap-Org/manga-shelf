@@ -3,8 +3,10 @@ import { Clapperboard, Disc3, Eye, Layers, NotebookPen, RotateCcw, Trash2 } from
 import api from '../../utils/api';
 import { notify } from '../../utils/notify';
 import { formatNumber } from '../../utils/format';
+import { askConfirm } from '../modals/askConfirm';
 import { t } from '../../i18n/index.js';
 import { BetaPill, formatName } from './filmLabels';
+import { rewatchUndo } from './rewatchUndo';
 
 const section = 'mt-5 border-t border-slate-800 pt-4';
 
@@ -63,6 +65,7 @@ export default function FilmExtras({ anime, canEdit, onReload, onOpenCollection 
   const [dropEpisode, setDropEpisode] = useState('');
   const [recap, setRecap] = useState({ season: '', body: '', spoilerFree: true });
   const isShow = anime.kind === 'tv';
+  const status = anime.my_progress?.status;
 
   const load = useCallback(async () => {
     try {
@@ -86,12 +89,22 @@ export default function FilmExtras({ anime, canEdit, onReload, onOpenCollection 
       setBusy(false);
     }
   };
-  const rewatch = () => run(async () => {
-    const answer = await api.post(`/api/films/entries/${anime.id}/rewatch`);
-    notify.success(t('Neu angefangen ({count}. Mal)', { count: answer.rewatch_count + 1 }));
+  const reload = async () => {
     await load();
     onReload?.();
-  });
+  };
+  const rewatch = async () => {
+    // a show half way through would lose its place: ask first; the toast takes it back either way
+    const watched = anime.my_progress?.episodes_watched || 0;
+    if (isShow && status !== 'Gesehen' && watched > 0 && !(await askConfirm(t('Dein Stand geht zurück auf Folge 0 (bisher {count} gesehen).', { count: watched }), {
+      title: t('Neu anfangen'), confirmLabel: t('Neu anfangen'), danger: false
+    }))) return;
+    await run(async () => {
+      const answer = await api.post(`/api/films/entries/${anime.id}/rewatch`);
+      notify.success(t('Neu angefangen ({count}. Mal)', { count: answer.rewatch_count + 1 }), rewatchUndo(anime.id, answer, reload));
+      await reload();
+    });
+  };
   const saveDropped = () => run(async () => {
     await api.put(`/api/films/entries/${anime.id}/dropped`, { season: dropSeason || null, episode: dropEpisode || null });
     notify.success(t('Gespeichert'));
@@ -106,12 +119,19 @@ export default function FilmExtras({ anime, canEdit, onReload, onOpenCollection 
       await load();
     });
   };
-  const deleteRecap = (id) => run(async () => {
-    await api.del(`/api/films/recaps/${id}`);
+  const deleteRecap = (note) => run(async () => {
+    await api.del(`/api/films/recaps/${note.id}`);
+    notify.success(t('Notiz gelöscht'), {
+      action: {
+        onClick: () => run(async () => {
+          await api.post(`/api/films/entries/${anime.id}/recaps`, { season_number: note.season_number, body: note.body, spoiler_free: note.spoiler_free });
+          await load();
+        })
+      }
+    });
     await load();
   });
 
-  const status = anime.my_progress?.status;
   return (
     <section className={section} aria-labelledby={`${ids}-heading`} data-testid="film-extras">
       <h3 id={`${ids}-heading`} className="text-sm font-bold text-white mb-2 flex items-center gap-2"><Clapperboard className="w-4 h-4 text-rose-300" aria-hidden="true" /> {t('Filme & Serien')} <BetaPill /></h3>
@@ -168,7 +188,7 @@ export default function FilmExtras({ anime, canEdit, onReload, onOpenCollection 
           <h4 className="text-xs font-semibold text-slate-300 mb-1.5 flex items-center gap-1.5"><NotebookPen className="w-3.5 h-3.5 text-emerald-300" aria-hidden="true" /> {t('Meine Recaps')}</h4>
           <p className="text-[11px] text-slate-400 mb-2">{t('Nur für dich: Was bisher geschah, damit du nach einer Pause weißt, wo du warst.')}</p>
           <ul className="space-y-2">
-            {(data?.recaps || []).map((r) => <RecapItem key={r.id} recap={r} canEdit={canEdit} onDelete={() => deleteRecap(r.id)} />)}
+            {(data?.recaps || []).map((r) => <RecapItem key={r.id} recap={r} canEdit={canEdit} onDelete={() => deleteRecap(r)} />)}
           </ul>
           {canEdit && (
             <form onSubmit={addRecap} className="mt-2 space-y-2">

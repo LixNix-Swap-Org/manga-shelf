@@ -13,6 +13,7 @@ const { qstr } = require('../../lib/query');
 const { readLending } = require('../../handlers/copies');
 const lendRecent = require('../../lib/lendRecent');
 const { escapeCell } = require('../../csvExchange');
+const { animeStats } = require('../../anime/stats');
 
 const FORMATS = ['digital', 'uhd', 'bluray', 'dvd', 'other'];
 const KINDS = ['movie', 'tv'];
@@ -171,7 +172,8 @@ function remove(ctx, { params }) {
 /**
  * The block of GET /stats (module hook `stats`): copies in the shelves of the request, per format, the money spent on
  * them (prices of every currency added as they are: the copies have no currency of their own), the discs lent out now
- * and how many titles. null while there is no copy, so the statistics leave the block out.
+ * and how many titles, plus `list`, the numbers of the shared list for films and shows (core/anime/stats.js). null while
+ * there is neither a title nor a copy, so the statistics leave the block out.
  */
 function stats(ctx, { shelfIds }) {
     const scope = access.inShelves('shelf_id', shelfIds);
@@ -179,12 +181,13 @@ function stats(ctx, { shelfIds }) {
             sum(CASE WHEN lent_to_user_id IS NOT NULL OR lent_to_name IS NOT NULL THEN 1 ELSE 0 END) AS lent
         FROM media_copies WHERE ${scope.sql} GROUP BY format`).all(...scope.params);
     const copies = rows.reduce((sum, r) => sum + r.n, 0);
-    if (!copies) return null;
+    const watch = animeStats(ctx, KINDS);
+    if (!copies && !watch) return null;
     const titles = ctx.db.prepare(`SELECT count(DISTINCT anime_id) AS n FROM media_copies WHERE ${scope.sql}`).get(...scope.params).n;
     const byFormat = Object.fromEntries(FORMATS.map((f) => [f, 0]));
     for (const r of rows) byFormat[r.format] = r.n;
     const spent = Math.round(rows.reduce((sum, r) => sum + r.spent, 0) * 100) / 100;
-    return { copies, titles, by_format: byFormat, spent, lent: rows.reduce((sum, r) => sum + r.lent, 0) };
+    return { copies, titles, by_format: byFormat, spent, lent: rows.reduce((sum, r) => sum + r.lent, 0), list: watch };
 }
 
 // i18n: the column names stay German like the other CSV exports

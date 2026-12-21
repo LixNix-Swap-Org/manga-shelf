@@ -112,6 +112,19 @@ test('rewatch, "Abgebrochen bei" and recaps: own progress only, notes stay with 
     assert.deepEqual([again.body.rewatch_count, again.body.status, again.body.previous.status], [1, 'Schaue', 'Abgebrochen']);
     const entry = (await ed('GET', `/films/entries/${show}`)).body;
     assert.deepEqual([entry.rewatch_count, entry.dropped_season, entry.on_list], [1, null, true]);
+    // the undo puts everything back once; not for someone else, and not after another change
+    const token = again.body.undo_token;
+    await admin('PUT', `/anime/${show}/progress`, { status: 'Geplant' });
+    assert.equal((await admin('POST', `/films/entries/${show}/rewatch`, { undo_token: token })).status, 410);
+    assert.equal((await ed('POST', `/films/entries/${show}/rewatch`, { undo_token: token })).body.undone, true);
+    const back = (await ed('GET', `/films/entries/${show}`)).body;
+    assert.deepEqual([back.rewatch_count, back.dropped_season, back.dropped_episode], [0, 1, 4]);
+    const mine = (await ed('GET', `/anime/${show}`)).body.my_progress;
+    assert.deepEqual([mine.status, mine.episodes_watched], ['Abgebrochen', 4]);
+    assert.equal((await ed('POST', `/films/entries/${show}/rewatch`, { undo_token: token })).status, 410);
+    const second = await ed('POST', `/films/entries/${show}/rewatch`);
+    await ed('PUT', `/anime/${show}/progress`, { episodes_watched: 2 });
+    assert.equal((await ed('POST', `/films/entries/${show}/rewatch`, { undo_token: second.body.undo_token })).status, 409);
     const note = await ed('POST', `/films/entries/${show}/recaps`, { season_number: 1, body: 'Mark arbeitet bei Lumon.', spoiler_free: false });
     assert.equal(note.status, 201);
     assert.equal(note.body.recap.spoiler_free, false);
@@ -170,6 +183,29 @@ test('Heute Abend: what the group wants or owns, without what someone saw, withi
     assert.equal((await ed('POST', '/films/tonight', { user_ids: [1] })).body.items.find((i) => i.title === 'Im Regal').reasons.seen_by_me, true);
 });
 
+test('Heute Abend: genres match in German and English, a title that is not out yet is left out unless it is in the shelf', async () => {
+    const { core, admin, ed } = await setup();
+    await admin('PUT', '/modules', { enabled: { films: true } });
+    const add = async (title, genres, start) => {
+        const id = await addEntry(ed, title, 'movie');
+        await ed('PUT', `/anime/${id}/progress`, { status: 'Geplant' });
+        core.run('UPDATE animes SET genres = ?, start_date = ? WHERE id = ?', genres, start, id);
+        return id;
+    };
+    await add('Paddington', 'Comedy, Family', '2014-11-28');
+    await add('Loki', 'Drama, Sci-Fi & Fantasy', '2021-06-09');
+    await add('Der Untergang', 'Historie, Krieg', '2004-09-16');
+    const next = await add('Dune: Part Three', 'Science Fiction, Adventure', '2026-12-31');
+    const ask = async (body) => (await ed('POST', '/films/tonight', body)).body.items.map((i) => i.title);
+    assert.deepEqual(await ask({}), ['Der Untergang', 'Loki', 'Paddington']);
+    for (const tag of ['Komödie', 'comedy', 'Familie']) assert.deepEqual(await ask({ include_tags: [tag] }), ['Paddington'], tag);
+    for (const tag of ['Science-Fiction', 'sci-fi', 'Fantasy']) assert.deepEqual(await ask({ include_tags: [tag] }), ['Loki'], tag);
+    for (const tag of ['War', 'Historisch', 'history']) assert.deepEqual(await ask({ include_tags: [tag] }), ['Der Untergang'], tag);
+    assert.deepEqual(await ask({ exclude_tags: ['Komödie', 'Krieg'] }), ['Loki']);
+    await ed('POST', '/films/copies', { anime_id: next, format: 'digital' });
+    assert.ok((await ask({})).includes('Dune: Part Three'), 'a copy in the shelf can be watched');
+});
+
 test('ratings without OMDB_API_KEY say so; the OMDb answer is read into IMDb, Rotten Tomatoes and Metacritic', async () => {
     const { admin, ed } = await setup();
     await admin('PUT', '/modules', { enabled: { films: true } });
@@ -206,6 +242,20 @@ test('lent discs: "Zu erledigen" and the overdue push list them; leaving a shelf
     const loans = overdueLoans(withUser(core.ctx, edUser), '2026-12-21');
     assert.deepEqual(loans.map((l) => ({ title: l.title, name: l.name, numbers: l.numbers, overdueOn: l.overdueOn })),
         [{ title: 'Dune: Part Two', name: 'Lea', numbers: [], overdueOn: '2026-10-30' }]);
+    // "Verliehen & ausgeliehen" names them too, for the lender and for an account that borrowed one
+    const visUser = core.users.find((u) => u.username === 'vis');
+    const forVis = (await ed('POST', '/films/copies', { anime_id: dune, format: 'uhd', lent: { user_id: visUser.id } })).body.copy;
+    const lentOut = (await ed('GET', '/copies/lent')).body;
+    assert.deepEqual([lentOut.lent_out, lentOut.modules.films.lent_out.map((c) => [c.title, c.format, c.lent_to, c.link])],
+        [[], [['Dune: Part Two', 'bluray', 'Lea', '/?view=films&tab=sammlung'], ['Dune: Part Two', 'dvd', 'Tom', '/?view=films&tab=sammlung'], ['Dune: Part Two', 'uhd', 'vis', '/?view=films&tab=sammlung']]]);
+    assert.deepEqual((await core.client('vis')('GET', '/copies/lent')).body.modules.films.borrowed.map((c) => c.copy_id), [forVis.id]);
+    await ed('DELETE', `/films/copies/${forVis.id}`);
+    // hidden by the person: gone for them, still on for the others
+    await ed('PUT', '/modules/me', { hidden: ['films'] });
+    assert.equal((await ed('GET', '/todo')).body.items.some((i) => i.module === 'films'), false);
+    assert.equal((await ed('GET', '/copies/lent')).body.modules, undefined);
+    assert.equal(overdueLoans(withUser(core.ctx, edUser), '2026-12-21').length, 0);
+    await ed('PUT', '/modules/me', { hidden: [] });
     // switched off: neither list names discs any more
     await admin('PUT', '/modules', { enabled: { films: false } });
     assert.equal((await ed('GET', '/todo')).body.items.some((i) => i.module === 'films'), false);
@@ -227,11 +277,22 @@ test('films: the statistics block and the CSV export of the copies', async () =>
     await ed('POST', '/anime', { title: 'Keine Kopie', kind: 'movie', episodes: 1 });
     assert.equal((await ed('GET', '/stats')).body.modules, undefined, 'off: no block');
     await admin('PUT', '/modules', { enabled: { films: true } });
-    assert.equal((await ed('GET', '/stats')).body.modules, undefined, 'no copy yet: no block');
+    const bare = (await ed('GET', '/stats')).body;
+    assert.deepEqual([bare.modules.films.copies, bare.modules.films.list.total, bare.modules.films.list.by_kind.movie], [0, 2, 2], 'the list counts without a copy');
+    assert.equal(bare.anime, undefined, 'films leave the anime numbers to the anime');
+    await addEntry(ed, 'Frieren', 'anime');
+    assert.deepEqual((await ed('GET', '/stats')).body.anime.by_kind, { anime: 1, tv: 0, movie: 0 });
+    // hidden by the person: the films stand in the anime tab again, so the anime block counts them
+    await ed('PUT', '/modules/me', { hidden: ['films'] });
+    const hidden = (await ed('GET', '/stats')).body;
+    assert.deepEqual([hidden.modules, hidden.anime.total], [undefined, 3]);
+    await ed('PUT', '/modules/me', { hidden: [] });
     await ed('POST', '/films/copies', { anime_id: dune, format: 'uhd', steelbook: true, price: '29,99', lent: { name: 'Lea' } });
     await ed('POST', '/films/copies', { anime_id: dune, format: 'digital', price: 13.99, store: 'Apple TV; Store', owner_user_id: null });
     const block = (await ed('GET', '/stats')).body.modules.films;
-    assert.deepEqual(block, { copies: 2, titles: 1, by_format: { digital: 1, uhd: 1, bluray: 0, dvd: 0, other: 0 }, spent: 43.98, lent: 1 });
+    const { list, ...copies } = block;
+    assert.equal(list.total, 2);
+    assert.deepEqual(copies, { copies: 2, titles: 1, by_format: { digital: 1, uhd: 1, bluray: 0, dvd: 0, other: 0 }, spent: 43.98, lent: 1 });
     const csv = await ed.raw('GET', '/films/export.csv');
     assert.equal(csv.status, 200);
     const lines = csv.text.replace(/^\ufeff/, '').trim().split('\r\n');

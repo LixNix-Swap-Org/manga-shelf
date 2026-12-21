@@ -376,7 +376,7 @@ export default function AddAnimeModal({
                         </div>
                         {hit.in_collection_id ? (
                           <button type="button" className="btn-secondary text-xs flex items-center gap-1 shrink-0" onClick={() => { onOpenExisting?.(hit.in_collection_id); onClose(); }}>
-                            <Check className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" /> {t('schon im Regal')}
+                            <Check className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" /> {filmsOnly ? t('schon auf der Liste') : t('schon im Regal')}
                           </button>
                         ) : (
                           <button type="button" className="btn-primary text-xs flex items-center gap-1 shrink-0" disabled={adding !== null} onClick={() => addHit(hit)}>

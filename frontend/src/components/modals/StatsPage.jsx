@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState, useEffect, useCallback, useId, useRef } from 'react';
-import { TrendingUp, Coins, BuildingComplex, BookCheck, ArrowLeft, Calendar, ChartColumn, Trash2, BrushCleaning, GitMerge, Library, LayoutGrid, Users, HandHelping, Tv, History } from 'lucide-react';
+import { TrendingUp, Coins, BuildingComplex, BookCheck, ArrowLeft, Calendar, ChartColumn, Trash2, BrushCleaning, GitMerge, Library, LayoutGrid, Users, HandHelping, Tv, History, Clapperboard } from 'lucide-react';
 import SpendingCard from './SpendingCard';
 import OwnerStatsCard from './OwnerStatsCard';
 import KpiCards from './stats/KpiCards';
@@ -19,6 +19,7 @@ import { shelfQuery } from '../../utils/shelfScope';
 import ShelfPersonChip from '../dashboard/ShelfPersonChip';
 import { localISODate } from '../../utils/radarHelpers';
 import { STATS_TAB_IDS } from '../../utils/statsRoute';
+import useModules from '../../hooks/useModules';
 import { t } from '../../i18n/index.js';
 
 const ReadingOverTime = lazy(() => import('./stats/ReadingOverTime'));
@@ -38,8 +39,11 @@ const STATS_TABS = [
   { id: 'verlage', label: 'Verlage', Icon: BuildingComplex },
   { id: 'verliehen', label: 'Verliehen', Icon: HandHelping },
   { id: 'aktivitaet', label: 'Aktivität', Icon: History },
-  { id: 'anime', label: 'Anime', Icon: Tv }
+  { id: 'anime', label: 'Anime', Icon: Tv },
+  { id: 'filme', label: 'Filme & Serien', Icon: Clapperboard }
 ];
+// the tabs that belong to a module (modules/index.js)
+const TAB_MODULE = { anime: 'anime', filme: 'films' };
 // a tab whose card has nothing to show yet says so instead of staying blank
 const EmptyTab = ({ children }) => (
   <p className="py-12 text-center text-sm text-slate-400">{children}</p>
@@ -71,7 +75,11 @@ export default function StatsPage({
   const [newStartDate, setNewStartDate] = useState('');
   const [savingStartDate, setSavingStartDate] = useState(false);
   const [startDateError, setStartDateError] = useState(null);
-  const statsTab = STATS_TAB_IDS.includes(tab) ? tab : 'ueberblick';
+  // a tab of a module goes with it (switched off, or hidden by this account)
+  const modules = useModules();
+  const tabs = STATS_TABS.filter((x) => !TAB_MODULE[x.id] || modules.shown(TAB_MODULE[x.id]));
+  const knownTab = STATS_TAB_IDS.includes(tab) && (!modules.loaded || tabs.some((x) => x.id === tab));
+  const statsTab = knownTab ? tab : 'ueberblick';
   const setStatsTab = (id) => onTab?.(id);
   const [tool, setTool] = useState(null); // null | 'trash' | 'cleanup' | 'publishers' | 'shelves'
   const [toolChanged, setToolChanged] = useState(false);
@@ -242,7 +250,7 @@ export default function StatsPage({
 
         {/* phones scroll the tabs sideways; from 640 px they wrap, so every tab is in view on tablets */}
         <div role="group" aria-label={t('Bereiche')} className="flex flex-nowrap sm:flex-wrap items-center gap-2 pt-4 pb-2 border-b border-slate-800/80 overflow-x-auto sm:overflow-visible no-scrollbar">
-          {STATS_TABS.map(({ id, label, Icon }) => (
+          {tabs.map(({ id, label, Icon }) => (
             <button
               key={id}
               id={`btn-stats-tab-${id}`}
@@ -357,15 +365,20 @@ export default function StatsPage({
 
                   {statsTab === 'aktivitaet' && <ActivityCard shelfId={shelfId} />}
 
-                  {statsTab === 'anime' && !statsData.anime?.total && !statsData.modules?.films && <EmptyTab>{t('Noch keine Anime in der Liste')}</EmptyTab>}
+                  {statsTab === 'anime' && !statsData.anime?.total && <EmptyTab>{t('Noch keine Anime in der Liste')}</EmptyTab>}
                   {statsTab === 'anime' && Boolean(statsData.anime?.total) && (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <AnimeStatsCard anime={statsData.anime} />
                       <AnimeInsightsCard insights={statsData.anime?.insights} />
                     </div>
                   )}
-                  {statsTab === 'anime' && statsData.modules?.films && (
-                    <div className={statsData.anime?.total ? 'mt-4' : ''}><FilmStatsCard films={statsData.modules.films} /></div>
+                  {statsTab === 'filme' && !statsData.modules?.films && <EmptyTab>{t('Noch keine Filme oder Serien in der Liste')}</EmptyTab>}
+                  {statsTab === 'filme' && statsData.modules?.films && (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <AnimeStatsCard anime={statsData.modules.films.list} films />
+                      <AnimeInsightsCard insights={statsData.modules.films.list?.insights} films />
+                      <div className="md:col-span-2"><FilmStatsCard films={statsData.modules.films} /></div>
+                    </div>
                   )}
 
                   {statsTab === 'verlage' && <PublisherTab publishers={publishersList} />}

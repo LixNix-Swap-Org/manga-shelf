@@ -33,7 +33,7 @@ const INTERNAL_ITEM = /^\*\*(Internal|Intern):\*\*/;
 /** The places a `[Label](app:…)` link of a "Für alle" item can lead to; anything else is not shown as a link. */
 export const APP_LINK_TARGETS = Object.freeze([
   'statistik', 'statistik/ueberblick', 'statistik/finanzen', 'statistik/personen', 'statistik/lesen', 'statistik/verlauf',
-  'statistik/verlage', 'statistik/verliehen', 'statistik/aktivitaet', 'statistik/anime',
+  'statistik/verlage', 'statistik/verliehen', 'statistik/aktivitaet', 'statistik/anime', 'statistik/filme',
   'einstellungen', 'einstellungen/privatsphaere', 'einstellungen/dienste', 'einstellungen/konto',
   'einkauf', 'radar', 'anime'
 ]);
