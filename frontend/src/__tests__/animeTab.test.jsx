@@ -26,6 +26,9 @@ import { setOpenExternal } from '../app/openExternal';
 import { ANIME_SYNC_EVENT } from '../utils/shareIntake';
 import { WATCH_SYNC_EVENT } from '../app/watch/watchState';
 
+// a next airing that stays ahead on any test day (a fixed date turns the "aired so far" counts once it has passed)
+const NEXT_AIRING_AT = Math.floor(Date.now() / 1000) + 30 * 86400;
+
 const entry = (over = {}) => ({
   id: 1, title: 'Frieren', title_de: null, format: 'TV', season_year: 2023, episodes: 12, cover_image: null, anilist_id: 154587, mal_id: 52991,
   manual: false, next_airing: null, my_progress: { status: 'Schaue', episodes_watched: 7, score: null, notes: null }, progress_users: [], ...over
@@ -72,7 +75,7 @@ describe('AnimeCard', () => {
   });
 
   it('a running show without a total counts against the aired episodes; "Gesehen" is locked while it airs, +1 is not', () => {
-    const onePiece = entry({ title: 'ONE PIECE', episodes: null, status: 'RELEASING', next_airing: { episode: 1181, at: 1798985760, estimated: false }, my_progress: { status: 'Gesehen', episodes_watched: 12 } });
+    const onePiece = entry({ title: 'ONE PIECE', episodes: null, status: 'RELEASING', next_airing: { episode: 1181, at: NEXT_AIRING_AT, estimated: false }, my_progress: { status: 'Gesehen', episodes_watched: 12 } });
     const { rerender } = inRouter(<AnimeCard anime={onePiece} canEdit onOpen={vi.fn()} onPlusOne={vi.fn()} onStatusChange={vi.fn()} userId={1} />);
     expect(screen.getByText('12 / 1180+')).toBeTruthy();
     expect(screen.getByLabelText('12 von bisher 1180 ausgestrahlten Folgen gesehen')).toBeTruthy();
@@ -157,7 +160,7 @@ describe('animeHelpers', () => {
   });
 
   it('the aired episodes of a running show without a total are for display only and need a confirmed next airing', () => {
-    const onePiece = { episodes: null, status: 'RELEASING', next_airing: { episode: 1181, at: 1798985760, estimated: false } };
+    const onePiece = { episodes: null, status: 'RELEASING', next_airing: { episode: 1181, at: NEXT_AIRING_AT, estimated: false } };
     expect(airedEpisodes(onePiece)).toBe(1180);
     expect(airedEpisodes({ ...onePiece, next_airing: { ...onePiece.next_airing, estimated: true } })).toBeNull();
     expect(airedEpisodes({ ...onePiece, next_airing: { ...onePiece.next_airing, episode: 1 } })).toBeNull();
@@ -890,7 +893,7 @@ describe('AnimeDetailModal', () => {
   });
 
   describe('own progress', () => {
-    const onePiece = () => entry({ title: 'ONE PIECE', episodes: null, status: 'RELEASING', next_airing: { episode: 1181, at: 1798985760, estimated: false },
+    const onePiece = () => entry({ title: 'ONE PIECE', episodes: null, status: 'RELEASING', next_airing: { episode: 1181, at: NEXT_AIRING_AT, estimated: false },
       my_progress: { status: 'Schaue', episodes_watched: 12, score: 9, notes: 'Arc 3', audio_language: 'ja', subtitle_language: 'de' }, progress: [{ user_id: 1, username: 'admin', status: 'Schaue', episodes_watched: 12, score: 9 }] });
     const openEditable = (anime, props = {}) => render(
       <MemoryRouter>
@@ -1880,8 +1883,8 @@ describe('films and TV shows', () => {
     expect([5, 6, 12, 19].map((n) => seasonEpisodeText(show({ custom_seasons: custom }), n))).toEqual(['S1E5', 'S2E1', 'S2E7', 'S3E5']);
     expect(seasonEpisodeText(show({ seasons: [], custom_seasons: custom }), 7)).toBe('S2E2');
     expect(seasonEpisodeText(entry({ custom_seasons: custom }), 7)).toBeNull();
-    expect(stillAiring(show({ next_airing: { episode: 19, at: 1798985760, estimated: true } }))).toBe(true);
-    expect(stillAiring(show({ next_airing: { episode: 20, at: 1798985760, estimated: true } }))).toBe(false);
+    expect(stillAiring(show({ next_airing: { episode: 19, at: NEXT_AIRING_AT, estimated: true } }))).toBe(true);
+    expect(stillAiring(show({ next_airing: { episode: 20, at: NEXT_AIRING_AT, estimated: true } }))).toBe(false);
     expect(stillAiring(show({ next_airing: null }))).toBe(false);
     expect(stillAiring(film({ status: 'NOT_YET_RELEASED' }))).toBe(false);
     expect(stillAiring({ status: 'RELEASING' })).toBe(true);
