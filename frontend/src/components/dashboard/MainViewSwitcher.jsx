@@ -32,6 +32,7 @@ export default function MainViewSwitcher({
   const isRadar = activeMainView === 'radar' || activeMainView === 'episodes' || activeMainView === 'filmdates';
   const kinds = { showAnime, showFilms };
   // phones switch views in the bottom navigation (Anime: the header button), so the tabs would only repeat it
+  // tablets: with the sixth tab the counts of Anime and "Filme & Serien" and the beta mark wait for lg, else Radar is cut
   const narrow = useIsNarrow();
   if (narrow) return isRadar ? <RadarKindSwitch activeMainView={activeMainView} onSelectView={onSelectView} top {...kinds} /> : null;
   return (
@@ -75,7 +76,7 @@ export default function MainViewSwitcher({
             <Tv className="w-4 h-4 text-fuchsia-400 hidden sm:block" aria-hidden="true" />
             <span>{t('Anime')}</span>
             {animeCount > 0 && (
-              <span className="bg-fuchsia-500/30 text-fuchsia-200 text-[11px] font-mono px-2 py-0.5 rounded-full font-bold hidden sm:inline">
+              <span className={`bg-fuchsia-500/30 text-fuchsia-200 text-[11px] font-mono px-2 py-0.5 rounded-full font-bold hidden ${showFilms ? 'lg:inline' : 'sm:inline'}`}>
                 {animeCount}
               </span>
             )}
@@ -93,11 +94,11 @@ export default function MainViewSwitcher({
               {/* i18n-ignore: both props are translated */}
               <Label full={t('Filme & Serien')} short={t('Filme')} />
               {filmCount > 0 && (
-                <span className="bg-rose-500/25 text-rose-100 text-[11px] font-mono px-2 py-0.5 rounded-full font-bold hidden sm:inline">
+                <span className="bg-rose-500/25 text-rose-100 text-[11px] font-mono px-2 py-0.5 rounded-full font-bold hidden lg:inline">
                   {filmCount}
                 </span>
               )}
-              <BetaPill className="hidden md:inline" />
+              <BetaPill className="hidden lg:inline" />
             </button>
           )}
           <button

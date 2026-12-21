@@ -180,9 +180,12 @@ function tonight(ctx, { body }) {
     `).all(...sharedIds, ...kinds) : [];
     const shelfScope = access.inShelves('c.shelf_id', access.accessibleShelfIds(ctx));
     const owned = new Map();
-    for (const row of ctx.db.prepare(`SELECT c.anime_id, c.format FROM media_copies c WHERE ${shelfScope.sql} ORDER BY c.id`).all(...shelfScope.params)) {
-        if (!owned.has(row.anime_id)) owned.set(row.anime_id, row.format);
+    const lentOut = new Set(); // entries whose every copy is lent: nobody can put that disc in tonight
+    for (const row of ctx.db.prepare(`SELECT c.anime_id, c.format, (c.lent_to_user_id IS NOT NULL OR c.lent_to_name IS NOT NULL) AS lent FROM media_copies c WHERE ${shelfScope.sql} ORDER BY c.id`).all(...shelfScope.params)) {
+        if (row.lent) lentOut.add(row.anime_id);
+        else if (!owned.has(row.anime_id)) owned.set(row.anime_id, row.format);
     }
+    for (const id of owned.keys()) lentOut.delete(id);
     const byEntry = new Map();
     for (const row of progress) {
         if (!byEntry.has(row.anime_id)) byEntry.set(row.anime_id, []);
@@ -199,6 +202,7 @@ function tonight(ctx, { body }) {
         tagsOf.get(row.anime_id).add(row.tag);
     }
 
+    const me = Number(ctx.user.id);
     const items = [];
     for (const e of entries) {
         const rows = byEntry.get(e.id) || [];
@@ -208,6 +212,8 @@ function tonight(ctx, { body }) {
         if (input.unseen_only && seenBy.length) continue;
         if (input.owned_only && !format) continue;
         if (!wantedBy.length && !format) continue;
+        // owned but given up by somebody watching along, and nobody asks for it: not a suggestion
+        if (!wantedBy.length && rows.some((r) => r.status === 'Abgebrochen')) continue;
         if (maxMinutes !== null && e.duration && e.duration > maxMinutes) continue;
         const tags = new Set([...(tagsOf.get(e.id) || []), ...genresOf(e.genres).map((g) => g.toLowerCase())]);
         if (include.length && !include.some((tag) => tags.has(tag))) continue;
@@ -218,9 +224,12 @@ function tonight(ctx, { body }) {
             anime_id: e.id, title: e.title_de || e.title, kind: e.kind, cover_image: e.cover_image, season_year: e.season_year,
             duration: e.duration, episodes: e.episodes, score,
             reasons: {
-                wanted_by: wantedBy.map((id) => names.get(id)).filter(Boolean),
-                seen_by: seenBy.map((id) => names.get(id)).filter(Boolean),
+                wanted_by: wantedBy.filter((id) => id !== me).map((id) => names.get(id)).filter(Boolean),
+                wanted_by_me: wantedBy.includes(me),
+                seen_by: seenBy.filter((id) => id !== me).map((id) => names.get(id)).filter(Boolean),
+                seen_by_me: seenBy.includes(me),
                 owned_format: format,
+                lent_out: lentOut.has(e.id),
                 minutes: e.duration || null
             }
         });

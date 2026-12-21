@@ -21,9 +21,10 @@ const restoreBody = (copy) => ({
 
 /**
  * "Sammlung" of the module "Filme & Serien": every copy in the caller's shelves (digital, 4K UHD, Blu-ray, DVD) as a grid
- * with format, owner and lending, filtered by format and edition kind; a tap opens the copy, "+ Zur Sammlung" adds one.
+ * with format, owner and lending, filtered by format and edition kind; a tap opens the copy, "Exemplar hinzufügen" adds
+ * one. `addFor` (from the detail of a title without a copy) opens the empty form for that title.
  */
-export default function FilmCollection({ titles, user, canEdit, onOpenTitle }) {
+export default function FilmCollection({ titles, user, canEdit, onOpenTitle, addFor = null, onAddForDone }) {
   const [items, setItems] = useState(null);
   const [error, setError] = useState('');
   const [shelves, setShelves] = useState([]);
@@ -42,6 +43,12 @@ export default function FilmCollection({ titles, user, canEdit, onOpenTitle }) {
     }
   }, []);
   useEffect(() => { load(); }, [load]);
+  // the form needs the shelves, so it waits for the first load
+  useEffect(() => {
+    if (!addFor || !items) return;
+    if (canEdit) setEditing({ newFor: addFor });
+    onAddForDone?.();
+  }, [addFor, items, canEdit, onAddForDone]);
 
   const counts = useMemo(() => {
     const out = { [ALL]: (items || []).length };
@@ -94,7 +101,7 @@ export default function FilmCollection({ titles, user, canEdit, onOpenTitle }) {
           <button type="button" onClick={load} title={t('Aktualisieren')} className="hit-44 btn-secondary text-xs py-2 px-2.5"><RefreshCw className="w-4 h-4" aria-hidden="true" /><span className="sr-only">{t('Aktualisieren')}</span></button>
           {canEdit && (
             <button id="btn-film-copy-add" type="button" onClick={() => setEditing('new')} className="btn-primary text-xs py-2 px-3 flex items-center gap-1.5">
-              <Plus className="w-4 h-4" aria-hidden="true" /> {t('Zur Sammlung')}
+              <Plus className="w-4 h-4" aria-hidden="true" /> {t('Exemplar hinzufügen')}
             </button>
           )}
         </div>
@@ -135,9 +142,9 @@ export default function FilmCollection({ titles, user, canEdit, onOpenTitle }) {
               <button type="button" onClick={() => (canEdit ? setEditing(c) : onOpenTitle?.(c.anime_id))}
                 className="w-full text-left rounded-2xl overflow-hidden border border-slate-800 bg-slate-900/70 hover:border-slate-600 transition-colors">
                 <div className="relative aspect-[2/3] bg-slate-950">
-                  <CoverImage src={c.cover_image} className="w-full h-full object-cover" fallback={<Disc3 className="w-8 h-8 m-auto mt-16 text-slate-400" aria-hidden="true" />} />
+                  <CoverImage src={c.cover_image} className="w-full h-full object-cover" fallback={<span className="w-full h-full flex items-center justify-center"><Disc3 className="w-8 h-8 text-slate-400" aria-hidden="true" /></span>} />
                   <span className={`absolute top-2 left-2 text-[10px] font-bold px-2 py-0.5 rounded-md border ${FORMAT_TONES[c.format] || FORMAT_TONES.other}`}>{formatName(c.format)}</span>
-                  {c.lent_to && <span className="absolute top-2 right-2 text-[10px] font-bold px-2 py-0.5 rounded-md border bg-amber-500/25 text-amber-100 border-amber-500/50">{t('Verliehen')}</span>}
+                  {c.lent_to && <span className="absolute top-2 right-2 text-[10px] font-bold px-2 py-0.5 rounded-md border bg-slate-950/85 text-amber-200 border-amber-500/60">{t('Verliehen')}</span>}
                 </div>
                 <div className="p-2.5 space-y-1">
                   <p className="text-sm font-semibold text-white line-clamp-2">{c.title}</p>
@@ -157,7 +164,8 @@ export default function FilmCollection({ titles, user, canEdit, onOpenTitle }) {
 
       {editing && (
         <FilmCopyDialog
-          copy={editing === 'new' ? null : editing}
+          copy={editing === 'new' || editing.newFor ? null : editing}
+          initialTitleId={editing.newFor || null}
           titles={titles}
           shelves={shelves}
           user={user}

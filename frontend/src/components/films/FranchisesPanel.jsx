@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useMemo, useState } from 'react';
-import { ArrowDown, ArrowUp, Layers, Plus, Trash2, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Clapperboard, Layers, Plus, Trash2, X } from 'lucide-react';
 import api from '../../utils/api';
 import { notify } from '../../utils/notify';
 import { displayTitle, kindLabel } from '../../utils/animeHelpers';
@@ -160,23 +160,24 @@ export default function FranchisesPanel({ entries, canEdit, onOpenTitle }) {
           {!rows.length && <p className="text-sm text-slate-400">{t('Noch keine Titel in dieser Franchise.')}</p>}
           <ol className="space-y-2">
             {rows.map((r, index) => (
-              <li key={r.anime_id} className="flex items-center gap-3 p-2 rounded-xl border border-slate-800 bg-slate-900/60">
+              <li key={r.anime_id} className="flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-2 p-2 rounded-xl border border-slate-800 bg-slate-900/60">
                 <span className="w-6 text-center font-mono text-sm text-slate-400">{index + 1}</span>
-                <div className="w-10 aspect-[2/3] rounded-md overflow-hidden bg-slate-950 shrink-0"><CoverImage src={r.cover_image} className="w-full h-full object-cover" /></div>
-                <button type="button" className="min-w-0 flex-1 text-left" onClick={() => onOpenTitle?.(r.anime_id)}>
-                  <p className="text-sm font-semibold text-white truncate">{r.title}</p>
+                <div className="w-10 aspect-[2/3] rounded-md overflow-hidden bg-slate-950 shrink-0"><CoverImage src={r.cover_image} className="w-full h-full object-cover" fallback={<span className="w-full h-full flex items-center justify-center"><Clapperboard className="w-4 h-4 text-slate-400" aria-hidden="true" /></span>} /></div>
+                <button type="button" className="min-w-0 flex-1 text-left max-sm:min-h-[44px]" onClick={() => onOpenTitle?.(r.anime_id)}>
+                  <p className="text-sm font-semibold text-white line-clamp-2 sm:line-clamp-1">{r.title}</p>
                   <p className="text-[11px] text-slate-400">{[kindLabel(r.kind), r.season_year, r.my_status ? animeProgressLabel(r.my_status) : null].filter(Boolean).join(' · ')}</p>
                 </button>
                 {canEdit ? (
-                  <>
+                  // phones: kind and arrows get a line of their own, so the title keeps the width
+                  <div className="flex items-center gap-3 max-sm:w-full max-sm:justify-end max-sm:gap-6 max-sm:pr-2 shrink-0">
                     <label htmlFor={`${ids}-kind-${r.anime_id}`} className="sr-only">{t('Art')}</label>
-                    <select id={`${ids}-kind-${r.anime_id}`} className="input-field text-base sm:text-xs py-1 px-2 !w-auto" value={r.entry_kind} disabled={busy} onChange={(e) => setKind(r.anime_id, e.target.value)}>
+                    <select id={`${ids}-kind-${r.anime_id}`} className="input-field text-base sm:text-xs py-1 px-2 !w-auto max-sm:mr-auto" value={r.entry_kind} disabled={busy} onChange={(e) => setKind(r.anime_id, e.target.value)}>
                       {ENTRY_KINDS.map((k) => <option key={k} value={k}>{entryKindName(k)}</option>)}
                     </select>
                     <button type="button" disabled={busy || index === 0} onClick={() => move(index, -1)} aria-label={t('Nach oben')} className="hit-44 text-slate-400 hover:text-white disabled:opacity-30"><ArrowUp className="w-4 h-4" aria-hidden="true" /></button>
                     <button type="button" disabled={busy || index === rows.length - 1} onClick={() => move(index, 1)} aria-label={t('Nach unten')} className="hit-44 text-slate-400 hover:text-white disabled:opacity-30"><ArrowDown className="w-4 h-4" aria-hidden="true" /></button>
                     <button type="button" disabled={busy} onClick={() => drop(r.anime_id)} aria-label={t('Aus der Franchise nehmen')} className="hit-44 text-slate-400 hover:text-rose-300"><X className="w-4 h-4" aria-hidden="true" /></button>
-                  </>
+                  </div>
                 ) : <span className="text-[11px] text-slate-400">{entryKindName(r.entry_kind)}</span>}
               </li>
             ))}

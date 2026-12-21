@@ -136,12 +136,14 @@ export default function FilmExtras({ anime, canEdit, onReload, onOpenCollection 
               </li>
             ))}
           </ul>
-          {onOpenCollection && <button type="button" onClick={onOpenCollection} className="text-xs text-brand-300 mt-1">{t('Zur Sammlung')}</button>}
+          {onOpenCollection && data && (canEdit && !data.copies.length
+            ? <button type="button" onClick={() => onOpenCollection(anime.id)} className="hit-44 text-xs text-brand-300 mt-1">{t('Exemplar hinzufügen')}</button>
+            : data.copies.length > 0 && <button type="button" onClick={() => onOpenCollection(null)} className="hit-44 text-xs text-brand-300 mt-1">{t('In der Sammlung ansehen')}</button>)}
         </div>
 
         {canEdit && data?.on_list && (
           <div className="flex flex-wrap items-end gap-3">
-            {isShow && (
+            {isShow && (status === 'Abgebrochen' || data.dropped_season || data.dropped_episode) && (
               <fieldset className="flex items-end gap-2">
                 <legend className="text-xs font-semibold text-slate-300 mb-1">{t('Abgebrochen bei')}</legend>
                 <label className="text-[11px] text-slate-400">{t('Staffel')}

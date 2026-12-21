@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useMemo, useState, useEffect } from 'react';
-import { ClipboardPaste, History, KeyRound, Plus, RefreshCw, Search, Tv, X } from 'lucide-react';
+import { Clapperboard, ClipboardPaste, History, KeyRound, Plus, RefreshCw, Search, Tv, X } from 'lucide-react';
 import AnimeCard from './AnimeCard';
 import NewSeasonsNotice from './NewSeasonsNotice';
 import { isLocalMode } from '../../utils/api';
@@ -169,7 +169,7 @@ export default function AnimeView({
     <section aria-labelledby="anime-view-heading" className="pb-6">
       <div className="flex flex-col lg:flex-row lg:items-center gap-3 mb-4">
         <h2 id="anime-view-heading" className="text-lg font-bold text-white flex items-center gap-2 shrink-0">
-          <Tv className="w-5 h-5 text-fuchsia-400" aria-hidden="true" /> {films ? t('Filme & Serien') : showKinds ? t('Anime & Serien') : t('Anime')}
+          {films ? <Clapperboard className="w-5 h-5 text-rose-300" aria-hidden="true" /> : <Tv className="w-5 h-5 text-fuchsia-400" aria-hidden="true" />} {films ? t('Filme & Serien') : showKinds ? t('Anime & Serien') : t('Anime')}
         </h2>
         <div className="flex items-center gap-2 bg-slate-950/80 border border-slate-700/80 rounded-xl px-3 py-2 flex-1 min-w-0 sm:min-w-[280px] focus-within:ring-2 focus-within:ring-brand-400">
           <Search className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />

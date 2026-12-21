@@ -142,7 +142,8 @@ test('Heute Abend: what the group wants or owns, without what someone saw, withi
     const titles = all.body.items.map((i) => i.title);
     assert.deepEqual(titles.slice(0, 2), ['Kurz', 'Lang'], 'both want them');
     assert.ok(titles.includes('Im Regal'));
-    assert.deepEqual(all.body.items[1].reasons.wanted_by.sort(), ['admin', 'ed']);
+    assert.deepEqual(all.body.items[1].reasons.wanted_by, ['admin'], 'the others by name');
+    assert.equal(all.body.items[1].reasons.wanted_by_me, true);
     const unseen = await ed('POST', '/films/tonight', { user_ids: [1], unseen_only: true });
     assert.equal(unseen.body.items.some((i) => i.title === 'Gesehen'), false);
     const ownedOnly = await ed('POST', '/films/tonight', { user_ids: [1], owned_only: true });
@@ -153,6 +154,20 @@ test('Heute Abend: what the group wants or owns, without what someone saw, withi
     assert.equal(quick.body.items[0].title, 'Kurz');
     assert.equal(quick.body.items[0].reasons.minutes, 95);
     assert.equal((await ed('POST', '/films/tonight', { kinds: ['anime'] })).status, 400);
+
+    // a lent disc is not in the house; a title someone gave up is no idea only because it stands in the shelf
+    const copyId = (await ed('GET', '/films/copies')).body.items.find((c) => c.anime_id === owned).id;
+    await ed('PUT', `/films/copies/${copyId}`, { lent: { name: 'Tom' } });
+    assert.equal((await ed('POST', '/films/tonight', { user_ids: [1] })).body.items.some((i) => i.title === 'Im Regal'), false);
+    await ed('PUT', `/anime/${owned}/progress`, { status: 'Geplant' });
+    const lent = (await ed('POST', '/films/tonight', { user_ids: [1] })).body.items.find((i) => i.title === 'Im Regal');
+    assert.equal(lent.reasons.owned_format, null);
+    assert.equal(lent.reasons.lent_out, true);
+    await ed('PUT', `/films/copies/${copyId}`, { lent: null });
+    await ed('PUT', `/anime/${owned}/progress`, { status: 'Abgebrochen' });
+    assert.equal((await ed('POST', '/films/tonight', { user_ids: [1] })).body.items.some((i) => i.title === 'Im Regal'), false);
+    await ed('PUT', `/anime/${owned}/progress`, { status: 'Gesehen' });
+    assert.equal((await ed('POST', '/films/tonight', { user_ids: [1] })).body.items.find((i) => i.title === 'Im Regal').reasons.seen_by_me, true);
 });
 
 test('ratings without OMDB_API_KEY say so; the OMDb answer is read into IMDb, Rotten Tomatoes and Metacritic', async () => {

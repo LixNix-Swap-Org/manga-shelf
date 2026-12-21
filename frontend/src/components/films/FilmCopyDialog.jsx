@@ -15,9 +15,9 @@ const HOUSEHOLD = 'household';
 
 const label = 'block text-xs font-semibold text-slate-300 mb-1';
 
-function initialForm(copy, userId) {
+function initialForm(copy, userId, titleId) {
   return {
-    anime_id: copy?.anime_id ? String(copy.anime_id) : '',
+    anime_id: copy?.anime_id || titleId ? String(copy?.anime_id || titleId) : '',
     shelf_id: copy?.shelf_id ? String(copy.shelf_id) : '',
     format: copy?.format || '',
     owner: copy ? (copy.owner_user_id ? String(copy.owner_user_id) : HOUSEHOLD) : String(userId || ''),
@@ -67,9 +67,9 @@ export function lendChips(recent, people, ownerId) {
  * "Zur Sammlung hinzufügen" / editing one copy of the module "Filme & Serien" (board 2 of the wireframe). A digital copy
  * only asks where it was bought and for how much; discs also ask edition, EAN, condition, place and lending.
  */
-export default function FilmCopyDialog({ copy = null, titles, shelves, user, onClose, onSaved, onRemoved }) {
+export default function FilmCopyDialog({ copy = null, initialTitleId = null, titles, shelves, user, onClose, onSaved, onRemoved }) {
   const ids = useId();
-  const [form, setForm] = useState(() => initialForm(copy, user?.id));
+  const [form, setForm] = useState(() => initialForm(copy, user?.id, initialTitleId));
   const [busy, setBusy] = useState(false);
   const dialogRef = useDialogA11y(true, { onClose: () => { if (!busy) onClose(); } });
   const set = (name, value) => setForm((prev) => ({ ...prev, [name]: value }));

@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from 'react';
-import { Dices, Moon, Play } from 'lucide-react';
+import { Clapperboard, Dices, Moon, Play } from 'lucide-react';
 import api from '../../utils/api';
 import { notify } from '../../utils/notify';
 import { kindLabel } from '../../utils/animeHelpers';
@@ -13,8 +13,11 @@ const chip = (active) => `text-xs px-3 py-1.5 rounded-full border whitespace-now
 /** Why a suggestion fits, as short lines (the reasons of POST /api/films/tonight). */
 function reasonLines(reasons) {
   const lines = [];
+  if (reasons.wanted_by_me) lines.push(t('Auf deiner Liste'));
   if (reasons.wanted_by?.length) lines.push(t('Auf der Liste von {names}', { names: reasons.wanted_by.join(', ') }));
-  if (reasons.owned_format) lines.push(t('Ihr besitzt es ({format})', { format: formatName(reasons.owned_format) }));
+  if (reasons.owned_format) lines.push(t('In eurer Sammlung ({format})', { format: formatName(reasons.owned_format) }));
+  if (reasons.lent_out) lines.push(t('Euer Exemplar ist gerade verliehen'));
+  if (reasons.seen_by_me) lines.push(t('Von dir schon gesehen'));
   if (reasons.seen_by?.length) lines.push(t('Schon gesehen: {names}', { names: reasons.seen_by.join(', ') }));
   const runtime = runtimeText(reasons.minutes);
   if (runtime) lines.push(runtime);
@@ -23,7 +26,8 @@ function reasonLines(reasons) {
 
 /**
  * "Heute Abend" of the module "Filme & Serien" (board 5): who watches along, how long it may take, films or shows, and
- * the suggestions of the server with their reasons. "Jetzt schauen" sets the own status to "Schaue".
+ * the suggestions of the server with their reasons. "Jetzt schauen" sets the own status to "Schaue"; a title the caller
+ * has already seen starts again (rewatch), so the count stays right.
  */
 export default function TonightPanel({ user, canEdit, onOpenTitle, onWatch }) {
   const ids = useId();
@@ -107,13 +111,13 @@ export default function TonightPanel({ user, canEdit, onOpenTitle, onWatch }) {
       <ol className="grid gap-3 md:grid-cols-2">
         {items.map((item) => (
           <li key={item.anime_id} className={`flex gap-3 p-3 rounded-2xl border bg-slate-900/60 ${lucky === item.anime_id ? 'border-amber-400 ring-2 ring-amber-400/40' : 'border-slate-800'}`}>
-            <div className="w-16 self-start aspect-[2/3] rounded-lg overflow-hidden bg-slate-950 shrink-0"><CoverImage src={item.cover_image} className="w-full h-full object-cover" /></div>
+            <div className="w-16 self-start aspect-[2/3] rounded-lg overflow-hidden bg-slate-950 shrink-0"><CoverImage src={item.cover_image} className="w-full h-full object-cover" fallback={<span className="w-full h-full flex items-center justify-center"><Clapperboard className="w-5 h-5 text-slate-400" aria-hidden="true" /></span>} /></div>
             <div className="min-w-0 flex-1 space-y-1">
               <button type="button" onClick={() => onOpenTitle?.(item.anime_id)} className="text-sm font-semibold text-white text-left hover:underline">{item.title}</button>
               <p className="text-[11px] text-slate-400">{[kindLabel(item.kind), item.season_year].filter(Boolean).join(' · ')}</p>
               <ul className="text-xs text-slate-300 space-y-0.5">{reasonLines(item.reasons).map((line) => <li key={line}>{line}</li>)}</ul>
               {canEdit && (
-                <button type="button" onClick={() => onWatch?.(item.anime_id)} className="btn-secondary text-xs px-2.5 py-1.5 mt-1 flex items-center gap-1.5"><Play className="w-3.5 h-3.5" aria-hidden="true" /> {t('Jetzt schauen')}</button>
+                <button type="button" onClick={() => onWatch?.(item.anime_id, { again: Boolean(item.reasons.seen_by_me) })} className="btn-secondary text-xs px-2.5 py-1.5 mt-1 flex items-center gap-1.5"><Play className="w-3.5 h-3.5" aria-hidden="true" /> {t('Jetzt schauen')}</button>
               )}
             </div>
           </li>

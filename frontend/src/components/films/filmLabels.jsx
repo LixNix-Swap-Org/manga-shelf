@@ -6,13 +6,13 @@ export const MEDIA_FORMATS = ['digital', 'uhd', 'bluray', 'dvd', 'other'];
 const FORMAT_LABELS = { digital: 'Digital', uhd: '4K UHD', bluray: 'Blu-ray', dvd: 'DVD', other: 'Andere' };
 export const formatName = (format) => (FORMAT_LABELS[format] ? t(FORMAT_LABELS[format]) : format);
 
-// colour of the format pill on a collection card
+// colour of the format pill on a collection card (a dark ground: the pill lies on any cover)
 export const FORMAT_TONES = {
-  digital: 'bg-sky-500/20 text-sky-200 border-sky-500/40',
-  uhd: 'bg-amber-500/20 text-amber-200 border-amber-500/40',
-  bluray: 'bg-blue-500/20 text-blue-200 border-blue-500/40',
-  dvd: 'bg-slate-700/60 text-slate-200 border-slate-600',
-  other: 'bg-slate-700/60 text-slate-200 border-slate-600'
+  digital: 'bg-slate-950/85 text-sky-200 border-sky-500/60',
+  uhd: 'bg-slate-950/85 text-amber-200 border-amber-500/60',
+  bluray: 'bg-slate-950/85 text-blue-200 border-blue-500/60',
+  dvd: 'bg-slate-950/85 text-slate-200 border-slate-500',
+  other: 'bg-slate-950/85 text-slate-200 border-slate-500'
 };
 
 // i18n

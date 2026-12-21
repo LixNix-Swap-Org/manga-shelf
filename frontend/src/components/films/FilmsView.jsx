@@ -19,7 +19,7 @@ const tabClass = (active) => `flex items-center gap-1.5 px-3 py-1.5 [@media(poin
  * The tab of the module "Filme & Serien" (beta, wireframe board 1): Liste (the shared list of films and TV shows, the
  * grid of the anime tab), Sammlung (copies), Franchises and "Heute Abend". `tab` comes from ?filme=, `onTab` changes it.
  */
-export default function FilmsView({ tab, onTab, listProps, entries, user, canEdit, onOpenTitle, onWatch }) {
+export default function FilmsView({ tab, onTab, listProps, entries, user, canEdit, onOpenTitle, onWatch, addCopyFor = null, onAddCopyDone }) {
   const current = FILM_TABS.includes(tab) ? tab : 'liste';
   return (
     <div data-testid="films-view">
@@ -37,7 +37,7 @@ export default function FilmsView({ tab, onTab, listProps, entries, user, canEdi
         </div>
       </div>
       {current === 'liste' && <AnimeView {...listProps} mode="films" />}
-      {current === 'sammlung' && <FilmCollection titles={listProps.list} user={user} canEdit={canEdit} onOpenTitle={onOpenTitle} />}
+      {current === 'sammlung' && <FilmCollection titles={listProps.list} user={user} canEdit={canEdit} onOpenTitle={onOpenTitle} addFor={addCopyFor} onAddForDone={onAddCopyDone} />}
       {current === 'franchises' && <FranchisesPanel entries={entries} canEdit={canEdit} onOpenTitle={onOpenTitle} />}
       {current === 'heute' && <TonightPanel user={user} canEdit={canEdit} onOpenTitle={onOpenTitle} onWatch={onWatch} />}
     </div>

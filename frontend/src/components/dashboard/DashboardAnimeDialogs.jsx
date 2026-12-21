@@ -62,6 +62,7 @@ export default function DashboardAnimeDialogs({
             sources={anime.sources}
             loadSources={anime.fetchSources}
             animeOnly={Boolean(animeAdd.share) || matchSearch.current !== null}
+            filmsOnly={Boolean(animeAdd.films)}
           />
         )}
       </Suspense>

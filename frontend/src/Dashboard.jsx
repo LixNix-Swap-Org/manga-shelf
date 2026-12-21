@@ -25,7 +25,7 @@ import { normalizePubName, peopleOnEveryShelf } from './utils/volumeHelpers';
 import { buildScanPrefill, SCAN_VOLUME_STATE } from './utils/scanHelpers';
 import { getStatusBadge } from './utils/collectionHelpers';
 import { monthNames } from './utils/format';
-import { isLocalMode } from './utils/api';
+import api, { isLocalMode } from './utils/api';
 import { mpMatchesSelection } from './utils/radarHelpers';
 import {
   parseInitialView, viewSearch
@@ -265,6 +265,8 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
   const animeOnly = useMemo(() => (filmsShown ? anime.list.filter((a) => kindOf(a) === 'anime') : anime.list), [anime.list, filmsShown]);
   const filmList = useMemo(() => anime.list.filter((a) => kindOf(a) !== 'anime'), [anime.list]);
   const [filmsTab, setFilmsTab] = useState('liste');
+  const [filmCopyFor, setFilmCopyFor] = useState(null); // title id whose empty copy form the collection opens
+  const filmCopyDone = useCallback(() => setFilmCopyFor(null), []);
   // ?view=films&tab=sammlung (the "Öffnen" of a lent disc in "Zu erledigen") opens that part of the films tab
   const filmsTabParam = activeMainView === 'films' ? new URLSearchParams(location.search).get('tab') : null;
   useEffect(() => {
@@ -561,9 +563,12 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
     try { await anime.update(id, { manga_id: mangaId }); } catch (err) { notify.error(err); }
   }, [anime.update]); // eslint-disable-line react-hooks/exhaustive-deps -- the action is stable
   const handleOpenAnime = useCallback((entry) => setAnimeDetailId(entry.id), []);
-  const handleWatchNow = useCallback(async (id) => {
+  const handleWatchNow = useCallback(async (id, { again = false } = {}) => {
     try {
-      await anime.updateProgress(id, { status: 'Schaue' });
+      if (again) {
+        await api.post(`/api/films/entries/${id}/rewatch`);
+        anime.fetchAnime();
+      } else await anime.updateProgress(id, { status: 'Schaue' });
       notify.success(t('Viel Spaß! Steht jetzt auf „Schaue“.'));
     } catch (err) {
       notify.error(err);
@@ -884,6 +889,8 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
           canEdit={canEdit && !user?.offline}
           onOpenTitle={setAnimeDetailId}
           onWatch={handleWatchNow}
+          addCopyFor={filmCopyFor}
+          onAddCopyDone={filmCopyDone}
           listProps={{
             list: filmList,
             loaded: anime.loaded,
@@ -895,7 +902,7 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
             listSync: null,
             canEdit,
             user,
-            onAdd: () => setAnimeAdd({ mangaId: null }),
+            onAdd: () => setAnimeAdd({ mangaId: null, films: true }),
             onOpen: handleOpenAnime,
             onPlusOne: handleAnimePlusOne,
             onStatusChange: handleAnimeStatus,
@@ -1052,7 +1059,7 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
           animeEntry={animeEntry}
           animeTagNames={animeTagNames}
           filmsShown={filmsShown}
-          onOpenFilmCollection={() => { setAnimeDetailId(null); setFilmsTab('sammlung'); setView('films'); }}
+          onOpenFilmCollection={(titleId) => { setAnimeDetailId(null); setFilmCopyFor(titleId || null); setFilmsTab('sammlung'); setView('films'); window.scrollTo(0, 0); }}
         />
 
         {showUsersModal && <UserManagementModal isOpen onClose={() => setShowUsersModal(false)} currentUser={user} />}
