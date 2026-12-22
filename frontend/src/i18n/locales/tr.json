@@ -241,7 +241,7 @@
   "Andere Sprachausgabe anlegen oder verknüpfen": "Başka dilde bir baskı oluştur veya bağla",
   "Andere Version wählen": "Başka bir sürüm seç",
   "Andere deutsche Edition wählen": "Başka bir Almanca baskı seç",
-  "Andere haben diesen Titel auf ihrer Liste. Entferne ihn von deiner Liste; für alle löschen kann ihn nur ein Admin.": "Başkalarının listesinde bu başlık var. Kendi listenden kaldır; herkes için yalnızca bir yönetici silebilir.",
+  "Andere haben diesen Titel auf ihrer Liste oder in ihrer Sammlung. Entferne ihn von deiner Liste; für alle löschen kann ihn nur ein Admin.": "Başkalarının listesinde veya koleksiyonunda bu başlık var. Kendi listenden kaldır; herkes için yalnızca bir yönetici silebilir.",
   "Andere sehen dann, was du schaust, planst und gesehen hast.": "Diğerleri o zaman neyi izlediğini, planladığını ve izlemiş olduğunu görür.",
   "Andere wählen": "Başkasını seç",
   "Andere …": "Başka biri …",
@@ -342,6 +342,7 @@
   "Auch dein Konto „{name}“ hat darin kein Passwort: ein neues setzt danach nur ein anderer Admin in der Benutzerverwaltung oder der Konsolenbefehl „{command}“ auf dem Server.": "Senin “{name}” hesabında da parola yok: bundan sonra yeni bir parolayı yalnızca başka bir yönetici kullanıcı yönetiminden ya da sunucudaki “{command}” konsol komutuyla belirleyebilir.",
   "Auch die Ausleihe an {names} geht verloren.": "{names} kişisine verilen ödünç de kaybolur.",
   "Auch für automatische Aktualisierungen verwenden": "Otomatik güncellemeler için de kullan",
+  "Auch gelöscht werden: {list}.": "Bunlar da silinecek: {list}.",
   "Auch {n} Sonderausgabe/Schuber|Auch {n} Sonderausgaben/Schuber": {
     "one": "Ayrıca {n} özel baskı/kutu seti",
     "other": "Ayrıca {n} özel baskı/kutu seti"
@@ -368,6 +369,7 @@
   "Auf v{latest} aktualisieren": "v{latest} sürümüne güncelle",
   "Auf v{version} fällt es unter die Aufbewahrung der Update-Backups (BACKUP_KEEP_PRE_UPDATE) – bei Bedarf herunterladen.": "v{version} sürümünde bu yedek, güncelleme yedeklerinin saklama ayarına (BACKUP_KEEP_PRE_UPDATE) tabidir – gerekirse indir.",
   "Auf {count} anpassen": "{count} olarak ayarla",
+  "Auf „Digital“ umstellen?": "“Dijital” olarak değiştirilsin mi?",
   "Auf „Im Besitz“ setzen": "“Sahip olunan” yap",
   "Aufklappen": "Genişlet",
   "Aufräumen fehlgeschlagen": "Temizleme başarısız oldu",
@@ -3285,6 +3287,7 @@
   "Verleihen…": "Ödünç ver…",
   "Verliehen": "Ödünç verildi",
   "Verliehen & ausgeliehen": "Ödünç verilen ve alınan",
+  "Verliehen an {name}": "{name} kişisine ödünç verildi",
   "Verliehen an {name} seit {date}": "{date} tarihinden beri {name} adlı kişide",
   "Verschieben": "Taşı",
   "Verschiedene Schreibweisen eines Verlags zu einem Namen zusammenfassen oder einen Verlag umbenennen.": "Bir yayıncının farklı yazımlarını tek bir adda birleştir veya bir yayıncıyı yeniden adlandır.",
@@ -4039,6 +4042,10 @@
     "one": "{n} kayıt",
     "other": "{n} kayıt"
   },
+  "{n} Exemplar in der Sammlung|{n} Exemplare in der Sammlung": {
+    "one": "koleksiyonda {n} kopya",
+    "other": "koleksiyonda {n} kopya"
+  },
   "{n} Extra wie Schuber oder Sonderband|{n} Extras wie Schuber oder Sonderbände": {
     "one": "kutu ya da özel cilt gibi {n} ekstra",
     "other": "kutu ya da özel cilt gibi {n} ekstra"
@@ -4111,6 +4118,10 @@
     "one": "{seen} sürümünden bu yana {n} yenilik",
     "other": "{seen} sürümünden bu yana {n} yenilik"
   },
+  "{n} Recap|{n} Recaps": {
+    "one": "{n} özet",
+    "other": "{n} özet"
+  },
   "{n} Reihe mit fehlenden Bänden|{n} Reihen mit fehlenden Bänden": {
     "one": "{n} eksik cildi olan seri",
     "other": "{n} eksik cildi olan seri"
@@ -4162,6 +4173,10 @@
   "{n} Termin hat sich verschoben|{n} Termine haben sich verschoben": {
     "one": "{n} tarih değişti",
     "other": "{n} tarih değişti"
+  },
+  "{n} Titel ohne bekannte Laufzeit ist nicht dabei.|{n} Titel ohne bekannte Laufzeit sind nicht dabei.": {
+    "one": "Süresi bilinmeyen {n} başlık gösterilmiyor.",
+    "other": "Süresi bilinmeyen {n} başlık gösterilmiyor."
   },
   "{n} Treffer|{n} Treffer": {
     "one": "{n} sonuç",
@@ -4436,12 +4451,14 @@
   "„Band {number}“": "“Cilt {number}”",
   "„Create New Client“: Name „Manga Shelf“, Redirect URL genau so eintragen:": "“Create New Client”: Name “Manga Shelf”, Redirect URL'yi tam olarak şöyle gir:",
   "„Deutsche Neuheiten“": "“Almanca yeni çıkanlar”",
+  "„Digital“ behält diese Angaben nicht: {list}.": "“Dijital” şu bilgileri saklamaz: {list}.",
   "„Doch kaufen“ holt eine einzelne Sonderausgabe zurück auf die Liste, auch wenn der Haken in den Einstellungen aus bleibt.": "“Yine de satın al”, ayarlardaki kutu işaretsiz kalsa bile tek bir özel baskıyı listeye geri getirir.",
   "„Erscheint bald“": "“Yakında çıkıyor”",
   "„Gerätesprache“ folgt dem Gerät, auf dem du gerade bist.": "“Cihaz dili”, şu an kullandığın cihazı izler.",
   "„Test an alle Browser“ schickt jedem angemeldeten Browser die Mitteilung „Erinnerungen sind eingeschaltet“ und zeigt, ob sie beim Push-Dienst ankam. „Heutige Erinnerung an mich“ schickt nur an deine eigenen Browser, was heute in deiner Erinnerung stünde, auch wenn sie heute schon kam. Am Ablauf der echten Erinnerungen ändert beides nichts.": "“Tüm tarayıcılara test” her kayıtlı tarayıcıya “Hatırlatmalar açık” bildirimini gönderir ve push hizmetinin kabul edip etmediğini gösterir. “Bugünkü hatırlatma bana” yalnızca kendi tarayıcılarına bugünkü hatırlatmada ne yazacağını gönderir, bugün zaten gelmiş olsa bile. İkisi de gerçek hatırlatmaları değiştirmez.",
   "„Von Band“ darf nicht größer als „Bis Band“ sein.": "“Şu ciltten” değeri “Şu cilde kadar” değerinden büyük olamaz.",
   "„Zu erledigen“ in der Sammlung zeigen": "Koleksiyonda “Yapılacaklar”ı göster",
+  "„{field}“ ist zu lang (höchstens {max} Zeichen)": "“{field}” çok uzun (en fazla {max} karakter)",
   "„{label}“ und „{number}“ stehen beide in der Datei: beide übernommen, „{label}“ unter dieser Bezeichnung": "Dosyada hem “{label}” hem “{number}” var: ikisi de alındı, “{label}” bu adla",
   "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht ({owned}). Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "“{name}” bu raftan kaldırılsın mı? {name} kullanıcısının bu raftaki sahiplik işaretleri silinecek ({owned}). Bundan sonra kimsenin sahip olmadığı ciltler “Eksik” sayılır. Okuma işaretleri korunur. Hemen ardından 30 saniye boyunca geri alınabilir.",
   "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "“{name}” bu raftan kaldırılsın mı? {name} kullanıcısının bu raftaki sahiplik işaretleri silinecek. Bundan sonra kimsenin sahip olmadığı ciltler “Eksik” sayılır. Okuma işaretleri korunur. Hemen ardından 30 saniye boyunca geri alınabilir.",
@@ -4456,6 +4473,7 @@
   "„{title}“ als ungelesen markiert": "“{title}” okunmadı olarak işaretlendi",
   "„{title}“ angelegt": "“{title}” eklendi",
   "„{title}“ für alle löschen? Der Fortschritt aller Benutzer geht verloren.": "“{title}” herkes için silinsin mi? Tüm kullanıcıların ilerlemesi kaybolur.",
+  "„{title}“ gelöscht": "“{title}” silindi",
   "„{title}“ hinzugefügt": "“{title}” eklendi",
   "„{title}“ in den Papierkorb gelegt": "“{title}” çöp kutusuna taşındı",
   "„{title}“ ist jetzt in deiner Liste": "“{title}” artık listende",

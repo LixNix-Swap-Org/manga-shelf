@@ -232,7 +232,7 @@
   "Andere Sprachausgabe anlegen oder verknüpfen": "다른 언어판 만들기 또는 연결",
   "Andere Version wählen": "다른 버전 선택",
   "Andere deutsche Edition wählen": "다른 독일어판 선택",
-  "Andere haben diesen Titel auf ihrer Liste. Entferne ihn von deiner Liste; für alle löschen kann ihn nur ein Admin.": "다른 사람이 이 작품을 목록에 두고 있습니다. 내 목록에서 제거하세요. 모두에게서 삭제는 관리자만 할 수 있습니다.",
+  "Andere haben diesen Titel auf ihrer Liste oder in ihrer Sammlung. Entferne ihn von deiner Liste; für alle löschen kann ihn nur ein Admin.": "다른 사람이 이 작품을 목록이나 컬렉션에 두고 있습니다. 내 목록에서 제거하세요. 모두에게서 삭제는 관리자만 할 수 있습니다.",
   "Andere sehen dann, was du schaust, planst und gesehen hast.": "다른 사람이 내가 보는 것, 계획한 것, 본 것을 볼 수 있습니다.",
   "Andere wählen": "다른 항목 선택",
   "Andere …": "다른 사람 …",
@@ -333,6 +333,7 @@
   "Auch dein Konto „{name}“ hat darin kein Passwort: ein neues setzt danach nur ein anderer Admin in der Benutzerverwaltung oder der Konsolenbefehl „{command}“ auf dem Server.": "“{name}” 계정에도 비밀번호가 없어요. 이후에 새 비밀번호는 다른 관리자가 사용자 관리에서 설정하거나, 서버에서 콘솔 명령 “{command}”로만 설정할 수 있어요.",
   "Auch die Ausleihe an {names} geht verloren.": "{names}에게 빌려준 기록도 사라집니다.",
   "Auch für automatische Aktualisierungen verwenden": "자동 업데이트에도 사용",
+  "Auch gelöscht werden: {list}.": "함께 삭제됩니다: {list}.",
   "Auch {n} Sonderausgabe/Schuber|Auch {n} Sonderausgaben/Schuber": {
     "other": "특별판/박스 세트도 {n}개"
   },
@@ -358,6 +359,7 @@
   "Auf v{latest} aktualisieren": "v{latest} 버전으로 업데이트",
   "Auf v{version} fällt es unter die Aufbewahrung der Update-Backups (BACKUP_KEEP_PRE_UPDATE) – bei Bedarf herunterladen.": "v{version}에서는 이 백업이 업데이트 백업 보관 설정(BACKUP_KEEP_PRE_UPDATE)의 적용을 받아요 – 필요하면 다운로드해 두세요.",
   "Auf {count} anpassen": "{count}(으)로 맞추기",
+  "Auf „Digital“ umstellen?": "“디지털”로 변경할까요?",
   "Auf „Im Besitz“ setzen": "“보유”로 설정",
   "Aufklappen": "펼치기",
   "Aufräumen fehlgeschlagen": "정리에 실패했어요",
@@ -3228,6 +3230,7 @@
   "Verleihen…": "빌려주기…",
   "Verliehen": "대여 중",
   "Verliehen & ausgeliehen": "빌려준 책과 빌린 책",
+  "Verliehen an {name}": "{name}에게 빌려줌",
   "Verliehen an {name} seit {date}": "{date}부터 {name}님에게 대여 중",
   "Verschieben": "이동",
   "Verschiedene Schreibweisen eines Verlags zu einem Namen zusammenfassen oder einen Verlag umbenennen.": "한 출판사의 여러 표기를 하나의 이름으로 합치거나 출판사 이름을 변경해요.",
@@ -3948,6 +3951,9 @@
   "{n} Einträge|{n} Einträge": {
     "other": "항목 {n}개"
   },
+  "{n} Exemplar in der Sammlung|{n} Exemplare in der Sammlung": {
+    "other": "컬렉션의 소장본 {n}개"
+  },
   "{n} Extra wie Schuber oder Sonderband|{n} Extras wie Schuber oder Sonderbände": {
     "other": "케이스나 특별판 같은 엑스트라 {n}개"
   },
@@ -4002,6 +4008,9 @@
   "{n} Neuerung seit {seen}|{n} Neuerungen seit {seen}": {
     "other": "{seen} 이후 새로운 기능 {n}개"
   },
+  "{n} Recap|{n} Recaps": {
+    "other": "요약 {n}개"
+  },
   "{n} Reihe mit fehlenden Bänden|{n} Reihen mit fehlenden Bänden": {
     "other": "빠진 권이 있는 시리즈 {n}개"
   },
@@ -4040,6 +4049,9 @@
   },
   "{n} Termin hat sich verschoben|{n} Termine haben sich verschoben": {
     "other": "발매일 {n}개가 변경되었습니다"
+  },
+  "{n} Titel ohne bekannte Laufzeit ist nicht dabei.|{n} Titel ohne bekannte Laufzeit sind nicht dabei.": {
+    "other": "재생 시간을 알 수 없는 작품 {n}개는 제외되었습니다."
   },
   "{n} Treffer|{n} Treffer": {
     "other": "{n}건"
@@ -4279,12 +4291,14 @@
   "„Band {number}“": "“{number}권”",
   "„Create New Client“: Name „Manga Shelf“, Redirect URL genau so eintragen:": "“Create New Client”: 이름은 “Manga Shelf”, Redirect URL은 정확히 이렇게 입력해요:",
   "„Deutsche Neuheiten“": "“독일 신간”",
+  "„Digital“ behält diese Angaben nicht: {list}.": "“디지털”은 다음 정보를 보관하지 않습니다: {list}.",
   "„Doch kaufen“ holt eine einzelne Sonderausgabe zurück auf die Liste, auch wenn der Haken in den Einstellungen aus bleibt.": "“그래도 구매”를 누르면 설정의 체크를 끈 채로도 그 특별판 하나만 목록으로 돌아옵니다.",
   "„Erscheint bald“": "“발매 예정”",
   "„Gerätesprache“ folgt dem Gerät, auf dem du gerade bist.": "‘기기 언어’는 지금 사용 중인 기기를 따릅니다.",
   "„Test an alle Browser“ schickt jedem angemeldeten Browser die Mitteilung „Erinnerungen sind eingeschaltet“ und zeigt, ob sie beim Push-Dienst ankam. „Heutige Erinnerung an mich“ schickt nur an deine eigenen Browser, was heute in deiner Erinnerung stünde, auch wenn sie heute schon kam. Am Ablauf der echten Erinnerungen ändert beides nichts.": "“모든 브라우저에 테스트”는 등록된 모든 브라우저에 “알림이 켜져 있습니다” 알림을 보내고 푸시 서비스가 받았는지 보여 줍니다. “오늘의 알림을 나에게”는 오늘 알림에 들어갈 내용을 내 브라우저에만 보냅니다(오늘 이미 받았더라도). 둘 다 실제 알림에는 영향을 주지 않습니다.",
   "„Von Band“ darf nicht größer als „Bis Band“ sein.": "“시작 권”은 “마지막 권”보다 클 수 없어요.",
   "„Zu erledigen“ in der Sammlung zeigen": "컬렉션에 ‘할 일’ 표시",
+  "„{field}“ ist zu lang (höchstens {max} Zeichen)": "“{field}”이(가) 너무 깁니다(최대 {max}자)",
   "„{label}“ und „{number}“ stehen beide in der Datei: beide übernommen, „{label}“ unter dieser Bezeichnung": "“{label}”와(과) “{number}”이(가) 파일에 모두 있어요: 둘 다 가져오고, “{label}”은(는) 이 이름으로 저장해요",
   "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht ({owned}). Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "이 책장에서 “{name}”을(를) 제거할까요? 이 책장에 있는 {name}의 보유 표시가 삭제돼요({owned}). 이후 아무도 보유하지 않는 권은 “미보유”로 처리돼요. 읽음 표시는 남아 있어요. 직후 30초 동안 실행 취소할 수 있어요.",
   "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "이 책장에서 “{name}”을(를) 제거할까요? 이 책장에 있는 {name}의 보유 표시가 삭제돼요. 이후 아무도 보유하지 않는 권은 “미보유”로 처리돼요. 읽음 표시는 남아 있어요. 직후 30초 동안 실행 취소할 수 있어요.",
@@ -4299,6 +4313,7 @@
   "„{title}“ als ungelesen markiert": "“{title}”을(를) 안 읽음으로 표시했어요",
   "„{title}“ angelegt": "「{title}」 추가됨",
   "„{title}“ für alle löschen? Der Fortschritt aller Benutzer geht verloren.": "“{title}”을(를) 모두에게서 삭제할까요? 모든 사용자의 진행 상황이 사라져요.",
+  "„{title}“ gelöscht": "“{title}” 삭제됨",
   "„{title}“ hinzugefügt": "“{title}”을(를) 추가했어요",
   "„{title}“ in den Papierkorb gelegt": "“{title}”을(를) 휴지통으로 이동했어요",
   "„{title}“ ist jetzt in deiner Liste": "「{title}」이(가) 목록에 추가되었습니다",

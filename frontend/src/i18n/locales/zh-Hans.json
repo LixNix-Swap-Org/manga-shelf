@@ -232,7 +232,7 @@
   "Andere Sprachausgabe anlegen oder verknüpfen": "创建或关联其他语言的版本",
   "Andere Version wählen": "选择其他版本",
   "Andere deutsche Edition wählen": "选择其他德文版",
-  "Andere haben diesen Titel auf ihrer Liste. Entferne ihn von deiner Liste; für alle löschen kann ihn nur ein Admin.": "其他人的列表中有这部作品。请从你的列表中移除；只有管理员可以为所有人删除。",
+  "Andere haben diesen Titel auf ihrer Liste oder in ihrer Sammlung. Entferne ihn von deiner Liste; für alle löschen kann ihn nur ein Admin.": "其他人的列表或收藏中有这部作品。请从你的列表中移除；只有管理员可以为所有人删除。",
   "Andere sehen dann, was du schaust, planst und gesehen hast.": "其他人会看到你在看、计划看和看过的内容。",
   "Andere wählen": "选择其他",
   "Andere …": "其他 …",
@@ -333,6 +333,7 @@
   "Auch dein Konto „{name}“ hat darin kein Passwort: ein neues setzt danach nur ein anderer Admin in der Benutzerverwaltung oder der Konsolenbefehl „{command}“ auf dem Server.": "你的账户“{name}”在其中同样没有密码：之后只能由其他管理员在用户管理中设置，或在服务器上执行控制台命令“{command}”来设置新密码。",
   "Auch die Ausleihe an {names} geht verloren.": "借给 {names} 的记录也会丢失。",
   "Auch für automatische Aktualisierungen verwenden": "同时用于自动更新",
+  "Auch gelöscht werden: {list}.": "以下内容也会被删除：{list}。",
   "Auch {n} Sonderausgabe/Schuber|Auch {n} Sonderausgaben/Schuber": {
     "other": "另加 {n} 个Special Edition/套盒"
   },
@@ -358,6 +359,7 @@
   "Auf v{latest} aktualisieren": "更新到 v{latest}",
   "Auf v{version} fällt es unter die Aufbewahrung der Update-Backups (BACKUP_KEEP_PRE_UPDATE) – bei Bedarf herunterladen.": "在 v{version} 中，该备份受更新备份保留设置（BACKUP_KEEP_PRE_UPDATE）约束——需要时请下载。",
   "Auf {count} anpassen": "改为 {count}",
+  "Auf „Digital“ umstellen?": "改为“数字版”？",
   "Auf „Im Besitz“ setzen": "设为“已拥有”",
   "Aufklappen": "展开",
   "Aufräumen fehlgeschlagen": "清理失败",
@@ -3228,6 +3230,7 @@
   "Verleihen…": "借出…",
   "Verliehen": "已借出",
   "Verliehen & ausgeliehen": "借出与借入",
+  "Verliehen an {name}": "已借给 {name}",
   "Verliehen an {name} seit {date}": "自 {date} 起借给 {name}",
   "Verschieben": "移动",
   "Verschiedene Schreibweisen eines Verlags zu einem Namen zusammenfassen oder einen Verlag umbenennen.": "把某个出版社的不同写法合并为一个名称，或重命名出版社。",
@@ -3948,6 +3951,9 @@
   "{n} Einträge|{n} Einträge": {
     "other": "{n} 个条目"
   },
+  "{n} Exemplar in der Sammlung|{n} Exemplare in der Sammlung": {
+    "other": "收藏中的 {n} 件藏品"
+  },
   "{n} Extra wie Schuber oder Sonderband|{n} Extras wie Schuber oder Sonderbände": {
     "other": "{n} 件附加品，如书盒或特别卷"
   },
@@ -4002,6 +4008,9 @@
   "{n} Neuerung seit {seen}|{n} Neuerungen seit {seen}": {
     "other": "自 {seen} 以来的 {n} 项新功能"
   },
+  "{n} Recap|{n} Recaps": {
+    "other": "{n} 条回顾"
+  },
   "{n} Reihe mit fehlenden Bänden|{n} Reihen mit fehlenden Bänden": {
     "other": "{n} 个系列缺卷"
   },
@@ -4040,6 +4049,9 @@
   },
   "{n} Termin hat sich verschoben|{n} Termine haben sich verschoben": {
     "other": "{n} 个日期已变更"
+  },
+  "{n} Titel ohne bekannte Laufzeit ist nicht dabei.|{n} Titel ohne bekannte Laufzeit sind nicht dabei.": {
+    "other": "未包含 {n} 部片长未知的作品。"
   },
   "{n} Treffer|{n} Treffer": {
     "other": "{n} 个结果"
@@ -4279,12 +4291,14 @@
   "„Band {number}“": "“第 {number} 卷”",
   "„Create New Client“: Name „Manga Shelf“, Redirect URL genau so eintragen:": "“Create New Client”：名称填“Manga Shelf”，请按原样填写 Redirect URL：",
   "„Deutsche Neuheiten“": "“德文版新刊”",
+  "„Digital“ behält diese Angaben nicht: {list}.": "“数字版”不保留这些信息：{list}。",
   "„Doch kaufen“ holt eine einzelne Sonderausgabe zurück auf die Liste, auch wenn der Haken in den Einstellungen aus bleibt.": "即使设置里的勾选保持关闭，“还是要买”也会把这一本特别版放回清单。",
   "„Erscheint bald“": "“即将发售”",
   "„Gerätesprache“ folgt dem Gerät, auf dem du gerade bist.": "“设备语言”跟随你当前使用的设备。",
   "„Test an alle Browser“ schickt jedem angemeldeten Browser die Mitteilung „Erinnerungen sind eingeschaltet“ und zeigt, ob sie beim Push-Dienst ankam. „Heutige Erinnerung an mich“ schickt nur an deine eigenen Browser, was heute in deiner Erinnerung stünde, auch wenn sie heute schon kam. Am Ablauf der echten Erinnerungen ändert beides nichts.": "“测试所有浏览器”会向每个已订阅的浏览器发送“提醒已开启”通知,并显示推送服务是否已接收。“把今天的提醒发给我”只向你自己的浏览器发送今天提醒的内容,即使今天已经收到过。两者都不会改变真正的提醒。",
   "„Von Band“ darf nicht größer als „Bis Band“ sein.": "“起始卷”不能大于“结束卷”。",
   "„Zu erledigen“ in der Sammlung zeigen": "在收藏中显示“待办”",
+  "„{field}“ ist zu lang (höchstens {max} Zeichen)": "“{field}”过长（最多 {max} 个字符）",
   "„{label}“ und „{number}“ stehen beide in der Datei: beide übernommen, „{label}“ unter dieser Bezeichnung": "文件中同时有“{label}”和“{number}”：两者都已导入，“{label}”使用该名称",
   "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht ({owned}). Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "要将“{name}”从此书架移除吗？{name} 在此书架中的拥有标记将被删除（{owned}）。之后无人拥有的卷会算作“缺失”。已读标记会保留。完成后 30 秒内可以撤销。",
   "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "要将“{name}”从此书架移除吗？{name} 在此书架中的拥有标记将被删除。之后无人拥有的卷会算作“缺失”。已读标记会保留。完成后 30 秒内可以撤销。",
@@ -4299,6 +4313,7 @@
   "„{title}“ als ungelesen markiert": "已将“{title}”标记为未读",
   "„{title}“ angelegt": "已新建《{title}》",
   "„{title}“ für alle löschen? Der Fortschritt aller Benutzer geht verloren.": "要对所有人删除“{title}”吗？所有用户的进度都会丢失。",
+  "„{title}“ gelöscht": "已删除“{title}”",
   "„{title}“ hinzugefügt": "已添加“{title}”",
   "„{title}“ in den Papierkorb gelegt": "已将“{title}”移入回收站",
   "„{title}“ ist jetzt in deiner Liste": "「{title}」已加入你的列表",

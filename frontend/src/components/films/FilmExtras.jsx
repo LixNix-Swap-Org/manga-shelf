@@ -55,9 +55,10 @@ function RecapItem({ recap, canEdit, onDelete }) {
 
 /**
  * The part of the anime dialog that the module "Filme & Serien" adds for a film or TV show (board 3): OMDb ratings,
- * franchises, the own copies, "Abgebrochen bei", "Neu anfangen" (rewatch) and recap notes per season.
+ * franchises, the own copies, "Abgebrochen bei", "Neu anfangen" (rewatch) and recap notes per season. `onDirtyChange`
+ * says whether a recap or "Abgebrochen bei" is typed but not saved, so the dialog asks before it closes.
  */
-export default function FilmExtras({ anime, canEdit, onReload, onOpenCollection }) {
+export default function FilmExtras({ anime, canEdit, onReload, onOpenCollection, onDirtyChange }) {
   const ids = useId();
   const [data, setData] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -78,6 +79,10 @@ export default function FilmExtras({ anime, canEdit, onReload, onOpenCollection 
     }
   }, [anime.id]);
   useEffect(() => { load(); }, [load]);
+
+  const dirty = Boolean(recap.body.trim()) || Boolean(data && (dropSeason !== String(data.dropped_season || '') || dropEpisode !== String(data.dropped_episode || '')));
+  useEffect(() => { onDirtyChange?.(dirty); }, [dirty, onDirtyChange]);
+  useEffect(() => () => onDirtyChange?.(false), [onDirtyChange]);
 
   const run = async (fn) => {
     setBusy(true);

@@ -241,7 +241,7 @@
   "Andere Sprachausgabe anlegen oder verknüpfen": "Een editie in een andere taal aanmaken of koppelen",
   "Andere Version wählen": "Andere versie kiezen",
   "Andere deutsche Edition wählen": "Andere Duitse editie kiezen",
-  "Andere haben diesen Titel auf ihrer Liste. Entferne ihn von deiner Liste; für alle löschen kann ihn nur ein Admin.": "Anderen hebben deze titel op hun lijst. Verwijder hem van je eigen lijst; alleen een beheerder kan hem voor iedereen verwijderen.",
+  "Andere haben diesen Titel auf ihrer Liste oder in ihrer Sammlung. Entferne ihn von deiner Liste; für alle löschen kann ihn nur ein Admin.": "Anderen hebben deze titel op hun lijst of in hun collectie. Verwijder hem van je eigen lijst; alleen een beheerder kan hem voor iedereen verwijderen.",
   "Andere sehen dann, was du schaust, planst und gesehen hast.": "Anderen zien dan wat je kijkt, plant en hebt gezien.",
   "Andere wählen": "Andere kiezen",
   "Andere …": "Iemand anders …",
@@ -342,6 +342,7 @@
   "Auch dein Konto „{name}“ hat darin kein Passwort: ein neues setzt danach nur ein anderer Admin in der Benutzerverwaltung oder der Konsolenbefehl „{command}“ auf dem Server.": "Ook je account “{name}” heeft daarin geen wachtwoord: een nieuw wachtwoord stel je daarna alleen in via een andere beheerder in het gebruikersbeheer of via het consolecommando “{command}” op de server.",
   "Auch die Ausleihe an {names} geht verloren.": "Ook de uitlening aan {names} gaat verloren.",
   "Auch für automatische Aktualisierungen verwenden": "Ook gebruiken voor automatische updates",
+  "Auch gelöscht werden: {list}.": "Wordt ook verwijderd: {list}.",
   "Auch {n} Sonderausgabe/Schuber|Auch {n} Sonderausgaben/Schuber": {
     "one": "Ook {n} speciale uitgave/box set",
     "other": "Ook {n} speciale uitgaven/box sets"
@@ -368,6 +369,7 @@
   "Auf v{latest} aktualisieren": "Bijwerken naar v{latest}",
   "Auf v{version} fällt es unter die Aufbewahrung der Update-Backups (BACKUP_KEEP_PRE_UPDATE) – bei Bedarf herunterladen.": "Op v{version} valt die back-up onder de bewaartermijn van de update-back-ups (BACKUP_KEEP_PRE_UPDATE) – download hem zo nodig.",
   "Auf {count} anpassen": "Aanpassen naar {count}",
+  "Auf „Digital“ umstellen?": "Wijzigen naar ‘Digitaal’?",
   "Auf „Im Besitz“ setzen": "Op “In bezit” zetten",
   "Aufklappen": "Uitklappen",
   "Aufräumen fehlgeschlagen": "Opruimen mislukt",
@@ -3285,6 +3287,7 @@
   "Verleihen…": "Uitlenen…",
   "Verliehen": "Uitgeleend",
   "Verliehen & ausgeliehen": "Uitgeleend en geleend",
+  "Verliehen an {name}": "Uitgeleend aan {name}",
   "Verliehen an {name} seit {date}": "Uitgeleend aan {name} sinds {date}",
   "Verschieben": "Verplaatsen",
   "Verschiedene Schreibweisen eines Verlags zu einem Namen zusammenfassen oder einen Verlag umbenennen.": "Verschillende schrijfwijzen van een uitgever samenvoegen tot één naam of een uitgever hernoemen.",
@@ -4039,6 +4042,10 @@
     "one": "{n} item",
     "other": "{n} items"
   },
+  "{n} Exemplar in der Sammlung|{n} Exemplare in der Sammlung": {
+    "one": "{n} exemplaar in de collectie",
+    "other": "{n} exemplaren in de collectie"
+  },
   "{n} Extra wie Schuber oder Sonderband|{n} Extras wie Schuber oder Sonderbände": {
     "one": "{n} extra zoals een verzamelbox of speciaal deel",
     "other": "{n} extra’s zoals verzamelboxen of speciale delen"
@@ -4111,6 +4118,10 @@
     "one": "{n} nieuwigheid sinds {seen}",
     "other": "{n} nieuwigheden sinds {seen}"
   },
+  "{n} Recap|{n} Recaps": {
+    "one": "{n} samenvatting",
+    "other": "{n} samenvattingen"
+  },
   "{n} Reihe mit fehlenden Bänden|{n} Reihen mit fehlenden Bänden": {
     "one": "{n} reeks met ontbrekende delen",
     "other": "{n} reeksen met ontbrekende delen"
@@ -4162,6 +4173,10 @@
   "{n} Termin hat sich verschoben|{n} Termine haben sich verschoben": {
     "one": "{n} datum is verschoven",
     "other": "{n} datums zijn verschoven"
+  },
+  "{n} Titel ohne bekannte Laufzeit ist nicht dabei.|{n} Titel ohne bekannte Laufzeit sind nicht dabei.": {
+    "one": "{n} titel zonder bekende speelduur staat er niet bij.",
+    "other": "{n} titels zonder bekende speelduur staan er niet bij."
   },
   "{n} Treffer|{n} Treffer": {
     "one": "{n} treffer",
@@ -4436,12 +4451,14 @@
   "„Band {number}“": "“Deel {number}”",
   "„Create New Client“: Name „Manga Shelf“, Redirect URL genau so eintragen:": "“Create New Client”: naam “Manga Shelf”, voer de Redirect URL precies zo in:",
   "„Deutsche Neuheiten“": "“Duitse nieuwe uitgaven”",
+  "„Digital“ behält diese Angaben nicht: {list}.": "‘Digitaal’ bewaart deze gegevens niet: {list}.",
   "„Doch kaufen“ holt eine einzelne Sonderausgabe zurück auf die Liste, auch wenn der Haken in den Einstellungen aus bleibt.": "“Toch kopen” zet één speciale editie terug op de lijst, ook als het vinkje in de instellingen uit blijft.",
   "„Erscheint bald“": "“Binnenkort”",
   "„Gerätesprache“ folgt dem Gerät, auf dem du gerade bist.": "‘Apparaattaal’ volgt het apparaat waarop je nu bent.",
   "„Test an alle Browser“ schickt jedem angemeldeten Browser die Mitteilung „Erinnerungen sind eingeschaltet“ und zeigt, ob sie beim Push-Dienst ankam. „Heutige Erinnerung an mich“ schickt nur an deine eigenen Browser, was heute in deiner Erinnerung stünde, auch wenn sie heute schon kam. Am Ablauf der echten Erinnerungen ändert beides nichts.": "‘Test naar alle browsers’ stuurt elke aangemelde browser de melding ‘Herinneringen staan aan’ en toont of de pushdienst die aannam. ‘Herinnering van vandaag naar mij’ stuurt alleen naar je eigen browsers wat er vandaag in je herinnering zou staan, ook als die vandaag al kwam. Geen van beide verandert de echte herinneringen.",
   "„Von Band“ darf nicht größer als „Bis Band“ sein.": "“Vanaf deel” mag niet groter zijn dan “Tot deel”.",
   "„Zu erledigen“ in der Sammlung zeigen": "‘Te doen’ in de collectie tonen",
+  "„{field}“ ist zu lang (höchstens {max} Zeichen)": "‘{field}’ is te lang (maximaal {max} tekens)",
   "„{label}“ und „{number}“ stehen beide in der Datei: beide übernommen, „{label}“ unter dieser Bezeichnung": "“{label}” en “{number}” staan allebei in het bestand: beide overgenomen, “{label}” onder deze naam",
   "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht ({owned}). Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "“{name}” van deze plank verwijderen? De bezitsmarkeringen van {name} op deze plank worden verwijderd ({owned}). Delen die daarna niemand meer bezit, gelden als “Ontbreekt”. De leesmarkeringen blijven bewaard. Direct daarna kun je het 30 seconden lang ongedaan maken.",
   "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "“{name}” van deze plank verwijderen? De bezitsmarkeringen van {name} op deze plank worden verwijderd. Delen die daarna niemand meer bezit, gelden als “Ontbreekt”. De leesmarkeringen blijven bewaard. Direct daarna kun je het 30 seconden lang ongedaan maken.",
@@ -4456,6 +4473,7 @@
   "„{title}“ als ungelesen markiert": "“{title}” als ongelezen gemarkeerd",
   "„{title}“ angelegt": "‘{title}’ aangemaakt",
   "„{title}“ für alle löschen? Der Fortschritt aller Benutzer geht verloren.": "“{title}” voor iedereen verwijderen? De voortgang van alle gebruikers gaat verloren.",
+  "„{title}“ gelöscht": "‘{title}’ verwijderd",
   "„{title}“ hinzugefügt": "“{title}” toegevoegd",
   "„{title}“ in den Papierkorb gelegt": "“{title}” naar de prullenbak verplaatst",
   "„{title}“ ist jetzt in deiner Liste": "“{title}” staat nu in je lijst",

@@ -3,6 +3,7 @@
 //                 account's loan period or longer, per title and borrower, in the shape of the core's `lent` entries
 //   overdueLoans  the push reminder of overdue loans (services/push.js): [{ title, numbers, name, days, overdueOn }]
 //   lentCopies    "Verliehen & ausgeliehen" (GET /copies/lent): discs lent out from the shelves, and lent to the caller
+//   entryUse      copies and recaps of an entry, before it is deleted for everybody (core/handlers/anime.js)
 //   memberLeft    a member leaves a shelf (or is removed): their copies there go, as their manga copies do
 //   memberBack    the undo of that: the copies come back
 const access = require('../../lib/access');
@@ -91,6 +92,18 @@ function lentCopies(ctx, { shelfIds }) {
     };
 }
 
+/** The copies and recaps that go with an entry; `others`: a copy of someone else or in a foreign shelf, or another's recap. */
+function entryUse(ctx, animeId) {
+    const own = new Set(access.accessibleShelfIds(ctx, 'editor'));
+    const me = Number(ctx.user.id);
+    const copies = ctx.db.prepare('SELECT shelf_id, owner_user_id FROM media_copies WHERE anime_id = ?').all(animeId);
+    const recaps = ctx.db.prepare('SELECT user_id FROM recap_notes WHERE anime_id = ?').all(animeId);
+    return {
+        counts: { copies: copies.length, recaps: recaps.length },
+        others: copies.some((c) => !own.has(c.shelf_id) || (c.owner_user_id !== null && c.owner_user_id !== me)) || recaps.some((r) => r.user_id !== me)
+    };
+}
+
 /** A member left `shelfId`: their copies there go; answers them (every column), for the undo. */
 function memberLeft(ctx, shelfId, userId) {
     const copies = ctx.db.prepare('SELECT * FROM media_copies WHERE shelf_id = ? AND owner_user_id = ? ORDER BY id').all(shelfId, userId);
@@ -117,4 +130,4 @@ function memberBack(ctx, shelfId, copies) {
     return restored;
 }
 
-module.exports = { todoLent, overdueLoans, lentCopies, memberLeft, memberBack, COLLECTION_LINK };
+module.exports = { todoLent, overdueLoans, lentCopies, entryUse, memberLeft, memberBack, COLLECTION_LINK };

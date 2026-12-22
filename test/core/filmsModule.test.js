@@ -165,6 +165,7 @@ test('Heute Abend: what the group wants or owns, without what someone saw, withi
     const quick = await ed('POST', '/films/tonight', { user_ids: [1], max_minutes: 120 });
     assert.equal(quick.body.items.some((i) => i.title === 'Lang'), false);
     assert.equal(quick.body.items[0].title, 'Kurz');
+    assert.deepEqual([quick.body.items.length, quick.body.unknown_minutes], [1, 2], 'a title without a running time is counted, not suggested');
     assert.equal(quick.body.items[0].reasons.minutes, 95);
     assert.equal((await ed('POST', '/films/tonight', { kinds: ['anime'] })).status, 400);
 
@@ -204,6 +205,39 @@ test('Heute Abend: genres match in German and English, a title that is not out y
     assert.deepEqual(await ask({ exclude_tags: ['Komödie', 'Krieg'] }), ['Loki']);
     await ed('POST', '/films/copies', { anime_id: next, format: 'digital' });
     assert.ok((await ask({})).includes('Dune: Part Three'), 'a copy in the shelf can be watched');
+});
+
+test('films: a title is only deleted for everybody while nobody else has a copy or a recap; the detail names what goes with it', async () => {
+    const { core, admin, ed } = await setup();
+    await admin('PUT', '/modules', { enabled: { films: true } });
+    const film = await addEntry(admin, 'Dune', 'movie');
+    await admin('DELETE', `/anime/${film}/progress`);
+    assert.equal((await ed('GET', `/anime/${film}`)).body.can_delete_for_all, true);
+    assert.equal((await ed('GET', `/anime/${film}`)).body.delete_loses, undefined);
+    const mine = (await ed('POST', '/films/copies', { anime_id: film, format: 'dvd' })).body.copy;
+    await ed('POST', `/films/entries/${film}/recaps`, { body: 'Sand' });
+    assert.deepEqual((await ed('GET', `/anime/${film}`)).body.delete_loses, { copies: 1, recaps: 1 });
+    const adminId = core.users.find((u) => u.username === 'admin').id;
+    await admin('POST', '/films/copies', { anime_id: film, format: 'uhd', shelf_id: mine.shelf_id, owner_user_id: adminId });
+    const seen = (await ed('GET', `/anime/${film}`)).body;
+    assert.deepEqual([seen.can_delete_for_all, seen.delete_loses], [false, undefined]);
+    // the data of a switched-off module is protected as well
+    await admin('PUT', '/modules', { enabled: { films: false } });
+    assert.equal((await ed('DELETE', `/anime/${film}`)).body.code, 'ANIME_IN_USE');
+    assert.equal((await admin('DELETE', `/anime/${film}`)).status, 200);
+});
+
+test('films copies: a too long text names its field, and the borrower cannot become the owner', async () => {
+    const { core, admin, ed } = await setup();
+    await admin('PUT', '/modules', { enabled: { films: true } });
+    const film = await addEntry(ed, 'Dune', 'movie');
+    const long = await ed('POST', '/films/copies', { anime_id: film, format: 'dvd', location: 'x'.repeat(201) });
+    assert.deepEqual([long.status, long.body.error, long.body.field], [400, '„Lagerort“ ist zu lang (höchstens 200 Zeichen)', 'location']);
+    const adminId = core.users.find((u) => u.username === 'admin').id;
+    const copy = (await ed('POST', '/films/copies', { anime_id: film, format: 'dvd', owner_user_id: null, lent: { user_id: adminId } })).body.copy;
+    const owner = await admin('PUT', `/films/copies/${copy.id}`, { owner_user_id: adminId });
+    assert.deepEqual([owner.status, owner.body.error], [400, 'Ein Exemplar kann nicht an seinen Besitzer verliehen werden']);
+    assert.equal((await admin('PUT', `/films/copies/${copy.id}`, { owner_user_id: adminId, lent: null })).status, 200);
 });
 
 test('ratings without OMDB_API_KEY say so; the OMDb answer is read into IMDb, Rotten Tomatoes and Metacritic', async () => {

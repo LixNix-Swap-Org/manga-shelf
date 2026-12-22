@@ -9,6 +9,8 @@
 //   memberLeft(ctx, shelfId, userId)               a member left a shelf: drop their data there, answer it for the undo
 //   memberBack(ctx, shelfId, saved)                the undo of memberLeft with what it answered; answers a count
 //   stats(ctx, { shelfIds })                       a block of GET /stats under `modules.<id>`, or null for none
+//   entryUse(ctx, animeId)                         what the module keeps on an entry: { counts: { <what>: n }, others } with
+//                                                  others = someone else's; asked before an entry is deleted for everybody
 //   lentCopies(ctx, { shelfIds })                  { lent_out, borrowed } of GET /copies/lent under `modules.<id>`
 // `kinds` of a manifest: the animes kinds that belong to the module; the anime part of GET /stats leaves them out
 //   GET /modules       { modules: [{ id, name, beta, enabled, hidden, shown }], can_manage }

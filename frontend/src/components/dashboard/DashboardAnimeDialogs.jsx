@@ -12,10 +12,12 @@ export default function DashboardAnimeDialogs({
   anime, share, shareDialogRef, canEdit, user, mangas, animeAdd, setAnimeAdd, matchSearch, settleMatchSearch,
   animeDetailId, setAnimeDetailId, animeEntry, animeTagNames, filmsShown = false, onOpenFilmCollection = null
 }) {
-  const renderExtras = filmsShown ? (entry, { reload }) => ((entry.kind === 'movie' || entry.kind === 'tv') ? (
+  const renderExtras = filmsShown ? (entry, { reload, onDirtyChange }) => ((entry.kind === 'movie' || entry.kind === 'tv') ? (
     <Suspense fallback={null}>
       <FilmExtras
+        key={entry.id}
         anime={entry}
+        onDirtyChange={onDirtyChange}
         canEdit={canEdit && !user?.offline}
         onReload={() => { reload(); anime.fetchAnime(); }}
         onOpenCollection={onOpenFilmCollection}

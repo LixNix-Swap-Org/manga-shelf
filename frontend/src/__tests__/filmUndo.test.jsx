@@ -6,6 +6,7 @@ import { MemoryRouter } from 'react-router-dom';
 import FilmExtras from '../components/films/FilmExtras';
 import FilmCopyDialog from '../components/films/FilmCopyDialog';
 import FranchisesPanel from '../components/films/FranchisesPanel';
+import TonightPanel from '../components/films/TonightPanel';
 import LentCard from '../components/modals/stats/LentCard';
 import StatsPage from '../components/modals/StatsPage';
 import useModules, { rememberModules } from '../hooks/useModules';
@@ -97,6 +98,88 @@ describe('FilmCopyDialog', () => {
     confirm.mockReturnValue(true);
     fireEvent.click(screen.getByRole('button', { name: 'Abbrechen' }));
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(2));
+  });
+});
+
+describe('second round', () => {
+  const user = { id: 1, role: 'editor' };
+  const disc = { id: 9, anime_id: 5, shelf_id: 1, title: 'Dune', format: 'bluray', owner_user_id: 1, ean: '4006381333931', location: 'Wohnzimmer', lent_to: 'Lea', lent_at: '2026-08-01' };
+
+  it('names what "Digital" drops before it is saved, and Escape closes the copy dialog', async () => {
+    const fetchMock = vi.fn(async () => fakeResponse(200, { items: [], copy: { id: 9 } }));
+    vi.stubGlobal('fetch', fetchMock);
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    const onClose = vi.fn();
+    const onSaved = vi.fn();
+    render(<FilmCopyDialog copy={disc} titles={[]} shelves={[]} user={user} onClose={onClose} onSaved={onSaved} onRemoved={() => {}} />);
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    fireEvent.click(screen.getByRole('button', { name: 'Digital' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Speichern' }));
+    await waitFor(() => expect(confirm).toHaveBeenCalledWith('„Digital“ behält diese Angaben nicht: EAN, Lagerort, Verliehen an Lea.'));
+    expect(bodies(fetchMock, 'PUT')).toEqual([]);
+    confirm.mockReturnValue(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Speichern' }));
+    await waitFor(() => expect(onSaved).toHaveBeenCalled());
+  });
+
+  it('Escape still closes a dialog that lost the focus to the page (a button disabled while it saves)', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => fakeResponse(200, { items: [] })));
+    const onClose = vi.fn();
+    render(<FilmCopyDialog copy={disc} titles={[]} shelves={[]} user={user} onClose={onClose} onSaved={() => {}} onRemoved={() => {}} />);
+    document.activeElement.blur();
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+  });
+
+  it('reports a typed recap as unsaved', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (url) => fakeResponse(200, String(url).endsWith('/ratings') ? { ratings: null } : { on_list: true, rewatch_count: 0, dropped_season: null, dropped_episode: null, copies: [], franchises: [], recaps: [] })));
+    const onDirtyChange = vi.fn();
+    const view = render(<FilmExtras anime={{ id: 7, kind: 'tv', my_progress: { status: 'Schaue' } }} canEdit onDirtyChange={onDirtyChange} />);
+    await waitFor(() => expect(screen.getByText('Noch kein Exemplar.')).toBeTruthy());
+    expect(onDirtyChange).toHaveBeenLastCalledWith(false);
+    fireEvent.change(screen.getByPlaceholderText('Was ist passiert?'), { target: { value: 'Sand' } });
+    expect(onDirtyChange).toHaveBeenLastCalledWith(true);
+    view.unmount();
+    expect(onDirtyChange).toHaveBeenLastCalledWith(false);
+  });
+
+  it('franchises: a failed load says so with a retry, and the status follows the shared list', async () => {
+    let fail = true;
+    const item = { anime_id: 5, title: 'Dune', kind: 'movie', entry_kind: 'movie', release_order: 1, chronological_order: 1, my_status: 'Geplant' };
+    vi.stubGlobal('fetch', vi.fn(async () => (fail ? fakeResponse(500, { error: 'Kaputt' }) : fakeResponse(200, { items: [{ id: 1, name: 'Dune-Reihe', default_order: 'release', items: [item] }] }))));
+    const view = render(<FranchisesPanel entries={[]} canEdit />);
+    expect((await screen.findByRole('alert')).textContent).toContain('Kaputt');
+    expect(screen.queryByText(/Noch keine Franchise/)).toBeNull();
+    fail = false;
+    fireEvent.click(screen.getByRole('button', { name: 'Erneut versuchen' }));
+    expect(await screen.findByText(/Geplant/)).toBeTruthy();
+    view.rerender(<FranchisesPanel entries={[{ id: 5, title: 'Dune', my_progress: { status: 'Gesehen' } }]} canEdit />);
+    expect(screen.getByText(/Gesehen/)).toBeTruthy();
+    expect(screen.queryByText(/Geplant/)).toBeNull();
+  });
+
+  it('Heute Abend: the random pick comes into view, Enter in the tag field asks, unknown running times are named', async () => {
+    const item = (id) => ({ anime_id: id, title: `Film ${id}`, kind: 'movie', reasons: { wanted_by: [], seen_by: [] } });
+    const fetchMock = vi.fn(async (url) => fakeResponse(200, String(url).includes('/tonight') ? { items: [item(1), item(2)], unknown_minutes: 2 } : { shelves: [] }));
+    vi.stubGlobal('fetch', fetchMock);
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    try {
+      render(<TonightPanel user={user} canEdit />);
+      expect(await screen.findByText('2 Titel ohne bekannte Laufzeit sind nicht dabei.')).toBeTruthy();
+      fireEvent.click(screen.getByRole('button', { name: 'Zufällig wählen' }));
+      const first = document.activeElement.textContent;
+      expect(first).toMatch(/^Film [12]$/);
+      expect(scroll).toHaveBeenCalledTimes(1);
+      fireEvent.click(screen.getByRole('button', { name: 'Zufällig wählen' }));
+      expect(document.activeElement.textContent).not.toBe(first);
+      fireEvent.change(screen.getByLabelText('Tags oder Genres'), { target: { value: 'Drama' } });
+      fireEvent.keyDown(screen.getByLabelText('Tags oder Genres'), { key: 'Enter' });
+      await waitFor(() => expect(bodies(fetchMock, 'POST').at(-1)[1].include_tags).toEqual(['Drama']));
+    } finally {
+      delete Element.prototype.scrollIntoView;
+    }
   });
 });
 

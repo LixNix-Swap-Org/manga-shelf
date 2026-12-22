@@ -250,7 +250,7 @@
   "Andere Sprachausgabe anlegen oder verknüpfen": "Crear o vincular una edición en otro idioma",
   "Andere Version wählen": "Elegir otra versión",
   "Andere deutsche Edition wählen": "Elegir otra edición alemana",
-  "Andere haben diesen Titel auf ihrer Liste. Entferne ihn von deiner Liste; für alle löschen kann ihn nur ein Admin.": "Otras personas tienen este título en su lista. Quítalo de tu lista; solo un administrador puede eliminarlo para todos.",
+  "Andere haben diesen Titel auf ihrer Liste oder in ihrer Sammlung. Entferne ihn von deiner Liste; für alle löschen kann ihn nur ein Admin.": "Otras personas tienen este título en su lista o en su colección. Quítalo de tu lista; solo un administrador puede eliminarlo para todos.",
   "Andere sehen dann, was du schaust, planst und gesehen hast.": "Los demás verán lo que ves, planeas y has visto.",
   "Andere wählen": "Elegir otra",
   "Andere …": "Otra …",
@@ -351,6 +351,7 @@
   "Auch dein Konto „{name}“ hat darin kein Passwort: ein neues setzt danach nur ein anderer Admin in der Benutzerverwaltung oder der Konsolenbefehl „{command}“ auf dem Server.": "Tu cuenta «{name}» tampoco tiene contraseña en ella: después, una nueva solo puede establecerla otro administrador en la gestión de usuarios o el comando de consola «{command}» en el servidor.",
   "Auch die Ausleihe an {names} geht verloren.": "El préstamo a {names} también se pierde.",
   "Auch für automatische Aktualisierungen verwenden": "Usar también para las actualizaciones automáticas",
+  "Auch gelöscht werden: {list}.": "También se eliminará: {list}.",
   "Auch {n} Sonderausgabe/Schuber|Auch {n} Sonderausgaben/Schuber": {
     "one": "También {n} Special Edition/estuche",
     "many": "También {n} ediciones especiales/estuches",
@@ -378,6 +379,7 @@
   "Auf v{latest} aktualisieren": "Actualizar a v{latest}",
   "Auf v{version} fällt es unter die Aufbewahrung der Update-Backups (BACKUP_KEEP_PRE_UPDATE) – bei Bedarf herunterladen.": "En v{version} queda sujeta a la retención de las copias de seguridad de actualización (BACKUP_KEEP_PRE_UPDATE); descárgala si la necesitas.",
   "Auf {count} anpassen": "Ajustar a {count}",
+  "Auf „Digital“ umstellen?": "¿Cambiar a «Digital»?",
   "Auf „Im Besitz“ setzen": "Poner en «Lo tengo»",
   "Aufklappen": "Desplegar",
   "Aufräumen fehlgeschlagen": "La limpieza ha fallado",
@@ -3342,6 +3344,7 @@
   "Verleihen…": "Prestar…",
   "Verliehen": "Prestado",
   "Verliehen & ausgeliehen": "Prestados y recibidos",
+  "Verliehen an {name}": "Prestado a {name}",
   "Verliehen an {name} seit {date}": "Prestado a {name} desde el {date}",
   "Verschieben": "Mover",
   "Verschiedene Schreibweisen eines Verlags zu einem Namen zusammenfassen oder einen Verlag umbenennen.": "Combina distintas grafías de una editorial en un solo nombre o renombra una editorial.",
@@ -4130,6 +4133,11 @@
     "many": "{n} entradas",
     "other": "{n} entradas"
   },
+  "{n} Exemplar in der Sammlung|{n} Exemplare in der Sammlung": {
+    "many": "{n} ejemplares en la colección",
+    "one": "{n} ejemplar en la colección",
+    "other": "{n} ejemplares en la colección"
+  },
   "{n} Extra wie Schuber oder Sonderband|{n} Extras wie Schuber oder Sonderbände": {
     "one": "{n} extra como un estuche o tomo especial",
     "many": "{n} extras como estuches o tomos especiales",
@@ -4220,6 +4228,11 @@
     "many": "{n} novedades desde la {seen}",
     "other": "{n} novedades desde la {seen}"
   },
+  "{n} Recap|{n} Recaps": {
+    "many": "{n} resúmenes",
+    "one": "{n} resumen",
+    "other": "{n} resúmenes"
+  },
   "{n} Reihe mit fehlenden Bänden|{n} Reihen mit fehlenden Bänden": {
     "one": "{n} serie con tomos que faltan",
     "many": "{n} series con tomos que faltan",
@@ -4284,6 +4297,11 @@
     "one": "{n} fecha ha cambiado",
     "many": "{n} fechas han cambiado",
     "other": "{n} fechas han cambiado"
+  },
+  "{n} Titel ohne bekannte Laufzeit ist nicht dabei.|{n} Titel ohne bekannte Laufzeit sind nicht dabei.": {
+    "many": "Faltan {n} títulos sin duración conocida.",
+    "one": "Falta {n} título sin duración conocida.",
+    "other": "Faltan {n} títulos sin duración conocida."
   },
   "{n} Treffer|{n} Treffer": {
     "one": "{n} resultado",
@@ -4593,12 +4611,14 @@
   "„Band {number}“": "«Tomo {number}»",
   "„Create New Client“: Name „Manga Shelf“, Redirect URL genau so eintragen:": "«Create New Client»: nombre «Manga Shelf»; introduce la Redirect URL exactamente así:",
   "„Deutsche Neuheiten“": "«Novedades alemanas»",
+  "„Digital“ behält diese Angaben nicht: {list}.": "«Digital» no conserva estos datos: {list}.",
   "„Doch kaufen“ holt eine einzelne Sonderausgabe zurück auf die Liste, auch wenn der Haken in den Einstellungen aus bleibt.": "«Comprar igualmente» devuelve una sola edición especial a la lista, aunque la casilla de los ajustes siga desmarcada.",
   "„Erscheint bald“": "«Próximamente»",
   "„Gerätesprache“ folgt dem Gerät, auf dem du gerade bist.": "«Idioma del dispositivo» sigue al dispositivo en el que estás ahora.",
   "„Test an alle Browser“ schickt jedem angemeldeten Browser die Mitteilung „Erinnerungen sind eingeschaltet“ und zeigt, ob sie beim Push-Dienst ankam. „Heutige Erinnerung an mich“ schickt nur an deine eigenen Browser, was heute in deiner Erinnerung stünde, auch wenn sie heute schon kam. Am Ablauf der echten Erinnerungen ändert beides nichts.": "«Prueba a todos los navegadores» envía a cada navegador suscrito la notificación «Los recordatorios están activados» y muestra si el servicio push la aceptó. «El recordatorio de hoy para mí» envía solo a tus navegadores lo que diría el recordatorio de hoy, aunque ya haya llegado. Ninguna de las dos cambia los recordatorios reales.",
   "„Von Band“ darf nicht größer als „Bis Band“ sein.": "«Desde el tomo» no puede ser mayor que «Hasta el tomo».",
   "„Zu erledigen“ in der Sammlung zeigen": "Mostrar «Pendiente» en la colección",
+  "„{field}“ ist zu lang (höchstens {max} Zeichen)": "«{field}» es demasiado largo (máximo {max} caracteres)",
   "„{label}“ und „{number}“ stehen beide in der Datei: beide übernommen, „{label}“ unter dieser Bezeichnung": "«{label}» y «{number}» aparecen ambos en el archivo: se importan los dos, «{label}» con ese nombre",
   "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht ({owned}). Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "¿Quitar a «{name}» de esta estantería? Se borrarán las marcas de posesión de {name} en esta estantería ({owned}). Los tomos que después no tenga nadie contarán como «Falta». Las marcas de lectura se conservan. Justo después se puede deshacer durante 30 segundos.",
   "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "¿Quitar a «{name}» de esta estantería? Se borrarán las marcas de posesión de {name} en esta estantería. Los tomos que después no tenga nadie contarán como «Falta». Las marcas de lectura se conservan. Justo después se puede deshacer durante 30 segundos.",
@@ -4613,6 +4633,7 @@
   "„{title}“ als ungelesen markiert": "«{title}» marcado como sin leer",
   "„{title}“ angelegt": "«{title}» creado",
   "„{title}“ für alle löschen? Der Fortschritt aller Benutzer geht verloren.": "¿Eliminar «{title}» para todos? Se pierde el progreso de todos los usuarios.",
+  "„{title}“ gelöscht": "«{title}» eliminado",
   "„{title}“ hinzugefügt": "«{title}» añadido",
   "„{title}“ in den Papierkorb gelegt": "«{title}» movido a la papelera",
   "„{title}“ ist jetzt in deiner Liste": "«{title}» ya está en tu lista",

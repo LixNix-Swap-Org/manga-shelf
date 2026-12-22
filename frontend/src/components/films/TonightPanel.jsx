@@ -1,10 +1,10 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Clapperboard, Dices, Moon, Play } from 'lucide-react';
 import api from '../../utils/api';
 import { notify } from '../../utils/notify';
 import { kindLabel } from '../../utils/animeHelpers';
 import CoverImage from '../common/CoverImage';
-import { t } from '../../i18n/index.js';
+import { t, tn } from '../../i18n/index.js';
 import { formatName, runtimeText } from './filmLabels';
 
 const DURATIONS = [null, 90, 120, 150, 180];
@@ -70,6 +70,16 @@ export default function TonightPanel({ user, canEdit, onOpenTitle, onWatch }) {
   const togglePerson = (id) => setPicked((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   const toggleKind = (kind) => setKinds((prev) => (prev.includes(kind) ? (prev.length > 1 ? prev.filter((k) => k !== kind) : prev) : [...prev, kind]));
   const items = result?.items || [];
+  const cards = useRef(new Map());
+  // the pick is often below the fold (always on a phone): bring it into view and hand it the focus; never the same twice
+  const pickRandom = () => {
+    const pool = items.length > 1 ? items.filter((i) => i.anime_id !== lucky) : items;
+    const id = pool[Math.floor(Math.random() * pool.length)].anime_id;
+    setLucky(id);
+    const card = cards.current.get(id);
+    card?.querySelector('button')?.focus({ preventScroll: true });
+    card?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+  };
 
   return (
     <section aria-labelledby={`${ids}-heading`} className="pb-6 space-y-4">
@@ -92,13 +102,13 @@ export default function TonightPanel({ user, canEdit, onOpenTitle, onWatch }) {
             {DURATIONS.map((d) => <option key={d ?? 'any'} value={d ?? ''}>{d ? runtimeText(d) : t('beliebig lang')}</option>)}
           </select>
           <label htmlFor={`${ids}-tags`} className="sr-only">{t('Tags oder Genres')}</label>
-          <input id={`${ids}-tags`} className="input-field text-base sm:text-xs py-1.5 !w-48" value={tags} onChange={(e) => setTags(e.target.value)} placeholder={t('Tags, z. B. Komödie')} />
+          <input id={`${ids}-tags`} className="input-field text-base sm:text-xs py-1.5 !w-48" value={tags} onChange={(e) => setTags(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !busy) ask(); }} placeholder={t('Tags, z. B. Komödie')} />
         </div>
         <div className="flex flex-wrap items-center gap-4">
           <label className="flex items-center gap-2 text-xs text-slate-200"><input type="checkbox" className="h-4 w-4 accent-brand-500" checked={unseen} onChange={(e) => setUnseen(e.target.checked)} /> {t('Nur, was keiner von uns gesehen hat')}</label>
           <label className="flex items-center gap-2 text-xs text-slate-200"><input type="checkbox" className="h-4 w-4 accent-brand-500" checked={owned} onChange={(e) => setOwned(e.target.checked)} /> {t('Nur, was wir besitzen (Disc oder digital)')}</label>
           <div className="ml-auto flex gap-2">
-            <button type="button" onClick={() => items.length && setLucky(items[Math.floor(Math.random() * items.length)].anime_id)} disabled={!items.length} className="btn-secondary text-xs px-3 py-2 flex items-center gap-1.5"><Dices className="w-4 h-4" aria-hidden="true" /> {t('Zufällig wählen')}</button>
+            <button type="button" onClick={pickRandom} disabled={!items.length} className="btn-secondary text-xs px-3 py-2 flex items-center gap-1.5"><Dices className="w-4 h-4" aria-hidden="true" /> {t('Zufällig wählen')}</button>
             <button type="button" onClick={ask} disabled={busy} className="btn-primary text-xs px-4 py-2">{t('Vorschläge holen')}</button>
           </div>
         </div>
@@ -107,10 +117,11 @@ export default function TonightPanel({ user, canEdit, onOpenTitle, onWatch }) {
         )}
       </div>
 
+      {result?.unknown_minutes > 0 && <p className="text-xs text-slate-400">{tn('{n} Titel ohne bekannte Laufzeit ist nicht dabei.', '{n} Titel ohne bekannte Laufzeit sind nicht dabei.', result.unknown_minutes)}</p>}
       {result && !items.length && <p className="text-sm text-slate-400">{t('Nichts gefunden. Setzt Titel auf „Geplant“ oder tragt ein, was ihr besitzt.')}</p>}
       <ol className="grid gap-3 md:grid-cols-2">
         {items.map((item) => (
-          <li key={item.anime_id} className={`flex gap-3 p-3 rounded-2xl border bg-slate-900/60 ${lucky === item.anime_id ? 'border-amber-400 ring-2 ring-amber-400/40' : 'border-slate-800'}`}>
+          <li key={item.anime_id} ref={(el) => { if (el) cards.current.set(item.anime_id, el); else cards.current.delete(item.anime_id); }} className={`flex gap-3 p-3 rounded-2xl border bg-slate-900/60 ${lucky === item.anime_id ? 'border-amber-400 ring-2 ring-amber-400/40' : 'border-slate-800'}`}>
             <div className="w-16 self-start aspect-[2/3] rounded-lg overflow-hidden bg-slate-950 shrink-0"><CoverImage src={item.cover_image} className="w-full h-full object-cover" fallback={<span className="w-full h-full flex items-center justify-center"><Clapperboard className="w-5 h-5 text-slate-400" aria-hidden="true" /></span>} /></div>
             <div className="min-w-0 flex-1 space-y-1">
               <button type="button" onClick={() => onOpenTitle?.(item.anime_id)} className="text-sm font-semibold text-white text-left hover:underline">{item.title}</button>

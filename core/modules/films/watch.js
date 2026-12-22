@@ -247,6 +247,7 @@ function tonight(ctx, { body }) {
     const me = Number(ctx.user.id);
     const today = isoDay(zonedToday(ctx.now(), ctx.config.appTimeZone));
     const items = [];
+    let unknownMinutes = 0;
     for (const e of entries) {
         const rows = byEntry.get(e.id) || [];
         const seenBy = rows.filter((r) => r.status === 'Gesehen').map((r) => r.user_id);
@@ -258,10 +259,14 @@ function tonight(ctx, { body }) {
         if (!format && !isOut(e, today)) continue; // a film that only comes next year is no idea for tonight
         // owned but given up by somebody watching along, and nobody asks for it: not a suggestion
         if (!wantedBy.length && rows.some((r) => r.status === 'Abgebrochen')) continue;
-        if (maxMinutes !== null && e.duration && e.duration > maxMinutes) continue;
         const tags = new Set([...(tagsOf.get(e.id) || []), ...genreKeys(e.genres)]);
         if (include.length && !include.some((tag) => tags.has(tag))) continue;
         if (exclude.some((tag) => tags.has(tag))) continue;
+        if (maxMinutes !== null && !e.duration) {
+            unknownMinutes++; // nobody can say it fits; the answer counts them, so they are not just gone
+            continue;
+        }
+        if (maxMinutes !== null && e.duration > maxMinutes) continue;
         const watching = rows.filter((r) => r.status === 'Schaue').length;
         const score = wantedBy.length * 2 + watching + (format ? 1 : 0) + (wantedBy.length === sharedIds.length && sharedIds.length > 1 ? 2 : 0);
         items.push({
@@ -279,7 +284,7 @@ function tonight(ctx, { body }) {
         });
     }
     items.sort((a, b) => b.score - a.score || String(a.title).localeCompare(String(b.title), 'de'));
-    return { body: { items: items.slice(0, TONIGHT_LIMIT), people: sharedIds.map((id) => ({ id, username: names.get(id) })), hidden_users: hiddenUsers } };
+    return { body: { items: items.slice(0, TONIGHT_LIMIT), unknown_minutes: unknownMinutes, people: sharedIds.map((id) => ({ id, username: names.get(id) })), hidden_users: hiddenUsers } };
 }
 
 module.exports = { entry, rewatch, dropped, addRecap, updateRecap, removeRecap, tonight };

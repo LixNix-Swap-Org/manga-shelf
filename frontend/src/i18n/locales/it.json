@@ -250,7 +250,7 @@
   "Andere Sprachausgabe anlegen oder verknüpfen": "Crea o collega un’edizione in un’altra lingua",
   "Andere Version wählen": "Scegli un’altra versione",
   "Andere deutsche Edition wählen": "Scegli un’altra edizione tedesca",
-  "Andere haben diesen Titel auf ihrer Liste. Entferne ihn von deiner Liste; für alle löschen kann ihn nur ein Admin.": "Altre persone hanno questo titolo nella loro lista. Rimuovilo dalla tua lista; solo un admin può eliminarlo per tutti.",
+  "Andere haben diesen Titel auf ihrer Liste oder in ihrer Sammlung. Entferne ihn von deiner Liste; für alle löschen kann ihn nur ein Admin.": "Altre persone hanno questo titolo nella loro lista o collezione. Rimuovilo dalla tua lista; solo un admin può eliminarlo per tutti.",
   "Andere sehen dann, was du schaust, planst und gesehen hast.": "Gli altri vedono allora cosa guardi, pianifichi e hai visto.",
   "Andere wählen": "Scegline un’altra",
   "Andere …": "Altra …",
@@ -351,6 +351,7 @@
   "Auch dein Konto „{name}“ hat darin kein Passwort: ein neues setzt danach nur ein anderer Admin in der Benutzerverwaltung oder der Konsolenbefehl „{command}“ auf dem Server.": "Anche il tuo account “{name}” non ha una password al suo interno: dopo, una nuova può impostarla solo un altro amministratore nella gestione utenti o il comando da console “{command}” sul server.",
   "Auch die Ausleihe an {names} geht verloren.": "Anche il prestito a {names} va perso.",
   "Auch für automatische Aktualisierungen verwenden": "Usa anche per gli aggiornamenti automatici",
+  "Auch gelöscht werden: {list}.": "Verrà eliminato anche: {list}.",
   "Auch {n} Sonderausgabe/Schuber|Auch {n} Sonderausgaben/Schuber": {
     "one": "Anche {n} edizione speciale/cofanetto",
     "many": "Anche {n} edizioni speciali/cofanetti",
@@ -378,6 +379,7 @@
   "Auf v{latest} aktualisieren": "Aggiorna a v{latest}",
   "Auf v{version} fällt es unter die Aufbewahrung der Update-Backups (BACKUP_KEEP_PRE_UPDATE) – bei Bedarf herunterladen.": "Con v{version} rientra nella conservazione dei backup di aggiornamento (BACKUP_KEEP_PRE_UPDATE) – scaricalo se serve.",
   "Auf {count} anpassen": "Porta a {count}",
+  "Auf „Digital“ umstellen?": "Passare a “Digitale”?",
   "Auf „Im Besitz“ setzen": "Imposta su “Posseduto”",
   "Aufklappen": "Espandi",
   "Aufräumen fehlgeschlagen": "Pulizia non riuscita",
@@ -3342,6 +3344,7 @@
   "Verleihen…": "Presta…",
   "Verliehen": "Prestato",
   "Verliehen & ausgeliehen": "Prestiti dati e ricevuti",
+  "Verliehen an {name}": "Prestato a {name}",
   "Verliehen an {name} seit {date}": "Prestato a {name} dal {date}",
   "Verschieben": "Sposta",
   "Verschiedene Schreibweisen eines Verlags zu einem Namen zusammenfassen oder einen Verlag umbenennen.": "Riunisci in un unico nome le diverse grafie di un editore o rinomina un editore.",
@@ -4130,6 +4133,11 @@
     "many": "{n} voci",
     "other": "{n} voci"
   },
+  "{n} Exemplar in der Sammlung|{n} Exemplare in der Sammlung": {
+    "many": "{n} copie nella collezione",
+    "one": "{n} copia nella collezione",
+    "other": "{n} copie nella collezione"
+  },
   "{n} Extra wie Schuber oder Sonderband|{n} Extras wie Schuber oder Sonderbände": {
     "one": "{n} extra come un cofanetto o un volume speciale",
     "many": "{n} extra come cofanetti o volumi speciali",
@@ -4220,6 +4228,11 @@
     "many": "{n} novità dalla {seen}",
     "other": "{n} novità dalla {seen}"
   },
+  "{n} Recap|{n} Recaps": {
+    "many": "{n} riassunti",
+    "one": "{n} riassunto",
+    "other": "{n} riassunti"
+  },
   "{n} Reihe mit fehlenden Bänden|{n} Reihen mit fehlenden Bänden": {
     "one": "{n} serie con volumi mancanti",
     "many": "{n} serie con volumi mancanti",
@@ -4284,6 +4297,11 @@
     "one": "{n} data è stata spostata",
     "many": "{n} date sono state spostate",
     "other": "{n} date sono state spostate"
+  },
+  "{n} Titel ohne bekannte Laufzeit ist nicht dabei.|{n} Titel ohne bekannte Laufzeit sind nicht dabei.": {
+    "many": "{n} titoli senza durata nota non sono inclusi.",
+    "one": "{n} titolo senza durata nota non è incluso.",
+    "other": "{n} titoli senza durata nota non sono inclusi."
   },
   "{n} Treffer|{n} Treffer": {
     "one": "{n} risultato",
@@ -4593,12 +4611,14 @@
   "„Band {number}“": "“Volume {number}”",
   "„Create New Client“: Name „Manga Shelf“, Redirect URL genau so eintragen:": "“Create New Client”: nome “Manga Shelf”, inserisci il Redirect URL esattamente così:",
   "„Deutsche Neuheiten“": "“Novità tedesche”",
+  "„Digital“ behält diese Angaben nicht: {list}.": "“Digitale” non conserva questi dati: {list}.",
   "„Doch kaufen“ holt eine einzelne Sonderausgabe zurück auf die Liste, auch wenn der Haken in den Einstellungen aus bleibt.": "“Compra comunque” riporta una singola edizione speciale nella lista, anche se la casella nelle impostazioni resta disattivata.",
   "„Erscheint bald“": "“In arrivo”",
   "„Gerätesprache“ folgt dem Gerät, auf dem du gerade bist.": "«Lingua del dispositivo» segue il dispositivo che stai usando ora.",
   "„Test an alle Browser“ schickt jedem angemeldeten Browser die Mitteilung „Erinnerungen sind eingeschaltet“ und zeigt, ob sie beim Push-Dienst ankam. „Heutige Erinnerung an mich“ schickt nur an deine eigenen Browser, was heute in deiner Erinnerung stünde, auch wenn sie heute schon kam. Am Ablauf der echten Erinnerungen ändert beides nichts.": "«Test a tutti i browser» invia a ogni browser iscritto la notifica «I promemoria sono attivi» e mostra se il servizio push l’ha accettata. «Il promemoria di oggi a me» invia solo ai tuoi browser ciò che direbbe il promemoria di oggi, anche se è già arrivato. Nessuno dei due cambia i promemoria reali.",
   "„Von Band“ darf nicht größer als „Bis Band“ sein.": "“Dal volume” non può essere maggiore di “Fino al volume”.",
   "„Zu erledigen“ in der Sammlung zeigen": "Mostra «Da fare» nella collezione",
+  "„{field}“ ist zu lang (höchstens {max} Zeichen)": "“{field}” è troppo lungo (al massimo {max} caratteri)",
   "„{label}“ und „{number}“ stehen beide in der Datei: beide übernommen, „{label}“ unter dieser Bezeichnung": "“{label}” e “{number}” sono entrambi nel file: importati entrambi, “{label}” con questa denominazione",
   "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht ({owned}). Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "Rimuovere “{name}” da questo scaffale? I segni di possesso di {name} in questo scaffale verranno eliminati ({owned}). I volumi che in seguito non appartengono più a nessuno saranno considerati “Mancante”. I segni di lettura restano. Subito dopo si può annullare per 30 secondi.",
   "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "Rimuovere “{name}” da questo scaffale? I segni di possesso di {name} in questo scaffale verranno eliminati. I volumi che in seguito non appartengono più a nessuno saranno considerati “Mancante”. I segni di lettura restano. Subito dopo si può annullare per 30 secondi.",
@@ -4613,6 +4633,7 @@
   "„{title}“ als ungelesen markiert": "“{title}” segnato come non letto",
   "„{title}“ angelegt": "«{title}» creato",
   "„{title}“ für alle löschen? Der Fortschritt aller Benutzer geht verloren.": "Eliminare “{title}” per tutti? I progressi di tutti gli utenti andranno persi.",
+  "„{title}“ gelöscht": "“{title}” eliminato",
   "„{title}“ hinzugefügt": "“{title}” aggiunto",
   "„{title}“ in den Papierkorb gelegt": "“{title}” spostato nel cestino",
   "„{title}“ ist jetzt in deiner Liste": "«{title}» è ora nella tua lista",

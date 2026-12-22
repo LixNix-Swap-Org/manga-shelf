@@ -7,7 +7,7 @@
 //   GET    /films/export.csv      ?shelf_id=: the copies as a semicolon CSV (like /export/anime.csv)
 // A digital copy keeps only store, price, purchase date and notes: no EAN, condition, place, discs or lending.
 const access = require('../../lib/access');
-const { badRequest, notFound } = require('../../errors');
+const { badRequest, msg, notFound } = require('../../errors');
 const { isBlank, parsePrice, parseDate, parseCondition } = require('../../lib/validate');
 const { qstr } = require('../../lib/query');
 const { readLending } = require('../../handlers/copies');
@@ -23,11 +23,15 @@ const PHYSICAL_ONLY = ['steelbook', 'mediabook', 'boxset', 'discs', 'ean', 'cond
 
 const nowIso = (ctx) => new Date(ctx.now()).toISOString();
 
+// i18n
+const TEXT_LABELS = { edition: 'Edition', store: 'Gekauft bei', location: 'Lagerort', notes: 'Notiz' };
+
 function text(value, max, field) {
     if (isBlank(value)) return null;
     if (typeof value !== 'string' && typeof value !== 'number') throw badRequest('Ungültige Angabe', 'BAD_REQUEST', { field });
     const out = String(value).trim();
-    if (out.length > max || [...out].some((ch) => ch.charCodeAt(0) < 32 && ch !== '\n')) throw badRequest('Ungültige Angabe', 'BAD_REQUEST', { field });
+    if (out.length > max) throw badRequest(msg('„{field}“ ist zu lang (höchstens {max} Zeichen)', { field: msg(TEXT_LABELS[field]), max }), 'BAD_REQUEST', { field });
+    if ([...out].some((ch) => ch.charCodeAt(0) < 32 && ch !== '\n')) throw badRequest('Ungültige Angabe', 'BAD_REQUEST', { field });
     return out;
 }
 
@@ -76,6 +80,10 @@ function readFields(ctx, body, shelfId, copy) {
     const owner = given('owner_user_id') || !copy ? set.owner_user_id : copy.owner_user_id;
     if (given('lent')) Object.assign(set, readLending(ctx, body.lent, owner, { currentLentUserId: copy ? copy.lent_to_user_id : null }));
     const format = set.format || (copy && copy.format);
+    // a new owner of a disc that is lent to that very person
+    if (format !== 'digital' && !given('lent') && copy && owner && Number(copy.lent_to_user_id) === Number(owner)) {
+        throw badRequest('Ein Exemplar kann nicht an seinen Besitzer verliehen werden', 'BAD_REQUEST', { field: 'owner_user_id' });
+    }
     if (format === 'digital') {
         for (const name of PHYSICAL_ONLY) set[name] = ['steelbook', 'mediabook', 'boxset'].includes(name) ? 0 : null;
     }

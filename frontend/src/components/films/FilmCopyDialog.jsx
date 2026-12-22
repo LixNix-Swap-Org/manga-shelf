@@ -98,10 +98,20 @@ export default function FilmCopyDialog({ copy = null, initialTitleId = null, tit
   const dialogRef = useDialogA11y(true, { onClose: close });
   const lendName = form.lend === 'keep' ? copy?.lent_to : form.lend ? (form.lend.name || chips.find((c) => c.lent.user_id === form.lend.user_id)?.name || '') : '';
 
+  // what "Digital" does not keep, by name, as the form holds it now
+  const lostToDigital = () => [
+    form.steelbook && t('Steelbook'), form.mediabook && t('Mediabook'), form.boxset && t('Boxset'), form.discs && t('Discs'), form.ean && t('EAN'),
+    form.condition && t('Zustand'), form.location && t('Lagerort'), (form.lend || otherName?.trim()) && t('Verliehen an {name}', { name: lendName || otherName.trim() })
+  ].filter(Boolean);
+
   const save = async (e) => {
     e.preventDefault();
     if (!form.anime_id) return notify.error(t('Bitte einen Film oder eine Serie wählen'));
     if (!form.format) return notify.error(t('Bitte ein Format wählen'));
+    const lost = digital ? lostToDigital() : [];
+    if (lost.length && !(await askConfirm(t('„Digital“ behält diese Angaben nicht: {list}.', { list: lost.join(', ') }), {
+      title: t('Auf „Digital“ umstellen?'), confirmLabel: t('Trotzdem speichern')
+    }))) return undefined;
     const body = {
       format: form.format,
       owner_user_id: form.owner === HOUSEHOLD ? null : Number(form.owner) || null,
@@ -145,6 +155,7 @@ export default function FilmCopyDialog({ copy = null, initialTitleId = null, tit
   return createPortal(
     <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={`${ids}-title`} tabIndex={-1}
       onClick={(e) => { if (e.target === e.currentTarget) close(); }}
+      onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } }}
       className="outline-none dialog-overlay z-50 bg-black/80 backdrop-blur-sm animate-fade-in">
       <form onSubmit={save} className="dialog-box glass-panel max-w-2xl rounded-2xl sm:rounded-3xl border border-slate-700/80 shadow-2xl p-5 sm:p-7 space-y-4" data-testid="film-copy-dialog">
         <div className="flex items-start justify-between gap-3">
@@ -199,7 +210,7 @@ export default function FilmCopyDialog({ copy = null, initialTitleId = null, tit
           </div>
           <div>
             <label htmlFor={`${ids}-store`} className={label}>{t('Gekauft bei')}</label>
-            <input id={`${ids}-store`} className="input-field w-full" value={form.store} onChange={(e) => set('store', e.target.value)} placeholder={digital ? t('z. B. Apple TV, Amazon') : t('z. B. Saturn, Amazon')} />
+            <input id={`${ids}-store`} maxLength={200} className="input-field w-full" value={form.store} onChange={(e) => set('store', e.target.value)} placeholder={digital ? t('z. B. Apple TV, Amazon') : t('z. B. Saturn, Amazon')} />
           </div>
           <div>
             <label htmlFor={`${ids}-price`} className={label}>{t('Preis')}</label>
@@ -213,7 +224,7 @@ export default function FilmCopyDialog({ copy = null, initialTitleId = null, tit
             <>
               <div>
                 <label htmlFor={`${ids}-edition`} className={label}>{t('Edition')}</label>
-                <input id={`${ids}-edition`} className="input-field w-full" value={form.edition} onChange={(e) => set('edition', e.target.value)} placeholder={t('z. B. Limited Collector’s Edition')} />
+                <input id={`${ids}-edition`} maxLength={200} className="input-field w-full" value={form.edition} onChange={(e) => set('edition', e.target.value)} placeholder={t('z. B. Limited Collector’s Edition')} />
               </div>
               <div>
                 <label htmlFor={`${ids}-discs`} className={label}>{t('Discs')}</label>
@@ -232,7 +243,7 @@ export default function FilmCopyDialog({ copy = null, initialTitleId = null, tit
               </div>
               <div>
                 <label htmlFor={`${ids}-location`} className={label}>{t('Lagerort')}</label>
-                <input id={`${ids}-location`} className="input-field w-full" value={form.location} onChange={(e) => set('location', e.target.value)} placeholder={t('z. B. Wohnzimmer, Regal 2')} />
+                <input id={`${ids}-location`} maxLength={200} className="input-field w-full" value={form.location} onChange={(e) => set('location', e.target.value)} placeholder={t('z. B. Wohnzimmer, Regal 2')} />
               </div>
               <fieldset className="sm:col-span-2 flex flex-wrap gap-4">
                 <legend className="sr-only">{t('Ausgabe')}</legend>
@@ -284,7 +295,7 @@ export default function FilmCopyDialog({ copy = null, initialTitleId = null, tit
           )}
           <div className="sm:col-span-2">
             <label htmlFor={`${ids}-notes`} className={label}>{t('Notiz')}</label>
-            <textarea id={`${ids}-notes`} className="input-field w-full" rows={2} value={form.notes} onChange={(e) => set('notes', e.target.value)} />
+            <textarea id={`${ids}-notes`} maxLength={2000} className="input-field w-full" rows={2} value={form.notes} onChange={(e) => set('notes', e.target.value)} />
           </div>
         </div>
 

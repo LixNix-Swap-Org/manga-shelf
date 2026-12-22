@@ -259,7 +259,7 @@
   "Andere Sprachausgabe anlegen oder verknüpfen": "Utwórz lub powiąż wydanie w innym języku",
   "Andere Version wählen": "Wybierz inną wersję",
   "Andere deutsche Edition wählen": "Wybierz inne wydanie niemieckie",
-  "Andere haben diesen Titel auf ihrer Liste. Entferne ihn von deiner Liste; für alle löschen kann ihn nur ein Admin.": "Inne osoby mają ten tytuł na swojej liście. Usuń go ze swojej listy; tylko administrator może usunąć go dla wszystkich.",
+  "Andere haben diesen Titel auf ihrer Liste oder in ihrer Sammlung. Entferne ihn von deiner Liste; für alle löschen kann ihn nur ein Admin.": "Inne osoby mają ten tytuł na swojej liście lub w kolekcji. Usuń go ze swojej listy; tylko administrator może usunąć go dla wszystkich.",
   "Andere sehen dann, was du schaust, planst und gesehen hast.": "Inni widzą wtedy, co oglądasz, planujesz i już obejrzałeś.",
   "Andere wählen": "Wybierz inne",
   "Andere …": "Inna …",
@@ -360,6 +360,7 @@
   "Auch dein Konto „{name}“ hat darin kein Passwort: ein neues setzt danach nur ein anderer Admin in der Benutzerverwaltung oder der Konsolenbefehl „{command}“ auf dem Server.": "Twoje konto „{name}” też nie ma w niej hasła: nowe ustawi potem tylko inny administrator w zarządzaniu użytkownikami albo polecenie konsoli „{command}” na serwerze.",
   "Auch die Ausleihe an {names} geht verloren.": "Wypożyczenie dla {names} również przepadnie.",
   "Auch für automatische Aktualisierungen verwenden": "Używaj także do automatycznych aktualizacji",
+  "Auch gelöscht werden: {list}.": "Zostanie też usunięte: {list}.",
   "Auch {n} Sonderausgabe/Schuber|Auch {n} Sonderausgaben/Schuber": {
     "one": "Także {n} wydanie specjalne/box",
     "few": "Także {n} wydania specjalne/boxy",
@@ -388,6 +389,7 @@
   "Auf v{latest} aktualisieren": "Zaktualizuj do v{latest}",
   "Auf v{version} fällt es unter die Aufbewahrung der Update-Backups (BACKUP_KEEP_PRE_UPDATE) – bei Bedarf herunterladen.": "W wersji v{version} ta kopia podlega przechowywaniu kopii z aktualizacji (BACKUP_KEEP_PRE_UPDATE) – w razie potrzeby pobierz ją.",
   "Auf {count} anpassen": "Zmień na {count}",
+  "Auf „Digital“ umstellen?": "Zmienić na „Cyfrowo”?",
   "Auf „Im Besitz“ setzen": "Ustaw na „Posiadane”",
   "Aufklappen": "Rozwiń",
   "Aufräumen fehlgeschlagen": "Porządkowanie nie powiodło się",
@@ -3399,6 +3401,7 @@
   "Verleihen…": "Pożycz…",
   "Verliehen": "Pożyczone",
   "Verliehen & ausgeliehen": "Pożyczone i wypożyczone",
+  "Verliehen an {name}": "Wypożyczono: {name}",
   "Verliehen an {name} seit {date}": "Pożyczone {name} od {date}",
   "Verschieben": "Przenieś",
   "Verschiedene Schreibweisen eines Verlags zu einem Namen zusammenfassen oder einen Verlag umbenennen.": "Połącz różne zapisy wydawcy w jedną nazwę lub zmień nazwę wydawcy.",
@@ -4221,6 +4224,12 @@
     "many": "{n} wpisów",
     "other": "{n} wpisu"
   },
+  "{n} Exemplar in der Sammlung|{n} Exemplare in der Sammlung": {
+    "few": "{n} egzemplarze w kolekcji",
+    "many": "{n} egzemplarzy w kolekcji",
+    "one": "{n} egzemplarz w kolekcji",
+    "other": "{n} egzemplarza w kolekcji"
+  },
   "{n} Extra wie Schuber oder Sonderband|{n} Extras wie Schuber oder Sonderbände": {
     "one": "{n} dodatek, np. etui lub tom specjalny",
     "few": "{n} dodatki, np. etui lub tomy specjalne",
@@ -4329,6 +4338,12 @@
     "many": "{n} nowości od {seen}",
     "other": "{n} nowości od {seen}"
   },
+  "{n} Recap|{n} Recaps": {
+    "few": "{n} podsumowania",
+    "many": "{n} podsumowań",
+    "one": "{n} podsumowanie",
+    "other": "{n} podsumowania"
+  },
   "{n} Reihe mit fehlenden Bänden|{n} Reihen mit fehlenden Bänden": {
     "one": "{n} seria z brakującymi tomami",
     "few": "{n} serie z brakującymi tomami",
@@ -4406,6 +4421,12 @@
     "few": "{n} terminy zostały przesunięte",
     "many": "{n} terminów zostało przesuniętych",
     "other": "{n} terminu zostało przesunięte"
+  },
+  "{n} Titel ohne bekannte Laufzeit ist nicht dabei.|{n} Titel ohne bekannte Laufzeit sind nicht dabei.": {
+    "few": "Pominięto {n} tytuły bez znanego czasu trwania.",
+    "many": "Pominięto {n} tytułów bez znanego czasu trwania.",
+    "one": "Pominięto {n} tytuł bez znanego czasu trwania.",
+    "other": "Pominięto {n} tytułu bez znanego czasu trwania."
   },
   "{n} Treffer|{n} Treffer": {
     "one": "{n} wynik",
@@ -4750,12 +4771,14 @@
   "„Band {number}“": "„Tom {number}”",
   "„Create New Client“: Name „Manga Shelf“, Redirect URL genau so eintragen:": "„Create New Client”: nazwa „Manga Shelf”, wpisz Redirect URL dokładnie tak:",
   "„Deutsche Neuheiten“": "„Niemieckie nowości”",
+  "„Digital“ behält diese Angaben nicht: {list}.": "„Cyfrowo” nie zachowuje tych danych: {list}.",
   "„Doch kaufen“ holt eine einzelne Sonderausgabe zurück auf die Liste, auch wenn der Haken in den Einstellungen aus bleibt.": "„Jednak kup” przywraca na listę jedno wydanie specjalne, nawet jeśli pole w ustawieniach pozostaje odznaczone.",
   "„Erscheint bald“": "„Wkrótce”",
   "„Gerätesprache“ folgt dem Gerät, auf dem du gerade bist.": "„Język urządzenia” podąża za urządzeniem, na którym właśnie jesteś.",
   "„Test an alle Browser“ schickt jedem angemeldeten Browser die Mitteilung „Erinnerungen sind eingeschaltet“ und zeigt, ob sie beim Push-Dienst ankam. „Heutige Erinnerung an mich“ schickt nur an deine eigenen Browser, was heute in deiner Erinnerung stünde, auch wenn sie heute schon kam. Am Ablauf der echten Erinnerungen ändert beides nichts.": "„Test do wszystkich przeglądarek” wysyła do każdej zapisanej przeglądarki powiadomienie „Przypomnienia są włączone” i pokazuje, czy usługa push je przyjęła. „Dzisiejsze przypomnienie do mnie” wysyła tylko do twoich przeglądarek to, co zawierałoby dzisiejsze przypomnienie, nawet jeśli już dziś przyszło. Żadne z nich nie zmienia prawdziwych przypomnień.",
   "„Von Band“ darf nicht größer als „Bis Band“ sein.": "„Od tomu” nie może być większe niż „Do tomu”.",
   "„Zu erledigen“ in der Sammlung zeigen": "Pokazuj „Do zrobienia” w kolekcji",
+  "„{field}“ ist zu lang (höchstens {max} Zeichen)": "„{field}” – tekst jest za długi (najwyżej {max} znaków)",
   "„{label}“ und „{number}“ stehen beide in der Datei: beide übernommen, „{label}“ unter dieser Bezeichnung": "W pliku są oba: „{label}” i „{number}”: zaimportowano oba, „{label}” pod tą nazwą",
   "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht ({owned}). Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "Usunąć „{name}” z tej półki? Oznaczenia posiadania użytkownika {name} na tej półce zostaną usunięte ({owned}). Tomy, których potem nikt nie posiada, będą miały status „Brakuje”. Oznaczenia przeczytania zostają. Zaraz potem można to cofnąć przez 30 sekund.",
   "„{name}“ aus diesem Regal entfernen? Die Besitzmarkierungen von {name} in diesem Regal werden gelöscht. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Die Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "Usunąć „{name}” z tej półki? Oznaczenia posiadania użytkownika {name} na tej półce zostaną usunięte. Tomy, których potem nikt nie posiada, będą miały status „Brakuje”. Oznaczenia przeczytania zostają. Zaraz potem można to cofnąć przez 30 sekund.",
@@ -4770,6 +4793,7 @@
   "„{title}“ als ungelesen markiert": "„{title}” oznaczono jako nieprzeczytane",
   "„{title}“ angelegt": "Dodano „{title}”",
   "„{title}“ für alle löschen? Der Fortschritt aller Benutzer geht verloren.": "Usunąć „{title}” dla wszystkich? Postęp wszystkich użytkowników zostanie utracony.",
+  "„{title}“ gelöscht": "Usunięto „{title}”",
   "„{title}“ hinzugefügt": "Dodano „{title}”",
   "„{title}“ in den Papierkorb gelegt": "„{title}” trafiło do kosza",
   "„{title}“ ist jetzt in deiner Liste": "„{title}” jest teraz na Twojej liście",

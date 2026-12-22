@@ -32,21 +32,25 @@ export default function FranchisesPanel({ entries, canEdit, onOpenTitle }) {
   const [adding, setAdding] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
 
   const load = useCallback(async () => {
+    setError('');
     try {
       const data = await api.get('/api/films/franchises');
       setItems(data.items || []);
     } catch (err) {
-      notify.error(err);
-      setItems([]);
+      setError(err?.message || t('Laden fehlgeschlagen'));
     }
   }, []);
   useEffect(() => { load(); }, [load]);
 
   const current = (items || []).find((f) => f.id === selected) || (items || [])[0] || null;
   const shownOrder = order || current?.default_order || 'release';
-  const rows = useMemo(() => (current ? sortItems(current.items, shownOrder) : []), [current, shownOrder]);
+  // the shared list knows the own status of now (changed in the detail dialog or the list), the answer the one of its load
+  const statusNow = useMemo(() => new Map((entries || []).map((e) => [e.id, e.my_progress?.status || null])), [entries]);
+  const rows = useMemo(() => (current ? sortItems(current.items, shownOrder)
+    .map((r) => (statusNow.has(r.anime_id) ? { ...r, my_status: statusNow.get(r.anime_id) } : r)) : []), [current, shownOrder, statusNow]);
   const candidates = useMemo(() => (entries || []).filter((e) => !current?.items.some((i) => i.anime_id === e.id))
     .sort((a, b) => displayTitle(a).localeCompare(displayTitle(b), 'de')), [entries, current]);
 
@@ -123,7 +127,13 @@ export default function FranchisesPanel({ entries, canEdit, onOpenTitle }) {
     <section aria-labelledby={`${ids}-heading`} className="pb-6 grid gap-4 lg:grid-cols-[260px_1fr]">
       <div className="space-y-3">
         <h2 id={`${ids}-heading`} className="text-lg font-bold text-white flex items-center gap-2"><Layers className="w-5 h-5 text-violet-300" aria-hidden="true" /> {t('Franchises')}</h2>
-        {!items && <p className="text-sm text-slate-400" role="status">{t('Wird geladen…')}</p>}
+        {error && (
+          <div role="alert" className="text-sm text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2 flex flex-wrap items-center gap-3">
+            <span>{error}</span>
+            <button type="button" onClick={load} className="btn-secondary text-xs py-1 px-2">{t('Erneut versuchen')}</button>
+          </div>
+        )}
+        {!items && !error && <p className="text-sm text-slate-400" role="status">{t('Wird geladen…')}</p>}
         {items && !items.length && <p className="text-sm text-slate-400">{t('Noch keine Franchise. Lege eine an und sortiere ihre Filme und Serien.')}</p>}
         <ul className="space-y-1">
           {(items || []).map((f) => (
