@@ -34,6 +34,17 @@ const regularNumberedSql = (v = 'v') =>
     `(${v}.type = 'volume' AND ${v}.number_sort IS NOT NULL AND ${v}.number_sort >= 1 AND instr(${v}.volume_number, '.') = 0)`;
 
 /**
+ * A one-volume series (total 1) whose volume has no number: Manga Passion lists "Look Back" as "Special". Without a
+ * regular number in the series, an entry of these types is its volume, not an extra.
+ */
+const SOLE_VOLUME_TYPES = "('volume', 'special')";
+
+/** 1 when the only volume of a one-volume series is owned without a number, else 0; for a query grouped by series. */
+const ownedSoleVolumeSql = (m = 'm', v = 'v') =>
+    `(COALESCE(${m}.total_volumes, 0) = 1 AND COALESCE(SUM(${regularNumberedSql(v)}), 0) = 0
+      AND COUNT(CASE WHEN ${v}.status = 'Vorhanden' AND ${v}.type IN ${SOLE_VOLUME_TYPES} THEN 1 END) > 0)`;
+
+/**
  * Display order of a series' entries: numbered regular volumes and Special Editions by number (a special with
  * sort_after right behind that volume and its Special Edition), then unnumbered Special Editions, Schuber and the
  * other specials. Mirrors getVolumeSortInfo() in frontend/src/utils/volumeHelpers.js.
@@ -54,4 +65,4 @@ const volumeOrderSql = (v = 'v') => `
     END ASC,
     ${v}.volume_number ASC`;
 
-module.exports = { MAX_VOLUME_NUMBER, canonicalVolumeNumber, volumeNumberOutOfRange, regularNumberedSql, volumeOrderSql };
+module.exports = { MAX_VOLUME_NUMBER, canonicalVolumeNumber, volumeNumberOutOfRange, regularNumberedSql, ownedSoleVolumeSql, SOLE_VOLUME_TYPES, volumeOrderSql };

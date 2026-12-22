@@ -35,6 +35,8 @@ export const UNAUTHORIZED_TEXT = 'Die Anmeldung wurde nicht erkannt – bitte di
 // i18n
 export const QUEUED_TEXT = 'Keine Verbindung – die Änderung ist vorgemerkt und wird automatisch übertragen.';
 // i18n
+export const QUEUED_ERROR_TEXT = 'Der Server hat gerade einen Fehler. Die Änderung ist vorgemerkt und wird automatisch übertragen.';
+// i18n
 export const UPLOAD_CANCELLED = 'Upload abgebrochen';
 // i18n
 const NOT_STORED_TEXT = 'Keine Verbindung, und die Änderung ließ sich auf diesem Gerät nicht speichern (Speicher voll oder gesperrt).';
@@ -204,10 +206,9 @@ export default function useVolumeActions({
       return data;
     }
     if (status === 'queued') {
-      // the app itself answered with an error (5xx): its text; no answer or a proxy page: queued for later
+      // the app itself answered with an error (5xx) or nobody did (no answer, a proxy page): queued for later either way
       const err = res ? await errorFromResponse(res) : null;
-      if (err?.data?.error) notify.error(err);
-      else notify.info(t(QUEUED_TEXT));
+      notify.info(t(err?.data?.error ? QUEUED_ERROR_TEXT : QUEUED_TEXT));
       // offline: the patched offline copy (once written); online without answer: patchManga already shows the change
       if (offline) {
         await cached;

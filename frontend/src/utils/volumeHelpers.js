@@ -189,8 +189,11 @@ export const getChapterProgress = ({ chapters_read, total_chapters }) => {
   return { read, total, pct };
 };
 
-/** The getSeriesProgress input for the volumes of one series (same rules as GET /api/mangas). */
-export const getVolumeProgressCounts = (volumes) => {
+/**
+ * The getSeriesProgress input for the volumes of one series (same rules as GET /api/mangas). The one volume of a
+ * one-volume series may have no number (Manga Passion lists "Look Back" as "Special"): it counts as the volume, no extra.
+ */
+export const getVolumeProgressCounts = (volumes, totalVolumes = null) => {
   const owned = (volumes || []).filter(v => v.status === 'Vorhanden');
   // the highest regular number of any status: a missing volume 4 keeps "3 / 3" from being complete
   const maxExisting = (volumes || []).reduce((max, v) => Math.max(max, regularVolumeNumber(v) ?? 0), 0);
@@ -201,10 +204,11 @@ export const getVolumeProgressCounts = (volumes) => {
     if (n !== null && n >= 1) regularNumbers.add(n);
     else extras++;
   }
+  const sole = Number(totalVolumes) === 1 && maxExisting === 0 && owned.some(v => ['volume', 'special'].includes(inferVolumeType(v))) ? 1 : 0;
   return {
-    regular_owned: regularNumbers.size,
+    regular_owned: regularNumbers.size + sole,
     max_regular_number: maxExisting,
-    extras_owned: extras,
+    extras_owned: extras - sole,
     owned_volumes: owned.length
   };
 };

@@ -16,6 +16,7 @@ const COLLECTING_STATUSES = ['aktiv', 'pausiert', 'abgebrochen'];
 
 // "Reihenverlag" is the series publisher, "Verlag" a volume's differing publisher (empty = the series').
 // The series wish is on every row of the series, the other series fields only on its first row.
+// "Regal" is the shelf (every row), so a file of several shelves finds its way back.
 // "Gelesen von" and the owners stay the last columns. "Sprache" is a language code; region, currency and work key of the
 // edition follow it, "Bandsprache" (empty = the series') is a volume's own language, "Einsortiert nach" the regular
 // volume a special stands after (volumes.sort_after). "Format" (empty = print),
@@ -32,7 +33,7 @@ const COLUMNS = [
     ['series_mp_id', 'Manga-Passion-ID'], ['series_cover', 'Reihen-Cover'], ['series_banner', 'Reihen-Banner'],
     ['series_description', 'Beschreibung'], ['cover_image', 'Band-Cover'], ['images', 'Bilder'], ['mp_volume_id', 'MP-Band-ID'],
     ['volume_language', 'Bandsprache'], ['sort_after', 'Einsortiert nach'], ['series_format', 'Format'], ['series_chapters', 'Gesamtkapitel'],
-    ['series_chapter_readers', 'Kapitel gelesen von'], ['readers', 'Gelesen von'], ['owners', 'Besitzer']
+    ['series_chapter_readers', 'Kapitel gelesen von'], ['series_shelf', 'Regal'], ['readers', 'Gelesen von'], ['owners', 'Besitzer']
 ];
 // Series fields that the export writes only on the first row of a series
 const SERIES_DETAIL_KEYS = [
@@ -226,14 +227,15 @@ const HEADER_ALIASES = {
     cover_image: ['bandcover', 'cover', 'volumecover'], images: ['bilder', 'images', 'fotos'],
     mp_volume_id: ['mpbandid', 'mpvolumeid'], volume_language: ['bandsprache', 'volumelanguage'], sort_after: ['einsortiertnach', 'sortafter'],
     series_format: ['format', 'reihenformat', 'seriesformat'], series_chapters: ['gesamtkapitel', 'totalchapters', 'chapters'],
-    series_chapter_readers: ['kapitelgelesenvon', 'chaptersreadby', 'chapterprogress']
+    series_chapter_readers: ['kapitelgelesenvon', 'chaptersreadby', 'chapterprogress'],
+    series_shelf: ['regal', 'shelf']
 };
 const SERIES_META_KEYS = [
     'series_wish', 'series_status', 'series_collecting', 'series_total', 'series_alt_title', 'series_language', 'series_region',
     'series_currency', 'series_work_key', 'series_tags', 'series_mp_id', 'series_cover', 'series_banner', 'series_description',
     'series_format', 'series_chapters', 'series_chapter_readers'
 ];
-const SERIES_KEYS = new Set(['series', 'series_publisher', 'publisher', 'author', ...SERIES_META_KEYS]);
+const SERIES_KEYS = new Set(['series', 'series_publisher', 'publisher', 'author', 'series_shelf', ...SERIES_META_KEYS]);
 const MAX_IMAGES = 50;
 const MAX_URL_LENGTH = 2048;
 
@@ -480,7 +482,8 @@ function mapCsvRows(rows) {
             series,
             series_publisher: get(row, 'series_publisher') || null,
             publisher: get(row, 'publisher') || null,
-            author: get(row, 'author') || null
+            author: get(row, 'author') || null,
+            shelf: get(row, 'series_shelf') || null
         };
         const rawType = get(row, 'type');
         const seriesRow = TYPE_ALIASES[norm(rawType)] === 'series';
@@ -495,7 +498,7 @@ function mapCsvRows(rows) {
             const err = rowNote(line, message);
             if (record) Object.defineProperty(err, 'record', { value: record, enumerable: false });
             if (series && series.length <= 300) {
-                const source = { line, series, series_publisher: seriesFields.series_publisher, series_meta: seriesMeta };
+                const source = { line, series, series_publisher: seriesFields.series_publisher, shelf: seriesFields.shelf, series_meta: seriesMeta };
                 Object.defineProperty(err, 'series_source', { value: source, enumerable: false });
             }
             errors.push(err);

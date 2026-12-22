@@ -6,7 +6,7 @@
 // no form that writes: the only form is the search, a GET to the same address.
 const { sha256Hex } = require('../ical');
 const { qstr } = require('../lib/query');
-const { regularNumberedSql, volumeOrderSql } = require('../lib/volumeNumber');
+const { regularNumberedSql, ownedSoleVolumeSql, volumeOrderSql } = require('../lib/volumeNumber');
 const { sharedPage, PAGE_HEADERS, html, safeCover } = require('./wishlist');
 
 const SHARE_TOKEN = /^[A-Za-z0-9_-]{32,128}$/;
@@ -21,7 +21,7 @@ function shareFor(ctx, token) {
 
 const SERIES_SQL = `
     SELECT m.id, m.title, m.author, m.publisher, m.status, m.cover_image, m.total_volumes,
-           COALESCE(SUM(CASE WHEN ${regularNumberedSql('v')} AND v.status = 'Vorhanden' THEN 1 ELSE 0 END), 0) AS owned,
+           COALESCE(SUM(CASE WHEN ${regularNumberedSql('v')} AND v.status = 'Vorhanden' THEN 1 ELSE 0 END), 0) + ${ownedSoleVolumeSql('m', 'v')} AS owned,
            COALESCE(SUM(CASE WHEN ${regularNumberedSql('v')} THEN 1 ELSE 0 END), 0) AS regular,
            COALESCE(SUM(CASE WHEN v.status = 'Vorhanden' THEN 1 ELSE 0 END), 0) AS any_owned
     FROM mangas m

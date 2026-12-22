@@ -1,6 +1,6 @@
 // Collection statistics (GET /stats).
 const { wishedSummary } = require('./wishlist');
-const { regularNumberedSql } = require('../lib/volumeNumber');
+const { regularNumberedSql, SOLE_VOLUME_TYPES } = require('../lib/volumeNumber');
 const { animeStats, ANIME_KINDS } = require('../anime/stats');
 const { badRequest, notFound } = require('../errors');
 const access = require('../lib/access');
@@ -91,14 +91,18 @@ function derivedStartDate(ctx, now) {
  * Completely collected (not release status), like isSeriesComplete in the frontend: total_volumes > 0 and the number of
  * distinct regular owned numbers (regular_owned of the series list) reaches the target: total_volumes, or the
  * highest existing regular number when that is higher (a missing volume above the total keeps the series open).
+ * A one-volume series is also complete with its volume owned without a number (ownedSoleVolumeSql).
  */
 const COMPLETED_SERIES_SQL = `
     SELECT count(*) AS count FROM {mangas} m
     WHERE m.total_volumes > 0
-      AND (SELECT COUNT(DISTINCT v.number_sort) FROM {volumes} v
+      AND ((SELECT COUNT(DISTINCT v.number_sort) FROM {volumes} v
            WHERE v.manga_id = m.id AND v.status = 'Vorhanden' AND ${regularNumberedSql('v')})
           >= MAX(m.total_volumes, COALESCE((SELECT MAX(v.number_sort) FROM {volumes} v
            WHERE v.manga_id = m.id AND ${regularNumberedSql('v')}), 0))
+        OR (m.total_volumes = 1
+          AND EXISTS (SELECT 1 FROM {volumes} v WHERE v.manga_id = m.id AND v.status = 'Vorhanden' AND v.type IN ${SOLE_VOLUME_TYPES})
+          AND NOT EXISTS (SELECT 1 FROM {volumes} v WHERE v.manga_id = m.id AND ${regularNumberedSql('v')})))
 `;
 
 const EFF_PUB = "COALESCE(NULLIF(TRIM(v.publisher), ''), NULLIF(TRIM(m.publisher), ''), 'Unbekannt')";

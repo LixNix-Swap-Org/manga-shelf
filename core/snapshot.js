@@ -1,5 +1,5 @@
 // Series list, series detail and the offline snapshot: the read shapes of GET /mangas, /mangas/:id, /offline-snapshot.
-const { regularNumberedSql, volumeOrderSql } = require('./lib/volumeNumber');
+const { regularNumberedSql, ownedSoleVolumeSql, volumeOrderSql } = require('./lib/volumeNumber');
 const access = require('./lib/access');
 const { wishesBySeries } = require('./lib/wishes');
 const catalogWrite = require('./lib/catalogWrite');
@@ -9,6 +9,7 @@ const { copiesByVolume, attachCopies } = require('./lib/copies');
 const options = { chunkSize: 200 };
 
 const REGULAR = regularNumberedSql('v');
+const OWNED_SOLE_VOLUME = ownedSoleVolumeSql('m', 'v');
 const VOLUME_SEARCH_NOTE_MAX = 200;
 const VOLUME_SEARCH_MAX = 4000;
 
@@ -46,9 +47,9 @@ function listMangas(ctx, userId, { volumeSearch = false, shelfIds = access.acces
                    COALESCE(SUM(CASE WHEN v.status = 'Vorhanden' THEN v.price ELSE 0 END), 0) as total_value,
                    COALESCE(SUM(v.price), 0) as full_value,
                    COUNT(v.id) as volume_count,
-                   COUNT(DISTINCT CASE WHEN v.status = 'Vorhanden' AND ${REGULAR} THEN v.number_sort END) as regular_owned, -- distinct numbers: a duplicate entry does not raise progress
+                   COUNT(DISTINCT CASE WHEN v.status = 'Vorhanden' AND ${REGULAR} THEN v.number_sort END) + ${OWNED_SOLE_VOLUME} as regular_owned, -- distinct numbers: a duplicate entry does not raise progress
                    MAX(CASE WHEN ${REGULAR} THEN v.number_sort END) as max_regular_number, -- highest existing regular number, any status: a missing volume 4 keeps 3 of 3 from being complete
-                   COUNT(CASE WHEN v.status = 'Vorhanden' AND NOT ${REGULAR} THEN v.id END) as extras_owned,
+                   COUNT(CASE WHEN v.status = 'Vorhanden' AND NOT ${REGULAR} THEN v.id END) - ${OWNED_SOLE_VOLUME} as extras_owned,
                    (SELECT GROUP_CONCAT(o.person, char(10)) FROM (
                         SELECT vo.user_id || char(9) || u.username || char(9) || COUNT(*) AS person
                         FROM volume_owners vo JOIN volumes ov ON ov.id = vo.volume_id JOIN users u ON u.id = vo.user_id

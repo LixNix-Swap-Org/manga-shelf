@@ -11,8 +11,10 @@ const { restoreWishes, syncSeriesWish, adoptColumnWish } = require('../lib/wishe
 const access = require('../lib/access');
 const animeLinks = require('../lib/animeLinks');
 const { qstr } = require('../lib/query');
+const { zonedToday } = require('../radar');
 const { parseLanguage, DEFAULT_LANGUAGE } = require('../lib/language');
 
+const isoDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 function parsePayload(row) {
@@ -24,9 +26,11 @@ function parsePayload(row) {
     }
 }
 
-const purgeDate = (deletedAt) => {
+/** The calendar day of the app's time zone on which the entry is deleted for good. */
+const purgeDate = (ctx, deletedAt) => {
     const time = Date.parse(String(deletedAt).replace(' ', 'T') + 'Z');
-    return Number.isNaN(time) ? null : new Date(time + TRASH_RETENTION_DAYS * DAY_MS).toISOString().slice(0, 10);
+    if (Number.isNaN(time)) return null;
+    return isoDay(zonedToday(new Date(time + TRASH_RETENTION_DAYS * DAY_MS), ctx.config.appTimeZone));
 };
 
 /** The entry, 404 unless the caller belongs to its shelf with at least `minRole`. */
@@ -88,7 +92,7 @@ function list(ctx, { query } = {}) {
             deleted_at: row.deleted_at,
             deleted_by: row.deleted_by,
             deleted_by_name: row.deleted_by_name || null,
-            purge_at: purgeDate(row.deleted_at)
+            purge_at: purgeDate(ctx, row.deleted_at)
         };
         if (row.kind === 'manga') {
             return {
