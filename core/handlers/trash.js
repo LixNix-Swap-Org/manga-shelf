@@ -6,7 +6,7 @@ const { TRASH_RETENTION_DAYS, sqlTimestamp } = require('../lib/trash');
 const { findDuplicate, duplicateError } = require('./volumes');
 const { OWNED_STATUS, addOwner, syncStatusWithOwners } = require('../lib/owners');
 const { addRead, setChapterProgress } = require('../lib/marks');
-const { addCopy, hasOwner, dropHouseholdCopies, restoreExtraCopies } = require('../lib/copies');
+const { addCopy, hasOwner, dropHouseholdCopies, restoreExtraCopies, restoreHouseholdCopies } = require('../lib/copies');
 const { restoreWishes, syncSeriesWish, adoptColumnWish } = require('../lib/wishes');
 const access = require('../lib/access');
 const animeLinks = require('../lib/animeLinks');
@@ -131,7 +131,7 @@ function insertRow(ctx, table, columns, row, overrides = {}) {
 
 // Re-inserts volumes with their owners and reads, keeping only columns the current schema still has. Marks come back
 // for members of `shelfId` only: a user deleted meanwhile or no longer in the shelf takes their ownership and reads along.
-function restoreVolumeRows(ctx, volumes, owners, reads, shelfId, extraCopies = []) {
+function restoreVolumeRows(ctx, volumes, owners, reads, shelfId, extraCopies = [], household = []) {
     const volumeCols = columnsOf(ctx, 'volumes');
     volumeCols.delete('number_sort');
     const member = ctx.db.prepare('SELECT 1 AS ok FROM shelf_members WHERE shelf_id = ? AND user_id = ?');
@@ -155,11 +155,18 @@ function restoreVolumeRows(ctx, volumes, owners, reads, shelfId, extraCopies = [
     // further copies of a person (migration 56) come back with their first one
     restoreExtraCopies(ctx.db, (Array.isArray(extraCopies) ? extraCopies : []).filter(c => restoredIds.has(c.volume_id)));
     for (const r of reads) if (restoredIds.has(r.volume_id) && isMember(r.user_id)) addRead(ctx.db, r.volume_id, r.user_id, r.read_at ?? null);
-    // an owned volume left without owners goes to the restoring admin (a member: restoring needs editor rights there);
-    // otherwise one whose owners could not come back is missing, and one that had none keeps its household copy
+    const householdRows = Array.isArray(household) ? household : [];
+    // the household's copies come back as they were (price, date, condition, lending). From an entry without them (trashed
+    // by an older version) an owned volume left without owners goes to the restoring admin (a member: restoring needs
+    // editor rights there); otherwise one whose owners could not come back is missing, and one that had none keeps its household copy
     // (the volume insert added it, core/lib/copies.js)
     for (const v of volumes) {
         if (v.status !== OWNED_STATUS || hasOwner(ctx.db, v.id)) continue;
+        const own = householdRows.filter(c => c.volume_id === v.id);
+        if (own.length && !vanished.has(v.id)) {
+            restoreHouseholdCopies(ctx.db, v.id, own);
+            continue;
+        }
         if (ctx.user?.role === 'admin') addOwner(ctx.db, v.id, ctx.user.id, vanished.get(v.id) || v);
         else if (vanished.has(v.id)) dropHouseholdCopies(ctx.db, v.id);
         else syncStatusWithOwners(ctx.db, v.id);
@@ -211,7 +218,7 @@ function restoreManga(ctx, entry, payload) {
         restoreWishes(ctx.db, manga.id, payload.wishes);
         syncSeriesWish(ctx.db, manga.id);
     } else adoptColumnWish(ctx.db, manga.id, null);
-    restoreVolumeRows(ctx, free, payload.owners || [], payload.reads || [], edition.shelf_id, payload.extra_copies);
+    restoreVolumeRows(ctx, free, payload.owners || [], payload.reads || [], edition.shelf_id, payload.extra_copies, payload.household);
     // chapter progress comes back for members of the shelf only, like reads; a chapter the catalog kept stays
     const member = ctx.db.prepare('SELECT 1 AS ok FROM shelf_members WHERE shelf_id = ? AND user_id = ?');
     for (const c of Array.isArray(payload.chapters) ? payload.chapters : []) {
@@ -255,7 +262,7 @@ function restoreVolume(ctx, entry, payload) {
     const type = volume.type || 'volume';
     const duplicate = findDuplicate(ctx, volume.manga_id, volume.volume_number, type);
     if (duplicate) throw duplicateError(type, volume.volume_number, duplicate);
-    restoreVolumeRows(ctx, [volume], payload.owners || [], payload.reads || [], shelfId, payload.extra_copies);
+    restoreVolumeRows(ctx, [volume], payload.owners || [], payload.reads || [], shelfId, payload.extra_copies, payload.household);
 }
 
 /** Puts a series or volume back with its original ids, owners, reads and chapter progress (only of users who are members of its shelf). */

@@ -187,6 +187,7 @@ test('canonicalVolumeNumber: one helper for routes and CSV ("Band 14" / "Bd. 14"
     const cases = [
         [' Band 14 ', 'volume', '14'], ['bd. 3', 'volume', '3'], ['Bd 7', 'volume', '7'], ['band12', 'volume', '12'],
         ['Band 14', 'schuber', 'Band 14'], ['Band 1.5', 'volume', 'Band 1.5'], ['Schuber 2', 'volume', 'Schuber 2'],
+        ['014', 'volume', '14'], ['Bd. 03', 'volume', '3'], ['0', 'volume', '0'], ['1,5', 'volume', '1.5'], ['01', 'special', '01'],
         [14, 'volume', '14'], [null, 'volume', ''], [undefined, 'special', '']
     ];
     for (const [input, type, expected] of cases) {

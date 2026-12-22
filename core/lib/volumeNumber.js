@@ -1,9 +1,14 @@
-/** "Band 14" / "Bd. 14" and "14" are the same regular volume (as POST /volumes stores it); other types keep their label. */
+/**
+ * "Band 14" / "Bd. 14", "014" and "14" are the same regular volume, and so are "1,5" and "1.5" (as POST /volumes stores
+ * it); other types keep their label.
+ */
 function canonicalVolumeNumber(num, type) {
     const s = String(num ?? '').trim();
     if (type !== 'volume') return s;
-    const m = /^(?:band|bd\.?)\s*(\d+)$/i.exec(s);
-    return m ? m[1] : s;
+    const whole = /^(?:(?:band|bd\.?)\s*)?0*(\d+)$/i.exec(s);
+    if (whole) return whole[1];
+    const decimal = /^0*(\d+)[.,](\d+)$/.exec(s);
+    return decimal ? `${decimal[1]}.${decimal[2]}` : s;
 }
 
 // Like total_volumes and sort_after: no series has more volumes
