@@ -104,6 +104,15 @@ describe('BudgetPanel', () => {
     expect(save).toHaveBeenLastCalledWith({ limit: null });
   });
 
+  it('the dialog reads "1.200" as twelve hundred', async () => {
+    const save = vi.fn(async () => budgetOf());
+    render(<BudgetPanel budget={budgetOf()} save={save} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Limit ändern' }));
+    fireEvent.change(screen.getByLabelText('So viel möchte ich im Monat höchstens ausgeben'), { target: { value: '1.200 €' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Speichern' }));
+    await waitFor(() => expect(save).toHaveBeenCalledWith(expect.objectContaining({ limit: 1200 })));
+  });
+
   it('a failed save keeps the dialog and its input', async () => {
     const save = vi.fn(async () => { throw new Error('weg'); });
     render(<><BudgetPanel budget={budgetOf()} save={save} /><Toaster /></>);

@@ -38,7 +38,8 @@ export default function BudgetLimitDialog({ budget, save, onClose }) {
   };
   const submit = (e) => {
     e.preventDefault();
-    const limit = parsePriceInput(value);
+    // "1.200" is a plain way to type a limit; price fields refuse it, there it is more likely a slip ("7.999")
+    const limit = parsePriceInput(/^\s*[1-9]\d{0,2}(\.\d{3})+\s*€?\s*$/.test(value) ? value.replace(/\./g, '') : value);
     if (limit === null || Number.isNaN(limit) || limit <= 0 || limit > MAX_LIMIT) {
       setError(t('Bitte einen Betrag über 0 € und bis 10.000 € eingeben.'));
       return;
