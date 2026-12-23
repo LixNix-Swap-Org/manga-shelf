@@ -32,8 +32,8 @@ function readPlayers(ctx, raw, shelfId, mode, known) {
         const player = { user_id: null, name: '', score: readScore(input.score), winner: mode === 'versus' && (input.winner === true || input.winner === 1) ? 1 : 0 };
         if (!isBlank(input.user_id)) {
             const id = access.parseId(input.user_id);
-            const user = id && ctx.db.prepare(`SELECT id, username FROM users WHERE id = ?1
-                AND EXISTS (SELECT 1 FROM shelf_members m WHERE m.shelf_id = ?2 AND m.user_id = ?1)`).get(id, shelfId);
+            const user = id && ctx.db.prepare(`SELECT u.id, u.username FROM users u
+                JOIN shelf_members m ON m.user_id = u.id AND m.shelf_id = ? WHERE u.id = ?`).get(shelfId, id);
             const before = !user && id && known.get(id);
             if (!user && !before) throw badRequest('Unbekanntes Konto', 'BAD_REQUEST', { field: 'players' });
             Object.assign(player, { user_id: id, name: user ? user.username : before });
