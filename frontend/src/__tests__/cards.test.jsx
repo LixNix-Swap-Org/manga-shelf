@@ -75,6 +75,26 @@ describe('CardsView', () => {
     expect(screen.getByText('Bisasam')).toBeTruthy();
   });
 
+  it('a set that is gone says so, also when the list arrives later', async () => {
+    const quick = globalThis.fetch;
+    let listed = false;
+    vi.stubGlobal('fetch', async (url, options) => {
+      if (!String(url).endsWith('/api/cards/sets')) return quick(url, options);
+      await new Promise((done) => setTimeout(done, 60));
+      listed = true;
+      return quick(url, options);
+    });
+    show('/?view=cards&set=99');
+    expect(await screen.findByRole('alert')).toBeTruthy();
+    await waitFor(() => expect(listed).toBe(true));
+    await new Promise((done) => setTimeout(done, 30));
+    expect(screen.getByRole('alert')).toBeTruthy();
+    expect(screen.queryByText('Wird geladen…')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Alle Sets' }));
+    expect(await screen.findByRole('button', { name: /151/ })).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
   it('"+" enters one card, "Rückgängig" takes it out', async () => {
     show('/?view=cards&set=3');
     await waitFor(() => expect(screen.getByRole('button', { name: 'Bisaknosp eintragen' })).toBeTruthy());
