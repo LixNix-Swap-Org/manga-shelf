@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { lazy, Suspense, useId, useState } from 'react';
 import { Link, useInRouterContext } from 'react-router-dom';
 import { ChevronDown, Tag } from 'lucide-react';
 import { splitTags } from '../../utils/tags';
@@ -6,11 +6,13 @@ import { isLongDescription, tagShelfPath } from './MangaHeroCard';
 import LastChanged from './volumeEdit/LastChanged';
 import { t as tr } from '../../i18n/index.js';
 
+const RelatedEntries = lazy(() => import('./RelatedEntries'));
+
 /**
  * Tab "Infos" of the series page: genres and tags (each a link to the shelf filtered by it, or "Genres nachladen" for
  * an empty list when `canFillTags`) and the description (clamped below md behind "Mehr anzeigen").
  */
-export default function SeriesInfo({ manga, canEdit, canFillTags = false, fillingTags = false, handleFillTags }) {
+export default function SeriesInfo({ manga, canEdit, canFillTags = false, fillingTags = false, handleFillTags, related = [] }) {
   const [descriptionOpen, setDescriptionOpen] = useState(false);
   const inRouter = useInRouterContext();
   const ids = useId();
@@ -18,6 +20,7 @@ export default function SeriesInfo({ manga, canEdit, canFillTags = false, fillin
   const longDescription = isLongDescription(manga.description);
   return (
     <div id="detail-info" className="space-y-6">
+      {related.length > 0 && <Suspense fallback={null}><RelatedEntries items={related} /></Suspense>}
       {seriesTags.length > 0 && (
         <ul id="detail-tags" className="flex flex-wrap items-center gap-1.5 text-xs" aria-label={tr('Genres und Tags')}>
           <li aria-hidden="true"><Tag className="w-3.5 h-3.5 text-fuchsia-400" /></li>

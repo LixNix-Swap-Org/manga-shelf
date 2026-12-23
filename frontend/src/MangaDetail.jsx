@@ -44,6 +44,8 @@ import { t } from './i18n/index.js';
 import { notify, notifyResponseError } from './utils/notify';
 import { useShelfAccess } from './hooks/useShelfViewer';
 import { editionCurrency } from './utils/editions';
+import useModules from './hooks/useModules';
+import useRelatedEntries from './hooks/useRelatedEntries';
 
 export { DETAIL_SCROLL_KEY, findDuplicateEntries, backLinkTarget } from './components/detail/detailPage';
 
@@ -94,6 +96,8 @@ export default function MangaDetail({ user, onUnauthorized }) {
   const baseCanEdit = user && (user.role === 'admin' || user.role === 'editor');
 
   const isOffline = Boolean(user?.offline);
+  // module "Dazu gehört": the anime, films and shows of this series' work
+  const relatedShown = useModules({ enabled: Boolean(user) && !isOffline }).shown('related');
   // offline the app makes every user a visitor; editors can still record read/owned toggles (queued in the outbox)
 
   const {
@@ -107,6 +111,7 @@ export default function MangaDetail({ user, onUnauthorized }) {
   } = useMangaData({ id, user, canEdit: baseCanEdit, onUnauthorized });
 
   // A viewer of the series' shelf reads only but keeps their own reading marks (the server answers 403 for the rest)
+  const related = useRelatedEntries(manga?.id, relatedShown && !isOffline);
   const { viewer: viewerHere, movableShelves, shelfCount } = useShelfAccess(manga?.shelf_id, Boolean(baseCanEdit) && !isOffline, user?.id);
   const canEdit = baseCanEdit && !viewerHere;
   const offlineEditor = isOffline && ['admin', 'editor'].includes(user?.realRole);
@@ -627,6 +632,7 @@ export default function MangaDetail({ user, onUnauthorized }) {
           canWish={Boolean(user) && !isOffline && !['guest', 'visitor'].includes(user?.role)}
           onWishSaved={(wish) => patchManga((m) => ({ ...m, ...wish, wished: wish.wish_priority !== null && !(Number(m.owned_volumes) > 0) ? 1 : 0 }))}
           onEditionsChanged={fetchManga}
+          related={related}
           // the link to "Infos" goes while that tab is open
           onShowInfo={detailTab === 'infos' ? null : () => {
             setDetailTab('infos');
@@ -687,7 +693,7 @@ export default function MangaDetail({ user, onUnauthorized }) {
 
         {detailTab === 'infos' && (
           <section aria-label={t('Infos')} className="glass-panel p-6 sm:p-8 rounded-3xl border border-slate-800/80 shadow-2xl">
-            <SeriesInfo manga={manga} canEdit={canEdit} canFillTags={canFillTags} fillingTags={fillingTags} handleFillTags={handleFillTags} />
+            <SeriesInfo manga={manga} canEdit={canEdit} canFillTags={canFillTags} fillingTags={fillingTags} handleFillTags={handleFillTags} related={related} />
           </section>
         )}
 

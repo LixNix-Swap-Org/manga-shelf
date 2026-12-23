@@ -38,6 +38,7 @@ export const viewSearch = (search, view) => {
   params.delete('add');
   // `tab` (a part of the films tab) belongs to the link that opened it
   params.delete('tab');
+  params.delete('entry');
   if (view === 'shelf' || !MAIN_VIEWS.includes(view)) params.delete('view');
   else params.set('view', view);
   const query = params.toString();

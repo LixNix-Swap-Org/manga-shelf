@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { Link, useInRouterContext } from 'react-router-dom';
 import { BookOpen, BuildingComplex, CircleCheck, PenLine, Trash, Tv, Upload, X } from 'lucide-react';
 import { assetImgProps } from '../../utils/api';
@@ -21,6 +21,8 @@ import { t as tr, tn } from '../../i18n/index.js';
 import ConfirmDialog from '../modals/ConfirmDialog';
 import { afterDialogEntriesDropped } from '../../hooks/useDialogA11y';
 import { seriesDeleteConfirmText } from '../../hooks/useMangaData';
+
+const RelatedEntries = lazy(() => import('./RelatedEntries'));
 
 /**
  * The cover the hero shows: while the form is open an uploaded cover (/uploads/…) is previewed before 'Speichern';
@@ -85,7 +87,8 @@ export default function MangaHeroCard({
   onWishSaved,
   tagSuggestions = null,
   onEditionsChanged,
-  onShowInfo
+  onShowInfo,
+  related = []
 }) {
   const [failedCoverUrl, setFailedCoverUrl] = useState(null);
   const inRouter = useInRouterContext();
@@ -299,6 +302,7 @@ export default function MangaHeroCard({
                   )}
                 </div>
               )}
+              {related.length > 0 && <Suspense fallback={null}><RelatedEntries strip items={related} onShowInfo={onShowInfo} /></Suspense>}
             </div>
 
             {/* Progress bar (a webtoon only shows it once it has print volumes) */}
