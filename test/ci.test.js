@@ -62,17 +62,19 @@ describe('workflows', () => {
                 }
             }
         }
-        assert.deepEqual(writers.sort(), ['release.yml:docker:packages', 'release.yml:publish:contents', 'release.yml:publish:packages', 'release.yml:sign:id-token', 'release.yml:sign:packages', 'release.yml:tag:contents']);
+        assert.deepEqual(writers.sort(), ['release.yml:beta:contents', 'release.yml:beta:packages', 'release.yml:docker:packages', 'release.yml:publish:contents', 'release.yml:publish:packages', 'release.yml:sign:id-token', 'release.yml:sign:packages', 'release.yml:tag:contents']);
     });
 
-    test('release.yml runs only from the Actions tab with action build|release and a bump', () => {
+    test('release.yml runs only from the Actions tab with action build|release|beta and a bump', () => {
         const on = workflows['release.yml'].on;
         assert.deepEqual(Object.keys(on), ['workflow_dispatch']);
-        assert.deepEqual(on.workflow_dispatch.inputs.action.options, ['build', 'release']);
+        assert.deepEqual(on.workflow_dispatch.inputs.action.options, ['build', 'release', 'beta']);
         assert.deepEqual(on.workflow_dispatch.inputs.bump.options, ['patch', 'minor', 'major', 'none']);
-        for (const name of ['tag', 'sign', 'docker', 'publish']) {
+        for (const name of ['sign', 'publish']) {
             assert.equal(workflows['release.yml'].jobs[name].if, "inputs.action == 'release'", `${name} must only run for action release`);
         }
+        for (const name of ['tag', 'docker']) assert.equal(workflows['release.yml'].jobs[name].if, "inputs.action != 'build'", name);
+        assert.equal(workflows['release.yml'].jobs.beta.if, "inputs.action == 'beta'");
     });
 
     test('ci.yml builds on every branch push, calls build.yml without publishing and keeps its jobs', () => {
@@ -216,6 +218,27 @@ describe('workflows', () => {
         assert.deepEqual(publish.needs, ['version', 'tag', 'build', 'mobile', 'docker', 'sign']);
     });
 
+    test('a beta is a pre-release of a beta version: no latest, no signature, no macOS or iPhone runner', () => {
+        const { jobs } = workflows['release.yml'];
+        const kind = jobs.version.steps.find(s => /\*-beta\.\*/.test(s.run || ''));
+        assert.equal(kind.if, "inputs.action != 'build'");
+        assert.match(kind.run, /"\$kind" != "\$ACTION"/);
+        const release = jobs.beta.steps.find(s => String(s.uses).startsWith('softprops/action-gh-release@'));
+        assert.equal(release.with.prerelease, true);
+        assert.equal(release.with.make_latest, 'false');
+        assert.equal(jobs.tag.steps.find(s => s.id === 'push').env.BUMP, "${{ inputs.action == 'release' && inputs.bump || 'none' }}", 'a beta never sets a version');
+        const retag = jobs.beta.steps.find(s => /docker buildx imagetools create/.test(s.run || ''));
+        assert.match(retag.run, /--tag "\$IMAGE:beta" "\$IMAGE@\$DIGEST"/);
+        assert.doesNotMatch(JSON.stringify(jobs.beta), /:latest|\$minor/);
+        assert.equal(jobs.build.with.macos, "${{ inputs.action != 'beta' }}");
+        assert.equal(jobs.mobile.with.ios, "${{ inputs.action != 'beta' }}");
+        for (const f of ['build.yml', 'mobile.yml']) {
+            const input = f === 'build.yml' ? 'macos' : 'ios';
+            for (const trigger of ['workflow_call', 'workflow_dispatch']) assert.equal(workflows[f].on[trigger].inputs[input].default, true, `${f} ${trigger}`);
+        }
+        assert.equal(workflows['mobile.yml'].jobs.ios.if, 'inputs.ios');
+    });
+
     test('release.yml can never be called by another workflow (the signer identity names this file)', () => {
         assert.deepEqual(Object.keys(workflows['release.yml'].on), ['workflow_dispatch']);
         assert.doesNotMatch(source('release.yml'), /workflow_call/);
@@ -333,13 +356,16 @@ describe('workflows', () => {
         assert.equal(permissionsOf('release.yml', publish).packages, 'write');
         for (const [name, job] of jobsOf('release.yml')) {
             if (name === 'publish') continue;
-            assert.doesNotMatch(JSON.stringify(job), /:latest|imagetools create/, `${name} must not move latest`);
+            assert.doesNotMatch(JSON.stringify(job), name === 'beta' ? /:latest/ : /:latest|imagetools create/, `${name} must not move latest`);
         }
     });
 
     test('build.yml produces the server binaries for every platform with a smoke test', () => {
         const job = workflows['build.yml'].jobs['server-binaries'];
-        const targets = job.strategy.matrix.include.map(m => m.targets).join(',').split(',').sort();
+        // two lists: with macOS, and the shorter one of a beta
+        const [all, beta] = [...job.strategy.matrix.include.matchAll(/'(\[.*?\])'/g)].map(m => JSON.parse(m[1]));
+        assert.deepEqual(beta, all.filter(m => m.os !== 'macos-latest'));
+        const targets = all.map(m => m.targets).join(',').split(',').sort();
         assert.deepEqual(targets, ['linux-arm64', 'linux-x64', 'macos-universal', 'windows-x64']);
         assert.ok(job.steps.some(s => /smoke\.js/.test(s.run || '')));
         assert.ok(workflows['build.yml'].jobs['server-packages'].steps.some(s => /nfpm/.test(s.run || '')));

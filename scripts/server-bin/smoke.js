@@ -41,7 +41,7 @@ async function smoke(target, { port } = {}) {
     let child = null;
     try {
         const version = run(['--version']);
-        if (version.status !== 0 || !/^manga-shelf-server v\d+\.\d+\.\d+/.test(version.stdout)) throw new Error(`--version: ${version.stdout}${version.stderr}`);
+        if (version.status !== 0 || !/^manga-shelf-server v\d+\.\d+\.\d+(?:-beta\.\d+)?/.test(version.stdout)) throw new Error(`--version: ${version.stdout}${version.stderr}`);
         log(version.stdout.trim());
 
         const status = run(['status', '--data-dir', dataDir]);

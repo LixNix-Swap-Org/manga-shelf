@@ -153,6 +153,9 @@ describe('utils/whatsNew: the CHANGELOG per version', () => {
     expect(compareVersions('4.10.0', '4.9.9')).toBe(1);
     expect(compareVersions('4.2.0', '4.2.0')).toBe(0);
     expect(compareVersions('dev', '4.2.0')).toBe(-1);
+    expect(compareVersions('4.6.0-beta.1', '4.5.0')).toBe(1);
+    expect(compareVersions('4.6.0-beta.10', '4.6.0-beta.9')).toBe(1);
+    expect(compareVersions('4.6.0', '4.6.0-beta.2')).toBe(1);
     expect(versionsSince(versions, '4.1.0', '4.2.0').map((v) => v.version)).toEqual(['4.2.0']);
     expect(versionsSince(versions, '4.1.0', '4.3.0').map((v) => v.version)).toEqual(['4.3.0', '4.2.0']);
     expect(versionsUpTo(versions, '4.2.0').map((v) => v.version)).toEqual(['4.2.0', '4.1.0']);

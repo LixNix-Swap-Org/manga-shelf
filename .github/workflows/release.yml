@@ -5,6 +5,9 @@
 #                   its immutable tags (X.Y.Z, vX.Y.Z), sign SHA256SUMS.txt with the version marker and the image keyless
 #                   (job sign in the environment release, the only one with id-token), create the GitHub release with all
 #                   files, SHA256SUMS.txt and its Sigstore bundle, and only then move X.Y and latest to that image
+#   action beta:    from any branch whose package.json already carries X.Y.Z-beta.N: tag that commit, build everything except
+#                   macOS and iPhone, push the image under X.Y.Z-beta.N and beta, create a GitHub pre-release (job beta).
+#                   Nothing is signed, latest does not move and no server offers it (services/update/github.js skips pre-releases)
 # A pushed tag alone never publishes anything; a failed run never moves latest. With a protected branch the push needs the secret RELEASE_TOKEN
 # (fine-grained PAT, contents: write); otherwise GITHUB_TOKEN is used.
 name: Release
@@ -13,9 +16,9 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: build = build artifacts only, release = build and publish
+        description: build = build artifacts only, release = build and publish, beta = pre-release of a branch with version X.Y.Z-beta.N
         type: choice
-        options: [build, release]
+        options: [build, release, beta]
         default: build
       bump:
         description: version bump (none = version from package.json, the tag must not exist yet)
@@ -50,6 +53,30 @@ jobs:
         env:
           BUMP: ${{ inputs.action == 'release' && inputs.bump || 'none' }}
         run: node scripts/release/bump-version.js "$BUMP"
+      - name: A beta version only as beta, a release version only as release
+        if: inputs.action != 'build'
+        env:
+          ACTION: ${{ inputs.action }}
+          VERSION: ${{ steps.bump.outputs.version }}
+        run: |
+          case "$VERSION" in *-beta.*) kind=beta ;; *) kind=release ;; esac
+          if [ "$kind" != "$ACTION" ]; then
+            echo "::error::Version $VERSION passt nicht zu action=$ACTION (eine Beta braucht X.Y.Z-beta.N in package.json)"
+            exit 1
+          fi
+      - name: Beta only from a branch and only with a new tag
+        if: inputs.action == 'beta'
+        env:
+          TAG: ${{ steps.bump.outputs.tag }}
+        run: |
+          if [ "$GITHUB_REF_TYPE" != branch ]; then
+            echo "::error::Beta nur von einem Branch (gewählt: $GITHUB_REF_TYPE $GITHUB_REF_NAME)"
+            exit 1
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" > /dev/null; then
+            echo "::error::Tag $TAG existiert bereits; für die nächste Beta die Nummer in package.json erhöhen"
+            exit 1
+          fi
       - name: Release only from a branch and only with a new tag
         if: inputs.action == 'release'
         env:
@@ -86,7 +113,7 @@ jobs:
   tag:
     name: Set version, commit and tag
     needs: version
-    if: inputs.action == 'release'
+    if: inputs.action != 'build'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -103,7 +130,7 @@ jobs:
       - name: Push commit vX.Y.Z and tag
         id: push
         env:
-          BUMP: ${{ inputs.bump }}
+          BUMP: ${{ inputs.action == 'release' && inputs.bump || 'none' }}
           VERSION: ${{ needs.version.outputs.version }}
           TAG: ${{ needs.version.outputs.tag }}
         run: |
@@ -131,8 +158,9 @@ jobs:
     with:
       ref: ${{ needs.tag.outputs.sha || github.sha }}
       version: ${{ needs.version.outputs.version }}
-      publish: ${{ inputs.action == 'release' }}
+      publish: ${{ inputs.action != 'build' }}
       installers: true
+      macos: ${{ inputs.action != 'beta' }}
     secrets: inherit
 
   mobile:
@@ -145,13 +173,14 @@ jobs:
     with:
       ref: ${{ needs.tag.outputs.sha || github.sha }}
       mode: build
-      publish: ${{ inputs.action == 'release' }}
+      publish: ${{ inputs.action != 'build' }}
+      ios: ${{ inputs.action != 'beta' }}
     secrets: inherit
 
   docker:
     name: Docker image to GHCR (fixed tags)
     needs: [version, tag, build, mobile]
-    if: inputs.action == 'release'
+    if: inputs.action != 'build'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -348,3 +377,55 @@ jobs:
           minor="$(echo "$VERSION" | cut -d. -f1,2)"
           docker buildx imagetools create --tag "$IMAGE:$minor" --tag "$IMAGE:latest" "$IMAGE@$DIGEST"
           docker buildx imagetools inspect "$IMAGE:latest"
+
+  beta:
+    name: GitHub pre-release (beta)
+    needs: [version, tag, build, mobile, docker]
+    if: inputs.action == 'beta'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.tag.outputs.sha }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: '{pterodactyl-zip,server-*,desktop-*,mobile-*}'
+          path: dist/release
+          merge-multiple: true
+      - name: SHA256SUMS.txt and release text
+        env:
+          TAG: ${{ needs.version.outputs.tag }}
+        run: |
+          test -f dist/release/pterodactyl-manga-shelf.zip
+          node scripts/release/checksums.js dist/release
+          node scripts/release/notes.js "$TAG" > "$RUNNER_TEMP/notes.md"
+      - uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        with:
+          tag_name: ${{ needs.version.outputs.tag }}
+          name: Manga Shelf ${{ needs.version.outputs.tag }}
+          body_path: ${{ runner.temp }}/notes.md
+          make_latest: 'false'
+          draft: false
+          prerelease: true
+          fail_on_unmatched_files: true
+          files: dist/release/*
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Move the beta tag to the published image
+        env:
+          IMAGE: ${{ needs.docker.outputs.image }}
+          DIGEST: ${{ needs.docker.outputs.digest }}
+        run: |
+          case "$DIGEST" in sha256:*) ;; *) echo "::error::Kein Image-Digest aus dem docker-Job"; exit 1 ;; esac
+          docker buildx imagetools create --tag "$IMAGE:beta" "$IMAGE@$DIGEST"

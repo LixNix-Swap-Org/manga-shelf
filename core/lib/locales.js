@@ -9,7 +9,7 @@ const UI_LOCALES = ['de', 'en', 'fr', 'es', 'it', 'pt-BR', 'nl', 'pl', 'ja', 'ko
 const LENT_REMINDER_CHOICES = [14, 30, 60, 90, 180, 365];
 const DEFAULT_LENT_REMINDER_DAYS = 90;
 // the last app version whose "Was ist neu" the account has seen (users.whats_new_seen, migration 63)
-const VERSION_PATTERN = /^\d{1,4}\.\d{1,4}\.\d{1,6}$/;
+const VERSION_PATTERN = /^\d{1,4}\.\d{1,4}\.\d{1,6}(?:-beta\.\d{1,4})?$/;
 
 /** Canonical spelling of a supported UI locale ('EN' -> 'en', 'pt-br' -> 'pt-BR'), else null. */
 function uiLocale(value) {

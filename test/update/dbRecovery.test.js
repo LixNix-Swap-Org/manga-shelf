@@ -363,7 +363,8 @@ function child(dataDir, body) {
 }
 
 test('with the frozen v3.2.0 prelude, state, swap and constants cached under the live paths, db.js still restores before any migration', () => {
-    const w = realWorld({ phase: 'failed', error: 'UPDATE_INTERRUPTED' });
+    // the updater never installs a beta, so a journal v3.2.0 has to read only names releases
+    const w = realWorld({ phase: 'failed', error: 'UPDATE_INTERRUPTED', from: pkg.version.replace(/-beta\.\d+$/, '') });
     const live = path.join(ROOT, 'services', 'update');
     const res = child(w.dataDir, `
 const Module = require('module');

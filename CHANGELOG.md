@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
+## 4.6.0-beta.1 – 2026-12-23
 
 ### Für alle
+- **Das ist eine Beta:** Sie ist zum Ausprobieren da, am besten mit einer Kopie deiner Daten. Wenn etwas komisch aussieht oder fehlt, sag bitte Bescheid.
 - **Filme & Serien (Beta):** Ein neuer Bereich für Filme und Serien, getrennt vom Anime-Tab: deine Sammlung digital oder auf Disc, Franchises, Zusammenfassungen, „Heute Abend“ für alle und Film-Termine im Radar. Ein Admin schaltet jeden der neuen Bereiche unter Verwaltung → System → Bereiche ein, und jede Person kann ihn für sich ausblenden.
 - **Karten und Brettspiele (Beta):** Bei „Karten“ siehst du, was du von deutschen und japanischen Pokémon-Sets hast, was fehlt und was es ungefähr wert ist; eigene und bewertete Karten gehen auch. Bei „Brettspiele“ trägst du deine Spiele und Partien ein, und „Was spielen wir heute?“ schlägt etwas vor, das zu euch und eurer Zeit passt.
 - **Mein Budget und „Dazu gehört“ (Beta):** Setz dir ein Monatslimit und sieh im Radar, was dieser und die nächsten drei Monate kosten. Auf der Seite einer Reihe siehst du die Anime, Filme und Serien dazu.
@@ -11,14 +12,17 @@
 - **Vieles klarer:** Enter in „Neuer Manga“ sucht online, angekündigte Bände zählen nicht mehr als Lücke, Einzelbände wie „Look Back“ gelten als komplett, dein eigener CSV-Export legt beim Import nichts mehr doppelt an, und Knöpfe, die du in einem Regal nicht nutzen darfst, sind weg.
 
 ### Before updating
+- **This is a beta.** Start it with a copy of the data: afterwards 4.5.0 can no longer open the database. A database that already ran an earlier test build must not be reused.
 - **Database migrations 73–78** run at the first start, after the usual backup. 73 renews the catalog link triggers and fills empty covers, dates and prices of series in a second shelf from Manga Passion, 74 adds the year log (`year_log`), 75 "Filme & Serien" (also rebuilds `user_api_credentials` for the OMDb key, the stored keys are copied), 76 "Mein Budget", 77 "Karten", 78 "Brettspiele". The version before cannot open the migrated database; going back restores that backup.
 - **The new areas are off** until an admin switches them on under Verwaltung → System → Bereiche. With "Karten" on, the server also connects to `api.tcgdex.net` and `assets.tcgdex.net` (card data, prices and pictures, no key, no personal data).
 
 ### Before updating (de)
+- **Das ist eine Beta.** Starte sie mit einer Kopie der Daten: Danach lässt sich die Datenbank nicht mehr mit 4.5.0 öffnen. Eine Datenbank, die schon mit einem früheren Test-Stand gelaufen ist, darfst du nicht weiterverwenden.
 - **Datenbank-Migrationen 73–78** laufen beim ersten Start, nach dem üblichen Backup. 73 erneuert die Katalog-Trigger und füllt leere Cover, Termine und Preise von Reihen in einem zweiten Regal mit den Werten von Manga Passion, 74 legt das Jahresprotokoll (`year_log`) an, 75 „Filme & Serien“ (baut auch `user_api_credentials` für den OMDb-Schlüssel neu auf, die gespeicherten Schlüssel werden übernommen), 76 „Mein Budget“, 77 „Karten“, 78 „Brettspiele“. Die Version davor kann die migrierte Datenbank nicht öffnen; zurück geht es über dieses Backup.
 - **Die neuen Bereiche sind aus**, bis ein Admin sie unter Verwaltung → System → Bereiche einschaltet. Mit „Karten“ fragt der Server auch `api.tcgdex.net` und `assets.tcgdex.net` ab (Kartendaten, Preise und Bilder, ohne Schlüssel und ohne persönliche Daten).
 
 ### Changes
+- **Beta releases** (`release.yml` action `beta`): a branch whose `package.json` carries `X.Y.Z-beta.N` becomes a GitHub pre-release with the image tags `X.Y.Z-beta.N` and `beta`. It is not signed, `latest` stays, no server is offered it, and it has no macOS and iPhone files. Everywhere a version is compared, a beta comes after the release before it and before its own release.
 - **Edit rights per shelf in lists** (`frontend/src/utils/shelfRights.js`): `GET /api/shopping-list` (missing volumes, "Bei anderen vorhanden", wished series), `GET /api/trash` and `GET /api/maintenance/quality` carry `can_edit` per entry (the caller edits the entry's shelf: `access.accessibleShelfIds(ctx, 'editor')`). The shopping list, the trash and "Sammlung aufräumen" hide "Gekauft", ⊘, "Haushalts-Wunsch entfernen", "Wiederherstellen", "Endgültig löschen" and the fix buttons for entries with `can_edit: false` (an admin who only views a shelf got a success toast and a 403 30 s later), "Für alle markieren" sends only the editable ids.
 - **Enter in "Neuer Manga" and the header search:** Enter in the title field starts the lookup (like "Auto-Fill") instead of creating a bare series; Enter in the header search with exactly one series hit in the quick access list opens it. On phones "Alle N zeigen" in the quick access closes the panel and switches to the collection from every view.
 - **Pending buys:** the shopping list header, its total and the tab badges leave out the buys still in their 30 s undo window (`utils/shoppingPending.js` `withoutPendingBuys`; `ShoppingListView` reports them through `onPendingBuys`).

@@ -27,6 +27,18 @@ test('strict versions and tags; the parsed version is used, never the raw tag', 
     assert.equal(version.compareVersions('3.1.0', 'x'), null);
 });
 
+test('a server on a beta: newer than the release before, older than its own release; beta releases are never listed', () => {
+    assert.equal(version.compareVersions('4.6.0-beta.1', '4.5.0'), 1);
+    assert.equal(version.compareVersions('4.6.0-beta.1', '4.6.0'), -1);
+    assert.equal(version.compareVersions('4.6.0-beta.10', '4.6.0-beta.9'), 1);
+    assert.equal(version.compareVersions('4.6.0-beta.2', '4.6.0-beta.2'), 0);
+    assert.equal(version.parseVersion('4.6.0-beta.1'), null, 'a release marker never names a beta');
+    assert.equal(github.normalizeRelease(raw('v4.6.0-beta.1', { prerelease: true })), null);
+    assert.equal(github.normalizeRelease(raw('v4.6.0-beta.1')), null);
+    const final = github.normalizeRelease(raw('v4.6.0', { assets: signedAssets('4.6.0') }));
+    assert.equal(github.decorate(final, { current: '4.6.0-beta.1', assetName: 'pterodactyl-manga-shelf.zip' }).installable, true);
+});
+
 test('engines ranges npm writes are understood; unknown syntax is not guessed', () => {
     const cases = [
         ['>=22.13.0', 'v22.13.0', true], ['>=22.13.0', 'v22.12.9', false], ['>=22.13', 'v24.1.0', true], ['^22.13.0', 'v23.0.0', false],

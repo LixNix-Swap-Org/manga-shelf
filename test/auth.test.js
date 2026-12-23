@@ -559,6 +559,7 @@ test('profile: the last version whose "Was ist neu" the account saw is kept per 
     assert.equal(seen.status, 200);
     assert.equal(seen.body.user.whats_new_seen, '4.3.0');
     assert.equal((await app('GET', '/auth/me')).body.user.whats_new_seen, '4.3.0');
+    assert.equal((await app('PUT', '/auth/profile', { whats_new_seen: '4.6.0-beta.1' })).body.user.whats_new_seen, '4.6.0-beta.1');
     assert.equal((await (await loggedIn('vis'))('GET', '/auth/me')).body.user.whats_new_seen, null, 'only for this account');
     for (const bad of ['4.3', 'v4.3.0', '4.3.0-beta', 430, null, '']) {
         assert.equal((await app('PUT', '/auth/profile', { whats_new_seen: bad })).status, 400, String(bad));
