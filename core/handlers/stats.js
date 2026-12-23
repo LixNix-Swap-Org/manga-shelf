@@ -718,7 +718,7 @@ function yearReview(realCtx, { query } = {}) {
             top_series: topSeries,
             bought,
             chapters: { read: logged.chapters },
-            ...(shareAnime ? { watched: { episodes: logged.episodes, minutes: logged.minutes, finished: logged.anime_finished } } : {}),
+            ...(shareAnime ? { watched: { episodes: logged.episodes, minutes: logged.minutes, finished: logged.anime_finished, films: logged.films } } : {}),
             lent: logged.lent
         }
     };

@@ -13,6 +13,7 @@ let lena;
 let db;
 const ids = {};
 const YEAR = new Date().getFullYear();
+const NO_FILMS = { movies: 0, shows: 0, episodes: 0, minutes: 0 };
 
 test.before(async () => {
     ctx = await startTestServer();
@@ -78,7 +79,7 @@ test('episodes, minutes and finished anime; a slip back on the same day is taken
     assert.deepEqual(rows('episodes').map((r) => [r.amount, r.minutes]), [[12, 288]]);
     assert.equal(rows('anime_done').length, 1, '12 of 12 is "Gesehen"');
     let body = await year();
-    assert.deepEqual(body.watched, { episodes: 12, minutes: 288, finished: 1 });
+    assert.deepEqual(body.watched, { episodes: 12, minutes: 288, finished: 1, films: NO_FILMS });
 
     // a slip: back to 11 the same day takes one episode and the "Gesehen" back
     assert.equal((await editor('PUT', `/anime/${id}/progress`, { episodes_watched: 11 })).status, 200);
@@ -90,7 +91,7 @@ test('episodes, minutes and finished anime; a slip back on the same day is taken
     assert.equal((await editor('DELETE', `/anime/${id}/progress`)).status, 200);
     assert.equal((await editor('PUT', `/anime/${id}/progress`, { status: 'Gesehen', episodes_watched: 12, restore: true })).status, 200);
     body = await year();
-    assert.deepEqual(body.watched, { episodes: 12, minutes: 288, finished: 1 });
+    assert.deepEqual(body.watched, { episodes: 12, minutes: 288, finished: 1, films: NO_FILMS });
 
     // another account sees the figures only while ed shares the anime list
     assert.equal((await lena('GET', `/stats/year?year=${YEAR}&user_id=${ids.ed}`)).body.watched.episodes, 12);
@@ -98,6 +99,28 @@ test('episodes, minutes and finished anime; a slip back on the same day is taken
     assert.equal((await lena('GET', `/stats/year?year=${YEAR}&user_id=${ids.ed}`)).body.watched, undefined);
     assert.equal((await year()).watched.episodes, 12, 'the own answer keeps them');
     assert.equal((await editor('PUT', '/auth/profile', { share_anime_activity: true })).status, 200);
+});
+
+test('films and shows count apart from anime, and a finished title stays finished when its entry is deleted', async () => {
+    clearLog();
+    const add = async (title, kind, episodes, duration) => {
+        const { id } = (await editor('POST', '/anime', { title, kind, episodes })).body;
+        db.prepare('UPDATE animes SET duration = ? WHERE id = ?').run(duration, id);
+        assert.equal((await editor('PUT', `/anime/${id}/progress`, { episodes_watched: episodes })).status, 200);
+        return id;
+    };
+    const anime = await add('Kinoanime', 'anime', 2, 24);
+    const film = await add('Kinofilm', 'movie', 1, 120);
+    const show = await add('Serie', 'tv', 3, 50);
+    const expected = { episodes: 2, minutes: 48, finished: 1, films: { movies: 1, shows: 1, episodes: 3, minutes: 270 } };
+    assert.deepEqual(rows('anime_done').map((r) => r.media), ['anime', 'movie', 'tv']);
+    assert.deepEqual((await year()).watched, expected);
+    for (const id of [anime, film, show]) assert.equal((await admin('DELETE', `/anime/${id}`)).status, 200);
+    assert.deepEqual(rows('anime_done').map((r) => r.anime_id), [null, null, null]);
+    assert.deepEqual((await year()).watched, expected, 'the figures outlive the entries');
+    // the same film added again and watched again: still one film
+    await add('Kinofilm', 'movie', 1, 120);
+    assert.equal((await year()).watched.films.movies, 1);
 });
 
 test('a synced history is dated as watched: an old AniList pull counts in its own year', () => {
@@ -184,6 +207,23 @@ test('purchases of copies that went still count in their year, unless a copy is 
     assert.equal((await year(editor, `&shelf_id=${shelfId}`)).bought.volumes, before + 1);
 });
 
+test('a copy without a purchase date that goes is remembered with the day it was entered, a slip is not', async () => {
+    clearLog();
+    const { mangaId, volumes: [a, b, c] } = await series('Verschenkt', [1, 2, 3], { owned: false });
+    for (const v of [a, b, c]) assert.equal((await editor('POST', `/volumes/${v}/owners`, { owned: true })).status, 200);
+    const before = (await year()).bought.volumes;
+    // ticked by mistake and taken back at once
+    assert.equal((await editor('POST', `/volumes/${a}/owners`, { owned: false })).status, 200);
+    assert.equal(rows('gone').length, 0);
+    // entered last year, given away one by one and with the series
+    db.prepare('UPDATE volume_copies SET created_at = ? WHERE volume_id IN (?, ?)').run(`${YEAR - 1}-05-06 10:00:00`, b, c);
+    assert.equal((await editor('POST', `/volumes/${b}/owners`, { owned: false })).status, 200);
+    assert.equal((await editor('DELETE', `/mangas/${mangaId}`)).status, 200);
+    const today = db.prepare("SELECT date('now') AS d").get().d;
+    assert.deepEqual(rows('gone').map((r) => [r.volume_id, r.day, r.added_day, r.purchase_day]), [[b, today, `${YEAR - 1}-05-06`, null], [c, today, `${YEAR - 1}-05-06`, null]]);
+    assert.equal((await year()).bought.volumes, before, 'without a purchase date it is no purchase');
+});
+
 test('a deleted series writes its copies first (the cascade finds no volume row)', async () => {
     clearLog();
     const before = (await year()).bought.volumes;
@@ -191,7 +231,7 @@ test('a deleted series writes its copies first (the cascade finds no volume row)
     assert.equal((await year()).bought.volumes, before + 2);
     assert.equal((await editor('DELETE', `/mangas/${mangaId}`)).status, 200);
     const gone = rows('gone');
-    assert.deepEqual(gone.map((r) => [r.title, r.day, r.price, r.currency]), [['Weg', `${YEAR}-03-04`, 7, 'EUR'], ['Weg', `${YEAR}-03-04`, 7, 'EUR']]);
+    assert.deepEqual(gone.map((r) => [r.title, r.purchase_day, r.price, r.currency]), [['Weg', `${YEAR}-03-04`, 7, 'EUR'], ['Weg', `${YEAR}-03-04`, 7, 'EUR']]);
     assert.equal((await year()).bought.volumes, before + 2, 'the purchases stay in the year');
     // back from the trash: the copies are there again, so the purchases count once, through them
     const entry = db.prepare("SELECT id FROM trash WHERE kind = 'manga' AND ref_id = ?").get(mangaId);

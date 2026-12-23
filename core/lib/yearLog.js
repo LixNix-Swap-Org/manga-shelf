@@ -5,23 +5,27 @@
 // - anime episodes: anime_progress keeps only the count (and the day of the last "Gesehen");
 // - "Gesehen" of an anime that is watched again later;
 // - lendings: a copy keeps only the current one, the return wipes it;
-// - purchases of copies that go later (sold, given away, status changed, series deleted): their purchase date goes along.
+// - copies that go later (sold, given away, status changed, series deleted): when they came, what they cost, and that
+//   they were ever there.
 //
 // Kinds and what the columns mean for them:
 //   chapters    amount = chapters read on `day` (one row per series and day, added up), catalog_series_id, title
-//   episodes    amount = episodes watched, minutes = amount × the episode length if known, anime_id, title
-//   anime_done  an anime became "Gesehen" on `day`, anime_id, title
+//   episodes    amount = episodes watched, minutes = amount × the episode length if known, anime_id, title, media
+//   anime_done  a title became "Gesehen" on `day`, anime_id, title, media
+//               media = the title's kind (anime | tv | movie), kept here because a deleted title takes its row along
 //   lent        a personal copy was lent on `day` (the lending's own date): copy_id, volume_id, catalog_volume_id, title,
 //               volume_number, person_user_id / person_name; ended_day when it came back (or the copy went)
-//   gone        a personal copy that had a purchase date was removed: day = that purchase date (YYYY, YYYY-MM or
-//               YYYY-MM-DD as stored), price (the copy's, else the volume's list price), currency, volume_id,
-//               catalog_volume_id, title, volume_number. Counts as a purchase of its year only while nobody holds the
-//               volume again (an undo, a trash restore or a "Für wen?" change to another person puts a copy back)
+//   gone        a personal copy went on `day`: added_day (the day it was entered), purchase_day (its purchase date as
+//               stored: YYYY, YYYY-MM or YYYY-MM-DD; NULL when nobody entered one), price (the copy's, else the volume's
+//               list price), currency, volume_id, catalog_volume_id, title, volume_number. With a purchase date it
+//               counts as a purchase of that year, only while nobody holds the volume again (an undo, a trash restore or
+//               a "Für wen?" change to another person puts a copy back)
 //
 // Episodes and chapters are written by the app code that changes them for a person (PUT chapters, writeProgress); an
 // import (CSV, trash restore) writes none, because it repeats an old state. Lendings and removed copies are written by
 // triggers, so every path (bulk lending, quick lending, undo, status change, deleting a series) is covered. A step taken
-// back on the same day (a count lowered again, a lending undone within two minutes) takes its row back.
+// back on the same day (a count lowered again, a lending undone within two minutes) takes its row back, and a
+// copy without a purchase date that goes within two minutes was a slip and writes none.
 // Rows go with their account (ON DELETE CASCADE) and stay otherwise: a few thousand a year.
 
 const { zonedToday } = require('../radar');
@@ -51,7 +55,10 @@ const YEAR_LOG_TABLE_SQL = `
         currency TEXT,
         person_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
         person_name TEXT,
-        ended_day TEXT
+        ended_day TEXT,
+        media TEXT,
+        added_day TEXT,
+        purchase_day TEXT
     );
     CREATE INDEX IF NOT EXISTS idx_year_log_user_day ON year_log (user_id, day);
     CREATE INDEX IF NOT EXISTS idx_year_log_copy ON year_log (copy_id) WHERE copy_id IS NOT NULL;
@@ -74,6 +81,13 @@ const lentValues = (copy) => `${copy}.owner_user_id, 'lent', ${copy}.lent_at, ${
     COALESCE(m.title, cs.title), v.volume_number, ${copy}.lent_to_user_id, ${copy}.lent_to_name`;
 const openLending = (copy) => `kind = 'lent' AND copy_id = ${copy}.id AND ended_day IS NULL`;
 const justNow = `(julianday('now') - julianday(at)) * 86400 < ${UNDO_SECONDS}`;
+
+const GONE_COLUMNS = 'user_id, kind, day, added_day, purchase_day, volume_id, copy_id, catalog_volume_id, title, volume_number, price, currency';
+const purchased = (copy, volume) => `TRIM(COALESCE(${copy}.purchase_date, ${volume}.purchase_date))`;
+// a CASE and no plain GLOB: NULL (no date at all) has to be false, not unknown
+const isDated = (copy, volume) => `CASE WHEN ${purchased(copy, volume)} GLOB '[0-9][0-9][0-9][0-9]*' THEN 1 ELSE 0 END`;
+const goneDays = (copy, volume) => `date('now'), date(${copy}.created_at), CASE WHEN ${isDated(copy, volume)} THEN ${purchased(copy, volume)} END`;
+const notJustAdded = (copy) => `COALESCE((julianday('now') - julianday(${copy}.created_at)) * 86400, ${UNDO_SECONDS}) >= ${UNDO_SECONDS}`;
 
 const YEAR_LOG_TRIGGERS = ['trg_year_log_lent_ins', 'trg_year_log_lent_upd', 'trg_year_log_lent_end', 'trg_year_log_copy_gone', 'trg_year_log_volume_gone'];
 
@@ -112,29 +126,29 @@ const YEAR_LOG_TRIGGERS_SQL = `
         DELETE FROM year_log WHERE ${openLending('OLD')} AND ${justNow};
         UPDATE year_log SET ended_day = date('now') WHERE ${openLending('OLD')};
     END;
-    -- a personal copy that goes: its purchase (with a purchase date) is kept, and a lending of it ends
+    -- a personal copy that goes: when it came and its purchase are kept, and a lending of it ends
     CREATE TRIGGER IF NOT EXISTS trg_year_log_copy_gone BEFORE DELETE ON volume_copies
     WHEN OLD.owner_user_id IS NOT NULL BEGIN
         UPDATE year_log SET ended_day = date('now') WHERE ${openLending('OLD')};
-        INSERT INTO year_log (user_id, kind, day, volume_id, copy_id, catalog_volume_id, title, volume_number, price, currency)
-        SELECT OLD.owner_user_id, 'gone', TRIM(COALESCE(OLD.purchase_date, v.purchase_date)), v.id, OLD.id, v.catalog_volume_id,
+        INSERT INTO year_log (${GONE_COLUMNS})
+        SELECT OLD.owner_user_id, 'gone', ${goneDays('OLD', 'v')}, v.id, OLD.id, v.catalog_volume_id,
                COALESCE(m.title, cs.title), v.volume_number, COALESCE(OLD.purchase_price, v.price), cs.list_currency
         ${VOLUME_FACTS('OLD.volume_id')}
-          AND TRIM(COALESCE(OLD.purchase_date, v.purchase_date)) GLOB '[0-9][0-9][0-9][0-9]*';
+          AND (${isDated('OLD', 'v')} OR ${notJustAdded('OLD')});
     END;
     -- a volume that is deleted takes its copies along after its row is gone, so it writes their rows itself first
     CREATE TRIGGER IF NOT EXISTS trg_year_log_volume_gone BEFORE DELETE ON volumes BEGIN
         UPDATE year_log SET ended_day = date('now')
          WHERE kind = 'lent' AND ended_day IS NULL AND copy_id IN (SELECT id FROM volume_copies WHERE volume_id = OLD.id);
-        INSERT INTO year_log (user_id, kind, day, volume_id, copy_id, catalog_volume_id, title, volume_number, price, currency)
-        SELECT c.owner_user_id, 'gone', TRIM(COALESCE(c.purchase_date, OLD.purchase_date)), OLD.id, c.id, OLD.catalog_volume_id,
+        INSERT INTO year_log (${GONE_COLUMNS})
+        SELECT c.owner_user_id, 'gone', ${goneDays('c', 'OLD')}, OLD.id, c.id, OLD.catalog_volume_id,
                COALESCE(m.title, cs.title), OLD.volume_number, COALESCE(c.purchase_price, OLD.price), cs.list_currency
         FROM volume_copies c
         LEFT JOIN catalog_volumes cv ON cv.id = OLD.catalog_volume_id
         LEFT JOIN catalog_series cs ON cs.id = cv.series_id
         LEFT JOIN mangas m ON m.id = OLD.manga_id
         WHERE c.volume_id = OLD.id AND c.owner_user_id IS NOT NULL
-          AND TRIM(COALESCE(c.purchase_date, OLD.purchase_date)) GLOB '[0-9][0-9][0-9][0-9]*';
+          AND (${isDated('c', 'OLD')} OR ${notJustAdded('c')});
     END;
 `;
 
@@ -156,7 +170,7 @@ const hasTable = (db) => Boolean(db.prepare("SELECT 1 AS hit FROM sqlite_master 
 /**
  * Adds `delta` (chapters or episodes) for one series or anime on `day`: one row per day and thing, added up. A negative
  * delta takes back what that day's row holds (a count corrected on the same day), never more and never earlier days.
- * `key` is { catalog_series_id } or { anime_id }; `extra` the title and, for episodes, the minutes per episode.
+ * `key` is { catalog_series_id } or { anime_id }; `extra` the title and, for episodes, media and the minutes per episode.
  */
 function addCount(ctx, userId, kind, day, key, delta, extra = {}) {
     if (!delta || !Number.isFinite(delta) || !hasTable(ctx.db)) return;
@@ -174,8 +188,8 @@ function addCount(ctx, userId, kind, day, key, delta, extra = {}) {
         return;
     }
     if (delta < 0) return;
-    ctx.db.prepare(`INSERT INTO year_log (user_id, kind, day, at, ${column}, amount, minutes, title) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
-        .run(userId, kind, day, sqlTime(ctx.now()), id, Math.round(delta * 10) / 10, perEpisode ? Math.round(delta * perEpisode) : null, extra.title ?? null);
+    ctx.db.prepare(`INSERT INTO year_log (user_id, kind, day, at, ${column}, amount, minutes, title, media) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+        .run(userId, kind, day, sqlTime(ctx.now()), id, Math.round(delta * 10) / 10, perEpisode ? Math.round(delta * perEpisode) : null, extra.title ?? null, extra.media ?? null);
 }
 
 /** Chapters of a webtoon read by `userId`: from `previous` to `next` (a lower one takes back the same day's). */
@@ -192,14 +206,15 @@ function logChapters(ctx, mangaId, userId, previous, next) {
  */
 function logAnime(ctx, animeId, userId, { before, after, at } = {}) {
     if (!hasTable(ctx.db) || !after) return;
-    const anime = ctx.db.prepare('SELECT title, duration FROM animes WHERE id = ?').get(animeId);
+    const anime = ctx.db.prepare('SELECT title, duration, kind FROM animes WHERE id = ?').get(animeId);
     if (!anime) return;
     const day = dayOf(ctx, at);
     const delta = (after.episodes_watched || 0) - ((before && before.episodes_watched) || 0);
-    addCount(ctx, userId, 'episodes', day, { anime_id: animeId }, delta, { title: anime.title, minutes_per_episode: anime.duration });
+    addCount(ctx, userId, 'episodes', day, { anime_id: animeId }, delta, { title: anime.title, media: anime.kind, minutes_per_episode: anime.duration });
     const wasDone = before && before.status === 'Gesehen';
     if (after.status === 'Gesehen' && !wasDone) {
-        ctx.db.prepare("INSERT INTO year_log (user_id, kind, day, at, anime_id, title) VALUES (?, 'anime_done', ?, ?, ?, ?)").run(userId, day, sqlTime(ctx.now()), animeId, anime.title);
+        ctx.db.prepare("INSERT INTO year_log (user_id, kind, day, at, anime_id, title, media) VALUES (?, 'anime_done', ?, ?, ?, ?, ?)")
+            .run(userId, day, sqlTime(ctx.now()), animeId, anime.title, anime.kind);
     } else if (wasDone && after.status !== 'Gesehen') {
         // "Gesehen" taken back on the day it was set: it was a slip, not a finished anime
         ctx.db.prepare("DELETE FROM year_log WHERE user_id = ? AND kind = 'anime_done' AND anime_id = ? AND day = ?").run(userId, animeId, day);
@@ -221,30 +236,47 @@ const yearOfDay = (day) => {
     return m ? Number(m[1]) : null;
 };
 
+/** How many titles the "Gesehen" rows name: one watched twice counts once, a deleted one by its name unless it is back. */
+function countTitles(rows) {
+    const kept = rows.filter((r) => r.anime_id !== null);
+    const names = new Set(kept.map((r) => r.title));
+    return new Set(kept.map((r) => r.anime_id)).size + new Set(rows.filter((r) => r.anime_id === null && !names.has(r.title)).map((r) => r.title)).size;
+}
+
 /**
- * The year figures of the log for `userId` in `year`: { chapters, episodes, minutes, anime_finished, lent, gone_bought }.
+ * The year figures of the log for `userId` in `year`: { chapters, episodes, minutes, anime_finished, films, lent, gone_bought }.
+ * episodes, minutes and anime_finished are anime only; films = { movies, shows, episodes, minutes }: films and shows
+ * finished, the episodes of shows, the minutes of both.
  * `others`: false leaves out what only the person sees (whom they lent to). `anime`: false leaves out the anime part
  * (an account that hides its anime list from others). gone_bought lists the purchases of copies removed since that no
  * copy has replaced (see the header), as { volumes, total (EUR), other_currency }.
  */
 function yearFigures(ctx, userId, year, { anime = true, own = true } = {}) {
-    const empty = { chapters: 0, episodes: 0, minutes: 0, anime_finished: 0, lent: { volumes: 0, people: 0, top: null }, gone_bought: { volumes: 0, total: 0, other_currency: 0 } };
+    const empty = { chapters: 0, episodes: 0, minutes: 0, anime_finished: 0, films: { movies: 0, shows: 0, episodes: 0, minutes: 0 }, lent: { volumes: 0, people: 0, top: null }, gone_bought: { volumes: 0, total: 0, other_currency: 0 } };
     if (!hasTable(ctx.db)) return empty;
     const out = empty;
     const from = `${year}`;
     const to = `${year + 1}`;
-    const rows = ctx.db.prepare('SELECT kind, SUM(amount) AS amount, SUM(minutes) AS minutes, COUNT(*) AS n FROM year_log WHERE user_id = ? AND day >= ? AND day < ? GROUP BY kind')
+    const rows = ctx.db.prepare("SELECT kind, COALESCE(media, 'anime') AS media, SUM(amount) AS amount, SUM(minutes) AS minutes FROM year_log WHERE user_id = ? AND day >= ? AND day < ? AND kind IN ('chapters', 'episodes') GROUP BY 1, 2")
         .all(userId, from, to);
     for (const r of rows) {
         if (r.kind === 'chapters') out.chapters = Math.round((r.amount || 0) * 10) / 10;
-        if (r.kind === 'episodes' && anime) {
+        else if (!anime) continue;
+        else if (r.media === 'anime') {
             out.episodes = r.amount || 0;
             out.minutes = r.minutes || 0;
+        } else {
+            if (r.media === 'tv') out.films.episodes = r.amount || 0;
+            out.films.minutes += r.minutes || 0;
         }
-        if (r.kind === 'anime_done' && anime) {
-            out.anime_finished = ctx.db.prepare("SELECT COUNT(DISTINCT anime_id) AS n FROM year_log WHERE user_id = ? AND kind = 'anime_done' AND day >= ? AND day < ?")
-                .get(userId, from, to).n;
-        }
+    }
+    if (anime) {
+        const done = ctx.db.prepare("SELECT anime_id, title, COALESCE(media, 'anime') AS media FROM year_log WHERE user_id = ? AND kind = 'anime_done' AND day >= ? AND day < ?")
+            .all(userId, from, to);
+        const finished = (media) => countTitles(done.filter((r) => r.media === media));
+        out.anime_finished = finished('anime');
+        out.films.movies = finished('movie');
+        out.films.shows = finished('tv');
     }
     const lendings = ctx.db.prepare(`SELECT person_user_id, person_name, u.username AS account, COUNT(DISTINCT COALESCE(y.catalog_volume_id, -y.volume_id)) AS volumes
         FROM year_log y LEFT JOIN users u ON u.id = y.person_user_id
@@ -260,9 +292,9 @@ function yearFigures(ctx, userId, year, { anime = true, own = true } = {}) {
     }
     // a removed copy counts while nobody holds that volume again and the person has no copy of that edition elsewhere
     const gone = ctx.db.prepare(`
-        SELECT y.catalog_volume_id, MIN(y.day) AS day, MAX(y.price) AS price, MAX(y.currency) AS currency
+        SELECT y.catalog_volume_id, MIN(y.purchase_day) AS day, MAX(y.price) AS price, MAX(y.currency) AS currency
         FROM year_log y
-        WHERE y.user_id = ? AND y.kind = 'gone'
+        WHERE y.user_id = ? AND y.kind = 'gone' AND y.purchase_day IS NOT NULL
           AND NOT EXISTS (SELECT 1 FROM volume_copies c WHERE c.volume_id = y.volume_id)
           AND NOT EXISTS (SELECT 1 FROM volume_copies c JOIN volumes v ON v.id = c.volume_id
                           WHERE c.owner_user_id = y.user_id AND v.catalog_volume_id = y.catalog_volume_id)
