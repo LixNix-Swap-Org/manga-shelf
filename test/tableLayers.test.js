@@ -45,7 +45,7 @@ const ACCOUNT_REFERENCES = {
     'lend_recent.user_id': 'CASCADE',
     'lend_recent.borrower_user_id': 'CASCADE',
     'year_log.user_id': 'CASCADE',
-    'year_log.person_user_id': 'SET NULL'
+    'year_log.person_user_id': 'SET NULL',
     'media_copies.owner_user_id': 'SET NULL',
     'media_copies.lent_to_user_id': 'SET NULL',
     'card_copies.owner_user_id': 'SET NULL',
