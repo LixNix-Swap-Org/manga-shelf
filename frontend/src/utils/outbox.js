@@ -178,11 +178,20 @@ export function localOutboxStorage(getStorage = () => globalThis.localStorage) {
     remove: async (entries) => {
       const ids = new Map(entries.map((e) => [e.key, e.id]));
       writeAll(readAll().filter((row) => ids.get(row.key) !== row.id));
+    },
+    // synchronous: a page that is being left has no time for a promise
+    keep: (entries) => {
+      const keys = new Set(entries.map((e) => e.key));
+      writeAll([...readAll().filter((e) => !keys.has(e.key)), ...entries]);
     }
   };
 }
 
-/** IndexedDB (offlineStore's 'outbox' store), falling back to localStorage; entries of the fallback move into IndexedDB. */
+/**
+ * IndexedDB (offlineStore's 'outbox' store), falling back to localStorage; entries of the fallback move into IndexedDB.
+ * `keep` writes to localStorage even where IndexedDB works (its write may not finish on a page being left), so every
+ * later write also clears such a copy: it must never bring back an older value.
+ */
 export function defaultOutboxStorage() {
   const local = localOutboxStorage();
   let useLocal = false;
@@ -200,16 +209,32 @@ export function defaultOutboxStorage() {
       const rows = await loadOutboxEntries();
       const stranded = await local.load();
       if (stranded.length) {
-        await putOutboxEntries(stranded.map((e) => normalizeOutboxEntry(e)).filter(Boolean));
-        await local.delete(stranded.map((e) => e.key));
-        return [...rows, ...stranded];
+        const stored = new Map(rows.map((row) => [row.key, row]));
+        const moving = stranded.map((e) => normalizeOutboxEntry(e)).filter((e) => {
+          const row = e && stored.get(e.key);
+          return e && !(row && (row.id === e.id || row.ts > e.ts));
+        });
+        if (moving.length) await putOutboxEntries(moving);
+        await local.remove(stranded);
+        const moved = new Set(moving.map((e) => e.key));
+        return [...rows.filter((row) => !moved.has(row.key)), ...moving];
       }
       return rows;
     }, () => local.load()),
-    put: (entries) => attempt(() => putOutboxEntries(entries), () => local.put(entries)),
-    delete: (keys) => attempt(() => deleteOutboxEntries(keys), () => local.delete(keys)),
+    put: (entries) => attempt(async () => {
+      await putOutboxEntries(entries);
+      await local.delete(entries.map((e) => e.key));
+    }, () => local.put(entries)),
+    delete: (keys) => attempt(async () => {
+      await deleteOutboxEntries(keys);
+      await local.delete(keys);
+    }, () => local.delete(keys)),
     update: (entries) => attempt(() => updateOutboxEntriesById(entries), () => local.update(entries)),
-    remove: (entries) => attempt(() => deleteOutboxEntriesById(entries), () => local.remove(entries))
+    remove: (entries) => attempt(async () => {
+      await deleteOutboxEntriesById(entries);
+      await local.remove(entries);
+    }, () => local.remove(entries)),
+    keep: (entries) => local.keep(entries)
   };
 }
 
@@ -236,6 +261,8 @@ export function createOutbox({ storage, send, now = () => Date.now(), onFlushed,
   const waiters = new Map();
   // ids added in this tab whose write has not finished: a reload from the storage must not lose them
   const unsaved = new Set();
+  // ids whose request is on its way
+  const sending = new Set();
 
   const emit = () => { for (const listener of [...listeners]) listener(); };
   const warn = (err) => console.warn('[Outbox]', err?.message || err);
@@ -322,6 +349,26 @@ export function createOutbox({ storage, send, now = () => Date.now(), onFlushed,
     settle(entry, null);
   }
 
+  /**
+   * The page is being left (pagehide): what this tab has not finished storing is written synchronously, and changes
+   * still waiting behind the request in flight leave too. The next start replays whatever got no answer; every request
+   * is an idempotent set, so one that did arrive changes nothing the second time.
+   */
+  function leave() {
+    const open = entries.filter((e) => !isLocalServerId(e.serverId));
+    const unwritten = open.filter((e) => unsaved.has(e.id));
+    if (unwritten.length) {
+      try { storage.keep?.(unwritten); } catch (err) { warn(err); }
+    }
+    for (const entry of open) {
+      if (entry.deferred || sending.has(entry.id)) continue;
+      sending.add(entry.id);
+      Promise.resolve(send(entry))
+        .then((res) => { if (classifyOutboxResponse(res, entry) === 'done') settle(entry, null); }, () => {})
+        .finally(() => sending.delete(entry.id));
+    }
+  }
+
   /** Resolves with { entry, outcome, res } once a flush attempted this entry. */
   function track(id) {
     return new Promise((resolve) => { waiters.set(id, resolve); });
@@ -386,7 +433,8 @@ export function createOutbox({ storage, send, now = () => Date.now(), onFlushed,
           }
         }
         let res;
-        try { res = await send(entry); } catch (_) { res = null; }
+        sending.add(entry.id);
+        try { res = await send(entry); } catch (_) { res = null; } finally { sending.delete(entry.id); }
         const outcome = classifyOutboxResponse(res, entry);
         const item = { entry, outcome, res };
         result.items.push(item);
@@ -463,6 +511,7 @@ export function createOutbox({ storage, send, now = () => Date.now(), onFlushed,
     isLoaded: () => loaded,
     add,
     addNow,
+    leave,
     discard,
     track,
     untrack: (id) => waiters.delete(id),
@@ -510,11 +559,14 @@ export function createOutbox({ storage, send, now = () => Date.now(), onFlushed,
   };
 }
 
-/** Only an entry of the current mode and server is sent: a server's entry never reaches the device core, nor the reverse. */
+/**
+ * Only an entry of the current mode and server is sent: a server's entry never reaches the device core, nor the reverse.
+ * keepalive: without it the browser cancels the request when the page is reloaded or closed right after the click.
+ */
 export function sendEntry(entry) {
   if (entry.serverId !== String(currentServerId())) return Promise.resolve(null);
   const { path, method, body } = outboxRequest(entry);
-  return apiFetch(path, { method, body, timeout: TIMEOUTS.write });
+  return apiFetch(path, { method, body, timeout: TIMEOUTS.write, keepalive: true });
 }
 
 /**
@@ -666,7 +718,9 @@ export function startOutboxSync({
   };
   const onVisible = () => { if (doc?.visibilityState === 'visible') replay(); };
   const onOnline = () => { replay(); };
+  const onPageHide = () => { outbox.leave(); };
   win?.addEventListener?.('online', onOnline);
+  win?.addEventListener?.('pagehide', onPageHide);
   doc?.addEventListener?.('visibilitychange', onVisible);
   const unsubscribe = subscribe ? subscribe(() => replay()) : null;
   outbox.migrateLegacy(scope(), legacyStorage).finally(() => replay({ confirm: false }));
@@ -674,6 +728,7 @@ export function startOutboxSync({
     stopped = true;
     clearTimeout(timer);
     win?.removeEventListener?.('online', onOnline);
+    win?.removeEventListener?.('pagehide', onPageHide);
     doc?.removeEventListener?.('visibilitychange', onVisible);
     unsubscribe?.();
   };
