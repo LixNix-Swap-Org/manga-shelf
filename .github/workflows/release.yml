@@ -404,6 +404,10 @@ jobs:
           TAG: ${{ needs.version.outputs.tag }}
         run: |
           test -f dist/release/pterodactyl-manga-shelf.zip
+          # GitHub turns the ~ of the beta .deb/.rpm names into a dot; SHA256SUMS.txt has to carry the same names
+          for file in dist/release/*~*; do
+            if [ -e "$file" ]; then mv "$file" "${file//\~/.}"; fi
+          done
           node scripts/release/checksums.js dist/release
           node scripts/release/notes.js "$TAG" > "$RUNNER_TEMP/notes.md"
       - uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
