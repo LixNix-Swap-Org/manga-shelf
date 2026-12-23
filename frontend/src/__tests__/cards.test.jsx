@@ -1,0 +1,208 @@
+// Module "Karten": overview, set with filters and quick add, "Schnell eintragen", card dialog with graded copies, own cards,
+// and the shared tab "Mehr".
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, screen, fireEvent, waitFor, within, cleanup } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import CardsView from '../components/cards/CardsView';
+import MainViewSwitcher from '../components/dashboard/MainViewSwitcher';
+import Toaster from '../components/common/Toaster';
+import { missingText, readNumbers } from '../components/cards/cardLabels';
+import { viewSearch } from '../components/dashboard/dashboardShell';
+import { fakeResponse } from './fakeResponse';
+
+const MAX = { id: 1, username: 'max', role: 'admin' };
+const SHELF = { id: 7, name: 'Regal', role: 'owner', people: [{ user_id: 1, username: 'max' }] };
+const setOf = (over = {}) => ({
+  id: 3, own: false, loose: false, game: 'Pokémon', lang: 'de', name: '151', series: 'KP', release_date: '2023-09-22', code: 'sv03.5', official: 3, logo: null,
+  shelf_id: null, shelf_name: null, total: 3, extra_total: 1, have: 1, have_extra: 0, complete: false, copies: 2, doubles: 1, value: 0.5, unpriced: 0, ...over
+});
+const cardOf = (number, name, over = {}) => ({
+  id: Number(number), set_id: 3, own: false, shelf_id: null, number, position: Number(number), extra: false, name, name_de: null, rarity: null, illustrator: null,
+  image: null, image_large: null, image_lang: null, variants: ['normal'], default_variant: 'normal', price: 0.25, price_unclear: false, price_reverse: null,
+  price_date: '2026-12-22', checked: true, have: 0, value: 0, graded: false, ...over
+});
+const CARDS = [
+  cardOf('001', 'Bisasam', { have: 2, value: 0.5 }), cardOf('002', 'Bisaknosp', { variants: ['normal', 'reverse'], price_reverse: 1.5 }),
+  cardOf('003', 'Bisaflor-ex', { price: null, price_unclear: true }), cardOf('004', 'Glumanda', { extra: true, price: 40 })
+];
+const LIST = { sets: [setOf()], totals: { sets: 1, complete: 0, cards: 1, copies: 2, value: 0.5, unpriced: 0 }, people: SHELF.people };
+const COPY = {
+  id: 90, card_id: 1, shelf_id: 7, shelf_name: 'Regal', count: 1, variant: 'normal', language: 'ja', condition: 'Near Mint', owner_user_id: 1, owner_name: 'max', price: null,
+  purchase_date: null, own_value: 28, value_estimated: true, grader: 'PSA', grade: '10', cert: '164327979', photo: null, notes: '', value: 28
+};
+
+let calls;
+let answers;
+beforeEach(() => {
+  window.scrollTo = vi.fn();
+  calls = [];
+  answers = {
+    'GET /api/shelves': { shelves: [SHELF] },
+    'GET /api/cards/sets': LIST,
+    'GET /api/cards/sets/3': { set: setOf(), cards: CARDS, pending: 0, people: SHELF.people },
+    'POST /api/cards/copies': { added: 1, items: [{ copy_id: 5, count: 1 }] },
+    'POST /api/cards/copies/take': { ok: true }
+  };
+  vi.stubGlobal('fetch', vi.fn(async (url, options = {}) => {
+    const method = options.method || 'GET';
+    const path = String(url).replace(/^https?:\/\/[^/]+/, '');
+    calls.push({ method, path, body: options.body ? JSON.parse(options.body) : null });
+    const answer = answers[`${method} ${path.split('?')[0]}`];
+    return answer ? fakeResponse(200, answer) : fakeResponse(404, { error: 'fehlt' });
+  }));
+});
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+  window.localStorage.clear();
+});
+const show = (entry = '/?view=cards', props = {}) => render(<MemoryRouter initialEntries={[entry]}><CardsView user={MAX} canEdit {...props} /><Toaster /></MemoryRouter>);
+const sent = (method, path) => calls.filter((c) => c.method === method && c.path.split('?')[0] === path).map((c) => c.body);
+
+describe('CardsView', () => {
+  it('lists the sets with progress and opens one', async () => {
+    show();
+    const tile = await screen.findByRole('button', { name: /151/ });
+    expect(tile.textContent).toContain('1 von 3');
+    fireEvent.click(tile);
+    expect(await screen.findByRole('heading', { name: '151' })).toBeTruthy();
+    // the extra cards wait behind their switch
+    expect(screen.queryByText('Glumanda')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Mit Extra-Karten' }));
+    expect(screen.getByText('Glumanda')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /^Doppelt/ }));
+    expect(screen.queryByText('Bisaknosp')).toBeNull();
+    expect(screen.getByText('Bisasam')).toBeTruthy();
+  });
+
+  it('a set that is gone says so, also when the list arrives later', async () => {
+    const quick = globalThis.fetch;
+    let listed = false;
+    vi.stubGlobal('fetch', async (url, options) => {
+      if (!String(url).endsWith('/api/cards/sets')) return quick(url, options);
+      await new Promise((done) => setTimeout(done, 60));
+      listed = true;
+      return quick(url, options);
+    });
+    show('/?view=cards&set=99');
+    expect(await screen.findByRole('alert')).toBeTruthy();
+    await waitFor(() => expect(listed).toBe(true));
+    await new Promise((done) => setTimeout(done, 30));
+    expect(screen.getByRole('alert')).toBeTruthy();
+    expect(screen.queryByText('Wird geladen…')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Alle Sets' }));
+    expect(await screen.findByRole('button', { name: /151/ })).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('"+" enters one card, "Rückgängig" takes it out', async () => {
+    show('/?view=cards&set=3');
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Bisaknosp eintragen' })).toBeTruthy());
+    fireEvent.click(screen.getByRole('button', { name: 'Bisaknosp eintragen' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Rückgängig' }));
+    await waitFor(() => expect(sent('POST', '/api/cards/copies/take')).toEqual([{ items: [{ copy_id: 5, count: 1 }] }]));
+    expect(sent('POST', '/api/cards/copies')[0].entries).toEqual([{ card_id: 2 }]);
+  });
+
+  it('"Schnell eintragen" reads numbers, names the unknown ones and sends equal cards once', async () => {
+    show('/?view=cards&set=3');
+    fireEvent.click(await screen.findByRole('button', { name: 'Schnell eintragen' }));
+    const dialog = screen.getByRole('dialog');
+    fireEvent.change(within(dialog).getByRole('textbox'), { target: { value: '1 1 2r 99' } });
+    expect(within(dialog).getByText('Nicht in diesem Set: 99')).toBeTruthy();
+    fireEvent.click(within(dialog).getByRole('button', { name: '3 Karten eintragen' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(sent('POST', '/api/cards/copies')[0]).toMatchObject({ language: 'de', condition: 'Near Mint', entries: [{ card_id: 1, count: 2 }, { card_id: 2, variant: 'reverse', count: 1 }] });
+  });
+
+  it('shows a graded copy with its own, estimated value and saves a new one', async () => {
+    answers['GET /api/cards/1'] = { card: CARDS[0], set: setOf(), copies: [COPY], people: SHELF.people };
+    answers['POST /api/cards/1/copies'] = { copy: { ...COPY, id: 91 } };
+    show('/?view=cards&set=3');
+    fireEvent.click(await screen.findByRole('button', { name: '001, Bisasam, 2×' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(await within(dialog).findByText('PSA 10')).toBeTruthy();
+    expect(within(dialog).getByText('geschätzt')).toBeTruthy();
+    expect(within(dialog).getByText('Zertifikat 164327979')).toBeTruthy();
+    // one certificate, one card
+    expect(within(dialog).getByRole('button', { name: 'Eine Karte mehr' }).disabled).toBe(true);
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Weiteres Exemplar' }));
+    fireEvent.change(within(dialog).getByLabelText('Bewertet'), { target: { value: 'PSA' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Hinzufügen' }));
+    expect(await screen.findByText('Bitte die Note angeben')).toBeTruthy();
+    fireEvent.change(within(dialog).getByLabelText('Note'), { target: { value: '8' } });
+    fireEvent.change(within(dialog).getByLabelText('Eigener Wert je Stück'), { target: { value: '12,50' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Hinzufügen' }));
+    await waitFor(() => expect(sent('POST', '/api/cards/1/copies')).toHaveLength(1));
+    expect(sent('POST', '/api/cards/1/copies')[0]).toMatchObject({ grader: 'PSA', grade: '8', own_value: '12,50', shelf_id: 7 });
+  });
+
+  it('creates an own card of any game', async () => {
+    answers['POST /api/cards/own'] = { card: { ...cardOf('', 'Dunkler Magier'), id: 50, set_id: 8, own: true, shelf_id: 7 }, copy: COPY };
+    show();
+    fireEvent.click(await screen.findByRole('button', { name: 'Eigene Karte' }));
+    const dialog = screen.getByRole('dialog');
+    fireEvent.change(within(dialog).getByLabelText('Name der Karte'), { target: { value: 'Dunkler Magier' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Eintragen' }));
+    await waitFor(() => expect(sent('POST', '/api/cards/own')).toHaveLength(1));
+    expect(sent('POST', '/api/cards/own')[0]).toMatchObject({ name: 'Dunkler Magier', set_id: null, shelf_id: 7, copy: { count: 1, owner_user_id: 1 } });
+  });
+
+  it('a reader sees everything and changes nothing', async () => {
+    answers['GET /api/shelves'] = { shelves: [{ ...SHELF, role: 'viewer' }] };
+    show('/?view=cards&set=3');
+    expect(await screen.findByText('Bisasam')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /eintragen$/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Set entfernen' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Fehlliste' })).toBeTruthy();
+  });
+
+  it('loads prices in steps until none is left', async () => {
+    answers['GET /api/cards/sets/3'] = { ...answers['GET /api/cards/sets/3'], pending: 12 };
+    let left = 12;
+    Object.defineProperty(answers, 'POST /api/cards/sets/3/prices', { get: () => { left = Math.max(0, left - 8); return { checked: 8, pending: left, failed: 0, busy: false }; } });
+    show('/?view=cards&set=3');
+    expect(await screen.findByText(/Preise werden geladen/)).toBeTruthy();
+    await waitFor(() => expect(sent('POST', '/api/cards/sets/3/prices').length).toBeGreaterThanOrEqual(2));
+  });
+});
+
+describe('card texts', () => {
+  it('reads numbers with and without zeros, slashes and a trailing r', () => {
+    const read = readNumbers('1, 001 2/3 2r x', CARDS);
+    expect(read.entries.map((e) => [e.card.id, e.variant, e.count])).toEqual([[1, 'normal', 2], [2, 'normal', 1], [2, 'reverse', 1]]);
+    expect(read.unknown).toEqual(['x']);
+  });
+  it('writes the missing list as text', () => {
+    expect(missingText(setOf(), CARDS.slice(1, 3))).toBe('Mir fehlen aus „151“ noch 2 Karten:\n002 Bisaknosp\n003 Bisaflor-ex');
+  });
+  it('a view change leaves the open set', () => {
+    expect(viewSearch('?view=cards&set=3', 'cards')).toBe('?view=cards');
+  });
+});
+
+describe('the shared tab "Mehr"', () => {
+  const bar = (props) => render(<MainViewSwitcher activeMainView="shelf" onSelectView={props.onSelectView || vi.fn()} mangaCount={1} shoppingData={null} radarData={null} {...props} />);
+  it('one module alone keeps its own tab', () => {
+    bar({ showCards: true });
+    expect(document.getElementById('btn-nav-cards')).toBeTruthy();
+    expect(document.getElementById('btn-nav-more')).toBeNull();
+    cleanup();
+    bar({ showFilms: true });
+    expect(document.getElementById('btn-nav-films')).toBeTruthy();
+  });
+  it('both share one that opens the part used last', () => {
+    const onSelectView = vi.fn();
+    bar({ showFilms: true, showCards: true, onSelectView });
+    expect(document.getElementById('btn-nav-films')).toBeNull();
+    fireEvent.click(document.getElementById('btn-nav-more'));
+    expect(onSelectView).toHaveBeenLastCalledWith('films');
+    cleanup();
+    bar({ showFilms: true, showCards: true, activeMainView: 'cards', onSelectView });
+    expect(document.getElementById('btn-more-cards').getAttribute('aria-pressed')).toBe('true');
+    cleanup();
+    bar({ showFilms: true, showCards: true, onSelectView });
+    fireEvent.click(document.getElementById('btn-nav-more'));
+    expect(onSelectView).toHaveBeenLastCalledWith('cards');
+  });
+});

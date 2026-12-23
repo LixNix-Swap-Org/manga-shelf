@@ -72,7 +72,9 @@ test('data version: the collection start date counts for the collection, anime w
 test('every table is either part of a data version or known to leave it alone', () => {
     // volume_owners is a view of volume_copies since migration 44
     const versioned = new Set(['mangas', 'volumes', 'volume_copies', 'volume_reads', 'chapter_progress', 'shelves', 'shelf_members', 'users',
-        'animes', 'anime_progress', 'anime_tags', 'app_settings', 'series_wishes']);
+        'animes', 'anime_progress', 'anime_tags', 'app_settings', 'series_wishes',
+        // the module "Karten": only new, removed and changed images count (the cover cache follows them)
+        'card_sets', 'cards']);
     // read by no endpoint with an ETag (or only through a versioned table): a new table has to be put in one of the lists
     const unversioned = new Set(['api_cache', 'manga_passion_cache', 'schema_migrations', 'data_versions', 'trash', 'publisher_aliases',
         'user_api_credentials', 'calendar_feeds', 'saved_filters', 'push_subscriptions', 'push_announced', 'user_sessions', 'shelf_invites', 'shelf_share_links', 'lend_recent', 'year_log', 'mp_volume_watch', 'anime_links',
@@ -80,6 +82,8 @@ test('every table is either part of a data version or known to leave it alone', 
         'media_copies', 'franchises', 'franchise_items', 'recap_notes',
         // the module "Mein Budget" (core/modules/budget)
         'user_budgets',
+        // the module "Karten" (core/modules/cards)
+        'card_shelf_sets', 'card_copies',
         'anime_sync', 'anime_airings', 'works', 'sqlite_sequence', 'sqlite_stat1', 'sqlite_stat4',
         // written only by triggers of versioned tables (mangas, volumes, animes, works through mangas)
         'catalog_series', 'catalog_volumes', 'catalog_merge_log', 'anime_work_links']);

@@ -16,6 +16,9 @@ const REFERENCE_COLUMNS = {
     animes: ['cover_image', 'banner_image'],
     catalog_series: ['cover_image', 'banner_image', 'description', 'mp_edition_data'],
     catalog_volumes: ['cover_image'],
+    // own photos of the module "Karten"
+    cards: ['image'],
+    card_copies: ['photo'],
     trash: ['payload']
 };
 // a catalog entry names an upload only while a series or volume still links to it: an entry whose last row was deleted for

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Blocks } from 'lucide-react';
 import useModules, { setModulesEnabled, setModulesHidden } from '../../hooks/useModules';
 import { notify } from '../../utils/notify';
-import { t } from '../../i18n/index.js';
+import { t, tc } from '../../i18n/index.js';
 import { Section } from './SystemSection';
 import { BetaPill } from '../films/filmLabels';
 import { SettingsHelp } from '../modals/SettingsExtras';
@@ -13,12 +13,13 @@ const MODULE_HINTS = {
   anime: 'Anime-Tab, Anime-Folgen im Radar, AniList-Abgleich und neue Staffeln.',
   films: 'Eigener Tab für Filme und Serien: Sammlung (digital und Disc), Franchises, „Heute Abend“ und Film-Termine im Radar.',
   budget: 'Eigenes Monatslimit, Vorschau auf die nächsten drei Monate und der wirklich bezahlte Preis in Radar, Einkaufsliste und Statistik. Jede Person sieht nur ihr eigenes.',
-  related: 'Auf der Seite einer Reihe: Anime, Filme und Serien dazu, mit deinem Stand.'
+  related: 'Auf der Seite einer Reihe: Anime, Filme und Serien dazu, mit deinem Stand.',
+  cards: 'Sammelkarten nach Sets: was du hast, was fehlt und was sie ungefähr wert sind. Pokémon-Sets kommen aus einer Kartendatenbank, andere Karten legst du selbst an.'
 };
 // the module names as the server sends them, for the translation catalogs
 // i18n
 const MODULE_NAMES = { anime: 'Anime', films: 'Filme & Serien', budget: 'Mein Budget', related: 'Dazu gehört' };
-const moduleName = (m) => (MODULE_NAMES[m.id] ? t(MODULE_NAMES[m.id]) : m.name);
+const moduleName = (m) => (m.id === 'cards' ? tc('trading', 'Karten') : MODULE_NAMES[m.id] ? t(MODULE_NAMES[m.id]) : m.name);
 const moduleHint = (m) => (MODULE_HINTS[m.id] ? t(MODULE_HINTS[m.id]) : '');
 
 /**

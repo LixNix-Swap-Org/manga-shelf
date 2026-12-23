@@ -1,5 +1,6 @@
-import { Library, ShoppingCart, Calendar, Tv, Clapperboard } from 'lucide-react';
-import { t } from '../../i18n/index.js';
+import { useEffect } from 'react';
+import { Library, ShoppingCart, Calendar, Tv, Clapperboard, GalleryHorizontalEnd, LayoutGrid } from 'lucide-react';
+import { t, tc } from '../../i18n/index.js';
 import { useIsNarrow } from '../common/BottomNav';
 import { BetaPill } from '../films/filmLabels';
 
@@ -21,20 +22,36 @@ const Label = ({ full, short }) => (
   </>
 );
 
+// "Filme & Serien" and "Karten" share the tab "Mehr" when both are on: a sixth tab is all a tablet can hold
+const MORE_VIEW_KEY = 'manga_shelf_more_view';
+const lastMoreView = () => {
+  try { return window.localStorage.getItem(MORE_VIEW_KEY) === 'cards' ? 'cards' : 'films'; } catch (_) { return 'films'; }
+};
+
 /**
  * Tabs Sammlung / Einkaufsliste / Anime / Radar plus the mode hint next to them. Radar holds both calendars: the manga
  * releases (view `radar`) and the anime episodes (view `episodes`), switched by RadarKindSwitch. `onSelectView` is
  * Dashboard's setView (state, ?view= and the view's data in one place).
  */
 export default function MainViewSwitcher({
-  activeMainView, onSelectView, mangaCount, animeCount = 0, filmCount = 0, shoppingData, radarData, showAnime = true, showFilms = false
+  activeMainView, onSelectView, mangaCount, animeCount = 0, filmCount = 0, shoppingData, radarData, showAnime = true, showFilms = false, showCards = false
 }) {
   const isRadar = activeMainView === 'radar' || activeMainView === 'episodes' || activeMainView === 'filmdates';
   const kinds = { showAnime, showFilms };
+  const isMore = activeMainView === 'films' || activeMainView === 'cards';
+  const shared = showFilms && showCards;
+  // "Mehr" opens the part used last
+  useEffect(() => {
+    if (!isMore) return;
+    try { window.localStorage.setItem(MORE_VIEW_KEY, activeMainView); } catch (_) { /* private mode: films first */ }
+  }, [isMore, activeMainView]);
   // phones switch views in the bottom navigation (Anime: the header button), so the tabs would only repeat it
   // tablets: with the sixth tab the counts of Anime and "Filme & Serien" and the beta mark wait for lg, else Radar is cut
   const narrow = useIsNarrow();
-  if (narrow) return isRadar ? <RadarKindSwitch activeMainView={activeMainView} onSelectView={onSelectView} top {...kinds} /> : null;
+  if (narrow) {
+    if (isRadar) return <RadarKindSwitch activeMainView={activeMainView} onSelectView={onSelectView} top {...kinds} />;
+    return shared && isMore ? <MoreKindSwitch activeMainView={activeMainView} onSelectView={onSelectView} top /> : null;
+  }
   return (
     <>
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 mb-6">
@@ -76,13 +93,39 @@ export default function MainViewSwitcher({
             <Tv className="w-4 h-4 text-fuchsia-400 hidden sm:block" aria-hidden="true" />
             <span>{t('Anime')}</span>
             {animeCount > 0 && (
-              <span className={`bg-fuchsia-500/30 text-fuchsia-200 text-[11px] font-mono px-2 py-0.5 rounded-full font-bold hidden ${showFilms ? 'lg:inline' : 'sm:inline'}`}>
+              <span className={`bg-fuchsia-500/30 text-fuchsia-200 text-[11px] font-mono px-2 py-0.5 rounded-full font-bold hidden ${showFilms || showCards ? 'lg:inline' : 'sm:inline'}`}>
                 {animeCount}
               </span>
             )}
           </button>
           )}
-          {showFilms && (
+          {shared && (
+            <button
+              id="btn-nav-more"
+              type="button"
+              aria-current={isMore ? 'page' : undefined}
+              onClick={() => onSelectView(isMore ? activeMainView : lastMoreView())}
+              className={tabClass(isMore)}
+            >
+              <LayoutGrid className="w-4 h-4 text-rose-300 hidden sm:block" aria-hidden="true" />
+              <span>{t('Mehr')}</span>
+              <BetaPill className="hidden lg:inline" />
+            </button>
+          )}
+          {showCards && !shared && (
+            <button
+              id="btn-nav-cards"
+              type="button"
+              aria-current={activeMainView === 'cards' ? 'page' : undefined}
+              onClick={() => onSelectView('cards')}
+              className={tabClass(activeMainView === 'cards')}
+            >
+              <GalleryHorizontalEnd className="w-4 h-4 text-sky-300 hidden sm:block" aria-hidden="true" />
+              <span>{tc('trading', 'Karten')}</span>
+              <BetaPill className="hidden lg:inline" />
+            </button>
+          )}
+          {showFilms && !shared && (
             <button
               id="btn-nav-films"
               type="button"
@@ -147,6 +190,7 @@ export default function MainViewSwitcher({
         )}
       </div>
       {isRadar && <RadarKindSwitch activeMainView={activeMainView} onSelectView={onSelectView} {...kinds} />}
+      {shared && isMore && <MoreKindSwitch activeMainView={activeMainView} onSelectView={onSelectView} />}
     </>
   );
 }
@@ -154,6 +198,20 @@ export default function MainViewSwitcher({
 const kindClass = (active) => `px-3 py-1.5 [@media(pointer:coarse)]:py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-all ${
   active ? 'bg-gradient-to-r from-brand-800 to-brand-700 text-white shadow' : 'text-slate-400 hover:text-white'
 }`;
+
+/** The two parts of the shared tab "Mehr". */
+export function MoreKindSwitch({ activeMainView, onSelectView, top = false }) {
+  return (
+    <div role="group" aria-label={t('Was „Mehr“ zeigt')} className={`${top ? 'mb-4' : '-mt-3 mb-6'} inline-flex items-center gap-1 bg-slate-900/90 border border-slate-800 p-1 rounded-xl`}>
+      <button id="btn-more-films" type="button" aria-pressed={activeMainView === 'films'} onClick={() => onSelectView('films')} className={kindClass(activeMainView === 'films')}>
+        {t('Filme & Serien')}
+      </button>
+      <button id="btn-more-cards" type="button" aria-pressed={activeMainView === 'cards'} onClick={() => onSelectView('cards')} className={kindClass(activeMainView === 'cards')}>
+        {tc('trading', 'Karten')}
+      </button>
+    </div>
+  );
+}
 
 /**
  * Manga releases, anime episodes or film dates inside the Radar tab: the calendars that used to be tabs. Anime-Folgen
