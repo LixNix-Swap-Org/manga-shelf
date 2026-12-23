@@ -1987,6 +1987,67 @@ function migrationList(log = silentLog) {
                         WHEN NEW.image IS NOT OLD.image OR NEW.image_large IS NOT OLD.image_large BEGIN ${raise} END;
                 `);
             }
+        },
+        {
+            version: 75,
+            name: 'add_boardgames_module',
+            up: (d) => {
+                // the module "Brettspiele" (core/modules/boardgames, beta), all of it in the shelf layer. An expansion is a game
+                // with a base_id. bgg_id, bgdb_slug and ean wait for a later online search. A player is an account of the shelf
+                // or only a name; the name stays when the account goes.
+                d.exec(`
+                    CREATE TABLE IF NOT EXISTS board_games (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        shelf_id INTEGER NOT NULL REFERENCES shelves(id) ON DELETE CASCADE,
+                        base_id INTEGER REFERENCES board_games(id) ON DELETE CASCADE,
+                        name TEXT NOT NULL,
+                        image TEXT,
+                        min_players INTEGER,
+                        max_players INTEGER,
+                        min_minutes INTEGER,
+                        max_minutes INTEGER,
+                        min_age INTEGER,
+                        coop INTEGER NOT NULL DEFAULT 0 CHECK (coop IN (0, 1)),
+                        wished INTEGER NOT NULL DEFAULT 0 CHECK (wished IN (0, 1)),
+                        owner_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+                        lent_to_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+                        lent_to_name TEXT,
+                        lent_at TEXT,
+                        notes TEXT,
+                        bgg_id INTEGER,
+                        bgdb_slug TEXT,
+                        ean TEXT,
+                        created_at TEXT NOT NULL,
+                        updated_at TEXT NOT NULL
+                    );
+                    CREATE INDEX IF NOT EXISTS idx_board_games_shelf ON board_games (shelf_id);
+                    CREATE INDEX IF NOT EXISTS idx_board_games_base ON board_games (base_id) WHERE base_id IS NOT NULL;
+                    CREATE TABLE IF NOT EXISTS board_game_plays (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        shelf_id INTEGER NOT NULL REFERENCES shelves(id) ON DELETE CASCADE,
+                        game_id INTEGER NOT NULL REFERENCES board_games(id) ON DELETE CASCADE,
+                        played_on TEXT NOT NULL,
+                        minutes INTEGER,
+                        mode TEXT NOT NULL DEFAULT 'versus' CHECK (mode IN ('versus', 'together')),
+                        won INTEGER CHECK (won IN (0, 1)),
+                        notes TEXT,
+                        created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+                        created_at TEXT NOT NULL,
+                        updated_at TEXT NOT NULL
+                    );
+                    CREATE INDEX IF NOT EXISTS idx_board_game_plays_game ON board_game_plays (game_id, played_on);
+                    CREATE INDEX IF NOT EXISTS idx_board_game_plays_shelf ON board_game_plays (shelf_id);
+                    CREATE TABLE IF NOT EXISTS board_game_players (
+                        play_id INTEGER NOT NULL REFERENCES board_game_plays(id) ON DELETE CASCADE,
+                        position INTEGER NOT NULL,
+                        user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+                        name TEXT NOT NULL,
+                        score REAL,
+                        winner INTEGER NOT NULL DEFAULT 0 CHECK (winner IN (0, 1)),
+                        PRIMARY KEY (play_id, position)
+                    );
+                `);
+            }
         }
     ];
 }

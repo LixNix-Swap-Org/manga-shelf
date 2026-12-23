@@ -45,8 +45,8 @@ export function copyBody(form) {
   };
 }
 
-/** A button that takes or picks a photo and uploads it; `value` is its /uploads address or ''. */
-export function PhotoField({ value, onChange, text }) {
+/** A button that takes or picks a photo and uploads it; `value` is its /uploads address or '', `shape` that of the small preview. */
+export function PhotoField({ value, onChange, text, shape = 'aspect-[63/88]' }) {
   const [busy, setBusy] = useState(false);
   const pick = async (e) => {
     const file = e.target.files?.[0];
@@ -68,7 +68,7 @@ export function PhotoField({ value, onChange, text }) {
   };
   return (
     <div className="flex items-center gap-3">
-      {value && <CoverImage src={value} className="w-12 aspect-[63/88] object-cover rounded-md border border-slate-700" />}
+      {value && <CoverImage src={value} className={`w-12 ${shape} object-cover rounded-md border border-slate-700`} />}
       <FilePickerButton accept="image/*" onChange={pick} disabled={busy} className="btn-secondary text-xs px-3 py-2 flex items-center gap-1.5">
         {busy ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : <Camera className="w-4 h-4" aria-hidden="true" />}
         {busy ? t('Wird hochgeladen…') : value ? t('Anderes Foto') : text}

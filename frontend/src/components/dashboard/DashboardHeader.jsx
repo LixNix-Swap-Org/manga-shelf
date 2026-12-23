@@ -7,7 +7,7 @@ import { isAppMode, isLocalMode } from '../../utils/api';
 import useConnection from '../../app/useConnection';
 import { LOCAL_SERVER_NAME } from '../../app/connection';
 import { getCoverOrigin } from '../../utils/coverOrigin';
-import { BookOpen, Calendar, ChartColumn, ChevronDown, Clapperboard, Download, GalleryHorizontalEnd, Globe, LogOut, Menu, Plus, Search, Settings, ShieldCheck, Sparkles, Tv, X } from 'lucide-react';
+import { BookOpen, Calendar, ChartColumn, ChevronDown, Clapperboard, Download, GalleryHorizontalEnd, Dices, Globe, LogOut, Menu, Plus, Search, Settings, ShieldCheck, Sparkles, Tv, X } from 'lucide-react';
 import { BetaPill } from '../films/filmLabels';
 import { APP_VERSION, roleBadgeClass, roleLabel } from './dashboardShell';
 import { adminSections } from './adminSections';
@@ -199,7 +199,8 @@ export default function DashboardHeader({
   user,
   showAnime = true,
   showFilms = false,
-  showCards = false
+  showCards = false,
+  showBoardgames = false
 }) {
   const menuToggleRef = useRef(null);
   const headerRef = useRef(null);
@@ -311,6 +312,7 @@ export default function DashboardHeader({
     if (showAnime) list.push({ id: 'view-anime', label: t('Anime'), hint: t('Ansicht'), run: () => setView('anime') });
     if (showFilms) list.push({ id: 'view-films', label: t('Filme & Serien'), hint: t('Ansicht'), run: () => setView('films') });
     if (showCards) list.push({ id: 'view-cards', label: tc('trading', 'Karten'), hint: t('Ansicht'), run: () => setView('cards') });
+    if (showBoardgames) list.push({ id: 'view-boardgames', label: t('Brettspiele'), hint: t('Ansicht'), run: () => setView('boardgames') });
     list.push({ id: 'view-radar', label: t('Radar'), hint: t('Ansicht'), run: () => setView('radar') });
     // typed on another view: the shelf with this search is one choice of the list (or Enter), not a forced switch
     const typed = search.trim();
@@ -342,7 +344,7 @@ export default function DashboardHeader({
       for (const entry of section.entries) list.push({ id: entry.id, label: entry.label, hint: section.title, run: entry.run });
     }
     return list;
-  }, [canEdit, handleOpenModal, handleOpenStats, setView, adminEntries, todoCount, search, activeMainView, setSearch, showAnime, showFilms, showCards]);
+  }, [canEdit, handleOpenModal, handleOpenStats, setView, adminEntries, todoCount, search, activeMainView, setSearch, showAnime, showFilms, showCards, showBoardgames]);
   // in the Verwaltung every entry that opens a dialog of its own returns there; "App installieren" opens none
   const hubEntries = adminEntries.map((section) => ({
     ...section,
@@ -725,8 +727,8 @@ export default function DashboardHeader({
             </span>
           </div>
 
-          {(showAnime || showFilms || showCards) && (
-            <div className={[showAnime, showFilms, showCards].filter(Boolean).length > 1 ? 'grid grid-cols-2 gap-2' : ''}>
+          {(showAnime || showFilms || showCards || showBoardgames) && (
+            <div className={[showAnime, showFilms, showCards, showBoardgames].filter(Boolean).length > 1 ? 'grid grid-cols-2 gap-2' : ''}>
               {showAnime && (
                 <button
                   id="btn-mobile-menu-anime"
@@ -764,6 +766,19 @@ export default function DashboardHeader({
                   className="w-full btn-secondary text-sm py-3 px-3 flex items-center justify-center gap-2 text-sky-100 border-sky-500/40 bg-sky-500/10"
                 >
                   <GalleryHorizontalEnd className="w-5 h-5 text-sky-300" aria-hidden="true" /> {tc('trading', 'Karten')} <BetaPill />
+                </button>
+              )}
+              {showBoardgames && (
+                <button
+                  id="btn-mobile-menu-boardgames"
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    setView('boardgames');
+                  }}
+                  className="w-full btn-secondary text-sm py-3 px-3 flex items-center justify-center gap-2 text-teal-100 border-teal-500/40 bg-teal-500/10"
+                >
+                  <Dices className="w-5 h-5 text-teal-300" aria-hidden="true" /> {t('Brettspiele')} <BetaPill />
                 </button>
               )}
             </div>

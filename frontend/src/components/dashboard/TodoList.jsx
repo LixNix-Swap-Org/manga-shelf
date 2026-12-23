@@ -197,7 +197,7 @@ export default function TodoList({ enabled = true, shelfId = null, reloadKey, on
       </h3>
       <ul className="space-y-1.5">
         {shown.map((item) => {
-          const key = `${item.kind}-${item.module || 'manga'}-${item.manga_id ?? item.anime_id}-${item.lent_to ?? ''}`;
+          const key = `${item.kind}-${item.module || 'manga'}-${item.manga_id ?? item.anime_id ?? item.boardgame_id}-${item.lent_to ?? ''}`;
           const title = item.title || t('Ohne Titel');
           const canGiveBack = canEdit && item.kind === 'lent' && Array.isArray(item.copies) && item.copies.length > 0;
           return (

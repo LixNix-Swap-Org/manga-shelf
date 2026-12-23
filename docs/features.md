@@ -70,12 +70,20 @@ The interface has four main views: the collection (Sammlung), the shopping list 
 
 ## Trading cards (beta)
 
-Off by default: an admin switches it on under Verwaltung → System → Bereiche, and each account can hide it for itself. On a PC it shares the tab "Mehr" with "Filme & Serien" when both are on.
+Off by default: an admin switches it on under Verwaltung → System → Bereiche, and each account can hide it for itself. On a PC it shares the tab "Mehr" with "Filme & Serien" and "Brettspiele" when more than one is on.
 
 * **Sets:** add German or Japanese Pokémon sets and see what you have, what is missing, what you own twice and roughly what it is worth. Names, pictures and prices come from TCGdex (Cardmarket trend, refreshed once a day, without condition or language).
 * **Fast entry:** type the numbers of a set in one line (`1 4 4 7r`; r = reverse holo), or tap the plus on a card. The missing list can be copied as text.
 * **Copies:** variant, language, condition, owner, price paid, own value and a photo. Graded cards (PSA, CGC, BGS and others) keep company, grade and certificate number and count only with the value you enter.
 * **Own cards:** any other game, new promos or stickers, with your own picture, in own sets or loose.
+
+## Board games (beta)
+
+Off by default: an admin switches it on under Verwaltung → System → Bereiche, and each account can hide it for itself. Everything is typed in by hand; no outside service is asked.
+
+* **Games:** name, photo of the box, players, minutes, age, owner, note, and expansions you own or wish for. Games can be lent with the same reminders as manga volumes.
+* **"Was spielen wir heute?":** say who or how many you are and how much time you have. It lists what fits, never played and longest unplayed games first, and draws one if you cannot decide. An expansion that makes room for more people counts; lent games are left out.
+* **Plays:** date, length, points and who won, or everybody together against the game. Each game shows its plays and who wins most often.
 
 ## Statistics and housekeeping
 

@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Library, ShoppingCart, Calendar, Tv, Clapperboard, GalleryHorizontalEnd, LayoutGrid } from 'lucide-react';
+import { Library, ShoppingCart, Calendar, Tv, Clapperboard, GalleryHorizontalEnd, LayoutGrid, Dices } from 'lucide-react';
 import { t, tc } from '../../i18n/index.js';
 import { useIsNarrow } from '../common/BottomNav';
 import { BetaPill } from '../films/filmLabels';
@@ -22,11 +22,16 @@ const Label = ({ full, short }) => (
   </>
 );
 
-// "Filme & Serien" and "Karten" share the tab "Mehr" when both are on: a sixth tab is all a tablet can hold
+// "Filme & Serien", "Karten" and "Brettspiele" share the tab "Mehr" as soon as two of them are on: a sixth tab is all a
+// tablet can hold
 const MORE_VIEW_KEY = 'manga_shelf_more_view';
-const lastMoreView = () => {
-  try { return window.localStorage.getItem(MORE_VIEW_KEY) === 'cards' ? 'cards' : 'films'; } catch (_) { return 'films'; }
+const MORE_VIEWS = ['films', 'cards', 'boardgames'];
+const lastMoreView = (parts) => {
+  let last = null;
+  try { last = window.localStorage.getItem(MORE_VIEW_KEY); } catch (_) { /* private mode: the first part */ }
+  return parts.includes(last) ? last : parts[0];
 };
+const morePartName = (view) => (view === 'films' ? t('Filme & Serien') : view === 'cards' ? tc('trading', 'Karten') : t('Brettspiele'));
 
 /**
  * Tabs Sammlung / Einkaufsliste / Anime / Radar plus the mode hint next to them. Radar holds both calendars: the manga
@@ -34,23 +39,24 @@ const lastMoreView = () => {
  * Dashboard's setView (state, ?view= and the view's data in one place).
  */
 export default function MainViewSwitcher({
-  activeMainView, onSelectView, mangaCount, animeCount = 0, filmCount = 0, shoppingData, radarData, showAnime = true, showFilms = false, showCards = false
+  activeMainView, onSelectView, mangaCount, animeCount = 0, filmCount = 0, shoppingData, radarData, showAnime = true, showFilms = false, showCards = false, showBoardgames = false
 }) {
   const isRadar = activeMainView === 'radar' || activeMainView === 'episodes' || activeMainView === 'filmdates';
   const kinds = { showAnime, showFilms };
-  const isMore = activeMainView === 'films' || activeMainView === 'cards';
-  const shared = showFilms && showCards;
+  const isMore = MORE_VIEWS.includes(activeMainView);
+  const parts = MORE_VIEWS.filter((view) => ({ films: showFilms, cards: showCards, boardgames: showBoardgames })[view]);
+  const shared = parts.length > 1;
   // "Mehr" opens the part used last
   useEffect(() => {
     if (!isMore) return;
-    try { window.localStorage.setItem(MORE_VIEW_KEY, activeMainView); } catch (_) { /* private mode: films first */ }
+    try { window.localStorage.setItem(MORE_VIEW_KEY, activeMainView); } catch (_) { /* private mode: the first part next time */ }
   }, [isMore, activeMainView]);
   // phones switch views in the bottom navigation (Anime: the header button), so the tabs would only repeat it
   // tablets: with the sixth tab the counts of Anime and "Filme & Serien" and the beta mark wait for lg, else Radar is cut
   const narrow = useIsNarrow();
   if (narrow) {
     if (isRadar) return <RadarKindSwitch activeMainView={activeMainView} onSelectView={onSelectView} top {...kinds} />;
-    return shared && isMore ? <MoreKindSwitch activeMainView={activeMainView} onSelectView={onSelectView} top /> : null;
+    return shared && isMore ? <MoreKindSwitch activeMainView={activeMainView} onSelectView={onSelectView} parts={parts} top /> : null;
   }
   return (
     <>
@@ -93,7 +99,7 @@ export default function MainViewSwitcher({
             <Tv className="w-4 h-4 text-fuchsia-400 hidden sm:block" aria-hidden="true" />
             <span>{t('Anime')}</span>
             {animeCount > 0 && (
-              <span className={`bg-fuchsia-500/30 text-fuchsia-200 text-[11px] font-mono px-2 py-0.5 rounded-full font-bold hidden ${showFilms || showCards ? 'lg:inline' : 'sm:inline'}`}>
+              <span className={`bg-fuchsia-500/30 text-fuchsia-200 text-[11px] font-mono px-2 py-0.5 rounded-full font-bold hidden ${parts.length ? 'lg:inline' : 'sm:inline'}`}>
                 {animeCount}
               </span>
             )}
@@ -104,7 +110,7 @@ export default function MainViewSwitcher({
               id="btn-nav-more"
               type="button"
               aria-current={isMore ? 'page' : undefined}
-              onClick={() => onSelectView(isMore ? activeMainView : lastMoreView())}
+              onClick={() => onSelectView(isMore ? activeMainView : lastMoreView(parts))}
               className={tabClass(isMore)}
             >
               <LayoutGrid className="w-4 h-4 text-rose-300 hidden sm:block" aria-hidden="true" />
@@ -122,6 +128,19 @@ export default function MainViewSwitcher({
             >
               <GalleryHorizontalEnd className="w-4 h-4 text-sky-300 hidden sm:block" aria-hidden="true" />
               <span>{tc('trading', 'Karten')}</span>
+              <BetaPill className="hidden lg:inline" />
+            </button>
+          )}
+          {showBoardgames && !shared && (
+            <button
+              id="btn-nav-boardgames"
+              type="button"
+              aria-current={activeMainView === 'boardgames' ? 'page' : undefined}
+              onClick={() => onSelectView('boardgames')}
+              className={tabClass(activeMainView === 'boardgames')}
+            >
+              <Dices className="w-4 h-4 text-teal-300 hidden sm:block" aria-hidden="true" />
+              <span>{t('Brettspiele')}</span>
               <BetaPill className="hidden lg:inline" />
             </button>
           )}
@@ -190,7 +209,7 @@ export default function MainViewSwitcher({
         )}
       </div>
       {isRadar && <RadarKindSwitch activeMainView={activeMainView} onSelectView={onSelectView} {...kinds} />}
-      {shared && isMore && <MoreKindSwitch activeMainView={activeMainView} onSelectView={onSelectView} />}
+      {shared && isMore && <MoreKindSwitch activeMainView={activeMainView} onSelectView={onSelectView} parts={parts} />}
     </>
   );
 }
@@ -199,16 +218,15 @@ const kindClass = (active) => `px-3 py-1.5 [@media(pointer:coarse)]:py-2.5 round
   active ? 'bg-gradient-to-r from-brand-800 to-brand-700 text-white shadow' : 'text-slate-400 hover:text-white'
 }`;
 
-/** The two parts of the shared tab "Mehr". */
-export function MoreKindSwitch({ activeMainView, onSelectView, top = false }) {
+/** The parts of the shared tab "Mehr" that are on. */
+export function MoreKindSwitch({ activeMainView, onSelectView, parts, top = false }) {
   return (
-    <div role="group" aria-label={t('Was „Mehr“ zeigt')} className={`${top ? 'mb-4' : '-mt-3 mb-6'} inline-flex items-center gap-1 bg-slate-900/90 border border-slate-800 p-1 rounded-xl`}>
-      <button id="btn-more-films" type="button" aria-pressed={activeMainView === 'films'} onClick={() => onSelectView('films')} className={kindClass(activeMainView === 'films')}>
-        {t('Filme & Serien')}
-      </button>
-      <button id="btn-more-cards" type="button" aria-pressed={activeMainView === 'cards'} onClick={() => onSelectView('cards')} className={kindClass(activeMainView === 'cards')}>
-        {tc('trading', 'Karten')}
-      </button>
+    <div role="group" aria-label={t('Was „Mehr“ zeigt')} className={`${top ? 'mb-4' : '-mt-3 mb-6'} inline-flex flex-wrap items-center gap-1 bg-slate-900/90 border border-slate-800 p-1 rounded-xl`}>
+      {parts.map((view) => (
+        <button key={view} id={`btn-more-${view}`} type="button" aria-pressed={activeMainView === view} onClick={() => onSelectView(view)} className={kindClass(activeMainView === view)}>
+          {morePartName(view)}
+        </button>
+      ))}
     </div>
   );
 }

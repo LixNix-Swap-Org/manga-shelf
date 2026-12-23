@@ -159,6 +159,7 @@ const REFERENCE_COLUMNS = {
   catalog_volumes: ['cover_image'],
   cards: ['image'],
   card_copies: ['photo'],
+  board_games: ['image'],
   trash: ['payload']
 };
 // a catalog entry names an upload only while a row still links to it (services/uploadCleanup.js REFERENCE_WHERE)
