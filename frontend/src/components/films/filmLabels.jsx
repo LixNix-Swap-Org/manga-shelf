@@ -35,7 +35,7 @@ export function runtimeText(minutes) {
 /** Small "Beta" mark next to the module's name. */
 export function BetaPill({ className = '' }) {
   return (
-    <span className={`text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-md border border-amber-500/50 bg-amber-500/15 text-amber-200 ${className}`}>
+    <span className={`text-[10px] leading-4 font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-md border border-amber-500/50 bg-amber-500/15 text-amber-200 ${className}`}>
       {t('Beta')}
     </span>
   );

@@ -21,7 +21,9 @@ export function toastText(input, fallback) {
   return { message: fallback || t(UNEXPECTED_ERROR), ref: null };
 }
 
-function emit(kind, input, { action = null, fallback, duration } = {}) {
+const actionOf = (action) => (action && typeof action.onClick === 'function' ? { label: action.label || t('Rückgängig'), onClick: action.onClick } : null);
+
+function emit(kind, input, { action = null, secondary = null, fallback, duration } = {}) {
   const text = toastText(input, fallback);
   if (!text) return null;
   const undo = Boolean(action && typeof action.onClick === 'function' && (!action.label || action.label === t('Rückgängig')));
@@ -30,7 +32,8 @@ function emit(kind, input, { action = null, fallback, duration } = {}) {
     kind,
     message: text.message,
     ref: text.ref,
-    action: action && typeof action.onClick === 'function' ? { label: action.label || t('Rückgängig'), onClick: action.onClick } : null,
+    action: actionOf(action),
+    secondary: actionOf(secondary),
     duration: duration ?? (undo ? UNDO_MS : DURATIONS[kind])
   };
   for (const listener of [...listeners]) listener({ type: 'show', toast });
@@ -58,7 +61,8 @@ export function subscribe(listener) {
 }
 
 /**
- * notify.error / success / info(messageOrError, { action: { label, onClick }, fallback, duration }).
+ * notify.error / success / info(messageOrError, { action: { label, onClick }, secondary: { label, onClick }, fallback,
+ * duration }). `secondary` is a second button (only beside an action): both then stand as buttons under the text.
  * An ApiError shows its message (and the server's error ID), an AbortError nothing, any other error the fallback.
  */
 export const notify = {

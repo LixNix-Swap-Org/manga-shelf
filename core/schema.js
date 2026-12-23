@@ -1886,6 +1886,23 @@ function migrationList(log = silentLog) {
                 d.exec('ALTER TABLE user_api_credentials_new RENAME TO user_api_credentials;');
                 d.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_user_api_credentials_owner ON user_api_credentials (COALESCE(user_id, 0), provider);');
             }
+        },
+        {
+            version: 74,
+            name: 'add_user_budgets',
+            up: (d) => {
+                // the module "Mein Budget" (core/modules/budget, beta): one row per account with its own monthly limit in
+                // euro (NULL = none) and what counts as expected (orders, coming volumes, missing volumes with a date)
+                d.exec(`
+                    CREATE TABLE IF NOT EXISTS user_budgets (
+                        user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+                        monthly_limit REAL CHECK (monthly_limit IS NULL OR monthly_limit > 0),
+                        count_orders INTEGER NOT NULL DEFAULT 1 CHECK (count_orders IN (0, 1)),
+                        count_upcoming INTEGER NOT NULL DEFAULT 1 CHECK (count_upcoming IN (0, 1)),
+                        count_missing INTEGER NOT NULL DEFAULT 1 CHECK (count_missing IN (0, 1))
+                    );
+                `);
+            }
         }
     ];
 }

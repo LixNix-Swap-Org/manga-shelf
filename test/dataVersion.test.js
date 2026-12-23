@@ -77,7 +77,10 @@ test('every table is either part of a data version or known to leave it alone', 
     const unversioned = new Set(['api_cache', 'manga_passion_cache', 'schema_migrations', 'data_versions', 'trash', 'publisher_aliases',
         'user_api_credentials', 'calendar_feeds', 'saved_filters', 'push_subscriptions', 'push_announced', 'user_sessions', 'shelf_invites', 'shelf_share_links', 'lend_recent', 'mp_volume_watch', 'anime_links',
         // the module "Filme & Serien" (core/modules/films): no endpoint with an ETag reads them
-        'media_copies', 'franchises', 'franchise_items', 'recap_notes', 'anime_sync', 'anime_airings', 'works', 'sqlite_sequence', 'sqlite_stat1', 'sqlite_stat4',
+        'media_copies', 'franchises', 'franchise_items', 'recap_notes',
+        // the module "Mein Budget" (core/modules/budget)
+        'user_budgets',
+        'anime_sync', 'anime_airings', 'works', 'sqlite_sequence', 'sqlite_stat1', 'sqlite_stat4',
         // written only by triggers of versioned tables (mangas, volumes, animes, works through mangas)
         'catalog_series', 'catalog_volumes', 'catalog_merge_log', 'anime_work_links']);
     const tables = dbm.db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all().map(r => r.name);

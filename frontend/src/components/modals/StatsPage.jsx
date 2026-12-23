@@ -6,6 +6,8 @@ import KpiCards from './stats/KpiCards';
 import TopSeriesCard from './stats/TopSeriesCard';
 import AnimeStatsCard from './stats/AnimeStatsCard';
 import FilmStatsCard from './stats/FilmStatsCard';
+import BudgetStatsCard from '../budget/BudgetStatsCard';
+import useBudget from '../../hooks/useBudget';
 import AnimeInsightsCard from './stats/AnimeInsightsCard';
 import EditionsCard from './stats/EditionsCard';
 import LentCard from './stats/LentCard';
@@ -80,6 +82,7 @@ export default function StatsPage({
   const tabs = STATS_TABS.filter((x) => !TAB_MODULE[x.id] || modules.shown(TAB_MODULE[x.id]));
   const knownTab = STATS_TAB_IDS.includes(tab) && (!modules.loaded || tabs.some((x) => x.id === tab));
   const statsTab = knownTab ? tab : 'ueberblick';
+  const { budget } = useBudget({ user, enabled: statsTab === 'finanzen' && modules.shown('budget'), refreshKey: statsData });
   const setStatsTab = (id) => onTab?.(id);
   const [tool, setTool] = useState(null); // null | 'trash' | 'cleanup' | 'publishers' | 'shelves'
   const [toolChanged, setToolChanged] = useState(false);
@@ -353,6 +356,7 @@ export default function StatsPage({
                     </div>
                   )}
 
+                  {statsTab === 'finanzen' && <BudgetStatsCard budget={budget} onFixDates={() => setTool('cleanup')} />}
                   {statsTab === 'finanzen' && (statsData.spending
                     ? <SpendingCard spending={statsData.spending} />
                     : <EmptyTab>{t('Noch keine Käufe mit Kaufdatum erfasst.')}</EmptyTab>)}

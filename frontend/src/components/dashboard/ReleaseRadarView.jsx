@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { WifiOff, Info, X } from 'lucide-react';
 import RadarTabs, { RADAR_PANEL_ID, radarTabId } from './radar/RadarTabs';
 import MpMonthNav from './radar/MpMonthNav';
@@ -12,6 +12,13 @@ import useRadarDateChanges from './radar/useRadarDateChanges';
 import { filterMpItems, groupMpItemsByDate, mpMatchesSelection, importNotice } from '../../utils/radarHelpers';
 import ShelfScopeBadge from '../common/ShelfScopeBadge';
 import ShelfPersonChip from './ShelfPersonChip';
+import BudgetPanel from '../budget/BudgetPanel';
+import PaidPriceDialog from '../budget/PaidPriceDialog';
+import { storePaidPrice } from '../budget/paidPrice';
+import useBudget from '../../hooks/useBudget';
+import { notify, UNDO_MS } from '../../utils/notify';
+import { formatMoney } from '../../utils/format';
+import { getVolumeDisplayTitle } from '../../utils/volumeHelpers';
 import { t } from '../../i18n/index.js';
 
 const NOTICE_MS = 8000;
@@ -61,13 +68,22 @@ export default function ReleaseRadarView({
   shelves = [],
   shelfFilter = 'ALL',
   setShelfFilter,
-  userId
+  userId,
+  user = null,
+  budgetOn = false
 }) {
   const [notice, setNotice] = useState(null);
   const dateChanges = useRadarDateChanges({
     enabled: radarSubView === 'personal' && !isOffline,
     onApplied: fetchReleaseRadar
   });
+
+  // module "Mein Budget": the panel on top, "77 € von 90 €" per month and "Preis ändern" after "Geliefert"
+  const { budget, save: saveBudget, reload: reloadBudget } = useBudget({ user, enabled: budgetOn && radarSubView === 'personal' && !isOffline, refreshKey: radarData });
+  const [priceEdit, setPriceEdit] = useState(null); // the volume whose paid price is asked for
+  const priceToast = useRef(null);
+  useEffect(() => () => notify.dismiss(priceToast.current), []);
+  const listRef = useRef(null);
 
   useEffect(() => {
     if (!notice) return undefined;
@@ -113,7 +129,32 @@ export default function ReleaseRadarView({
   };
 
   const onMarkDelivered = async (item) => {
-    if (await handleMarkDelivered(item)) dateChanges.dropVolume(item.id);
+    if (!await handleMarkDelivered(item)) return;
+    dateChanges.dropVolume(item.id);
+    if (!budgetOn) return;
+    const name = { title: item.manga_title, volume: getVolumeDisplayTitle(item) };
+    const hasPrice = item.price !== null && item.price !== undefined;
+    priceToast.current = notify.success(hasPrice
+      ? t('„{title} {volume}“ für {price} als gekauft markiert', { ...name, price: formatMoney(item.price, item.currency || 'EUR') })
+      : t('„{title} {volume}“ als gekauft markiert', name), {
+      duration: UNDO_MS,
+      action: { label: t('Preis ändern'), onClick: () => setPriceEdit(item) }
+    });
+  };
+
+  const savePrice = async (price) => {
+    const item = priceEdit;
+    setPriceEdit(null);
+    if (await storePaidPrice(item.id, price)) reloadBudget();
+  };
+
+  // the orders whose month is over stand first in the list of every shelf
+  const showOldOrders = () => {
+    resetRadarFilters();
+    setRadarStatusFilter('Vorbestellt');
+    if (shelfFilter !== 'ALL') setShelfFilter?.('ALL');
+    listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    listRef.current?.focus({ preventScroll: true });
   };
 
   return (
@@ -198,6 +239,7 @@ export default function ReleaseRadarView({
 
       {radarSubView === 'personal' && (
         <div id={RADAR_PANEL_ID} role="tabpanel" aria-labelledby={radarTabId('personal')} className="space-y-6">
+          <BudgetPanel budget={budget} save={saveBudget} onShowOldOrders={showOldOrders} />
           <PersonalSummary
             radarData={radarData}
             loadingRadar={loadingRadar}
@@ -220,20 +262,33 @@ export default function ReleaseRadarView({
             filtersActive={radarFiltersActive}
             onResetFilters={resetRadarFilters}
           />
-          <PersonalTimeline
-            setRadarSubView={setRadarSubView}
-            radarData={radarData}
-            loadingRadar={loadingRadar}
-            radarError={radarError}
-            onRetry={fetchReleaseRadar}
-            radarPublisherFilter={radarPublisherFilter}
-            radarStatusFilter={radarStatusFilter}
-            radarSearch={radarSearch}
-            onResetFilters={resetRadarFilters}
-            canEdit={canEdit}
-            onMarkDelivered={onMarkDelivered}
-            markingDeliveredIds={markingDeliveredIds}
-          />
+          <div ref={listRef} id="radar-personal-list" tabIndex={-1} className="outline-none scroll-mt-24">
+            <PersonalTimeline
+              budget={budget}
+              setRadarSubView={setRadarSubView}
+              radarData={radarData}
+              loadingRadar={loadingRadar}
+              radarError={radarError}
+              onRetry={fetchReleaseRadar}
+              radarPublisherFilter={radarPublisherFilter}
+              radarStatusFilter={radarStatusFilter}
+              radarSearch={radarSearch}
+              onResetFilters={resetRadarFilters}
+              canEdit={canEdit}
+              onMarkDelivered={onMarkDelivered}
+              markingDeliveredIds={markingDeliveredIds}
+            />
+          </div>
+          {priceEdit && (
+            <PaidPriceDialog
+              name={`${priceEdit.manga_title} ${getVolumeDisplayTitle(priceEdit)}`}
+              price={priceEdit.price ?? null}
+              listPrice={priceEdit.price ?? null}
+              currency={priceEdit.currency || 'EUR'}
+              onSave={savePrice}
+              onClose={() => setPriceEdit(null)}
+            />
+          )}
         </div>
       )}
 

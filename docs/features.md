@@ -68,6 +68,14 @@ The interface has four main views: the collection (Sammlung), the shopping list 
 * **Ratings:** with an OMDb key (instance key under Verwaltung → System → Quellen, or `OMDB_API_KEY`) the detail shows IMDb, Rotten Tomatoes and Metacritic ratings.
 * **Film-Termine:** Radar → "Film-Termine" lists cinema, disc and streaming dates in Germany from TMDB (needs a TMDB key).
 
+## My budget (beta)
+
+Off by default: an admin switches it on under Verwaltung → System → Bereiche, and each account can hide it for itself.
+
+* **Monthly limit:** Radar → "Meine Vorbestellungen" shows this month and the next three with what you spent and what is still to come: pre-orders, coming volumes and missing volumes with a release date. Orders whose date is long past are listed separately. Only you see your limit and figures.
+* **The price you paid:** after "Gekauft" or "Geliefert" the message offers "Preis ändern" for a bargain or a gift. The shopping list shows what is left this month.
+* **My spending:** Statistik → Finanzen shows your own purchases of the last 12 months with the limit as a line.
+
 ## Statistics and housekeeping
 
 * **Statistics:** spending by purchase date, ownership per person, most valuable series, publishers, reading history over 24 months, series and volumes per language, anime figures (the status tiles count your own list). Totals add euro prices only and list other currencies beside them. The collecting time starts at the earliest purchase or creation date unless an admin sets the start date by hand; a hand-set date is marked, and the date form has a button to go back to the automatic start.

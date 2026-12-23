@@ -35,11 +35,11 @@ export default function KpiCards({ summary, canEditStartDate, editingStartDate, 
 
       <div className="p-4 rounded-2xl bg-gradient-to-br from-sky-950/40 via-slate-900/90 to-slate-950 border border-sky-500/30 shadow-lg">
         <div className="flex items-center justify-between text-sky-400 mb-2">
-          <span className="text-xs font-bold uppercase tracking-wider">{t('Monatsausgaben')}</span>
+          <span className="text-xs font-bold uppercase tracking-wider">{t('Sammlungswert je Monat')}</span>
           <TrendingUp className="w-4 h-4" aria-hidden="true" />
         </div>
         <div className="text-2xl font-extrabold text-sky-300 font-mono">{fmtEuro(avgMonthly)}</div>
-        <p className="text-[11px] text-slate-400 mt-1">{t('Durchschnitt pro Monat über {count}', { count: countLabel(collMonths, 'Monat', 'Monate') })}</p>
+        <p className="text-[11px] text-slate-400 mt-1">{t('Sammlungswert geteilt durch {count}', { count: countLabel(collMonths, 'Monat', 'Monate') })}</p>
       </div>
 
       <div className="p-4 rounded-2xl bg-gradient-to-br from-amber-950/40 via-slate-900/90 to-slate-950 border border-amber-500/30 shadow-lg">

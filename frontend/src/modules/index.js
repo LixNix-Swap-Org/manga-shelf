@@ -3,8 +3,9 @@
 // hide its views; whether a module is on comes from the server (hooks/useModules.js).
 import anime from './anime/index.js';
 import films from './films/index.js';
+import budget from './budget/index.js';
 
-export const FRONTEND_MODULES = Object.freeze([anime, films]);
+export const FRONTEND_MODULES = Object.freeze([anime, films, budget]);
 
 const byView = new Map(FRONTEND_MODULES.flatMap((m) => m.views.map((view) => [view, m.id])));
 
