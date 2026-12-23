@@ -16,7 +16,12 @@ const SCORE_MAX = 1000000;
 
 function readScore(raw) {
     if (isBlank(raw)) return null;
-    const n = typeof raw === 'number' ? raw : Number(String(raw).trim().replace(',', '.'));
+    const text = String(raw).replace(/\s/g, '');
+    // points have two decimals at most, so three digits behind a dot or comma are thousands: "1.200", "1,200", "1.200,5"
+    const grouped = typeof raw === 'number' ? null : text.match(/^([+-]?[1-9]\d{0,2}(?:\.\d{3})+)(?:,(\d{1,2}))?$|^([+-]?[1-9]\d{0,2}(?:,\d{3})+)(?:\.(\d{1,2}))?$/);
+    const n = grouped
+        ? Number(`${(grouped[1] || grouped[3]).replace(/[.,]/g, '')}.${grouped[2] || grouped[4] || 0}`)
+        : typeof raw === 'number' ? raw : Number(text.replace(',', '.'));
     if (!Number.isFinite(n) || Math.abs(n) > SCORE_MAX) throw badRequest('Ungültige Punktzahl', 'BAD_REQUEST', { field: 'score' });
     return Math.round(n * 100) / 100;
 }

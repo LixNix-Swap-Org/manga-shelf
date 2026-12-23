@@ -183,6 +183,26 @@ describe('BoardgamesView', () => {
     expect(screen.getByRole('button', { name: /Städte & Ritter/ }).textContent).toContain('auf der Wunschliste');
   });
 
+  it('a game that is gone says so, also when the list arrives later', async () => {
+    const quick = globalThis.fetch;
+    let listed = false;
+    vi.stubGlobal('fetch', async (url, options) => {
+      if (!String(url).endsWith('/api/boardgames')) return quick(url, options);
+      await new Promise((done) => setTimeout(done, 60));
+      listed = true;
+      return quick(url, options);
+    });
+    show('/?view=boardgames&game=99');
+    expect(await screen.findByRole('alert')).toBeTruthy();
+    await waitFor(() => expect(listed).toBe(true));
+    await new Promise((done) => setTimeout(done, 30));
+    expect(screen.getByRole('alert')).toBeTruthy();
+    expect(screen.queryByText('Wird geladen…')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Alle Spiele' }));
+    expect(await screen.findByText('Azul', { selector: '.font-bold.text-white' })).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
   it('a new play starts with the people of the last one; undo removes it', async () => {
     show('/?view=boardgames&game=2');
     fireEvent.click(await screen.findByRole('button', { name: 'Partie eintragen' }));

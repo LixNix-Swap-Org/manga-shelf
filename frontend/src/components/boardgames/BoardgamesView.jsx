@@ -30,7 +30,8 @@ export default function BoardgamesView({ user, canEdit, offline = false, refresh
   const openId = /^\d+$/.test(params.get('game') || '') ? Number(params.get('game')) : null;
   const [data, setData] = useState(null);
   const [detail, setDetail] = useState(null);
-  const [error, setError] = useState('');
+  const [listError, setListError] = useState('');
+  const [detailError, setDetailError] = useState(''); // apart, so a list that loads fine does not hide it
   const [shelves, setShelves] = useState([]);
   const [shelfId, setShelfId] = useState(null);
   const [query, setQuery] = useState('');
@@ -46,9 +47,9 @@ export default function BoardgamesView({ user, canEdit, offline = false, refresh
   const loadList = useCallback(async () => {
     try {
       setData(await api.get(`/api/boardgames${shelfId ? `?shelf_id=${shelfId}` : ''}`));
-      setError('');
+      setListError('');
     } catch (err) {
-      setError(err?.message || t('Laden fehlgeschlagen'));
+      setListError(err?.message || t('Laden fehlgeschlagen'));
     }
   }, [shelfId]);
   const loadDetail = useCallback(async () => {
@@ -57,14 +58,14 @@ export default function BoardgamesView({ user, canEdit, offline = false, refresh
     try {
       const answer = await api.get(`/api/boardgames/${openId}`);
       // a slower answer to an earlier question never replaces a newer one
-      if (mine === sequence.current) { setDetail(answer); setError(''); }
+      if (mine === sequence.current) { setDetail(answer); setDetailError(''); }
     } catch (err) {
-      if (mine === sequence.current) { setDetail(null); setError(err?.message || t('Laden fehlgeschlagen')); }
+      if (mine === sequence.current) { setDetail(null); setDetailError(err?.message || t('Laden fehlgeschlagen')); }
     }
   }, [openId]);
   const refresh = useCallback(() => Promise.all([loadList(), loadDetail()]), [loadList, loadDetail]);
   useEffect(() => { loadList(); }, [loadList]);
-  useEffect(() => { setError(''); loadDetail(); }, [loadDetail]);
+  useEffect(() => { setDetailError(''); loadDetail(); }, [loadDetail]);
   useEffect(() => { api.get('/api/shelves').then((answer) => setShelves(answer.shelves || []), () => {}); }, []);
   // pull to refresh on phones
   useEffect(() => { if (refreshKey) refresh(); }, [refreshKey]); // eslint-disable-line react-hooks/exhaustive-deps -- only the key asks
@@ -76,6 +77,7 @@ export default function BoardgamesView({ user, canEdit, offline = false, refresh
   const guests = useMemo(() => namedGuests(data?.guests), [data]);
   const today = data?.today;
   const playable = games.filter(mayEditGame);
+  const error = (openId && detailError) || listError;
   const shown = openId && detail?.game.id === openId ? detail : null;
 
   const go = useCallback((changes) => {

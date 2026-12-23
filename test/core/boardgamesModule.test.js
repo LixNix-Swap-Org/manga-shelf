@@ -96,6 +96,12 @@ test('plays: points, winners, guests, playing together, and who wins', async () 
         { players: [{ name: 'Tom', score: 'viel' }] }, { minutes: 0, players: [{ name: 'Tom' }] }, { mode: 'solo', players: [{ name: 'Tom' }] }]) {
         assert.equal((await ed('POST', `/boardgames/${catan.id}/plays`, body)).status, 400, JSON.stringify(body));
     }
+    const typed = { '1.200': 1200, '1,200': 1200, '12.345.678': 400, '1.200,5': 1200.5, '1,200.5': 1200.5, '-1.200': -1200, '1 200': 1200, 1200: 1200, '12,5': 12.5, '12.5': 12.5, '0,125': 0.13, '1.20': 1.2, '1.2.3': 400 };
+    for (const [score, stored] of Object.entries(typed)) {
+        const answer = await ed('POST', `/boardgames/${catan.id}/plays`, { played_on: '2025-01-01', players: [{ name: 'Tom', score }] });
+        assert.equal(answer.status === 201 ? answer.body.play.players[0].score : answer.status, stored, score);
+    }
+    assert.equal((await play(catan, { played_on: '2025-01-01', players: [{ name: 'Tom', score: 1.234 }] })).players[0].score, 1.23, 'a number is a number');
     // shortly after midnight in Berlin it is already the next day
     clock.now = '2026-12-23T23:30:00Z';
     assert.equal((await play(catan, { players: [{ name: 'Tom' }] })).played_on, '2026-12-24');
