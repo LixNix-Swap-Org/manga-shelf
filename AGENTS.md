@@ -145,6 +145,9 @@ manga-shelf/
 │   │   ├── index.js              # MODULES, GET/PUT /modules, PUT /modules/me, isEnabled, moduleRoutes (404 MODULE_OFF while off), runHook (hooks of the manifests), jobEnabled (scheduler)
 │   │   ├── anime/                # module "Anime"
 │   │   │   └── index.js          # manifest only (jobs animeListSync, newSeasons): the /anime/* list engine stays core, the switch hides the UI and pauses those jobs
+│   │   ├── related/              # module "Dazu gehört" (beta, off by default)
+│   │   │   ├── index.js          # GET /related/mangas/:id: asks the hook `related` of the modules that are on
+│   │   │   └── entries.js        # entriesOf(): animes rows with the own progress of the caller, for those hooks
 │   │   └── films/                # module "Filme & Serien" (beta, off by default)
 │   │       ├── index.js          # manifest with the /films/* routes and the hooks (todoLent, overdueLoans, lentCopies, entryUse, memberLeft, memberBack, stats)
 │   │       ├── copies.js         # GET/POST /films/copies, PUT/DELETE /films/copies/:id (media_copies per shelf), GET /films/export.csv, the stats block
@@ -168,7 +171,7 @@ manga-shelf/
 │       ├── volumeType.js         # inferVolumeType / type logic (counterpart in the frontend, a test keeps both in sync)
 │       ├── isbn.js               # normalizeIsbn, isValidIsbn
 │       ├── query.js              # qstr(): read query values safely
-│       ├── animeLinks.js         # the series link of an anime on its work (migration 45): linkResolver (what a caller sees, per shelf), setLink/clearLink (per shelf, the link for everyone only while every edition of its work belongs to the caller: ownsWork), ensureWork (a manual key for a series without a work)
+│       ├── animeLinks.js         # the series link of an anime on its work (migration 45): linkResolver (what a caller sees, per shelf), animesOfSeries (the entries of the work of a series in its shelf), setLink/clearLink (per shelf, the link for everyone only while every edition of its work belongs to the caller: ownsWork), ensureWork (a manual key for a series without a work)
 │       ├── access.js             # parseId; resolveTargetUser (another user_id only for admins, with a shelf only a member of it), canSeeUser; shelves: ensureMembership, parseShelfSetup/setupUserShelf (POST /users), reconcileShelfRoles (account role changes), activeOwnerCount, memberRole, shelfRole/requireShelf, accessibleShelfIds/requestedShelfIds, inShelves, targetShelfId, mangaAccess/volumeAccess, scopeSql/scopedCtx (read statements that name mangas, volumes, volume_owners, volume_reads, chapter_progress and trash only as {tokens}; any other mention or a write throws), prepareScoped (the same SQL unscoped on a plain db)
 │       ├── imageCheck.js         # magic bytes (detectImageExt), fetchImage
 │       ├── md5.js                # MD5 for cover file names (without crypto)
@@ -413,7 +416,7 @@ manga-shelf/
 │       │   ├── backupZip.js      # ZIP in the backup format of the server (fflate)
 │       │   ├── sanitize.js       # sanitizeImportedDatabase(conn): imported database without password hashes, API keys, AniList sync (the 'anilist' rows of anime_sync), calendar feeds, secrets; LOCAL_PASSWORD_HASH
 │       │   └── capacitor.js      # native standalone adapters (Directory.Data, secure storage, native fetch)
-│       ├── modules/              # frontend manifests of the built-in modules (core/modules): index.js (FRONTEND_MODULES, MODULE_VIEWS, moduleOfView, moduleById), anime/index.js, films/index.js (views, films tab parts)
+│       ├── modules/              # frontend manifests of the built-in modules (core/modules): index.js (FRONTEND_MODULES, MODULE_VIEWS, moduleOfView, moduleById), anime/index.js, films/index.js (views, films tab parts), related/index.js (no view of its own)
 │       ├── hooks/                # state & actions (one topic each)
 │       │   ├── useMangaList.js   # shelf list (cache, offline copy), delete a series with a trash toast
 │       │   ├── useCollectionFilters.js # search, status/publisher/collecting/author/genre/language filters, sorting, grouping, view (localStorage + URL), publisher names
@@ -544,7 +547,7 @@ manga-shelf/
 │           ├── detail/           # detail view
 │           │   ├── MangaHeroCard.jsx # series header, author links, wishlist; opens SeriesEditPanel while editing
 │           │   ├── SeriesEditPanel.jsx # "Reihe bearbeiten": panel at the right edge (full screen on phones, `.dialog-sheet`), sections Basis, Edition, Format, Bilder, Tags with a jump row; shelf select and the move question, TagEditor, lookupBadgeLabels
-│           │   ├── SeriesInfo.jsx # tab "Infos" of the series page (?tab=infos): genres/tags as shelf links, "Genres nachladen", the description
+│           │   ├── SeriesInfo.jsx # tab "Infos" of the series page (?tab=infos): genres/tags as shelf links, "Genres nachladen", the description, "Dazu gehört" on top (RelatedEntries.jsx, module `related`)
 │           │   ├── EditionTab.jsx # tab "Edition & Abgleich" (?tab=edition): gap detection ("Lücken zeigen", "Lücken füllen"), Manga Passion check, editions (second EditionSwitcher, ids with suffix -tab), volumes from another shelf
 │           │   ├── EditionSwitcher.jsx # editions of the same work (work_key) as pills under the title; "+ Ausgabe" dialog: create (POST /mangas/:id/editions), link/unlink (PUT /mangas/:id/work), suggestions by title + author
 │           │   ├── CollectingControl.jsx # collecting status (aktiv/pausiert/abgebrochen)
@@ -1090,7 +1093,7 @@ Everything else that lists or sums series (`/mangas`, `/mangas/volume-search`, `
 
 | Method | Path | Role | Description |
 | :--- | :--- | :--- | :--- |
-| GET | `/api/modules` | auth | `{ modules: [{ id, name, beta, enabled, hidden, shown }], can_manage }`: `enabled` = the admin switch (`app_settings` `modules`, JSON `{ <id>: boolean }`; without an entry the module's `defaultOn`: anime on, films off), `hidden` = the caller hides it for itself (`users.hidden_modules`), `shown` = both allow it |
+| GET | `/api/modules` | auth | `{ modules: [{ id, name, beta, enabled, hidden, shown }], can_manage }`: `enabled` = the admin switch (`app_settings` `modules`, JSON `{ <id>: boolean }`; without an entry the module's `defaultOn`: anime on, the betas films and related off), `hidden` = the caller hides it for itself (`users.hidden_modules`), `shown` = both allow it |
 | PUT | `/api/modules` | admin | `{ enabled: { <id>: boolean } }` → the list as above; an unknown id or a non-boolean is 400 |
 | PUT | `/api/modules/me` | auth | `{ hidden: [<id>] }` → the list; hides the interface only, the routes still answer |
 | GET | `/api/films/copies` | auth | the module's collection `?shelf_id=` (default every shelf of the caller), `?anime_id=`: `{ items: [{ id, shelf_id, shelf_name, anime_id, title, kind, cover_image, format, edition, steelbook, mediabook, boxset, discs, ean, condition, store, price, purchase_date, location, notes, owner_user_id, owner_name, lent_to_user_id, lent_to, lent_at, … }], formats }`; names of accounts the caller may not see are `null`. Every `/api/films/*` route answers 404 `MODULE_OFF` while the module is off |
@@ -1110,6 +1113,7 @@ Everything else that lists or sums series (`/mangas`, `/mangas/volume-search`, `
 | PUT | `/api/films/entries/:id/dropped` | editor | `{ season, episode }` (whole numbers ≥ 1 or `null`) where the caller stopped; needs an own progress row |
 | POST | `/api/films/entries/:id/recaps` | editor | `{ season_number?, body (≤ 5000), spoiler_free? (default true) }` → 201 `{ recap }` |
 | PUT, DELETE | `/api/films/recaps/:id` | editor | only the caller's own notes (another's is 404) |
+| GET | `/api/related/mangas/:id` | auth | module "Dazu gehört": `{ items: [{ module, id, kind, title, title_de, cover_image, season_year, format, episodes, my_status, my_episodes, copies? }] }`, the entries of the series' work from the modules that are on (hook `related`); `copies` = formats in the caller's shelves; a foreign series is 404 |
 
 ### API keys (`routes/apiKeys.js`, all `no-store`)
 
@@ -1426,6 +1430,7 @@ Commands in the Pterodactyl console (stdin of the server, `startConsole()` after
 * **A module** is a manifest in `core/modules/<id>/index.js` (`id`, `name`, `beta`, `defaultOn`, `routes`, `hooks`, `jobs`, `kinds` = the animes kinds it owns) listed in `MODULES` of `core/modules/index.js`; its routes are appended to `core/routes.js` through `moduleRoutes()`, which answers 404 `MODULE_OFF` while an admin switched it off. Its tables are created by a normal migration whatever the switch says, so data survives switching off. Core code never names a module: it calls the manifests' `hooks` through `runHook(ctx, name, args, { always })` (`todoLent` in `core/handlers/todo.js`, `overdueLoans` in `services/push.js`, `memberLeft`/`memberBack` in `core/handlers/shelves.js` with `always`, so a switched-off module still drops a leaving member's data, `stats` in `core/handlers/stats.js` as `modules.<id>`) and asks `jobEnabled(ctx, job)` for a background job a manifest names in `jobs` (the AniList list sync and the new-seasons check of "Anime"). The interface reads `GET /api/modules` (`frontend/src/hooks/useModules.js`) and takes the view ownership from `frontend/src/modules/` (`moduleOfView`: a view of a hidden module leads to the shelf); admins switch in Verwaltung → System → "Bereiche", everyone hides a module for themselves in Einstellungen → Allgemein → "Bereiche für mich". `runHook` skips a module that is off or that the caller hides for itself (except `always`). An open page follows a switch made elsewhere: `useModules({ watch: true })` asks again on window focus and on a 404 `MODULE_OFF`.
 * **"Filme & Serien"** (beta, off by default): films and TV shows are `animes` rows of kind `movie`/`tv`, so their list, progress, ratings and refresh stay the shared `/api/anime` engine; with the module on, the Anime tab shows only kind `anime` and the tab "Filme & Serien" the rest. Module data: `media_copies`, `franchises`/`franchise_items`, `recap_notes`, `anime_progress.rewatch_count`/`dropped_*`. OMDb ratings need the instance key `omdb` (Verwaltung → System → Quellen, stored like the other instance keys in `user_api_credentials`, which migration 73 opens for `omdb`; `OMDB_API_KEY` wins); "Film-Termine" use the TMDb key of the anime sources.
 * **Lent discs** follow the manga rules: the copy dialog offers "Zuletzt" (`GET /api/lend/recent`, a disc lending feeds it too) and the shelf's people, "Zu erledigen" lists a disc after the account's `lent_reminder_days` (entry with `module`, `link` = `/?view=films&tab=sammlung` and a `path` per copy for "Zurückbekommen"), and the push reminder names it with the overdue loans. A member who leaves a shelf loses their copies there like their volume copies; `POST /shelves/undo` brings them back with the same ids.
+* **"Dazu gehört"** (beta, off by default, no data of its own, no migration): a module that has entries of a work answers the hook `related(ctx, { animeIds })`; the ids come from `animesOfSeries` (`core/lib/animeLinks.js`). `/?view=anime&entry=<id>` (or `view=films`) opens an entry.
 * Not in the beta: TVmaze schedules, a lending history, own radar dates, a cinema programme, Jellyfin/Plex.
 
 ## 7. Build, test & release workflow

@@ -11,6 +11,8 @@
 //   stats(ctx, { shelfIds })                       a block of GET /stats under `modules.<id>`, or null for none
 //   entryUse(ctx, animeId)                         what the module keeps on an entry: { counts: { <what>: n }, others } with
 //                                                  others = someone else's; asked before an entry is deleted for everybody
+//   related(ctx, { animeIds })                     the module's entries among these animes rows for "Dazu gehört"
+//                                                  (core/modules/related/entries.js)
 //   lentCopies(ctx, { shelfIds })                  { lent_out, borrowed } of GET /copies/lent under `modules.<id>`
 // `kinds` of a manifest: the animes kinds that belong to the module; the anime part of GET /stats leaves them out
 //   GET /modules       { modules: [{ id, name, beta, enabled, hidden, shown }], can_manage }
@@ -19,8 +21,9 @@
 const { HttpError, badRequest } = require('../errors');
 const anime = require('./anime');
 const films = require('./films');
+const related = require('./related');
 
-const MODULES = [anime, films];
+const MODULES = [anime, films, related];
 const SETTING_KEY = 'modules';
 const byId = new Map(MODULES.map((m) => [m.id, m]));
 

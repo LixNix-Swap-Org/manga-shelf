@@ -14,6 +14,7 @@ const { readLending } = require('../../handlers/copies');
 const lendRecent = require('../../lib/lendRecent');
 const { escapeCell } = require('../../csvExchange');
 const { animeStats } = require('../../anime/stats');
+const { entriesOf } = require('../related/entries');
 
 const FORMATS = ['digital', 'uhd', 'bluray', 'dvd', 'other'];
 const KINDS = ['movie', 'tv'];
@@ -198,6 +199,16 @@ function stats(ctx, { shelfIds }) {
     return { copies, titles, by_format: byFormat, spent, lent: rows.reduce((sum, r) => sum + r.lent, 0), list: watch };
 }
 
+/** "Dazu gehört" (module hook): films and shows among `animeIds` with the formats that stand in the caller's shelves. */
+function related(ctx, { animeIds }) {
+    const entries = entriesOf(ctx, animeIds, (kind) => KINDS.includes(kind));
+    if (!entries.length) return [];
+    const scope = access.inShelves('shelf_id', access.accessibleShelfIds(ctx));
+    const owned = ctx.db.prepare(`SELECT DISTINCT anime_id, format FROM media_copies
+        WHERE anime_id IN (${entries.map(() => '?').join(',')}) AND ${scope.sql}`).all(...entries.map((e) => e.id), ...scope.params);
+    return entries.map((e) => ({ ...e, copies: FORMATS.filter((f) => owned.some((c) => c.anime_id === e.id && c.format === f)) }));
+}
+
 // i18n: the column names stay German like the other CSV exports
 const CSV_COLUMNS = [
     ['title', 'Titel'], ['kind', 'Art'], ['season_year', 'Jahr'], ['format', 'Format'], ['edition', 'Edition'],
@@ -230,4 +241,4 @@ function exportCsv(ctx, { query }) {
     };
 }
 
-module.exports = { list, create, update, remove, stats, exportCsv, FORMATS };
+module.exports = { list, create, update, remove, stats, related, exportCsv, FORMATS };

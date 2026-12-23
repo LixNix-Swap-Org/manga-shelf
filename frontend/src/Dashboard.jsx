@@ -97,6 +97,13 @@ const addTargetOf = (search) => {
     return null;
   }
 };
+/** ?entry=<id> next to ?view=anime or films: the entry whose dialog opens ("Dazu gehört" on a series page). */
+const entryTargetOf = (search) => {
+  const params = new URLSearchParams(search || '');
+  const id = params.get('entry');
+  const view = params.get('view');
+  return (view === ANIME_VIEW || view === 'films') && /^\d+$/.test(id || '') ? { id: Number(id), view } : null;
+};
 export { SHARED_NO_ISBN_MESSAGE, SHARED_MP_LINK_MESSAGE } from './hooks/useDashboardScan';
 
 export default function Dashboard({ user, onLogout, onLocalReplaced }) {
@@ -334,6 +341,15 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
     if (target === null) return;
     if (canEdit && !user?.offline) setAnimeAdd({ mangaId: target });
     navigate({ search: viewSearch(location.search, ANIME_VIEW) }, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reacts only to the URL
+  }, [location.search]);
+
+  // ?view=anime&entry=<id> (or films) opens that entry
+  useEffect(() => {
+    const target = entryTargetOf(location.search);
+    if (target === null) return;
+    if (!user?.offline) setAnimeDetailId(target.id);
+    navigate({ search: viewSearch(location.search, target.view) }, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reacts only to the URL
   }, [location.search]);
 

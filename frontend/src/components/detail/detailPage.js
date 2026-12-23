@@ -19,19 +19,24 @@ function readScrollPositions() {
 
 /**
  * A series opened by a link starts at the top (the shelf may have been scrolled far down); Back / Forward to a
- * history entry returns to where that entry was left. Positions are kept per entry for this tab.
+ * history entry returns to where that entry was left. Positions are kept per entry for this tab. A replaced entry of the
+ * same series (its tabs) stays where it is.
  */
 export function useDetailScroll(ready) {
   const location = useLocation();
   const navigationType = useNavigationType();
   const handled = useRef(null);
+  const handledPath = useRef(null);
 
   useLayoutEffect(() => {
     if (!ready || handled.current === location.key) return;
     handled.current = location.key;
+    const sameSeries = handledPath.current === location.pathname;
+    handledPath.current = location.pathname;
+    if (sameSeries && navigationType === 'REPLACE') return;
     const target = navigationType === 'POP' ? Number(readScrollPositions()[location.key]) || 0 : 0;
     if (window.scrollY !== target) window.scrollTo(0, target);
-  }, [ready, location.key, navigationType]);
+  }, [ready, location.key, location.pathname, navigationType]);
 
   useLayoutEffect(() => {
     const entryKey = location.key;

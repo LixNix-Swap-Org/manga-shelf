@@ -11,11 +11,12 @@ import { SettingsHelp } from '../modals/SettingsExtras';
 // i18n
 const MODULE_HINTS = {
   anime: 'Anime-Tab, Anime-Folgen im Radar, AniList-Abgleich und neue Staffeln.',
-  films: 'Eigener Tab für Filme und Serien: Sammlung (digital und Disc), Franchises, „Heute Abend“ und Film-Termine im Radar.'
+  films: 'Eigener Tab für Filme und Serien: Sammlung (digital und Disc), Franchises, „Heute Abend“ und Film-Termine im Radar.',
+  related: 'Auf der Seite einer Reihe: Anime, Filme und Serien dazu, mit deinem Stand.'
 };
 // the module names as the server sends them, for the translation catalogs
 // i18n
-const MODULE_NAMES = { anime: 'Anime', films: 'Filme & Serien' };
+const MODULE_NAMES = { anime: 'Anime', films: 'Filme & Serien', related: 'Dazu gehört' };
 const moduleName = (m) => (MODULE_NAMES[m.id] ? t(MODULE_NAMES[m.id]) : m.name);
 const moduleHint = (m) => (MODULE_HINTS[m.id] ? t(MODULE_HINTS[m.id]) : '');
 
