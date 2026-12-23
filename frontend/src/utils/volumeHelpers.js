@@ -636,7 +636,8 @@ export const GAP_RUN_MIN = 3;
 
 /**
  * Folds runs of at least `minRun` ghost entries with consecutive numbers (as buildDisplayVolumeItems placed them) into
- * one `{ isGapRun, key, from, to, gaps }` item. A run whose key is in `expanded` keeps its single ghosts right after the
+ * one `{ isGapRun, key, from, to, gaps, announced }` item; announced volumes (not released yet) and missing ones never
+ * share a run. A run whose key is in `expanded` keeps its single ghosts right after the
  * run item, so the row can fold them again. Shorter runs and every volume stay as they are.
  */
 export const groupGapRuns = (items, { expanded = new Set(), minRun = GAP_RUN_MIN } = {}) => {
@@ -649,16 +650,18 @@ export const groupGapRuns = (items, { expanded = new Set(), minRun = GAP_RUN_MIN
       const to = run[run.length - 1].gapNumber;
       const key = `${from}-${to}`;
       const open = expanded.has(key);
-      out.push({ isGapRun: true, key, from, to, gaps: run, expanded: open });
+      out.push({ isGapRun: true, key, from, to, gaps: run, expanded: open, announced: announced(run[0]) });
       if (open) out.push(...run);
     } else {
       out.push(...run);
     }
     run = [];
   };
+  // a volume Manga Passion lists as not released yet is announced: it starts a run of its own ("angekündigt")
+  const announced = (item) => item?.gapMeta?.is_released === false;
   for (const item of list) {
     const prev = run[run.length - 1];
-    if (item?.isGap && prev && Math.abs(item.gapNumber - prev.gapNumber) === 1) {
+    if (item?.isGap && prev && Math.abs(item.gapNumber - prev.gapNumber) === 1 && announced(item) === announced(prev)) {
       run.push(item);
       continue;
     }

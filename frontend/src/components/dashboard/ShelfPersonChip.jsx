@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { ChevronDown, Library, User, Users } from 'lucide-react';
 import SavedFilters from './SavedFilters';
 import { t } from '../../i18n/index.js';
+import useViewportClamp from '../../hooks/useViewportClamp';
 
 /**
  * One chip for "whose collection": the shelf (Regal) and the person whose volumes count (Person), plus the saved filter
@@ -16,6 +17,8 @@ export default function ShelfPersonChip({
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
   const buttonRef = useRef(null);
+  const panelRef = useRef(null);
+  useViewportClamp(panelRef, open);
   const panelId = useId();
   const showShelves = Boolean(setShelfFilter) && (shelves.length > 1 || shelfFilter !== 'ALL');
   const others = persons.filter((p) => String(p.id) !== String(userId));
@@ -70,6 +73,7 @@ export default function ShelfPersonChip({
         <ChevronDown className="w-3 h-3 text-slate-400 shrink-0" aria-hidden="true" />
       </button>
       <div
+        ref={panelRef}
         id={panelId}
         hidden={!open}
         className="absolute left-0 top-full mt-2 z-40 w-[min(320px,calc(100vw-2rem))] rounded-2xl border border-slate-700/80 bg-slate-900 shadow-2xl p-3 space-y-3"

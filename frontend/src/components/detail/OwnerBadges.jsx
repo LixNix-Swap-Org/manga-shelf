@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Check, ChevronDown, Handshake, Undo2, Users } from 'lucide-react';
 import { t, tn } from '../../i18n/index.js';
 import { formatNumber } from '../../utils/format';
+import { getVolumeDisplayTitle } from '../../utils/volumeHelpers';
 import useDialogA11y from '../../hooks/useDialogA11y';
 import { useIsNarrow } from '../common/BottomNav';
 
@@ -351,7 +352,7 @@ function OwnerMenu({ vol, anchorRef, onClose, label, members, owners, canToggle,
           <div className="shrink-0 px-3 pt-2 pb-1" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
             <div aria-hidden="true" className="mx-auto mb-2 h-1 w-10 rounded-full bg-slate-700" />
             <div className="flex items-center justify-between gap-2">
-              <p className="text-sm font-semibold text-white truncate">{t('Band {number}', { number: vol?.volume_number ?? '' })}</p>
+              <p className="text-sm font-semibold text-white truncate">{vol ? getVolumeDisplayTitle(vol) : ''}</p>
               <button type="button" onClick={(e) => { e.stopPropagation(); onClose(); }} className="btn-secondary min-h-[44px] px-4 text-sm font-semibold">
                 {t('Fertig')}
               </button>

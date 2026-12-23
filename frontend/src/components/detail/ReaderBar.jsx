@@ -4,6 +4,7 @@ import { localDateString } from '../../hooks/useVolumeActions';
 import { rich } from '../../i18n/react.jsx';
 import { t } from '../../i18n/index.js';
 import OwnerFilterBar, { ownerChoices, Radio } from './OwnerFilterBar';
+import useViewportClamp from '../../hooks/useViewportClamp';
 
 const shortDate = (iso) => {
   const [y, m, d] = String(iso).split('-');
@@ -27,6 +28,8 @@ export default function ReaderBar({
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
   const buttonRef = useRef(null);
+  const panelRef = useRef(null);
+  useViewportClamp(panelRef, open);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -128,6 +131,7 @@ export default function ReaderBar({
           )}
           {hasChoices && (
             <div
+              ref={panelRef}
               id={panelId}
               hidden={!open}
               className="absolute left-0 top-full mt-2 z-40 w-[min(360px,calc(100vw-2rem))] rounded-2xl border border-slate-700/80 bg-slate-900 shadow-2xl p-3 space-y-3"

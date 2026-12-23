@@ -232,16 +232,16 @@ describe('the anime tab on phones', () => {
     expect(add.parentElement).toBe(document.getElementById('btn-anime-refresh').parentElement);
   });
 
-  it('the card keeps the native status select (labelled) and adds the visible "Status" face for phones', () => {
+  it('the card keeps the native status select (labelled) and adds the visible "Status" face for phones and tablets', () => {
     const onStatusChange = vi.fn();
     render(<MemoryRouter><AnimeCard anime={entry} canEdit onOpen={vi.fn()} onPlusOne={vi.fn()} onStatusChange={onStatusChange} userId={1} /></MemoryRouter>);
     const select = screen.getByLabelText('Status für Berserk');
-    expect(select.className).toContain('max-sm:opacity-0');
-    expect(select.className).toContain('max-sm:absolute');
+    expect(select.className).toContain('max-xl:opacity-0');
+    expect(select.className).toContain('max-xl:absolute');
     const face = document.querySelector('[data-status-button]');
     expect(face.getAttribute('aria-hidden')).toBe('true');
     expect(face.textContent).toBe('Status');
-    expect(face.className).toContain('sm:hidden');
+    expect(face.className).toContain('xl:hidden');
     fireEvent.change(select, { target: { value: 'Pausiert' } });
     expect(onStatusChange).toHaveBeenCalledWith(entry, 'Pausiert');
   });

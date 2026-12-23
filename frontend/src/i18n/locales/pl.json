@@ -9,7 +9,6 @@
   "\"{name}\" ist beschädigt": "„{name}” jest uszkodzony",
   "\"{name}\" ist größer als im Archiv angegeben": "„{name}” jest większy, niż podano w archiwum",
   "\"{name}\" ist kleiner als im Archiv angegeben": "„{name}” jest mniejszy, niż podano w archiwum",
-  "\"{title}\" wirklich entfernen? Der Band kommt mit Besitz und Lesestatus aller Benutzer in den Papierkorb (30 Tage wiederherstellbar).": "Na pewno usunąć „{title}”? Tom trafi do kosza razem z informacjami o posiadaniu i statusem czytania wszystkich użytkowników (można go przywrócić przez 30 dni).",
   "(Backup, Update)": "(kopia zapasowa, aktualizacja)",
   "(Ungelesen)": "(Nieprzeczytane)",
   "(aktuell v{version})": "(obecnie v{version})",
@@ -355,6 +354,7 @@
     "many": "Także {n} wydań specjalnych/boxów",
     "other": "Także {n} wydania specjalnego/boxu"
   },
+  "Auf Crunchyroll ansehen": "Oglądaj na Crunchyroll",
   "Auf Crunchyroll suchen": "Szukaj w Crunchyroll",
   "Auf Einkaufsliste setzen": "Dodaj do listy zakupów",
   "Auf Katalogstand zurücksetzen": "Przywróć wartości z katalogu",
@@ -427,7 +427,7 @@
   "Auto-Fill": "Autouzupełnij",
   "Auto-Fit": "Auto-dopasowanie",
   "Auto-Fit: Alle Bände passen sich dynamisch an die Bildschirmbreite an": "Auto-dopasowanie: wszystkie tomy dostosowują się dynamicznie do szerokości ekranu",
-  "Auto-Fit: {n} Reihen für {items}|Auto-Fit: {n} Reihen für {items}": {
+  "Auto-Fit: {n} Reihe für {items}|Auto-Fit: {n} Reihen für {items}": {
     "one": "Auto-dopasowanie: {n} rząd na {items}",
     "few": "Auto-dopasowanie: {n} rzędy na {items}",
     "many": "Auto-dopasowanie: {n} rzędów na {items}",
@@ -507,6 +507,7 @@
     "many": "tomów",
     "other": "tomu"
   },
+  "Band {from} bis {to} angekündigt": "Zapowiedziane tomy od {from} do {to}",
   "Band {from} bis {to} einzeln zeigen": "Pokaż tomy od {from} do {to} osobno",
   "Band {from} bis {to} fehlen": "Brakuje tomów od {from} do {to}",
   "Band {from} bis {to} zuklappen": "Zwiń tomy od {from} do {to}",
@@ -580,9 +581,6 @@
   "Benachrichtigungen": "Powiadomienia",
   "Benachrichtigungen sind im Browser blockiert, es erscheint nur ein Hinweis in der App.": "Powiadomienia są zablokowane w przeglądarce, pojawi się tylko komunikat w aplikacji.",
   "Benutzer": "Użytkownicy",
-  "Benutzer \"{username}\" erfolgreich angelegt!": "Utworzono użytkownika „{username}”!",
-  "Benutzer \"{username}\" löschen": "Usuń użytkownika „{username}”",
-  "Benutzer \"{username}\" wurde gelöscht.": "Użytkownik „{username}” został usunięty.",
   "Benutzer anlegen und verwalten": "Tworzenie użytkowników i zarządzanie nimi",
   "Benutzer auswählen...": "Wybierz użytkownika…",
   "Benutzer erstellen": "Utwórz użytkownika",
@@ -590,6 +588,9 @@
   "Benutzer nicht gefunden": "Nie znaleziono użytkownika",
   "Benutzer zum Teilen": "Użytkownik, któremu udostępnić",
   "Benutzer {username} löschen": "Usuń użytkownika {username}",
+  "Benutzer „{username}“ erfolgreich angelegt!": "Utworzono użytkownika „{username}”!",
+  "Benutzer „{username}“ löschen": "Usuń użytkownika „{username}”",
+  "Benutzer „{username}“ wurde gelöscht.": "Użytkownik „{username}” został usunięty.",
   "Benutzerliste konnte nicht geladen werden": "Nie udało się wczytać listy użytkowników",
   "Benutzerliste konnte nicht geladen werden.": "Nie udało się wczytać listy użytkowników.",
   "Benutzername": "Nazwa użytkownika",
@@ -625,6 +626,7 @@
   "Besitzer: {names}": "Właściciele: {names}",
   "Besitzt: {owners}": "Posiada: {owners}",
   "Bestellt": "Zamówione",
+  "Bestellt ({count})": "Zamówione ({count})",
   "Bestätigen": "Potwierdź",
   "Besucher": "Gość",
   "Besucher- und Gastkonten bekommen kein eigenes Regal, weil sie darin nichts anlegen können. Bitte das Haushaltsregal oder das Regal eines Benutzers wählen.": "Konta gościa nie dostają własnej półki, bo nie mogą niczego na niej dodać. Wybierz półkę domową albo półkę użytkownika.",
@@ -1429,7 +1431,7 @@
   "Folge {episode} gibt es bei diesem Eintrag nicht.": "Odcinka {episode} nie ma w tym wpisie.",
   "Folge {episode} ist noch nicht erschienen (bisher ist eine Folge ausgestrahlt).": "Odcinek {episode} jeszcze się nie ukazał (do tej pory wyemitowano jeden odcinek).",
   "Folge {episode} ist noch nicht erschienen (bisher sind {aired} Folgen ausgestrahlt).": "Odcinek {episode} jeszcze się nie ukazał (do tej pory wyemitowano odcinków: {aired}).",
-  "Folge {episode} liegt über den {n} Folgen dieses Eintrags.|Folge {episode} liegt über den {n} Folgen dieses Eintrags.": {
+  "Folge {episode} liegt über der {n} Folge dieses Eintrags.|Folge {episode} liegt über den {n} Folgen dieses Eintrags.": {
     "one": "Odcinek {episode} wykracza poza {n} odcinek tego wpisu.",
     "few": "Odcinek {episode} wykracza poza {n} odcinki tego wpisu.",
     "many": "Odcinek {episode} wykracza poza {n} odcinków tego wpisu.",
@@ -1860,7 +1862,7 @@
   "Keine Bände mit diesen Filtereinstellungen gefunden.": "Nie znaleziono tomów pasujących do tych ustawień filtrów.",
   "Keine Datei hochgeladen": "Nie przesłano pliku",
   "Keine Dateien hochgeladen": "Nie przesłano plików",
-  "Keine Daten für \"{query}\" auf Manga Passion gefunden.": "Nie znaleziono danych dla „{query}” w Manga Passion.",
+  "Keine Daten für „{query}“ auf Manga Passion gefunden.": "Nie znaleziono danych dla „{query}” w Manga Passion.",
   "Keine Daten zu dieser ISBN gefunden.": "Nie znaleziono danych dla tego ISBN.",
   "Keine Edition": "Brak wydania",
   "Keine Editionen gefunden.": "Nie znaleziono wydań.",
@@ -2206,9 +2208,9 @@
   "Mystery": "Mystery",
   "Mängelexemplar": "Egzemplarz uszkodzony",
   "Mängelexemplar / Stempel": "Egzemplarz uszkodzony / pieczątka",
-  "Möchtest du \"{title}\" wirklich löschen? Die Reihe kommt mit allen Bänden in den Papierkorb (30 Tage wiederherstellbar).": "Czy na pewno chcesz usunąć „{title}”? Seria trafi do kosza ze wszystkimi tomami (można ją przywrócić przez 30 dni).",
   "Möchtest du alle fehlenden Erscheinungsdaten, Jahre, Seitenzahlen und Preise für die Bände dieser Reihe automatisch ausfüllen?": "Czy chcesz automatycznie uzupełnić wszystkie brakujące daty premier, lata, liczby stron i ceny dla tomów tej serii?",
-  "Möchtest du den Benutzer \"{username}\" wirklich löschen? Sein Lesestatus wird gelöscht; Bände, die nur dieser Benutzer besitzt, gehen an einen Verwalter oder ein anderes Mitglied ihres Regals über. Ist dort niemand mehr, gelten sie als „Fehlt“.": "Czy na pewno chcesz usunąć użytkownika „{username}”? Jego status czytania zostanie usunięty; tomy, które posiada tylko ten użytkownik, przechodzą na zarządcę lub innego członka ich półki. Jeśli nikogo tam nie ma, będą miały status „Brakuje”.",
+  "Möchtest du den Benutzer „{username}“ wirklich löschen? Sein Lesestatus wird gelöscht; Bände, die nur dieser Benutzer besitzt, gehen an einen Verwalter oder ein anderes Mitglied ihres Regals über. Ist dort niemand mehr, gelten sie als „Fehlt“.": "Czy na pewno chcesz usunąć użytkownika „{username}”? Jego status czytania zostanie usunięty; tomy, które posiada tylko ten użytkownik, przechodzą na zarządcę lub innego członka ich półki. Jeśli nikogo tam nie ma, będą miały status „Brakuje”.",
+  "Möchtest du „{title}“ wirklich löschen? Die Reihe kommt mit allen Bänden in den Papierkorb (30 Tage wiederherstellbar).": "Czy na pewno chcesz usunąć „{title}”? Seria trafi do kosza ze wszystkimi tomami (można ją przywrócić przez 30 dni).",
   "NEU": "NOWE",
   "Nach Art filtern": "Filtruj według typu",
   "Nach Tag filtern": "Filtruj według tagu",
@@ -2306,8 +2308,8 @@
   "Neues Image holen und den Container neu starten:": "Pobierz nowy obraz i uruchom kontener ponownie:",
   "Neues Passwort": "Nowe hasło",
   "Neues Passwort (mind. 8 Zeichen)": "Nowe hasło (min. 8 znaków)",
-  "Neues Passwort für \"{username}\" gesetzt. {username} wurde auf allen Geräten abgemeldet.": "Ustawiono nowe hasło dla „{username}”. Konto {username} zostało wylogowane na wszystkich urządzeniach.",
   "Neues Passwort für {username}": "Nowe hasło dla {username}",
+  "Neues Passwort für „{username}“ gesetzt. {username} wurde auf allen Geräten abgemeldet.": "Ustawiono nowe hasło dla „{username}”. Konto {username} zostało wylogowane na wszystkich urządzeniach.",
   "Neues Passwort wiederholen": "Powtórz nowe hasło",
   "Neues Regal": "Nowa półka",
   "Neuheit": "Nowość",
@@ -2559,7 +2561,7 @@
   "Quellen verbinden (später möglich)": "Połącz źródła (można później)",
   "Radar": "Radar",
   "Radar – Release-Radar": "Radar – Release Radar",
-  "Radar – Release-Radar, {n} Termine|Radar – Release-Radar, {n} Termine": {
+  "Radar – Release-Radar, {n} Termin|Radar – Release-Radar, {n} Termine": {
     "one": "Radar – Release Radar, {n} termin",
     "few": "Radar – Release Radar, {n} terminy",
     "many": "Radar – Release Radar, {n} terminów",
@@ -2632,9 +2634,9 @@
   "Release-Radar konnte nicht geladen werden": "Nie udało się wczytać Release Radar",
   "Rolle": "Rola",
   "Rolle konnte nicht geändert werden": "Nie udało się zmienić roli",
-  "Rolle von \"{username}\" auf Admin ändern": "Zmień rolę użytkownika „{username}” na Admin",
-  "Rolle von \"{username}\" ist jetzt {role}.": "Rola użytkownika „{username}” to teraz {role}.",
   "Rolle von {username}": "Rola użytkownika {username}",
+  "Rolle von „{username}“ auf Admin ändern": "Zmień rolę użytkownika „{username}” na Admin",
+  "Rolle von „{username}“ ist jetzt {role}.": "Rola użytkownika „{username}” to teraz {role}.",
   "Romantik": "Romans",
   "Rückgabe rückgängig gemacht": "Cofnięto zwrot",
   "Rückgängig": "Cofnij",
@@ -2818,7 +2820,6 @@
   "Sitzungen": "Sesje",
   "Sitzungen konnten nicht beendet werden": "Nie udało się zakończyć sesji",
   "Snapshot \"{filename}\" erfolgreich wiederhergestellt! ({mangas} Mangas, {uploads} Uploads)": "Snapshot \"{filename}\" został przywrócony! (mangi: {mangas}, przesłane pliki: {uploads})",
-  "Snapshot \"{filename}\" wirklich dauerhaft vom Server löschen?": "Na pewno trwale usunąć migawkę „{filename}” z serwera?",
   "Snapshot erstellt und geprüft": "Migawka utworzona i sprawdzona",
   "Snapshot gelöscht": "Snapshot usunięty",
   "Snapshot konnte nicht erstellt werden": "Nie udało się utworzyć migawki",
@@ -2826,6 +2827,7 @@
   "Snapshot {filename} herunterladen": "Pobierz migawkę {filename}",
   "Snapshot {filename} löschen": "Usuń migawkę {filename}",
   "Snapshot {filename} wiederherstellen": "Przywróć migawkę {filename}",
+  "Snapshot „{filename}“ wirklich dauerhaft vom Server löschen?": "Na pewno trwale usunąć migawkę „{filename}” z serwera?",
   "Snapshot „{name}“": "Migawka „{name}”",
   "Snapshot-Datei nicht gefunden": "Nie znaleziono pliku migawki",
   "Snapshots": "Migawki",
@@ -3143,7 +3145,7 @@
   "Ungültiger Preis": "Nieprawidłowa cena",
   "Ungültiger Preis (z. B. 7,99)": "Nieprawidłowa cena (np. 7,99)",
   "Ungültiger Preis „{value}“": "Nieprawidłowa cena „{value}”",
-  "Ungültiger Preis, z. B. 7,50": "Nieprawidłowa cena, np. 7,50",
+  "Ungültiger Preis, z. B. 7,50 (höchstens {max})": "Nieprawidłowa cena, np. 7,50 (maksymalnie {max})",
   "Ungültiger Sammelstatus (erlaubt: {allowed})": "Nieprawidłowy status kolekcjonowania (dozwolone: {allowed})",
   "Ungültiger Sprachcode (zwei Buchstaben, z. B. de)": "Nieprawidłowy kod języka (dwie litery, np. pl)",
   "Ungültiger Status (erlaubt: {allowed})": "Nieprawidłowy status (dozwolone: {allowed})",
@@ -3162,7 +3164,7 @@
   "Ungültiger Zeitraum": "Nieprawidłowy okres",
   "Ungültiger Zielpreis": "Nieprawidłowa cena docelowa",
   "Ungültiger Zielpreis „{value}“": "Nieprawidłowa cena docelowa „{value}”",
-  "Ungültiger Zielpreis, z. B. 5,00": "Nieprawidłowa cena docelowa, np. 5,00",
+  "Ungültiger Zielpreis, z. B. 5,00 (höchstens {max})": "Nieprawidłowa cena docelowa, np. 5,00 (maksymalnie {max})",
   "Ungültiger Zielstatus (erlaubt: {allowed})": "Nieprawidłowy status docelowy (dozwolone: {allowed})",
   "Ungültiger Zustand": "Nieprawidłowy stan",
   "Ungültiger Zustand (höchstens 200 Zeichen)": "Nieprawidłowy stan (najwyżej 200 znaków)",
@@ -3786,6 +3788,7 @@
   "z. B. 978-3-551-78901-2": "np. 978-3-551-78901-2",
   "z. B. Abenteuer, Fantasy – Enter fügt hinzu": "np. Przygodowe, Fantasy – Enter dodaje",
   "z. B. Carlsen": "np. Waneko",
+  "z. B. E:\\Manga-Backups": "np. E:\\Manga-Backups",
   "z. B. E:\\Manga-Backups oder /mnt/nas/manga": "np. E:\\Manga-Backups lub /mnt/nas/manga",
   "z. B. Erstauflage mit Postkarte, Limited Variant Cover": "np. pierwsze wydanie z pocztówką, Limited Variant Cover",
   "z. B. Felix": "np. Felix",
@@ -3822,7 +3825,6 @@
   "{count} Bilder": "Obrazy: {count}",
   "{count} Konten brauchen nach der Wiederherstellung einen Passwort-Reset (kein Passwort in der Sicherung): {names} und {more} weitere.": "Konta wymagające resetu hasła po przywróceniu (brak hasła w kopii zapasowej), liczba: {count}: {names} i {more} więcej.",
   "{count} Konten brauchen nach der Wiederherstellung einen Passwort-Reset (kein Passwort in der Sicherung): {names}.": "Konta wymagające resetu hasła po przywróceniu (brak hasła w kopii zapasowej), liczba: {count}: {names}.",
-  "{count} Vorbestellt": "{count} w przedsprzedaży",
   "{count} aktualisiert": "Zaktualizowano: {count}",
   "{count} als gekauft abhaken": "Odhacz {count} jako kupione",
   "{count} als gelesen markiert": "Oznaczono jako przeczytane: {count}",
@@ -3833,6 +3835,7 @@
   "{count} ausgewählt": "Wybrano: {count}",
   "{count} ausgewählt – zusammenführen als": "Wybrano: {count} – scal jako",
   "{count} bekannt · {price}": "{count} znanych · {price}",
+  "{count} bestellt": "{count} zamówione",
   "{count} endgültig gelöscht": "Trwale usunięto: {count}",
   "{count} endgültig löschen?": "Trwale usunąć: {count}?",
   "{count} entdeckt": "Wykryto: {count}",
@@ -3867,7 +3870,7 @@
   "{episode} bewerten": "Oceń: {episode}",
   "{episode}, Bewertung {score} von 10": "{episode}, ocena {score} na 10",
   "{failure} (keine Verbindung zum Server)": "{failure} (brak połączenia z serwerem)",
-  "{failure} ({uploaded} von {n} Fotos hochgeladen)|{failure} ({uploaded} von {n} Fotos hochgeladen)": {
+  "{failure} ({uploaded} von {n} Foto hochgeladen)|{failure} ({uploaded} von {n} Fotos hochgeladen)": {
     "one": "{failure} (przesłano {uploaded} z {n} zdjęcia)",
     "few": "{failure} (przesłano {uploaded} z {n} zdjęć)",
     "many": "{failure} (przesłano {uploaded} z {n} zdjęć)",
@@ -3933,7 +3936,7 @@
   "{name}: {state}": "{name}: {state}",
   "{name}: {state} (Klicken zum Umschalten)": "{name}: {state} (kliknij, aby przełączyć)",
   "{number} existiert bereits ({status}). Bitte den vorhandenen Eintrag bearbeiten.": "{number} już istnieje ({status}). Edytuj istniejący wpis.",
-  "{n} Anfragen in der letzten Stunde|{n} Anfragen in der letzten Stunde": {
+  "{n} Anfrage in der letzten Stunde|{n} Anfragen in der letzten Stunde": {
     "one": "{n} żądanie w ostatniej godzinie",
     "few": "{n} żądania w ostatniej godzinie",
     "many": "{n} żądań w ostatniej godzinie",
@@ -4035,13 +4038,7 @@
     "many": "{n} przeglądarek",
     "other": "{n} przeglądarki"
   },
-  "{n} Bände|{n} Bände": {
-    "one": "{n} tom",
-    "few": "{n} tomy",
-    "many": "{n} tomów",
-    "other": "{n} tomu"
-  },
-  "{n} Einträge|{n} Einträge": {
+  "{n} Eintrag|{n} Einträge": {
     "one": "{n} wpis",
     "few": "{n} wpisy",
     "many": "{n} wpisów",
@@ -4083,13 +4080,13 @@
     "many": "{n} odcinków",
     "other": "{n} odcinka"
   },
-  "{n} Fotos von {volume} öffnen|{n} Fotos von {volume} öffnen": {
+  "{n} Foto von {volume} öffnen|{n} Fotos von {volume} öffnen": {
     "one": "Otwórz {n} zdjęcie: {volume}",
     "few": "Otwórz {n} zdjęcia: {volume}",
     "many": "Otwórz {n} zdjęć: {volume}",
     "other": "Otwórz {n} zdjęcia: {volume}"
   },
-  "{n} Fotos|{n} Fotos": {
+  "{n} Foto|{n} Fotos": {
     "one": "{n} zdjęcie",
     "few": "{n} zdjęcia",
     "many": "{n} zdjęć",
@@ -4160,12 +4157,6 @@
     "few": "{n} serie z brakującymi tomami",
     "many": "{n} serii z brakującymi tomami",
     "other": "{n} serii z brakującymi tomami"
-  },
-  "{n} Reihen|{n} Reihen": {
-    "one": "{n} seria",
-    "few": "{n} serie",
-    "many": "{n} serii",
-    "other": "{n} serii"
   },
   "{n} Reihe|{n} Reihen": {
     "few": "{n} serie",
@@ -4442,7 +4433,7 @@
   },
   "{updated} von {volumes} mit offiziellen Daten aktualisiert.": "Zaktualizowano oficjalnymi danymi: {updated} z {volumes}.",
   "{username} (du)": "{username} (ty)",
-  "{username}: {status}, {n} Folgen|{username}: {status}, {n} Folgen": {
+  "{username}: {status}, {n} Folge|{username}: {status}, {n} Folgen": {
     "one": "{username}: {status}, {n} odcinek",
     "few": "{username}: {status}, {n} odcinki",
     "many": "{username}: {status}, {n} odcinków",
@@ -4502,7 +4493,7 @@
   "{warning} Das Einspielen überschreibt die aktuelle SQLite-Datenbank ({file}) und Coverbilder mit dem Stand aus dem ausgewählten ZIP-Archiv. Das Backup wird zuerst geprüft; danach siehst du, was es enthält, und bestätigst die Wiederherstellung.": "{warning} Przywrócenie nadpisuje bieżącą bazę danych SQLite ({file}) i okładki stanem z wybranego archiwum ZIP. Kopia zapasowa jest najpierw sprawdzana; potem zobaczysz, co zawiera, i potwierdzisz przywrócenie.",
   "{watched} von bisher {aired} ausgestrahlten Folgen gesehen": "Obejrzano {watched} z {aired} dotychczas wyemitowanych odcinków",
   "{watched} von unbekannt vielen Folgen gesehen": "Obejrzano {watched} z nieznanej liczby odcinków",
-  "{watched} von {n} Folgen gesehen|{watched} von {n} Folgen gesehen": {
+  "{watched} von {n} Folge gesehen|{watched} von {n} Folgen gesehen": {
     "one": "Obejrzano {watched} z {n} odcinka",
     "few": "Obejrzano {watched} z {n} odcinków",
     "many": "Obejrzano {watched} z {n} odcinków",
@@ -4576,6 +4567,7 @@
   "„{query}“ in der Sammlung zeigen": "Pokaż „{query}” w kolekcji",
   "„{title} {volume}“ als gekauft markiert": "„{title} {volume}” oznaczono jako kupione",
   "„{title} {volume}“ kommt nicht mehr auf die Einkaufsliste": "„{title} {volume}” nie trafi już na listę zakupów",
+  "„{title}“": "„{title}”",
   "„{title}“ Band {volume} als gelesen markiert": "„{title}” tom {volume} oznaczony jako przeczytany",
   "„{title}“ als gelesen markiert": "„{title}” oznaczono jako przeczytane",
   "„{title}“ als gelesen markiert (gelesen am {date})": "„{title}” oznaczono jako przeczytane (przeczytano dnia {date})",
@@ -4592,6 +4584,7 @@
   "„{title}“ nicht mehr im Besitz": "„{title}” nie jest już posiadane",
   "„{title}“ steht schon in deiner Sammlung.": "„{title}” jest już w twojej kolekcji.",
   "„{title}“ wiederhergestellt": "Przywrócono „{title}”",
+  "„{title}“ wirklich entfernen? Der Band kommt mit Besitz und Lesestatus aller Benutzer in den Papierkorb (30 Tage wiederherstellbar).": "Na pewno usunąć „{title}”? Tom trafi do kosza razem z informacjami o posiadaniu i statusem czytania wszystkich użytkowników (można go przywrócić przez 30 dni).",
   "„{title}“ {entry} endgültig löschen": "Trwale usuń „{title}” {entry}",
   "„{title}“ {entry} wiederherstellen": "Przywróć „{title}” {entry}",
   "„{title}“ {vols} angelegt": "Dodano „{title}” {vols}",

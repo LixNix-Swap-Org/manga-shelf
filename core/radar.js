@@ -165,7 +165,8 @@ function buildShoppingList(missingVols, wishedSeries = []) {
         language: s.language ?? null,
         currency: s.currency || DEFAULT_CURRENCY,
         wishes: s.wishes || [],
-        my_wish: s.my_wish ?? null
+        my_wish: s.my_wish ?? null,
+        can_edit: s.can_edit !== false
     }));
     const wishedCounts = new Map();
     for (const s of wished) wishedCounts.set(s.publisher, (wishedCounts.get(s.publisher) || 0) + 1);

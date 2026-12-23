@@ -223,7 +223,7 @@ async function languageSwitch(page, snap = async () => {}) {
     assert.equal(await page.evaluate(() => localStorage.getItem('mangashelf_locale')), 'en');
     assert.equal((await apiOk(page, 'GET', '/api/auth/me')).user.locale, 'en');
     const englishLabel = await page.$eval(languageSelect, (el) => document.querySelector(`label[for="${el.id}"]`)?.textContent);
-    assert.equal(englishLabel, 'Language');
+    assert.equal(englishLabel, 'App language'); // "Sprache der App" since the settings rework (4.5.0)
     await snap('15c_language_english');
     await page.reload({ waitUntil: 'networkidle0' });
     assert.equal(await page.evaluate(() => document.documentElement.lang), 'en', 'the choice survives a reload');
@@ -454,6 +454,11 @@ async function runDeepTestSuite() {
     await page.waitForSelector('#backup-file-input', { timeout: 5000 });
     await snap('15b_backup_upload_tab');
     await clickSelector(page, '#btn-close-restore-modal');
+    // "Zurück zur Verwaltung" reopens the admin center a moment later; close it, or it closes the account menu of 8b
+    if (await page.waitForSelector('#admin-center', { visible: true, timeout: 3000 }).catch(() => null)) {
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => !document.querySelector('#admin-center'), { timeout: 5000 });
+    }
 
     // STEP 8b: UI language through the account dialog (tab "Sprache"): English and back to the device language
     console.log('\n--- Step 8b: Language Switch (Account → Sprache) ---');

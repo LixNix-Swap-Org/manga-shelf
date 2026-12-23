@@ -97,6 +97,27 @@ function todayString(ctx) {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
+const SERIES_ITEM_CHECKS = new Set(SERIES_CHECKS.map(c => c.id));
+
+/**
+ * `can_edit` on every series and volume entry: whether the caller may change it (editor in its shelf). The dialog offers
+ * the one-click fixes only for those; a shelf the caller only views shows its entries without them.
+ */
+function markEditable(ctx, checks) {
+    const editable = new Set(access.accessibleShelfIds(ctx, 'editor'));
+    const ids = access.accessibleShelfIds(ctx);
+    const scope = access.inShelves('shelf_id', ids);
+    const shelfOf = new Map(ctx.db.prepare(`SELECT id, shelf_id FROM mangas WHERE ${scope.sql}`).all(...scope.params).map(r => [r.id, r.shelf_id]));
+    const can = (mangaId) => editable.has(shelfOf.get(mangaId));
+    for (const check of checks) {
+        for (const item of check.items) {
+            if (item.manga_id !== undefined) item.can_edit = can(item.manga_id);
+            else if (SERIES_ITEM_CHECKS.has(check.id)) item.can_edit = can(item.id);
+            else if (Array.isArray(item.series)) for (const series of item.series) series.can_edit = can(series.id);
+        }
+    }
+}
+
 /** Counts plus up to 50 entries per check; `fix` names the POST /maintenance/fix action a check offers. */
 function quality(realCtx) {
     const ctx = access.scopedCtx(realCtx, access.accessibleShelfIds(realCtx));
@@ -115,6 +136,7 @@ function quality(realCtx) {
         volumeCheck(ctx, VOLUME_CHECKS[5]),
         ...publisherChecks(ctx)
     ];
+    markEditable(realCtx, checks);
     return { body: { generated_at: ctx.now().toISOString(), today, limit: ITEM_LIMIT, checks } };
 }
 

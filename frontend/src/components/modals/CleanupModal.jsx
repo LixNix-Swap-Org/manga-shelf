@@ -7,6 +7,7 @@ import { notify } from '../../utils/notify';
 import { formatCount, formatDate } from '../../utils/format';
 import { getVolumeDisplayTitle } from '../../utils/volumeHelpers';
 import { t } from '../../i18n/index.js';
+import { canEditAccount, canEditEntry } from '../../utils/shelfRights';
 
 // i18n
 export const CHECKS = {
@@ -79,7 +80,7 @@ function Items({ check, onNavigate }) {
  * the link navigates by itself.
  */
 export default function CleanupModal({ onClose, user, onChanged, onOpenPublishers, onNavigate }) {
-  const canEdit = Boolean(user) && (user.role === 'admin' || user.role === 'editor');
+  const canEdit = canEditAccount(user);
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(null);
@@ -113,8 +114,10 @@ export default function CleanupModal({ onClose, user, onChanged, onOpenPublisher
     const res = await api.post('/api/maintenance/fix', { check: check.fix });
     notify.success(t('{count} korrigiert', { count: formatCount(res.changed, 'Eintrag', 'Einträge') }));
   });
+  // only entries of shelves the caller may change (`can_edit`); a viewer's shelf would refuse the whole request
+  const editableItems = (check) => check.items.filter((item) => canEditEntry(canEdit, item));
   const markOwned = (check) => run(check.id, async () => {
-    const res = await api.post('/api/volumes/bulk', { ids: check.items.map(v => v.id), set: { status: 'Vorhanden' } });
+    const res = await api.post('/api/volumes/bulk', { ids: editableItems(check).map(v => v.id), set: { status: 'Vorhanden' } });
     notify.success(t('{count} als vorhanden markiert', { count: formatCount(res.updated, 'Band', 'Bände') }));
   });
 
@@ -151,13 +154,13 @@ export default function CleanupModal({ onClose, user, onChanged, onOpenPublisher
                 </summary>
                 {meta.hint && <p className="text-[11px] text-slate-400 mt-1">{t(meta.hint)}</p>}
                 <div className="flex flex-wrap gap-2 mt-2">
-                  {canEdit && check.fix && FIX_LABELS[check.fix] && (
+                  {canEdit && check.fix && FIX_LABELS[check.fix] && editableItems(check).length > 0 && (
                     <button type="button" onClick={() => fix(check)} disabled={busy !== null} className="btn-primary text-xs px-3 py-1.5">{t(FIX_LABELS[check.fix])}</button>
                   )}
-                  {canEdit && check.id === 'overdue_preorders' && (
+                  {check.id === 'overdue_preorders' && editableItems(check).length > 0 && (
                     confirm === check.id ? (
                       <button type="button" onClick={() => markOwned(check)} disabled={busy !== null} className="btn-primary text-xs px-3 py-1.5">
-                        {t('{count} wirklich als vorhanden markieren?', { count: formatCount(check.items.length, 'Band', 'Bände') })}
+                        {t('{count} wirklich als vorhanden markieren?', { count: formatCount(editableItems(check).length, 'Band', 'Bände') })}
                       </button>
                     ) : (
                       <button type="button" onClick={() => setConfirm(check.id)} className="btn-secondary text-xs px-3 py-1.5">{t('Als vorhanden markieren…')}</button>

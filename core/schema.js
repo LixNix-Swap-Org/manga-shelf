@@ -5,7 +5,10 @@ const { normalizePublisher, resolvePublisher, publisherKey, loadPublisherAliases
 const { normalizeIsbn } = require('./lib/isbn');
 const { migrateLegacyReadStatus } = require('./lib/owners');
 const { parseLanguage, DEFAULT_LANGUAGE } = require('./lib/language');
-const { backfillCatalog, CATALOG_TRIGGERS_SQL, ANIME_LINK_TRIGGERS_SQL, CATALOG_TRIGGERS_V3_SQL, MARK_SERIES_LOCAL, MARK_VOLUMES_LOCAL, ADOPT_SERIES_SQL, ADOPT_VOLUME_SQL } = require('./lib/catalog');
+const {
+    backfillCatalog, CATALOG_TRIGGERS_SQL, ANIME_LINK_TRIGGERS_SQL, CATALOG_TRIGGERS_V3_SQL, CATALOG_TRIGGERS_V4_SQL, MARK_SERIES_LOCAL, MARK_VOLUMES_LOCAL,
+    ADOPT_SERIES_SQL, ADOPT_VOLUME_SQL, SERIES_OVERLAY_FIELDS, VOLUME_OVERLAY_FIELDS
+} = require('./lib/catalog');
 const { MARK_VIEWS_SQL, MARK_VIEWS, MARK_FOLLOW_TRIGGERS_SQL, MARK_FOLLOW_TRIGGERS, marksOnCatalog, chaptersOnCatalog } = require('./lib/marks');
 const { SERIES_WISHES_SQL, WISH_TRIGGERS_SQL } = require('./lib/wishes');
 const { COPIES_TABLE_SQL, OWNERS_VIEW_SQL, OWNERS_VIEW_LENT_SQL, OWNERS_VIEW_FIRST_SQL, COPY_TRIGGERS, COPY_TRIGGERS_SQL, copiesInPlace } = require('./lib/copies');
@@ -1794,6 +1797,51 @@ function migrationList(log = silentLog) {
                 // 'buy' ("Doch kaufen"). 1 = on, as before (each person decides, like show_todo)
                 const cols = new Set(d.prepare('PRAGMA table_info(users)').all().map(c => c.name));
                 if (!cols.has('shop_special_editions')) d.exec('ALTER TABLE users ADD COLUMN shop_special_editions INTEGER NOT NULL DEFAULT 1;');
+            }
+        },
+        {
+            version: 73,
+            name: 'catalog_take_source_values',
+            up: (d) => {
+                // a series or volume that linked to an entry with an empty field (a cover, a date) kept that field local,
+                // because it differed from the entry: a series in a second shelf then never got the volume covers the first
+                // one had, neither from the cover fill nor from the daily check. The link triggers now take the entry's
+                // source values (Manga Passion, never the text of another shelf: source_fields) into empty fields first
+                // (core/lib/catalog.js CATALOG_TRIGGERS_V4_SQL); rows linked before get the same here.
+                for (const name of ['trg_mangas_catalog_insert', 'trg_mangas_catalog_identity', 'trg_mangas_catalog_shared', 'trg_mangas_catalog_relink',
+                    'trg_volumes_catalog_insert', 'trg_volumes_catalog_identity',
+                    'trg_catalog_series_overlay', 'trg_catalog_volumes_overlay']) d.exec(`DROP TRIGGER IF EXISTS ${name};`);
+                d.exec(CATALOG_TRIGGERS_V4_SQL);
+                const list = (text) => {
+                    try {
+                        const parsed = JSON.parse(text || '[]');
+                        return Array.isArray(parsed) ? parsed.filter(f => typeof f === 'string') : [];
+                    } catch {
+                        return [];
+                    }
+                };
+                const empty = (v) => v === null || v === undefined || v === '';
+                let taken = 0;
+                for (const [table, fields, catalog, link] of [
+                    ['mangas', SERIES_OVERLAY_FIELDS, 'catalog_series', 'catalog_series_id'],
+                    ['volumes', VOLUME_OVERLAY_FIELDS, 'catalog_volumes', 'catalog_volume_id']
+                ]) {
+                    const rows = d.prepare(`SELECT r.id, r.local_fields, ${Object.keys(fields).map(f => `r.${f} AS "r_${f}"`).join(', ')},
+                        ${Object.entries(fields).map(([f, cc]) => `c.${cc} AS "c_${f}"`).join(', ')}, c.source_fields
+                        FROM ${table} r JOIN ${catalog} c ON c.id = r.${link}
+                        WHERE r.local_fields IS NOT NULL AND c.source_fields IS NOT NULL`).all();
+                    for (const row of rows) {
+                        const local = new Set(list(row.local_fields));
+                        const sourced = new Set(list(row.source_fields));
+                        const take = [...local].filter(f => f in fields && sourced.has(f) && empty(row[`r_${f}`]) && !empty(row[`c_${f}`]));
+                        if (!take.length) continue;
+                        for (const f of take) local.delete(f);
+                        d.prepare(`UPDATE ${table} SET ${take.map(f => `${f} = ?`).join(', ')}, local_fields = ? WHERE id = ?`)
+                            .run(...take.map(f => row[`c_${f}`]), local.size ? JSON.stringify([...local].sort()) : null, row.id);
+                        taken++;
+                    }
+                }
+                if (taken) log.info(`[Database Migration] v73: ${taken} series and volumes took empty fields from the catalog`);
             }
         }
     ];

@@ -76,15 +76,15 @@ export default function LookupResultsPanel({ results, mpFirst, applying, applyin
                   </span>
                 )}
               </div>
-              <p className="text-xs font-semibold text-white truncate group-hover:text-brand-300">
+              <p className="text-xs font-semibold text-white truncate group-hover:text-brand-300" title={item.title}>
                 {item.title}
               </p>
-              <p className="text-[11px] text-slate-400 truncate">
+              <p className="text-[11px] text-slate-400 truncate" title={item.author || item.alt_title || undefined}>
                 {item.author || item.alt_title || t('Unbekannt')}
               </p>
               <div className="flex flex-wrap gap-1 mt-1 text-[10px]">
                 {item.publisher && (
-                  <span className="bg-purple-500/20 text-purple-300 border border-purple-500/30 px-1.5 py-0.5 rounded font-medium truncate max-w-[120px]">
+                  <span className="bg-purple-500/20 text-purple-300 border border-purple-500/30 px-1.5 py-0.5 rounded font-medium truncate max-w-[120px]" title={item.publisher}>
                     {item.publisher}
                   </span>
                 )}

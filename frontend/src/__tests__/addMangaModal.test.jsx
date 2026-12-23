@@ -711,3 +711,18 @@ describe('AddMangaModal: three steps', () => {
     }));
   });
 });
+
+describe('AddMangaModal: Enter in the title field', () => {
+  it('starts the lookup like Auto-Fill and never creates a bare series', async () => {
+    const fetchFn = mockFetch({
+      'GET /api/lookup/manga': () => json(200, [{ id: 'mp_1', source: 'manga_passion', title: 'Blue Period', cover_image: '' }]),
+      'POST /api/mangas': () => json(200, { success: true, id: 7 })
+    });
+    const { onSuccess } = renderModal();
+    fireEvent.change(titleInput(), { target: { value: 'Blue Period' } });
+    fireEvent.keyDown(titleInput(), { key: 'Enter' });
+    await waitFor(() => expect(callsTo(fetchFn, 'GET /api/lookup/manga')).toHaveLength(1));
+    expect(callsTo(fetchFn, 'POST /api/mangas')).toHaveLength(0);
+    expect(onSuccess).not.toHaveBeenCalled();
+  });
+});

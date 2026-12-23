@@ -156,10 +156,10 @@ test('Manga Passion payloads: the gap check, the volume count discrepancy and th
     assert.deepEqual(missing.message_msg, { msg: 'Manga-Passion Edition nicht gefunden oder nicht verfügbar.', params: {} });
 
     const miss = plain(await mp.lookupVolumeMetadata(null, ''));
-    assert.equal(miss.message, 'Keine Daten für "diesen Band" auf Manga Passion gefunden.');
-    assert.deepEqual(miss.message_msg, { msg: 'Keine Daten für "{query}" auf Manga Passion gefunden.', params: { query: { msg: 'diesen Band', params: {} } } });
+    assert.equal(miss.message, 'Keine Daten für „diesen Band“ auf Manga Passion gefunden.');
+    assert.deepEqual(miss.message_msg, { msg: 'Keine Daten für „{query}“ auf Manga Passion gefunden.', params: { query: { msg: 'diesen Band', params: {} } } });
     const missNumber = plain(await mp.lookupVolumeMetadata(null, ' 5 '));
-    assert.equal(missNumber.message, 'Keine Daten für "5" auf Manga Passion gefunden.');
+    assert.equal(missNumber.message, 'Keine Daten für „5“ auf Manga Passion gefunden.');
     assert.deepEqual(missNumber.message_msg.params, { query: '5' });
 
     const empty = Number(dbm.db.prepare('INSERT INTO mangas (title, manga_passion_id) VALUES (?, ?)').run('Ohne Bände', 999998).lastInsertRowid);

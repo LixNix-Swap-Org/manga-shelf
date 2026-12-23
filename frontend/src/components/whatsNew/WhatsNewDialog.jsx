@@ -25,7 +25,9 @@ const ICONS = [
   [/backup|sicherung/i, HardDrive],
   [/handy|iphone|phone|ohne server/i, Smartphone]
 ];
-const iconFor = (item) => (ICONS.find(([pattern]) => pattern.test(`${item.title} ${item.text}`)) || [null, BookOpen])[1];
+// the title decides first ("Die richtigen Bandcover" is about covers even when its text names the shopping list), then the text
+const iconMatch = (text) => ICONS.find(([pattern]) => pattern.test(text));
+const iconFor = (item) => (iconMatch(item.title || '') || iconMatch(`${item.title} ${item.text}`) || [null, BookOpen])[1];
 
 function ForAllCard({ item, onLink }) {
   const Icon = iconFor(item);

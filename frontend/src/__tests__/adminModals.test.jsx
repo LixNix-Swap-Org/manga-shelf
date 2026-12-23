@@ -322,7 +322,7 @@ describe('UserManagementModal', () => {
     fireEvent.change(screen.getByLabelText('Benutzername'), { target: { value: 'neu' } });
     fireEvent.change(screen.getByLabelText('Passwort'), { target: { value: 'langes-passwort' } });
     fireEvent.click(screen.getByRole('button', { name: /Benutzer erstellen/ }));
-    expect((await screen.findByRole('status')).textContent).toMatch(/Benutzer "neu" erfolgreich angelegt/);
+    expect((await screen.findByRole('status')).textContent).toMatch(/Benutzer „neu“ erfolgreich angelegt/);
     fireEvent.change(screen.getByLabelText('Benutzername'), { target: { value: 'kurz' } });
     fireEvent.change(screen.getByLabelText('Passwort'), { target: { value: 'kurz' } });
     fireEvent.submit(screen.getByRole('button', { name: /Benutzer erstellen/ }).closest('form'));
@@ -381,7 +381,7 @@ describe('UserManagementModal', () => {
     expect(screen.queryByRole('combobox', { name: 'Rolle von admin' })).toBeNull();
     expect(screen.getByText('Admin', { selector: 'span' })).toBeTruthy();
     fireEvent.change(select, { target: { value: 'visitor' } });
-    expect((await screen.findByRole('status')).textContent).toMatch(/Rolle von "erika" ist jetzt Gast/);
+    expect((await screen.findByRole('status')).textContent).toMatch(/Rolle von „erika“ ist jetzt Gast/);
     expect(puts[0]).toEqual({ role: 'visitor' });
     expect(screen.getByRole('combobox', { name: 'Rolle von erika' }).value).toBe('visitor');
 
@@ -412,7 +412,7 @@ describe('UserManagementModal', () => {
     expect(field.getAttribute('autocomplete')).toBe('current-password');
     expect(document.activeElement).toBe(field);
     expect(document.querySelector('input[autocomplete="username"]').value).toBe('admin');
-    expect(screen.getByText('Rolle von "erika" auf Admin ändern')).toBeTruthy();
+    expect(screen.getByText('Rolle von „erika“ auf Admin ändern')).toBeTruthy();
     expect(screen.getByRole('combobox', { name: 'Rolle von erika' }).value).toBe('admin');
 
     fireEvent.submit(field.closest('form'));
@@ -431,7 +431,7 @@ describe('UserManagementModal', () => {
 
     fireEvent.change(field, { target: { value: 'richtig-123' } });
     fireEvent.click(screen.getByRole('button', { name: 'Bestätigen' }));
-    expect((await screen.findByRole('status')).textContent).toMatch(/Rolle von "erika" ist jetzt Admin/);
+    expect((await screen.findByRole('status')).textContent).toMatch(/Rolle von „erika“ ist jetzt Admin/);
     expect(puts[1]).toEqual({ role: 'admin', current_password: 'richtig-123' });
     expect(screen.queryByLabelText('Passwort zur Bestätigung')).toBeNull();
     expect(screen.getByRole('combobox', { name: 'Rolle von erika' }).value).toBe('admin');
@@ -482,7 +482,7 @@ describe('UserManagementModal', () => {
     fill('redakteur');
     expect(screen.queryByLabelText('Passwort zur Bestätigung')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /Benutzer erstellen/ }));
-    await screen.findByText(/Benutzer "redakteur" erfolgreich angelegt/);
+    await screen.findByText(/Benutzer „redakteur“ erfolgreich angelegt/);
     expect(posts[0]).toEqual({ username: 'redakteur', password: 'langes-passwort', role: 'editor', shelf_mode: 'household' });
 
     fill('chefin');
@@ -502,7 +502,7 @@ describe('UserManagementModal', () => {
 
     fireEvent.change(field, { target: { value: 'richtig-123' } });
     fireEvent.click(screen.getByRole('button', { name: /Benutzer erstellen/ }));
-    await screen.findByText(/Benutzer "chefin" erfolgreich angelegt/);
+    await screen.findByText(/Benutzer „chefin“ erfolgreich angelegt/);
     expect(posts[2]).toEqual({ username: 'chefin', password: 'langes-passwort', role: 'admin', current_password: 'richtig-123', shelf_mode: 'household' });
     expect(screen.queryByLabelText('Passwort zur Bestätigung')).toBeNull();
   });
@@ -533,7 +533,7 @@ describe('UserManagementModal', () => {
     expect((await screen.findByRole('alert')).textContent).toMatch(/Zu viele Versuche/);
     expect(field.getAttribute('aria-invalid')).toBe('true');
     fireEvent.click(screen.getByRole('button', { name: 'Zurücksetzen' }));
-    expect((await screen.findByRole('status')).textContent).toMatch(/Neues Passwort für "boss" gesetzt/);
+    expect((await screen.findByRole('status')).textContent).toMatch(/Neues Passwort für „boss“ gesetzt/);
     expect(puts).toEqual([
       { password: 'ganz-neues-passwort', current_password: 'mein-passwort' },
       { password: 'ganz-neues-passwort', current_password: 'mein-passwort' }
@@ -558,7 +558,7 @@ describe('UserManagementModal', () => {
     expect(fetchMock.mock.calls.some(([, init]) => init?.method === 'PUT')).toBe(false);
     fireEvent.change(input, { target: { value: 'ganz-neues-passwort' } });
     fireEvent.click(screen.getByRole('button', { name: 'Zurücksetzen' }));
-    expect((await screen.findByRole('status')).textContent).toMatch(/Neues Passwort für "erika" gesetzt.*abgemeldet/);
+    expect((await screen.findByRole('status')).textContent).toMatch(/Neues Passwort für „erika“ gesetzt.*abgemeldet/);
     expect(puts).toEqual([{ password: 'ganz-neues-passwort' }]);
     expect(screen.queryByLabelText('Neues Passwort für erika')).toBeNull();
   });
@@ -573,7 +573,7 @@ describe('UserManagementModal', () => {
       fireEvent.click(await screen.findByRole('button', { name: 'Passwort von erika zurücksetzen' }));
       fireEvent.change(screen.getByLabelText('Neues Passwort für erika'), { target: { value: 'ganz-neues-passwort' } });
       fireEvent.click(screen.getByRole('button', { name: 'Zurücksetzen' }));
-      await screen.findByText(/Neues Passwort für "erika" gesetzt/);
+      await screen.findByText(/Neues Passwort für „erika“ gesetzt/);
       view.unmount();
     };
     localStorage.clear();
@@ -617,7 +617,7 @@ describe('UserManagementModal', () => {
     fireEvent.click(screen.getByRole('button', { name: /Benutzer erstellen/ }));
     expect((await screen.findByRole('status')).textContent).toMatch(/erfolgreich angelegt/);
 
-    const deleteButton = await screen.findByTitle('Benutzer "erika" löschen');
+    const deleteButton = await screen.findByTitle('Benutzer „erika“ löschen');
     fireEvent.click(deleteButton);
     expect((await screen.findByRole('dialog', { name: 'Benutzer erika löschen' })).textContent).toMatch(/Lesestatus wird gelöscht; Bände, die nur dieser Benutzer besitzt, gehen an einen Verwalter oder ein anderes Mitglied ihres Regals über\. Ist dort niemand mehr, gelten sie als „Fehlt“/);
     fireEvent.click(screen.getByRole('button', { name: 'Löschen' }));
@@ -625,9 +625,9 @@ describe('UserManagementModal', () => {
     expect(screen.getByRole('status').textContent).toBe('');
     expect(toasts.messages('error')).toEqual([]);
 
-    fireEvent.click(screen.getByTitle('Benutzer "erika" löschen'));
+    fireEvent.click(screen.getByTitle('Benutzer „erika“ löschen'));
     fireEvent.click(await screen.findByRole('button', { name: 'Löschen' }));
-    expect((await screen.findByRole('status')).textContent).toBe('Benutzer "erika" wurde gelöscht.');
+    expect((await screen.findByRole('status')).textContent).toBe('Benutzer „erika“ wurde gelöscht.');
     expect(screen.queryByText('erika')).toBeNull();
   });
 

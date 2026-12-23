@@ -5,6 +5,7 @@ import { RefreshCw } from 'lucide-react';
 import { getVolumeDisplayTitle } from '../../../utils/volumeHelpers';
 import { FROM_SHOPPING, ListProgress } from './ShoppingSections';
 import { t } from '../../../i18n/index.js';
+import { canEditEntry } from '../../../utils/shelfRights';
 
 export default function OthersOwnSection({ pages, claiming, claimErrors, canEdit, isOfflineMode, onClaim }) {
   return (
@@ -23,7 +24,7 @@ export default function OthersOwnSection({ pages, claiming, claimErrors, canEdit
                 <span className="text-slate-400">{t('Besitzt: {owners}', { owners: item.owned_by_others })}</span>
                 {claimErrors[item.id] && <span className="block text-rose-300" role="alert">{claimErrors[item.id]}</span>}
               </div>
-              {canEdit && (
+              {canEditEntry(canEdit, item) && (
                 <button
                   type="button"
                   onClick={() => onClaim(item)}

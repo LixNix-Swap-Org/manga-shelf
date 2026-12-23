@@ -5,8 +5,10 @@ import { isLocalMode } from '../../utils/api';
 import { migrationRanges, updateSummary } from '../../utils/whatsNew.js';
 import { loadChangelog } from './changelog.js';
 
+/** A title in the quotes of the UI language; one that already starts with a quote („Nicht kaufen“ für Bände) stays as it is. */
+const quote = (title) => (/^[„“"«「‚']/.test(title) ? title : t('„{title}“', { title }));
 /** "„A“ und „B“" / "„A“" of up to two titles. */
-const quoted = (titles) => titles.map((title) => `„${title}“`).join(` ${t('und')} `);
+const quoted = (titles) => titles.map(quote).join(` ${t('und')} `);
 
 /**
  * The card on the start page after an update: what came since the version the account last saw. "Ansehen" opens

@@ -213,7 +213,7 @@ export default function GapNotices({
         </p>
       )}
 
-      {mpGapNotice && !isOffline && (
+      {mpGapNotice && !isOffline && !mpGapData?.no_edition && (
         <p role="status" className="mb-4 -mt-2 text-[11px] text-slate-400 flex items-center gap-1.5">
           <CircleExclamationPoint className="w-3.5 h-3.5 shrink-0 text-slate-400" aria-hidden="true" />
           <span>{mpGapNotice}</span>

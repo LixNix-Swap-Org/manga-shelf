@@ -9,7 +9,6 @@
   "\"{name}\" ist beschädigt": "Файл «{name}» повреждён",
   "\"{name}\" ist größer als im Archiv angegeben": "Файл «{name}» больше, чем указано в архиве",
   "\"{name}\" ist kleiner als im Archiv angegeben": "Файл «{name}» меньше, чем указано в архиве",
-  "\"{title}\" wirklich entfernen? Der Band kommt mit Besitz und Lesestatus aller Benutzer in den Papierkorb (30 Tage wiederherstellbar).": "Удалить «{title}»? Том вместе с данными о наличии и статусом чтения всех пользователей попадёт в корзину (восстановление в течение 30 дней).",
   "(Backup, Update)": "(резервная копия, обновление)",
   "(Ungelesen)": "(не прочитано)",
   "(aktuell v{version})": "(сейчас v{version})",
@@ -355,6 +354,7 @@
     "many": "Ещё {n} особых изданий/бокс-сетов",
     "other": "Ещё {n} особых издания/бокс-сета"
   },
+  "Auf Crunchyroll ansehen": "Смотреть на Crunchyroll",
   "Auf Crunchyroll suchen": "Искать на Crunchyroll",
   "Auf Einkaufsliste setzen": "В список покупок",
   "Auf Katalogstand zurücksetzen": "Вернуть значения каталога",
@@ -427,7 +427,7 @@
   "Auto-Fill": "Автозаполнение",
   "Auto-Fit": "Автоподбор",
   "Auto-Fit: Alle Bände passen sich dynamisch an die Bildschirmbreite an": "Автоподбор: все тома динамически подстраиваются под ширину экрана",
-  "Auto-Fit: {n} Reihen für {items}|Auto-Fit: {n} Reihen für {items}": {
+  "Auto-Fit: {n} Reihe für {items}|Auto-Fit: {n} Reihen für {items}": {
     "one": "Автоподбор: {n} ряд для {items}",
     "few": "Автоподбор: {n} ряда для {items}",
     "many": "Автоподбор: {n} рядов для {items}",
@@ -507,6 +507,7 @@
     "many": "томов",
     "other": "тома"
   },
+  "Band {from} bis {to} angekündigt": "Анонсированы тома с {from} по {to}",
   "Band {from} bis {to} einzeln zeigen": "Показать тома с {from} по {to} по отдельности",
   "Band {from} bis {to} fehlen": "Нет томов с {from} по {to}",
   "Band {from} bis {to} zuklappen": "Свернуть тома с {from} по {to}",
@@ -580,9 +581,6 @@
   "Benachrichtigungen": "Уведомления",
   "Benachrichtigungen sind im Browser blockiert, es erscheint nur ein Hinweis in der App.": "Уведомления заблокированы в браузере, появится только сообщение в приложении.",
   "Benutzer": "Пользователи",
-  "Benutzer \"{username}\" erfolgreich angelegt!": "Пользователь «{username}» успешно создан!",
-  "Benutzer \"{username}\" löschen": "Удалить пользователя «{username}»",
-  "Benutzer \"{username}\" wurde gelöscht.": "Пользователь «{username}» удалён.",
   "Benutzer anlegen und verwalten": "Создание пользователей и управление ими",
   "Benutzer auswählen...": "Выберите пользователя…",
   "Benutzer erstellen": "Создать пользователя",
@@ -590,6 +588,9 @@
   "Benutzer nicht gefunden": "Пользователь не найден",
   "Benutzer zum Teilen": "Пользователь для совместного доступа",
   "Benutzer {username} löschen": "Удалить пользователя {username}",
+  "Benutzer „{username}“ erfolgreich angelegt!": "Пользователь «{username}» успешно создан!",
+  "Benutzer „{username}“ löschen": "Удалить пользователя «{username}»",
+  "Benutzer „{username}“ wurde gelöscht.": "Пользователь «{username}» удалён.",
   "Benutzerliste konnte nicht geladen werden": "Не удалось загрузить список пользователей",
   "Benutzerliste konnte nicht geladen werden.": "Не удалось загрузить список пользователей.",
   "Benutzername": "Имя пользователя",
@@ -625,6 +626,7 @@
   "Besitzer: {names}": "Владелец: {names}",
   "Besitzt: {owners}": "Есть у: {owners}",
   "Bestellt": "Заказано",
+  "Bestellt ({count})": "Заказано ({count})",
   "Bestätigen": "Подтвердить",
   "Besucher": "Посетитель",
   "Besucher- und Gastkonten bekommen kein eigenes Regal, weil sie darin nichts anlegen können. Bitte das Haushaltsregal oder das Regal eines Benutzers wählen.": "Аккаунты посетителей и гостей не получают свою полку, потому что ничего не могут на неё добавить. Выберите домашнюю полку или полку пользователя.",
@@ -1429,7 +1431,7 @@
   "Folge {episode} gibt es bei diesem Eintrag nicht.": "Эпизода {episode} в этой записи нет.",
   "Folge {episode} ist noch nicht erschienen (bisher ist eine Folge ausgestrahlt).": "Эпизод {episode} ещё не вышел (пока вышел один эпизод).",
   "Folge {episode} ist noch nicht erschienen (bisher sind {aired} Folgen ausgestrahlt).": "Эпизод {episode} ещё не вышел (пока вышло эпизодов: {aired}).",
-  "Folge {episode} liegt über den {n} Folgen dieses Eintrags.|Folge {episode} liegt über den {n} Folgen dieses Eintrags.": {
+  "Folge {episode} liegt über der {n} Folge dieses Eintrags.|Folge {episode} liegt über den {n} Folgen dieses Eintrags.": {
     "one": "Эпизод {episode} выходит за число эпизодов этой записи ({n}).",
     "few": "Эпизод {episode} выходит за число эпизодов этой записи ({n}).",
     "many": "Эпизод {episode} выходит за число эпизодов этой записи ({n}).",
@@ -1860,7 +1862,7 @@
   "Keine Bände mit diesen Filtereinstellungen gefunden.": "Тома с такими настройками фильтров не найдены.",
   "Keine Datei hochgeladen": "Файл не загружен",
   "Keine Dateien hochgeladen": "Файлы не загружены",
-  "Keine Daten für \"{query}\" auf Manga Passion gefunden.": "Данные по «{query}» на Manga Passion не найдены.",
+  "Keine Daten für „{query}“ auf Manga Passion gefunden.": "Данные по «{query}» на Manga Passion не найдены.",
   "Keine Daten zu dieser ISBN gefunden.": "Данных по этому ISBN не найдено.",
   "Keine Edition": "Нет издания",
   "Keine Editionen gefunden.": "Издания не найдены.",
@@ -2206,9 +2208,9 @@
   "Mystery": "Мистика",
   "Mängelexemplar": "Уценённый экземпляр",
   "Mängelexemplar / Stempel": "Уценённый экземпляр / штамп",
-  "Möchtest du \"{title}\" wirklich löschen? Die Reihe kommt mit allen Bänden in den Papierkorb (30 Tage wiederherstellbar).": "Удалить «{title}»? Серия вместе со всеми томами попадёт в корзину (восстановление в течение 30 дней).",
   "Möchtest du alle fehlenden Erscheinungsdaten, Jahre, Seitenzahlen und Preise für die Bände dieser Reihe automatisch ausfüllen?": "Автоматически заполнить все недостающие даты выхода, годы, число страниц и цены для томов этой серии?",
-  "Möchtest du den Benutzer \"{username}\" wirklich löschen? Sein Lesestatus wird gelöscht; Bände, die nur dieser Benutzer besitzt, gehen an einen Verwalter oder ein anderes Mitglied ihres Regals über. Ist dort niemand mehr, gelten sie als „Fehlt“.": "Удалить пользователя «{username}»? Его статус чтения будет удалён; тома, которыми владеет только этот пользователь, перейдут к управляющему или другому участнику их полки. Если там никого не осталось, они получат статус «Нет в наличии».",
+  "Möchtest du den Benutzer „{username}“ wirklich löschen? Sein Lesestatus wird gelöscht; Bände, die nur dieser Benutzer besitzt, gehen an einen Verwalter oder ein anderes Mitglied ihres Regals über. Ist dort niemand mehr, gelten sie als „Fehlt“.": "Удалить пользователя «{username}»? Его статус чтения будет удалён; тома, которыми владеет только этот пользователь, перейдут к управляющему или другому участнику их полки. Если там никого не осталось, они получат статус «Нет в наличии».",
+  "Möchtest du „{title}“ wirklich löschen? Die Reihe kommt mit allen Bänden in den Papierkorb (30 Tage wiederherstellbar).": "Удалить «{title}»? Серия вместе со всеми томами попадёт в корзину (восстановление в течение 30 дней).",
   "NEU": "НОВОЕ",
   "Nach Art filtern": "Фильтр по типу",
   "Nach Tag filtern": "Фильтр по тегу",
@@ -2306,8 +2308,8 @@
   "Neues Image holen und den Container neu starten:": "Получите новый образ и перезапустите контейнер:",
   "Neues Passwort": "Новый пароль",
   "Neues Passwort (mind. 8 Zeichen)": "Новый пароль (мин. 8 символов)",
-  "Neues Passwort für \"{username}\" gesetzt. {username} wurde auf allen Geräten abgemeldet.": "Новый пароль для «{username}» задан. {username} выведен из системы на всех устройствах.",
   "Neues Passwort für {username}": "Новый пароль для {username}",
+  "Neues Passwort für „{username}“ gesetzt. {username} wurde auf allen Geräten abgemeldet.": "Новый пароль для «{username}» задан. {username} выведен из системы на всех устройствах.",
   "Neues Passwort wiederholen": "Повторите новый пароль",
   "Neues Regal": "Новая полка",
   "Neuheit": "Новинка",
@@ -2559,7 +2561,7 @@
   "Quellen verbinden (später möglich)": "Подключить источники (можно позже)",
   "Radar": "Радар",
   "Radar – Release-Radar": "Радар — Release Radar",
-  "Radar – Release-Radar, {n} Termine|Radar – Release-Radar, {n} Termine": {
+  "Radar – Release-Radar, {n} Termin|Radar – Release-Radar, {n} Termine": {
     "one": "Радар — Release Radar, {n} дата",
     "few": "Радар — Release Radar, {n} даты",
     "many": "Радар — Release Radar, {n} дат",
@@ -2632,9 +2634,9 @@
   "Release-Radar konnte nicht geladen werden": "Не удалось загрузить Release Radar",
   "Rolle": "Роль",
   "Rolle konnte nicht geändert werden": "Не удалось изменить роль",
-  "Rolle von \"{username}\" auf Admin ändern": "Изменить роль пользователя «{username}» на «Админ»",
-  "Rolle von \"{username}\" ist jetzt {role}.": "Роль пользователя «{username}» теперь {role}.",
   "Rolle von {username}": "Роль пользователя {username}",
+  "Rolle von „{username}“ auf Admin ändern": "Изменить роль пользователя «{username}» на «Админ»",
+  "Rolle von „{username}“ ist jetzt {role}.": "Роль пользователя «{username}» теперь {role}.",
   "Romantik": "Романтика",
   "Rückgabe rückgängig gemacht": "Возврат отменён",
   "Rückgängig": "Отменить",
@@ -2818,7 +2820,6 @@
   "Sitzungen": "Сессии",
   "Sitzungen konnten nicht beendet werden": "Не удалось завершить сессии",
   "Snapshot \"{filename}\" erfolgreich wiederhergestellt! ({mangas} Mangas, {uploads} Uploads)": "Снимок \"{filename}\" успешно восстановлен! (манги: {mangas}, загрузок: {uploads})",
-  "Snapshot \"{filename}\" wirklich dauerhaft vom Server löschen?": "Удалить снимок «{filename}» с сервера безвозвратно?",
   "Snapshot erstellt und geprüft": "Снимок создан и проверен",
   "Snapshot gelöscht": "Снимок удалён",
   "Snapshot konnte nicht erstellt werden": "Не удалось создать снимок",
@@ -2826,6 +2827,7 @@
   "Snapshot {filename} herunterladen": "Скачать снимок {filename}",
   "Snapshot {filename} löschen": "Удалить снимок {filename}",
   "Snapshot {filename} wiederherstellen": "Восстановить снимок {filename}",
+  "Snapshot „{filename}“ wirklich dauerhaft vom Server löschen?": "Удалить снимок «{filename}» с сервера безвозвратно?",
   "Snapshot „{name}“": "Снимок «{name}»",
   "Snapshot-Datei nicht gefunden": "Файл снимка не найден",
   "Snapshots": "Снимки",
@@ -3143,7 +3145,7 @@
   "Ungültiger Preis": "Недопустимая цена",
   "Ungültiger Preis (z. B. 7,99)": "Недопустимая цена (например, 7,99)",
   "Ungültiger Preis „{value}“": "Недопустимая цена «{value}»",
-  "Ungültiger Preis, z. B. 7,50": "Недопустимая цена, например 7,50",
+  "Ungültiger Preis, z. B. 7,50 (höchstens {max})": "Недопустимая цена, например 7,50 (не более {max})",
   "Ungültiger Sammelstatus (erlaubt: {allowed})": "Недопустимый статус сбора (допустимо: {allowed})",
   "Ungültiger Sprachcode (zwei Buchstaben, z. B. de)": "Недопустимый код языка (две буквы, например de)",
   "Ungültiger Status (erlaubt: {allowed})": "Недопустимый статус (допустимо: {allowed})",
@@ -3162,7 +3164,7 @@
   "Ungültiger Zeitraum": "Недопустимый период",
   "Ungültiger Zielpreis": "Недопустимая целевая цена",
   "Ungültiger Zielpreis „{value}“": "Недопустимая целевая цена «{value}»",
-  "Ungültiger Zielpreis, z. B. 5,00": "Недопустимая целевая цена, например 5,00",
+  "Ungültiger Zielpreis, z. B. 5,00 (höchstens {max})": "Недопустимая целевая цена, например 5,00 (не более {max})",
   "Ungültiger Zielstatus (erlaubt: {allowed})": "Недопустимый целевой статус (допустимо: {allowed})",
   "Ungültiger Zustand": "Неверное состояние",
   "Ungültiger Zustand (höchstens 200 Zeichen)": "Недопустимое состояние (не более 200 символов)",
@@ -3786,6 +3788,7 @@
   "z. B. 978-3-551-78901-2": "напр. 978-3-551-78901-2",
   "z. B. Abenteuer, Fantasy – Enter fügt hinzu": "напр. Приключения, Фэнтези — Enter добавляет",
   "z. B. Carlsen": "напр. Carlsen",
+  "z. B. E:\\Manga-Backups": "например, E:\\Manga-Backups",
   "z. B. E:\\Manga-Backups oder /mnt/nas/manga": "например, E:\\Manga-Backups или /mnt/nas/manga",
   "z. B. Erstauflage mit Postkarte, Limited Variant Cover": "напр. первое издание с открыткой, Limited Variant Cover",
   "z. B. Felix": "напр. Феликс",
@@ -3822,7 +3825,6 @@
   "{count} Bilder": "Изображений: {count}",
   "{count} Konten brauchen nach der Wiederherstellung einen Passwort-Reset (kein Passwort in der Sicherung): {names} und {more} weitere.": "После восстановления аккаунтам ({count}) нужен сброс пароля (в резервной копии нет пароля): {names} и ещё {more}.",
   "{count} Konten brauchen nach der Wiederherstellung einen Passwort-Reset (kein Passwort in der Sicherung): {names}.": "После восстановления аккаунтам ({count}) нужен сброс пароля (в резервной копии нет пароля): {names}.",
-  "{count} Vorbestellt": "Предзаказано: {count}",
   "{count} aktualisiert": "Обновлено: {count}",
   "{count} als gekauft abhaken": "Отметить купленным: {count}",
   "{count} als gelesen markiert": "Отмечено прочитанным: {count}",
@@ -3833,6 +3835,7 @@
   "{count} ausgewählt": "Выбрано: {count}",
   "{count} ausgewählt – zusammenführen als": "Выбрано: {count} — объединить как",
   "{count} bekannt · {price}": "известно {count} · {price}",
+  "{count} bestellt": "Заказано: {count}",
   "{count} endgültig gelöscht": "Безвозвратно удалено: {count}",
   "{count} endgültig löschen?": "Удалить безвозвратно: {count}?",
   "{count} entdeckt": "Обнаружено ({count})",
@@ -3867,7 +3870,7 @@
   "{episode} bewerten": "Оценить: {episode}",
   "{episode}, Bewertung {score} von 10": "{episode}, оценка {score} из 10",
   "{failure} (keine Verbindung zum Server)": "{failure} (нет соединения с сервером)",
-  "{failure} ({uploaded} von {n} Fotos hochgeladen)|{failure} ({uploaded} von {n} Fotos hochgeladen)": {
+  "{failure} ({uploaded} von {n} Foto hochgeladen)|{failure} ({uploaded} von {n} Fotos hochgeladen)": {
     "one": "{failure} (загружено фото: {uploaded} из {n})",
     "few": "{failure} (загружено фото: {uploaded} из {n})",
     "many": "{failure} (загружено фото: {uploaded} из {n})",
@@ -3933,7 +3936,7 @@
   "{name}: {state}": "{name}: {state}",
   "{name}: {state} (Klicken zum Umschalten)": "{name}: {state} (нажмите, чтобы переключить)",
   "{number} existiert bereits ({status}). Bitte den vorhandenen Eintrag bearbeiten.": "{number} уже существует ({status}). Отредактируйте имеющуюся запись.",
-  "{n} Anfragen in der letzten Stunde|{n} Anfragen in der letzten Stunde": {
+  "{n} Anfrage in der letzten Stunde|{n} Anfragen in der letzten Stunde": {
     "one": "{n} запрос за последний час",
     "few": "{n} запроса за последний час",
     "many": "{n} запросов за последний час",
@@ -4035,13 +4038,7 @@
     "many": "{n} браузеров",
     "other": "{n} браузера"
   },
-  "{n} Bände|{n} Bände": {
-    "one": "{n} том",
-    "few": "{n} тома",
-    "many": "{n} томов",
-    "other": "{n} тома"
-  },
-  "{n} Einträge|{n} Einträge": {
+  "{n} Eintrag|{n} Einträge": {
     "one": "{n} запись",
     "few": "{n} записи",
     "many": "{n} записей",
@@ -4083,13 +4080,13 @@
     "many": "{n} эпизодов",
     "other": "{n} эпизода"
   },
-  "{n} Fotos von {volume} öffnen|{n} Fotos von {volume} öffnen": {
+  "{n} Foto von {volume} öffnen|{n} Fotos von {volume} öffnen": {
     "one": "Открыть {n} фото: {volume}",
     "few": "Открыть {n} фото: {volume}",
     "many": "Открыть {n} фото: {volume}",
     "other": "Открыть {n} фото: {volume}"
   },
-  "{n} Fotos|{n} Fotos": {
+  "{n} Foto|{n} Fotos": {
     "one": "{n} фото",
     "few": "{n} фото",
     "many": "{n} фото",
@@ -4160,12 +4157,6 @@
     "few": "{n} серии с недостающими томами",
     "many": "{n} серий с недостающими томами",
     "other": "{n} серии с недостающими томами"
-  },
-  "{n} Reihen|{n} Reihen": {
-    "one": "{n} серия",
-    "few": "{n} серии",
-    "many": "{n} серий",
-    "other": "{n} серии"
   },
   "{n} Reihe|{n} Reihen": {
     "few": "{n} серии",
@@ -4442,7 +4433,7 @@
   },
   "{updated} von {volumes} mit offiziellen Daten aktualisiert.": "{updated} из {volumes} обновлено официальными данными.",
   "{username} (du)": "{username} (вы)",
-  "{username}: {status}, {n} Folgen|{username}: {status}, {n} Folgen": {
+  "{username}: {status}, {n} Folge|{username}: {status}, {n} Folgen": {
     "one": "{username}: {status}, {n} эпизод",
     "few": "{username}: {status}, {n} эпизода",
     "many": "{username}: {status}, {n} эпизодов",
@@ -4502,7 +4493,7 @@
   "{warning} Das Einspielen überschreibt die aktuelle SQLite-Datenbank ({file}) und Coverbilder mit dem Stand aus dem ausgewählten ZIP-Archiv. Das Backup wird zuerst geprüft; danach siehst du, was es enthält, und bestätigst die Wiederherstellung.": "{warning} Загрузка перезапишет текущую базу данных SQLite ({file}) и обложки состоянием из выбранного ZIP-архива. Резервная копия сначала проверяется; затем вы увидите, что в ней, и подтвердите восстановление.",
   "{watched} von bisher {aired} ausgestrahlten Folgen gesehen": "Просмотрено эпизодов: {watched} из {aired} вышедших",
   "{watched} von unbekannt vielen Folgen gesehen": "Просмотрено эпизодов: {watched} (всего неизвестно)",
-  "{watched} von {n} Folgen gesehen|{watched} von {n} Folgen gesehen": {
+  "{watched} von {n} Folge gesehen|{watched} von {n} Folgen gesehen": {
     "one": "{watched} из {n} эпизода просмотрено",
     "few": "{watched} из {n} эпизодов просмотрено",
     "many": "{watched} из {n} эпизодов просмотрено",
@@ -4576,6 +4567,7 @@
   "„{query}“ in der Sammlung zeigen": "Показать «{query}» в коллекции",
   "„{title} {volume}“ als gekauft markiert": "«{title} {volume}» отмечен купленным",
   "„{title} {volume}“ kommt nicht mehr auf die Einkaufsliste": "«{title} {volume}» больше нет в списке покупок",
+  "„{title}“": "«{title}»",
   "„{title}“ Band {volume} als gelesen markiert": "«{title}», том {volume} отмечен как прочитанный",
   "„{title}“ als gelesen markiert": "«{title}» отмечено прочитанным",
   "„{title}“ als gelesen markiert (gelesen am {date})": "«{title}» отмечено прочитанным (прочитано {date})",
@@ -4592,6 +4584,7 @@
   "„{title}“ nicht mehr im Besitz": "«{title}» больше нет в наличии",
   "„{title}“ steht schon in deiner Sammlung.": "«{title}» уже есть в вашей коллекции.",
   "„{title}“ wiederhergestellt": "«{title}» восстановлено",
+  "„{title}“ wirklich entfernen? Der Band kommt mit Besitz und Lesestatus aller Benutzer in den Papierkorb (30 Tage wiederherstellbar).": "Удалить «{title}»? Том вместе с данными о наличии и статусом чтения всех пользователей попадёт в корзину (восстановление в течение 30 дней).",
   "„{title}“ {entry} endgültig löschen": "Удалить безвозвратно: «{title}» {entry}",
   "„{title}“ {entry} wiederherstellen": "Восстановить: «{title}» {entry}",
   "„{title}“ {vols} angelegt": "Добавлено «{title}» {vols}",
