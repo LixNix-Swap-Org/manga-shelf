@@ -59,7 +59,8 @@ export default function CardsView({ user, canEdit, offline = false, refreshKey =
   const openId = setIdOf(location.search);
   const [data, setData] = useState(null);
   const [detail, setDetail] = useState(null);
-  const [error, setError] = useState('');
+  const [listError, setListError] = useState('');
+  const [detailError, setDetailError] = useState(''); // apart, so a list that loads fine does not hide it
   const [shelves, setShelves] = useState([]);
   const [shelfId, setShelfId] = useState(null);
   const [owner, setOwner] = useState('all');
@@ -78,9 +79,9 @@ export default function CardsView({ user, canEdit, offline = false, refreshKey =
   const loadList = useCallback(async () => {
     try {
       setData(await api.get(`/api/cards/sets${scopeText ? `?${scopeText}` : ''}`));
-      setError('');
+      setListError('');
     } catch (err) {
-      setError(err?.message || t('Laden fehlgeschlagen'));
+      setListError(err?.message || t('Laden fehlgeschlagen'));
     }
   }, [scopeText]);
   const loadDetail = useCallback(async () => {
@@ -89,20 +90,21 @@ export default function CardsView({ user, canEdit, offline = false, refreshKey =
     try {
       const answer = await api.get(`/api/cards/sets/${openId}${scopeText ? `?${scopeText}` : ''}`);
       // a slower answer to an earlier question never replaces a newer one
-      if (mine === sequence.current) { setDetail(answer); setError(''); }
+      if (mine === sequence.current) { setDetail(answer); setDetailError(''); }
       return answer;
     } catch (err) {
-      if (mine === sequence.current) { setDetail(null); setError(err?.message || t('Laden fehlgeschlagen')); }
+      if (mine === sequence.current) { setDetail(null); setDetailError(err?.message || t('Laden fehlgeschlagen')); }
       return null;
     }
   }, [openId, scopeText]);
 
   useEffect(() => { loadList(); }, [loadList]);
-  useEffect(() => { loadDetail(); }, [loadDetail]);
+  useEffect(() => { setDetailError(''); loadDetail(); }, [loadDetail]);
   useEffect(() => { api.get('/api/shelves').then((answer) => setShelves(answer.shelves || []), () => {}); }, []);
 
   const editable = shelves.filter((s) => (s.role === 'owner' || s.role === 'editor') && (!shelfId || s.id === shelfId));
   const mayEdit = canEdit && !offline && editable.length > 0;
+  const error = (openId && detailError) || listError;
   const shown = openId && detail?.set.id === openId ? detail : null;
   const people = data?.people || [];
 
