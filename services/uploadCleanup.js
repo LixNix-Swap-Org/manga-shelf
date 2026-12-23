@@ -19,6 +19,8 @@ const REFERENCE_COLUMNS = {
     // own photos of the module "Karten"
     cards: ['image'],
     card_copies: ['photo'],
+    // and of "Brettspiele"
+    board_games: ['image'],
     trash: ['payload']
 };
 // a catalog entry names an upload only while a series or volume still links to it: an entry whose last row was deleted for

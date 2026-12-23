@@ -72,6 +72,8 @@ const FilmsView = lazy(() => import('./components/films/FilmsView'));
 const FilmReleasesView = lazy(() => import('./components/films/FilmReleasesView'));
 // the module "Karten" (beta), the same way
 const CardsView = lazy(() => import('./components/cards/CardsView'));
+// the module "Brettspiele" (beta)
+const BoardgamesView = lazy(() => import('./components/boardgames/BoardgamesView'));
 const OnlineResults = lazy(() => import('./components/dashboard/OnlineResults'));
 const QuickOnlineHits = lazy(() => import('./components/dashboard/OnlineResults').then((m) => ({ default: m.QuickOnlineHits })));
 const ConfirmDialog = lazy(() => import('./components/modals/ConfirmDialog'));
@@ -277,7 +279,9 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
   const animeShown = modules.shown('anime');
   const filmsShown = modules.shown('films');
   const cardsShown = modules.shown('cards');
+  const boardgamesShown = modules.shown('boardgames');
   const [cardsRefresh, setCardsRefresh] = useState(0);
+  const [boardgamesRefresh, setBoardgamesRefresh] = useState(0);
   const animeOnly = useMemo(() => (filmsShown ? anime.list.filter((a) => kindOf(a) === 'anime') : anime.list), [anime.list, filmsShown]);
   const filmList = useMemo(() => anime.list.filter((a) => kindOf(a) !== 'anime'), [anime.list]);
   const [filmsTab, setFilmsTab] = useState('liste');
@@ -321,6 +325,7 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
   useForegroundRefresh(() => { if (!isOfflineMode) fetchMangas(); });
   const { pullDistance, refreshing: pulling } = usePullToRefresh(async () => {
     if (activeMainView === 'cards') setCardsRefresh((n) => n + 1);
+    if (activeMainView === 'boardgames') setBoardgamesRefresh((n) => n + 1);
     await Promise.all([fetchMangas(), activeMainView === 'shopping' ? fetchShoppingList() : null, (activeMainView === ANIME_VIEW || activeMainView === 'episodes' || activeMainView === 'films') ? anime.fetchAnime() : null]);
   }, { enabled: !isOfflineMode });
 
@@ -673,6 +678,7 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
         showAnime={animeShown}
         showFilms={filmsShown}
         showCards={cardsShown}
+        showBoardgames={boardgamesShown}
       />
 
       {(pullDistance > 0 || pulling) && (
@@ -720,6 +726,7 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
           showAnime={animeShown}
           showFilms={filmsShown}
           showCards={cardsShown}
+          showBoardgames={boardgamesShown}
           shoppingData={badgeShopping}
           radarData={radarData}
         />}
@@ -951,6 +958,12 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
     {shownView === 'cards' && cardsShown && (
       <Suspense fallback={null}>
         <CardsView user={user} canEdit={canEdit} offline={Boolean(isOfflineMode || user?.offline)} refreshKey={cardsRefresh} />
+      </Suspense>
+    )}
+
+    {shownView === 'boardgames' && boardgamesShown && (
+      <Suspense fallback={null}>
+        <BoardgamesView user={user} canEdit={canEdit} offline={Boolean(isOfflineMode || user?.offline)} refreshKey={boardgamesRefresh} />
       </Suspense>
     )}
 

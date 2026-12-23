@@ -10,7 +10,7 @@ const schema = require('../core/schema');
 const TABLE_LAYERS = {
     shared: ['works', 'catalog_series', 'catalog_volumes', 'catalog_merge_log', 'publisher_aliases', 'animes', 'anime_links',
         'anime_airings', 'anime_work_links', 'franchises', 'franchise_items', 'card_sets', 'cards'],
-    shelf: ['shelves', 'shelf_members', 'shelf_invites', 'shelf_share_links', 'mangas', 'volumes', 'trash', 'mp_volume_watch', 'media_copies', 'card_shelf_sets', 'card_copies'],
+    shelf: ['shelves', 'shelf_members', 'shelf_invites', 'shelf_share_links', 'mangas', 'volumes', 'trash', 'mp_volume_watch', 'media_copies', 'card_shelf_sets', 'card_copies', 'board_games', 'board_game_plays', 'board_game_players'],
     person: ['users', 'volume_copies', 'volume_reads', 'chapter_progress', 'anime_progress', 'anime_tags', 'anime_sync',
         'user_api_credentials', 'calendar_feeds', 'saved_filters', 'series_wishes', 'push_subscriptions', 'push_announced', 'lend_recent', 'user_sessions', 'year_log', 'recap_notes', 'user_budgets'],
     technical: ['app_settings', 'schema_migrations', 'data_versions', 'api_cache', 'manga_passion_cache', 'sqlite_sequence',
@@ -49,6 +49,10 @@ const ACCOUNT_REFERENCES = {
     'media_copies.owner_user_id': 'SET NULL',
     'media_copies.lent_to_user_id': 'SET NULL',
     'card_copies.owner_user_id': 'SET NULL',
+    'board_games.owner_user_id': 'SET NULL',
+    'board_games.lent_to_user_id': 'SET NULL',
+    'board_game_plays.created_by': 'SET NULL',
+    'board_game_players.user_id': 'SET NULL',
     'franchises.created_by': 'SET NULL',
     'recap_notes.user_id': 'CASCADE',
     'user_budgets.user_id': 'CASCADE'

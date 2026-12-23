@@ -2,12 +2,13 @@
 // modules/<id>/index.js. The dashboard asks this list which module owns a main view, so it never names a module to
 // hide its views; whether a module is on comes from the server (hooks/useModules.js).
 import anime from './anime/index.js';
+import boardgames from './boardgames/index.js';
 import cards from './cards/index.js';
 import films from './films/index.js';
 import budget from './budget/index.js';
 import related from './related/index.js';
 
-export const FRONTEND_MODULES = Object.freeze([anime, films, budget, related, cards]);
+export const FRONTEND_MODULES = Object.freeze([anime, films, budget, related, cards, boardgames]);
 
 const byView = new Map(FRONTEND_MODULES.flatMap((m) => m.views.map((view) => [view, m.id])));
 

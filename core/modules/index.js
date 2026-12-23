@@ -24,8 +24,9 @@ const films = require('./films');
 const budget = require('./budget');
 const related = require('./related');
 const cards = require('./cards');
+const boardgames = require('./boardgames');
 
-const MODULES = [anime, films, budget, related, cards];
+const MODULES = [anime, films, budget, related, cards, boardgames];
 const SETTING_KEY = 'modules';
 const byId = new Map(MODULES.map((m) => [m.id, m]));
 

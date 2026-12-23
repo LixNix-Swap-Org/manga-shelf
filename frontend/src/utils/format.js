@@ -144,6 +144,11 @@ export function formatDay(date) {
   return dateFormat({ day: '2-digit', month: '2-digit', year: 'numeric' }).format(d);
 }
 
+/** ['Max', 'Lena', 'Tom'] -> 'Max, Lena und Tom'. */
+export function formatList(items) {
+  return cached('list', { type: 'conjunction' }, (locale, o) => new Intl.ListFormat(locale, o)).format((items || []).map(String));
+}
+
 /** Month names in calendar order: style 'long' ('März') or 'short' ('Mär'). */
 export function monthNames(style = 'long') {
   return cached('months', { style }, () => {

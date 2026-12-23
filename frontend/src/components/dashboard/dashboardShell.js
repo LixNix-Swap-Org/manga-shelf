@@ -6,7 +6,7 @@ import { MODULE_VIEWS } from '../../modules/index.js';
 // Vite always defines it; the guard keeps tests that render without Vite's define working.
 export const APP_VERSION = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : 'dev';
 
-// the core's views, then the views of the modules (frontend/src/modules: anime, episodes, films, filmdates, cards)
+// the core's views, then the views of the modules (frontend/src/modules: anime, episodes, films, filmdates, cards, boardgames)
 export const MAIN_VIEWS = ['shelf', 'shopping', 'radar', ...MODULE_VIEWS];
 
 const readView = (search) => {
@@ -26,7 +26,7 @@ export const parseInitialView = (search) => {
 
 /**
  * Query string for a main view; other parameters (the shelf filters) are kept, the shelf has no `view`, and `add`
- * (open the anime dialog for a series on arrival), `tab` (a part of the films tab) and `set` (the open card set) never survive a view change.
+ * (open the anime dialog for a series on arrival), `tab` (a part of the films tab), `set` (the open card set), `game` and `tonight` (board games) never survive a view change.
  */
 export const viewSearch = (search, view) => {
   let params;
@@ -41,6 +41,9 @@ export const viewSearch = (search, view) => {
   params.delete('entry');
   // `set` is the open set of the cards tab
   params.delete('set');
+  // `game` is the open board game, `tonight` the phone page "Was spielen wir heute?"
+  params.delete('game');
+  params.delete('tonight');
   if (view === 'shelf' || !MAIN_VIEWS.includes(view)) params.delete('view');
   else params.set('view', view);
   const query = params.toString();

@@ -7,8 +7,8 @@ import { getVolumeDisplayTitle } from '../../../utils/volumeHelpers';
 import { formatName } from '../../films/filmLabels';
 import { t } from '../../../i18n/index.js';
 
-// a copy of the module "Filme & Serien" (`modules.films`) has a format instead of a volume
-const volumeName = (c) => c.format ? `${c.title} (${formatName(c.format)})` : `${c.title} – ${getVolumeDisplayTitle({ volume_number: c.volume_number, type: c.type })}`;
+// a copy of the module "Filme & Serien" (`modules.films`) has a format instead of a volume, a board game only its name
+const volumeName = (c) => c.boardgame_id ? c.title : c.format ? `${c.title} (${formatName(c.format)})` : `${c.title} – ${getVolumeDisplayTitle({ volume_number: c.volume_number, type: c.type })}`;
 
 function CopyLine({ copy, text, showShelf, onNavigate }) {
   return (
@@ -62,7 +62,7 @@ export default function LentCard({ shelfId = null, onNavigate, emptyText = null 
           <ul className="mb-3">
             {lentOut.map(c => (
               <CopyLine
-                key={`${c.format || 'm'}${c.copy_id}`}
+                key={`${c.boardgame_id ? 'b' : c.format || 'm'}${c.copy_id}`}
                 copy={c}
                 showShelf={showShelf}
                 onNavigate={onNavigate}
@@ -78,7 +78,7 @@ export default function LentCard({ shelfId = null, onNavigate, emptyText = null 
           <ul>
             {borrowed.map(c => (
               <CopyLine
-                key={`${c.format || 'm'}${c.copy_id}`}
+                key={`${c.boardgame_id ? 'b' : c.format || 'm'}${c.copy_id}`}
                 copy={c}
                 showShelf={showShelf}
                 onNavigate={onNavigate}
