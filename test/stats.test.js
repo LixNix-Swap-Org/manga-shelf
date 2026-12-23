@@ -485,7 +485,8 @@ test('readingStreaks: gaps end a run; the current run counts up to last month', 
 });
 
 test('year review: reads and pages against the year before, series started, best month, top series and own purchases', async () => {
-    db.exec('DELETE FROM mangas');
+    // the year log keeps the purchases of the series deleted here (that is its job), so it starts empty too
+    db.exec('DELETE FROM mangas; DELETE FROM year_log;');
     const me = db.prepare("SELECT id FROM users WHERE username = 'admin'").get().id;
     const year = new Date().getFullYear();
     const a = await newSeries('Jahresreihe A');

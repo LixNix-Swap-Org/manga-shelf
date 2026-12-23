@@ -189,7 +189,8 @@ async function runLocked(ctx, userId, row, priority) {
                 } else if (action === 'pull') {
                     const status = TO_LOCAL[remote.status];
                     const change = (remote.progress || 0) > watermark(local) ? { episodes_watched: remote.progress, status } : { status };
-                    const saved = writeProgress(ctx, local.id, userId, change, { monotonic: true });
+                    // dated as AniList knows it: a first pull of an old list counts in the years it was watched, not today
+                    const saved = writeProgress(ctx, local.id, userId, change, { monotonic: true, logAt: remote.updatedAt ? remote.updatedAt * 1000 : undefined });
                     if (saved && (!local.status || saved.status !== local.status || saved.episodes_watched !== local.episodes_watched)) report.pulled++;
                 }
             }

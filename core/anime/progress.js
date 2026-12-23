@@ -2,6 +2,7 @@
 // pull all write through writeProgress, so clamping, automatic status and dates never differ between them.
 const { zonedToday } = require('../radar');
 const episodeMarks = require('./episodes');
+const yearLog = require('../lib/yearLog');
 
 const PROGRESS_STATUSES = ['Geplant', 'Schaue', 'Gesehen', 'Pausiert', 'Abgebrochen'];
 
@@ -75,7 +76,7 @@ function airedEpisodeLimit(anime, nowMs = Date.now()) {
     return next.episode > 1 ? next.episode - 1 : null;
 }
 
-function writeProgress(ctx, animeId, userId, change, { monotonic = false } = {}) {
+function writeProgress(ctx, animeId, userId, change, { monotonic = false, logAt, log = true } = {}) {
     const anime = ctx.db.prepare('SELECT id, episodes, notes FROM animes WHERE id = ?').get(animeId);
     if (!anime) return null;
     const stored = readProgress(ctx, animeId, userId);
@@ -146,7 +147,10 @@ function writeProgress(ctx, animeId, userId, change, { monotonic = false } = {})
             rating_visibility = excluded.rating_visibility, public_comment = excluded.public_comment
     `).run(animeId, userId, status, episodes, score, notes, startedAt, finishedAt, sqlNow(ctx), resumeUrl, resumeEpisode, audio, subtitle, marksColumn, scoresColumn, visibility, comment);
     if (legacyNote) ctx.db.prepare('UPDATE animes SET notes = NULL WHERE id = ?').run(animeId);
-    return readProgress(ctx, animeId, userId);
+    const saved = readProgress(ctx, animeId, userId);
+    // episodes and "Gesehen" for the year recap (an import repeating an old state passes log: false)
+    if (log) yearLog.logAnime(ctx, animeId, userId, { before: stored, after: saved, at: logAt });
+    return saved;
 }
 
 /** writeProgress in its own transaction. */

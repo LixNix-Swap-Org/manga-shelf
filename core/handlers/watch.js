@@ -11,6 +11,7 @@ const store = require('../anime/store');
 const links = require('../watch/links');
 const crunchyroll = require('../watch/crunchyroll');
 const syncState = require('../watch/syncState');
+const yearLog = require('../lib/yearLog');
 const anime = require('./anime');
 
 const MAX_CANDIDATES = 5;
@@ -56,6 +57,11 @@ function readBody(body) {
 }
 
 const itemKey = (item) => syncState.keyOf(item.external_id, item.season);
+// the newest watch time of history items (ms), which dates their episodes in the year log; undefined = now
+const newestWatched = (items) => {
+    const times = items.map((item) => Date.parse(item && item.watched_at)).filter(Number.isFinite);
+    return times.length ? Math.max(...times) : undefined;
+};
 
 const titlesOf = (row) => [row.title, row.title_de, row.title_romaji, row.title_english, row.title_native].filter(Boolean);
 
@@ -428,7 +434,7 @@ function commit(ctx, { service, items, skip, platform, proposals, generation }) 
         const inserted = anime.insertPrepared(ctx, { meta, images: {} });
         syncState.useCap(ctx, uid, 'creations');
         const change = plan ? plan.change : { status: 'Schaue', episodes_watched: 0, resume_url: begun.item.resume_url, resume_episode: begun.item.resume_url ? 1 : null };
-        const saved = writeProgress(ctx, inserted.id, uid, change);
+        const saved = writeProgress(ctx, inserted.id, uid, change, { logAt: newestWatched(entries.map((e) => e.item)) });
         for (const e of entries) if (namesSeries(meta, e.item)) learnLink(inserted.id, e.item);
         const newest = [...entries].sort((a, b) => String(b.item.watched_at || '').localeCompare(String(a.item.watched_at || '')))[0];
         const title = ctx.db.prepare('SELECT title FROM animes WHERE id = ?').get(inserted.id).title;
@@ -464,7 +470,7 @@ function commit(ctx, { service, items, skip, platform, proposals, generation }) 
             unchanged++;
             continue;
         }
-        const saved = writeProgress(ctx, animeId, uid, plan.change, { monotonic: true });
+        const saved = writeProgress(ctx, animeId, uid, plan.change, { monotonic: true, logAt: newestWatched(list) });
         applied.push({ anime_id: animeId, episodes_watched: saved.episodes_watched, status: saved.status });
     }
     for (const { item, found } of starting) {
@@ -538,6 +544,7 @@ function undo(ctx, { body }) {
         if (!keyed) {
             const created = utcMs(row.created_at);
             if (created === null || now - created > UNDO_MS || others) throw undoExpired();
+            yearLog.forgetAnime(ctx, animeId, uid, created);
             deleteEntry();
             return 'entry';
         }
@@ -550,11 +557,13 @@ function undo(ctx, { body }) {
             state.added = state.added.filter((p) => p.anime_id !== animeId);
             syncState.writeWatchState(ctx, uid, state);
             syncState.recordDecline(ctx, uid, keys);
+            yearLog.forgetAnime(ctx, animeId, uid, pair.at);
             deleteEntry();
             return 'entry';
         }
         const link = crunchyroll.seasonLinkOf(SYNC_SERVICES[0], input.external_id, input.season);
         ctx.db.prepare('DELETE FROM anime_progress WHERE anime_id = ? AND user_id = ?').run(animeId, uid);
+        yearLog.forgetAnime(ctx, animeId, uid, pair.at);
         ctx.db.prepare('DELETE FROM anime_links WHERE anime_id = ? AND service = ? AND external_id = ?').run(animeId, link.service, link.external_id);
         state.added = state.added.filter((p) => !(p.anime_id === animeId && p.key === key));
         syncState.writeWatchState(ctx, uid, state);

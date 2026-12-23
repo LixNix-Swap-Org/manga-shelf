@@ -3,6 +3,7 @@ const access = require('../lib/access');
 const { msg, badRequest, notFound } = require('../errors');
 const { parseChapter, parseWholeNumber, parseTrueFlag, MAX_CHAPTERS } = require('../lib/validate');
 const { setChapterProgress, clearChapterProgress } = require('../lib/marks');
+const { logChapters } = require('../lib/yearLog');
 
 const CHAPTERS_ERROR = msg('Gelesene Kapitel muss eine ganze Zahl zwischen 0 und {max} sein', { max: MAX_CHAPTERS });
 // chapters_read may carry one decimal (an extra chapter such as 12.5); `add` stays whole
@@ -47,6 +48,8 @@ function setChapters(ctx, { params, body }) {
         if (next === previous) return;
         if (next === 0) clearChapterProgress(ctx.db, manga.id, userId);
         else setChapterProgress(ctx.db, manga.id, userId, next);
+        // chapters read for the year recap (a lower chapter takes back what today's entry holds)
+        logChapters(ctx, manga.id, userId, previous, next);
     });
     return { body: { success: true, manga_id: manga.id, chapters_read: next, previous, total_chapters: manga.total_chapters ?? null } };
 }
