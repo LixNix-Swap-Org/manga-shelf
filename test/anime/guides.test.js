@@ -7,11 +7,12 @@ const EXAMPLES = {
     anilist: `eyJ0eXAiOiJKV1QifQ.${'a'.repeat(80)}.${'b'.repeat(30)}`,
     mal: '0123456789abcdef0123456789abcdef',
     google_books: 'AIzaSyA-1234567890abcdefghijklmnopqrstu',
-    tmdb: '0123456789abcdef0123456789abcdef'
+    tmdb: '0123456789abcdef0123456789abcdef',
+    omdb: 'a1b2c3d4'
 };
 
 test('guides: every provider has numbered steps with text, every link is https', () => {
-    assert.deepEqual(GUIDES.map((g) => g.id), ['anilist', 'mal', 'google_books', 'tmdb']);
+    assert.deepEqual(GUIDES.map((g) => g.id), ['anilist', 'mal', 'google_books', 'tmdb', 'omdb']);
     for (const guide of GUIDES) {
         assert.ok(guide.steps.length >= 3, guide.id);
         for (const step of guide.steps) {
@@ -23,7 +24,7 @@ test('guides: every provider has numbered steps with text, every link is https',
         for (const field of ['name', 'benefit', 'secretLabel', 'secretHint', 'check', 'validity', 'formatError']) assert.ok(guide[field], `${guide.id}.${field}`);
     }
     assert.deepEqual(userProviders(), ['anilist', 'mal', 'tmdb']);
-    assert.deepEqual(instanceProviders(), ['mal', 'google_books', 'tmdb']);
+    assert.deepEqual(instanceProviders(), ['mal', 'google_books', 'tmdb', 'omdb']);
 });
 
 test('guides: the format check refuses empty and short values and accepts an example', () => {

@@ -61,6 +61,9 @@ export const MESSAGES = {
   server: 'Der Server hat gerade ein Problem – bitte später erneut versuchen.'
 };
 
+/** Fired on window when the server refused a request because its module is switched off (hooks/useModules.js reloads). */
+export const MODULE_OFF_EVENT = 'mangashelf:module-off';
+
 export class ApiError extends Error {
   constructor(message, { status = 0, code = null, data = null, ref = null, cause } = {}) {
     super(message);
@@ -185,6 +188,7 @@ export async function errorFromResponse(res, fallback) {
     const parsed = JSON.parse(text);
     if (parsed && typeof parsed === 'object') data = parsed;
   } catch (_) { /* not JSON */ }
+  if (data?.code === 'MODULE_OFF' && typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(MODULE_OFF_EVENT));
   const text = serverText(data);
   const message = text || (fallback ? failureText(fallback, res.status) : statusMessage(res.status));
   return new ApiError(message, {

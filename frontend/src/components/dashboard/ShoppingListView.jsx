@@ -14,6 +14,7 @@ import { readApiError } from '../../hooks/useVolumeActions';
 import { apiFetch, failureText, readJson, sessionEndAnnounced, TIMEOUTS } from '../../utils/api';
 import { BEFORE_LOGOUT_EVENT } from '../../appShell';
 import { notify, UNDO_MS } from '../../utils/notify';
+import { getOutbox } from '../../utils/outbox';
 import { formatCount, formatEuro, formatMoney } from '../../utils/format';
 import LanguagePill from '../common/LanguagePill';
 import OtherCurrencies from '../common/OtherCurrencies';
@@ -294,16 +295,21 @@ export default function ShoppingListView({
   useEffect(() => {
     const flush = () => { for (const id of [...deferredTimers.current.keys()]) commitBuy(id); };
     const onVisibility = () => { if (document.visibilityState === 'hidden') flush(); };
+    // reload or closed tab: the outbox stores and sends all of them now, there is no later
+    const onPageHide = () => {
+      flush();
+      getOutbox().leave();
+    };
     const onBeforeLogout = (event) => {
       flush();
       for (const run of commitsRef.current.values()) event.detail?.waitUntil?.(run);
     };
     document.addEventListener('visibilitychange', onVisibility);
-    window.addEventListener('pagehide', flush);
+    window.addEventListener('pagehide', onPageHide);
     window.addEventListener(BEFORE_LOGOUT_EVENT, onBeforeLogout);
     return () => {
       document.removeEventListener('visibilitychange', onVisibility);
-      window.removeEventListener('pagehide', flush);
+      window.removeEventListener('pagehide', onPageHide);
       window.removeEventListener(BEFORE_LOGOUT_EVENT, onBeforeLogout);
       flush();
     };

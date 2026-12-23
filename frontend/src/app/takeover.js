@@ -143,11 +143,14 @@ export async function finishTransfer(session, stagingId, { username, password })
 
 export const cancelTransfer = (session, stagingId) => call(session, `/api/backup/restore/${encodeURIComponent(stagingId)}`, { method: 'DELETE' }).catch(() => null);
 
-/** "Zusammenführen": the local CSV export into the server, as dry run first (the preview) or for real. */
+/**
+ * "Zusammenführen": the local CSV export into the server, as dry run first (the preview) or for real. one_shelf: the
+ * name of the device's shelf must not pick a shelf of the server.
+ */
 export async function mergeCsv(session, runtime, { dryRun }) {
   const exported = await runtime.request('GET', '/api/export/csv');
   if (exported.status !== 200 || typeof exported.body !== 'string') throw new TakeoverError(t('Der CSV-Export der lokalen Sammlung ist fehlgeschlagen.'));
-  return call(session, '/api/import/csv', { method: 'POST', body: { csv: exported.body.replace(/^\uFEFF/, ''), dry_run: Boolean(dryRun) } });
+  return call(session, '/api/import/csv', { method: 'POST', body: { csv: exported.body.replace(/^\uFEFF/, ''), dry_run: Boolean(dryRun), one_shelf: true } });
 }
 
 const uploadPaths = (snapshot) => {

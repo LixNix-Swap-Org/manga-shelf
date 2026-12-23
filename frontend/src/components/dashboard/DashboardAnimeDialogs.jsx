@@ -5,11 +5,25 @@ import { lazy, Suspense } from 'react';
 const AddAnimeModal = lazy(() => import('../modals/AddAnimeModal'));
 const AnimeDetailModal = lazy(() => import('../modals/AnimeDetailModal'));
 const EpisodeLinkDialog = lazy(() => import('../modals/EpisodeLinkDialog'));
+// the part of the module "Filme & Serien" in the detail of a film or TV show
+const FilmExtras = lazy(() => import('../films/FilmExtras'));
 
 export default function DashboardAnimeDialogs({
   anime, share, shareDialogRef, canEdit, user, mangas, animeAdd, setAnimeAdd, matchSearch, settleMatchSearch,
-  animeDetailId, setAnimeDetailId, animeEntry, animeTagNames
+  animeDetailId, setAnimeDetailId, animeEntry, animeTagNames, filmsShown = false, onOpenFilmCollection = null
 }) {
+  const renderExtras = filmsShown ? (entry, { reload, onDirtyChange }) => ((entry.kind === 'movie' || entry.kind === 'tv') ? (
+    <Suspense fallback={null}>
+      <FilmExtras
+        key={entry.id}
+        anime={entry}
+        onDirtyChange={onDirtyChange}
+        canEdit={canEdit && !user?.offline}
+        onReload={() => { reload(); anime.fetchAnime(); }}
+        onOpenCollection={onOpenFilmCollection}
+      />
+    </Suspense>
+  ) : null) : null;
   return (
     <>
       {/* own boundaries: a dialog whose chunk is still loading must not hide the open share dialog (focus would leave it) */}
@@ -50,6 +64,7 @@ export default function DashboardAnimeDialogs({
             sources={anime.sources}
             loadSources={anime.fetchSources}
             animeOnly={Boolean(animeAdd.share) || matchSearch.current !== null}
+            filmsOnly={Boolean(animeAdd.films)}
           />
         )}
       </Suspense>
@@ -73,6 +88,7 @@ export default function DashboardAnimeDialogs({
             onAdd={anime.add}
             onOpenAnime={(id) => setAnimeDetailId(id)}
             knownTags={animeTagNames}
+            renderExtras={renderExtras}
           />
         )}
       </Suspense>

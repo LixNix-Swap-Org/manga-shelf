@@ -1868,6 +1868,97 @@ function migrationList(log = silentLog) {
                       AND NOT EXISTS (SELECT 1 FROM year_log y WHERE y.kind = 'lent' AND y.copy_id = c.id AND y.ended_day IS NULL);
                 `);
             }
+        },
+        {
+            version: 75,
+            name: 'add_films_module',
+            up: (d) => {
+                // the module "Filme & Serien" (core/modules/films, beta). Its tables exist whether the module is on or off
+                // (app_settings 'modules'), so switching it off keeps the data.
+                // media_copies (shelf): one film or TV show (an animes row of kind movie/tv) in a shelf, per format; owner
+                // per person, lending like volume_copies; a digital copy only uses store and price.
+                // franchises + franchise_items (shared, like animes): an ordered list of entries, by release or story.
+                // recap_notes (person): own notes per season of an entry.
+                // anime_progress: rewatch_count ("Neu anfangen"), dropped_season/dropped_episode ("Abgebrochen bei").
+                // users.hidden_modules: modules this account hides for itself (JSON list of ids, NULL = none).
+                d.exec(`
+                    CREATE TABLE IF NOT EXISTS media_copies (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        shelf_id INTEGER NOT NULL REFERENCES shelves(id) ON DELETE CASCADE,
+                        anime_id INTEGER NOT NULL REFERENCES animes(id) ON DELETE CASCADE,
+                        owner_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+                        format TEXT NOT NULL CHECK (format IN ('digital', 'uhd', 'bluray', 'dvd', 'other')),
+                        edition TEXT,
+                        steelbook INTEGER NOT NULL DEFAULT 0 CHECK (steelbook IN (0, 1)),
+                        mediabook INTEGER NOT NULL DEFAULT 0 CHECK (mediabook IN (0, 1)),
+                        boxset INTEGER NOT NULL DEFAULT 0 CHECK (boxset IN (0, 1)),
+                        discs INTEGER CHECK (discs IS NULL OR (discs BETWEEN 1 AND 99)),
+                        ean TEXT,
+                        condition TEXT,
+                        store TEXT,
+                        price REAL,
+                        purchase_date TEXT,
+                        location TEXT,
+                        notes TEXT,
+                        lent_to_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+                        lent_to_name TEXT,
+                        lent_at TEXT,
+                        created_at TEXT NOT NULL,
+                        updated_at TEXT NOT NULL
+                    );
+                    CREATE INDEX IF NOT EXISTS idx_media_copies_shelf ON media_copies (shelf_id, anime_id);
+                    CREATE INDEX IF NOT EXISTS idx_media_copies_anime ON media_copies (anime_id);
+                    CREATE TABLE IF NOT EXISTS franchises (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        name TEXT NOT NULL,
+                        description TEXT,
+                        default_order TEXT NOT NULL DEFAULT 'release' CHECK (default_order IN ('release', 'chronological')),
+                        created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+                        created_at TEXT NOT NULL,
+                        updated_at TEXT NOT NULL
+                    );
+                    CREATE TABLE IF NOT EXISTS franchise_items (
+                        franchise_id INTEGER NOT NULL REFERENCES franchises(id) ON DELETE CASCADE,
+                        anime_id INTEGER NOT NULL REFERENCES animes(id) ON DELETE CASCADE,
+                        release_order INTEGER NOT NULL,
+                        chronological_order INTEGER NOT NULL,
+                        entry_kind TEXT NOT NULL DEFAULT 'main' CHECK (entry_kind IN ('main', 'movie', 'special', 'spinoff')),
+                        PRIMARY KEY (franchise_id, anime_id)
+                    );
+                    CREATE INDEX IF NOT EXISTS idx_franchise_items_anime ON franchise_items (anime_id);
+                    CREATE TABLE IF NOT EXISTS recap_notes (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                        anime_id INTEGER NOT NULL REFERENCES animes(id) ON DELETE CASCADE,
+                        season_number INTEGER CHECK (season_number IS NULL OR season_number BETWEEN 1 AND 999),
+                        body TEXT NOT NULL,
+                        spoiler_free INTEGER NOT NULL DEFAULT 1 CHECK (spoiler_free IN (0, 1)),
+                        created_at TEXT NOT NULL,
+                        updated_at TEXT NOT NULL
+                    );
+                    CREATE INDEX IF NOT EXISTS idx_recap_notes_user ON recap_notes (user_id, anime_id);
+                `);
+                const progress = new Set(d.prepare('PRAGMA table_info(anime_progress)').all().map(c => c.name));
+                if (!progress.has('rewatch_count')) d.exec('ALTER TABLE anime_progress ADD COLUMN rewatch_count INTEGER NOT NULL DEFAULT 0;');
+                if (!progress.has('dropped_season')) d.exec('ALTER TABLE anime_progress ADD COLUMN dropped_season INTEGER DEFAULT NULL;');
+                if (!progress.has('dropped_episode')) d.exec('ALTER TABLE anime_progress ADD COLUMN dropped_episode INTEGER DEFAULT NULL;');
+                const users = new Set(d.prepare('PRAGMA table_info(users)').all().map(c => c.name));
+                if (!users.has('hidden_modules')) d.exec('ALTER TABLE users ADD COLUMN hidden_modules TEXT DEFAULT NULL;');
+                // the instance key "omdb" (ratings of IMDb, Rotten Tomatoes and Metacritic): the provider check of
+                // user_api_credentials gets 'omdb', the table is rebuilt like in migration 28
+                const table = d.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'user_api_credentials'").get();
+                if (!table || table.sql.includes("'omdb'")) return;
+                const check = /(CHECK\s*\(\s*provider\s+IN\s*\()([^)]*)(\))/i;
+                const head = /^CREATE TABLE\s+(?:IF NOT EXISTS\s+)?["`]?user_api_credentials["`]?/i;
+                if (!check.test(table.sql) || !head.test(table.sql)) throw new Error('user_api_credentials: unexpected table definition, provider check not found');
+                const ddl = table.sql.replace(check, (_, open, list, close) => `${open}${list},'omdb'${close}`).replace(head, 'CREATE TABLE user_api_credentials_new');
+                const columns = d.prepare('PRAGMA table_info(user_api_credentials)').all().map(c => `"${c.name}"`).join(', ');
+                d.exec(ddl);
+                d.exec(`INSERT INTO user_api_credentials_new (${columns}) SELECT ${columns} FROM user_api_credentials;`);
+                d.exec('DROP TABLE user_api_credentials;');
+                d.exec('ALTER TABLE user_api_credentials_new RENAME TO user_api_credentials;');
+                d.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_user_api_credentials_owner ON user_api_credentials (COALESCE(user_id, 0), provider);');
+            }
         }
     ];
 }

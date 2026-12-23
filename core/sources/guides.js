@@ -102,6 +102,25 @@ const GUIDES = [
         ],
         check: 'Anfrage an /3/authentication mit dem Schlüssel; Antwort 200 bedeutet gültig.',
         validity: 'Der Schlüssel gilt, bis er bei TMDB neu erzeugt oder gelöscht wird.'
+    },
+    {
+        id: 'omdb',
+        name: 'OMDb',
+        scope: 'instance',
+        benefit: 'Bewertungen von IMDb, Rotten Tomatoes und Metacritic in „Filme & Serien“ (Beta). Der kostenlose Schlüssel reicht für 1.000 Abfragen am Tag; jede Bewertung bleibt 7 Tage gespeichert.',
+        secretLabel: 'API-Schlüssel',
+        secretHint: '8 Zeichen aus 0–9 und a–f, aus der Bestätigungsmail von OMDb',
+        pattern: '^[0-9a-fA-F]{8}$',
+        minLength: 8,
+        formatError: 'Das sieht nicht wie ein OMDb-Schlüssel aus (8 Zeichen 0–9, a–f).',
+        warning: null,
+        steps: [
+            { text: 'Auf omdbapi.com unter „API Key“ die Stufe „FREE“ wählen und die E-Mail-Adresse eintragen.', link: 'https://www.omdbapi.com/apikey.aspx' },
+            { text: 'Den Link in der Bestätigungsmail öffnen; erst danach gilt der Schlüssel.' },
+            { text: 'Den Schlüssel aus der Mail unten einfügen und „Prüfen & speichern“ drücken.' }
+        ],
+        check: 'Abfrage eines Films bei OMDb mit dem Schlüssel; eine Antwort mit Film bedeutet gültig.',
+        validity: 'Der Schlüssel gilt, bis OMDb ihn sperrt; die kostenlose Stufe erlaubt 1.000 Abfragen am Tag.'
     }
 ];
 

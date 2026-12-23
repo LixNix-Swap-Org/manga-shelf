@@ -112,10 +112,21 @@ const writeOwnNote = (ctx, animeId, notes) => ctx.db.prepare('UPDATE anime_progr
 
 /**
  * Whether the caller may delete the entry for everybody: an admin always, anyone else only while nobody else has it on
- * their list (counted whether or not they share their anime list, see access.sharedAnimeRows).
+ * their list (counted whether or not they share their anime list, see access.sharedAnimeRows) and no module keeps
+ * something of theirs on it (a disc, a recap: hook entryUse, also of a switched-off module, whose data would go too).
  */
 const mayDeleteForAll = (ctx, animeId) => Boolean(ctx.user) && (ctx.user.role === 'admin'
-    || !ctx.db.prepare('SELECT 1 FROM anime_progress WHERE anime_id = ? AND user_id <> ? LIMIT 1').get(animeId, ctx.user.id));
+    || (!ctx.db.prepare('SELECT 1 FROM anime_progress WHERE anime_id = ? AND user_id <> ? LIMIT 1').get(animeId, ctx.user.id)
+        && !entryUse(ctx, animeId).some((use) => use.others)));
+
+const entryUse = (ctx, animeId) => require('../modules').runHook(ctx, 'entryUse', [animeId], { always: true }).map(({ value }) => value);
+
+/** { delete_loses: { copies, recaps } } for who may delete the entry and only when a module keeps something on it. */
+function deleteLoses(ctx, animeId) {
+    if (!mayDeleteForAll(ctx, animeId)) return {};
+    const counts = Object.assign({}, ...entryUse(ctx, animeId).map((use) => use.counts));
+    return Object.values(counts).some((n) => n > 0) ? { delete_loses: counts } : {};
+}
 
 /** Every user's progress of one entry, with usernames. */
 const progressRows = (ctx, animeId) => ctx.db.prepare(`
@@ -220,6 +231,7 @@ function detailOf(ctx, id) {
         manga,
         my_progress: store.progressOf(mine),
         can_delete_for_all: mayDeleteForAll(ctx, id),
+        ...deleteLoses(ctx, id),
         // a resume link is where one user stopped watching, notes are private and a rating follows its visibility;
         // an anonymous rating still counts in `community` but carries no name here; the list names only accounts that
         // share their anime list (access.sharedAnimeRows), `community` still counts everybody without names
@@ -1083,7 +1095,7 @@ function remove(ctx, { params }) {
         if (!row) throw notFound('Anime');
         // the entry carries everybody's list, ratings and tags: while others have it, only an admin deletes it for all
         if (!mayDeleteForAll(ctx, id)) {
-            throw new HttpError(403, 'Andere haben diesen Titel auf ihrer Liste. Entferne ihn von deiner Liste; für alle löschen kann ihn nur ein Admin.', 'ANIME_IN_USE');
+            throw new HttpError(403, 'Andere haben diesen Titel auf ihrer Liste oder in ihrer Sammlung. Entferne ihn von deiner Liste; für alle löschen kann ihn nur ein Admin.', 'ANIME_IN_USE');
         }
         syncState.recordDecline(ctx, userId, declineKeys(ctx, userId, id));
         const others = ctx.db.prepare('SELECT user_id FROM anime_sync WHERE service = ? AND user_id <> ?').all(syncState.SERVICE, userId);

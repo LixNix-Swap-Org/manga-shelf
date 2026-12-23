@@ -939,7 +939,7 @@ function revertBulk(ctx, token) {
             // "Zuletzt geändert von" may name an account deleted meanwhile
             const value = (k) => (k === 'updated_by' && row[k] && !userExists.get(row[k]) ? null : row[k]);
             ctx.db.prepare(`INSERT INTO volumes (${columns.join(', ')}) VALUES (${columns.map(() => '?').join(', ')})`).run(...columns.map(value));
-            putOwners(snap.id, trashed.owners, shelfId, trashed.extra_copies);
+            putOwners(snap.id, trashed.owners, shelfId, trashed.extra_copies, trashed.household);
             restoreReads(ctx, snap.id, members(trashed.reads, shelfId));
             forgetTrashedVolume(ctx, snap.id);
             restored.push(snap.id);

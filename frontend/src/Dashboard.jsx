@@ -25,7 +25,7 @@ import { normalizePubName, peopleOnEveryShelf } from './utils/volumeHelpers';
 import { buildScanPrefill, SCAN_VOLUME_STATE } from './utils/scanHelpers';
 import { getStatusBadge } from './utils/collectionHelpers';
 import { monthNames } from './utils/format';
-import { isLocalMode } from './utils/api';
+import api, { isLocalMode } from './utils/api';
 import { mpMatchesSelection } from './utils/radarHelpers';
 import {
   parseInitialView, viewSearch
@@ -50,6 +50,10 @@ import { withoutPendingBuys } from './utils/shoppingPending';
 import useDashboardScan from './hooks/useDashboardScan';
 import useAccountDialogRequests from './hooks/useAccountDialogRequests';
 import useAccountDefaults from './hooks/useAccountDefaults';
+import useModules from './hooks/useModules';
+import { rewatchUndo } from './components/films/rewatchUndo';
+import { moduleById, moduleOfView } from './modules/index.js';
+import { kindOf } from './utils/animeHelpers';
 import { t } from './i18n/index.js';
 
 // dialogs are loaded on first use and mounted only while open
@@ -63,6 +67,9 @@ const StatsPage = lazy(() => import('./components/modals/StatsPage'));
 const AddMangaModal = lazy(() => import('./components/modals/AddMangaModal'));
 const CsvExchangeModal = lazy(() => import('./components/dashboard/CsvExchangeModal'));
 const AnimeRadarView = lazy(() => import('./components/dashboard/AnimeRadarView'));
+// the module "Filme & Serien" (beta): loaded only when someone opens it
+const FilmsView = lazy(() => import('./components/films/FilmsView'));
+const FilmReleasesView = lazy(() => import('./components/films/FilmReleasesView'));
 const OnlineResults = lazy(() => import('./components/dashboard/OnlineResults'));
 const QuickOnlineHits = lazy(() => import('./components/dashboard/OnlineResults').then((m) => ({ default: m.QuickOnlineHits })));
 const ConfirmDialog = lazy(() => import('./components/modals/ConfirmDialog'));
@@ -256,6 +263,20 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
   }, [shopSpecials]);
 
   const anime = useAnimeList({ user });
+  // built-in modules (GET /api/modules): with "Filme & Serien" on, films and shows leave the anime tab for their own
+  const modules = useModules({ enabled: Boolean(user), watch: true });
+  const animeShown = modules.shown('anime');
+  const filmsShown = modules.shown('films');
+  const animeOnly = useMemo(() => (filmsShown ? anime.list.filter((a) => kindOf(a) === 'anime') : anime.list), [anime.list, filmsShown]);
+  const filmList = useMemo(() => anime.list.filter((a) => kindOf(a) !== 'anime'), [anime.list]);
+  const [filmsTab, setFilmsTab] = useState('liste');
+  const [filmCopyFor, setFilmCopyFor] = useState(null); // title id whose empty copy form the collection opens
+  const filmCopyDone = useCallback(() => setFilmCopyFor(null), []);
+  // ?view=films&tab=sammlung (the "Öffnen" of a lent disc in "Zu erledigen") opens that part of the films tab
+  const filmsTabParam = activeMainView === 'films' ? new URLSearchParams(location.search).get('tab') : null;
+  useEffect(() => {
+    if (filmsTabParam && moduleById('films')?.tabs.includes(filmsTabParam)) setFilmsTab(filmsTabParam);
+  }, [filmsTabParam]);
   const episodeAlerts = useEpisodeAlerts(anime.list);
   const animeTagNames = useMemo(() => tagCounts(anime.list).map((x) => x.name), [anime.list]);
   const activeViewRef = useRef(activeMainView);
@@ -288,7 +309,7 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
   // the installed app comes back from the background: reload the shelf (the shopping list refreshes itself)
   useForegroundRefresh(() => { if (!isOfflineMode) fetchMangas(); });
   const { pullDistance, refreshing: pulling } = usePullToRefresh(async () => {
-    await Promise.all([fetchMangas(), activeMainView === 'shopping' ? fetchShoppingList() : null, (activeMainView === ANIME_VIEW || activeMainView === 'episodes') ? anime.fetchAnime() : null]);
+    await Promise.all([fetchMangas(), activeMainView === 'shopping' ? fetchShoppingList() : null, (activeMainView === ANIME_VIEW || activeMainView === 'episodes' || activeMainView === 'films') ? anime.fetchAnime() : null]);
   }, { enabled: !isOfflineMode });
 
   useEffect(() => {
@@ -303,6 +324,10 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
     if (activeMainView === 'episodes') {
       anime.fetchAnime();
       anime.syncList();
+    }
+    if (activeMainView === 'films') {
+      anime.fetchAnime();
+      anime.fetchSources();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only on mount and on an offline change
   }, [user?.offline]);
@@ -333,6 +358,10 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
     if (view === 'episodes') {
       anime.fetchAnime();
       anime.syncList();
+    }
+    if (view === 'films') {
+      anime.fetchAnime();
+      anime.fetchSources();
     }
     if (view === 'radar') {
       fetchReleaseRadar();
@@ -377,6 +406,14 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
     navigate({ search: nextSearch });
   };
   setViewRef.current = setView;
+
+  // a view of a module that is switched off or hidden (an old link, a switch meanwhile) leads to the shelf
+  const viewModule = moduleOfView(activeMainView);
+  const viewHidden = modules.loaded && viewModule !== null && !modules.shown(viewModule);
+  useEffect(() => {
+    if (viewHidden) navigate({ search: viewSearch(location.search, 'shelf') }, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reacts to the switch only
+  }, [viewHidden]);
 
   const closeAddModal = useCallback(() => {
     setShowAddModal(false);
@@ -531,6 +568,18 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
     try { await anime.update(id, { manga_id: mangaId }); } catch (err) { notify.error(err); }
   }, [anime.update]); // eslint-disable-line react-hooks/exhaustive-deps -- the action is stable
   const handleOpenAnime = useCallback((entry) => setAnimeDetailId(entry.id), []);
+  const handleWatchNow = useCallback(async (id, { again = false } = {}) => {
+    try {
+      let undo = {};
+      if (again) {
+        undo = rewatchUndo(id, await api.post(`/api/films/entries/${id}/rewatch`), () => anime.fetchAnime());
+        anime.fetchAnime();
+      } else await anime.updateProgress(id, { status: 'Schaue' });
+      notify.success(t('Viel Spaß! Steht jetzt auf „Schaue“.'), undo);
+    } catch (err) {
+      notify.error(err);
+    }
+  }, [anime.updateProgress]); // eslint-disable-line react-hooks/exhaustive-deps -- the action is stable
 
   const handleOpenUsersModal = () => {
     setShowUsersModal(true);
@@ -600,6 +649,8 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
         setView={setView}
         shoppingData={badgeShopping}
         user={user}
+        showAnime={animeShown}
+        showFilms={filmsShown}
       />
 
       {(pullDistance > 0 || pulling) && (
@@ -642,7 +693,10 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
           activeMainView={activeMainView}
           onSelectView={setView}
           mangaCount={mangas.length}
-          animeCount={anime.list.length}
+          animeCount={animeOnly.length}
+          filmCount={filmList.length}
+          showAnime={animeShown}
+          showFilms={filmsShown}
           shoppingData={badgeShopping}
           radarData={radarData}
         />}
@@ -805,9 +859,9 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
       />
     )}
 
-    {shownView === ANIME_VIEW && (
+    {shownView === ANIME_VIEW && animeShown && (
       <AnimeView
-        list={anime.list}
+        list={animeOnly}
         loaded={anime.loaded}
         loading={anime.loading}
         error={anime.error}
@@ -832,7 +886,51 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
       />
     )}
 
-    {shownView === 'episodes' && (
+    {shownView === 'films' && filmsShown && (
+      <Suspense fallback={null}>
+        <FilmsView
+          tab={filmsTab}
+          onTab={setFilmsTab}
+          entries={anime.list}
+          user={user}
+          canEdit={canEdit && !user?.offline}
+          onOpenTitle={setAnimeDetailId}
+          onWatch={handleWatchNow}
+          addCopyFor={filmCopyFor}
+          onAddCopyDone={filmCopyDone}
+          listProps={{
+            list: filmList,
+            loaded: anime.loaded,
+            loading: anime.loading,
+            error: anime.error,
+            fromCache: anime.fromCache,
+            cacheAt: anime.cacheAt,
+            sources: anime.sources,
+            listSync: null,
+            canEdit,
+            user,
+            onAdd: () => setAnimeAdd({ mangaId: null, films: true }),
+            onOpen: handleOpenAnime,
+            onPlusOne: handleAnimePlusOne,
+            onStatusChange: handleAnimeStatus,
+            onRetry: anime.fetchAnime,
+            onOpenAccount: user?.offline ? null : openApiKeys,
+            onRefresh: anime.refreshList,
+            onSearchAnime: searchAnimeForMatch,
+            onAddEntry: anime.add,
+            onOpenId: setAnimeDetailId
+          }}
+        />
+      </Suspense>
+    )}
+
+    {shownView === 'filmdates' && filmsShown && (
+      <Suspense fallback={null}>
+        <FilmReleasesView onOpenTitle={setAnimeDetailId} />
+      </Suspense>
+    )}
+
+    {shownView === 'episodes' && animeShown && (
       <Suspense fallback={null}>
         <AnimeRadarView
           list={anime.list}
@@ -967,6 +1065,8 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
           setAnimeDetailId={setAnimeDetailId}
           animeEntry={animeEntry}
           animeTagNames={animeTagNames}
+          filmsShown={filmsShown}
+          onOpenFilmCollection={(titleId) => { setAnimeDetailId(null); setFilmCopyFor(titleId || null); setFilmsTab('sammlung'); setView('films'); window.scrollTo(0, 0); }}
         />
 
         {showUsersModal && <UserManagementModal isOpen onClose={() => setShowUsersModal(false)} currentUser={user} />}

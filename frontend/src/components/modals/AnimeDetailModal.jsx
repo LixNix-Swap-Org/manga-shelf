@@ -47,7 +47,7 @@ function MetaRow({ label, children }) {
  */
 export default function AnimeDetailModal({
   isOpen, animeId, fallback, onClose, canEdit, mangas = [], fetchDetail, updateProgress, removeFromMyList, update, seasonSuggestion, refresh, remove, onAdd,
-  onOpenAnime, defaultVisibility, knownTags = []
+  onOpenAnime, defaultVisibility, knownTags = [], renderExtras = null
 }) {
   const [detail, setDetail] = useState(null);
   const [error, setError] = useState('');
@@ -59,6 +59,7 @@ export default function AnimeDetailModal({
   const [titleDe, setTitleDe] = useState('');
   const [refreshLeft, setRefreshLeft] = useState(0);
   const [progressDirty, setProgressDirty] = useState(false);
+  const [extrasDirty, setExtrasDirty] = useState(false);
   const [progressSaving, setProgressSaving] = useState(false);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [discardThen, setDiscardThen] = useState(null);
@@ -77,7 +78,7 @@ export default function AnimeDetailModal({
   const accountVisibility = defaultVisibility === undefined ? account.animeVisibility : defaultVisibility;
   const isTitleDirty = Boolean(anime && titleDe.trim() !== (anime.title_de || '').trim());
   // input that a running save already sends is not lost by closing
-  const isDirty = (progressDirty && !progressSaving) || isTitleDirty;
+  const isDirty = (progressDirty && !progressSaving) || isTitleDirty || extrasDirty;
 
   // `afterQuestion` takes the place of `proceed` when the discard question was asked and answered with yes
   const unlessDiscarding = useCallback((proceed, afterQuestion = proceed) => {
@@ -211,7 +212,7 @@ export default function AnimeDetailModal({
     setDeleteConfirmOpen(false);
     run(async () => {
       await remove(animeId);
-      notify.success(t('Anime gelöscht'));
+      notify.success(kindOf(anime) === 'anime' ? t('Anime gelöscht') : t('„{title}“ gelöscht', { title: displayTitle(anime) }));
       onClose();
     });
   };
@@ -280,6 +281,11 @@ export default function AnimeDetailModal({
     run(async () => setDetail(await update(animeId, { title_de: titleDe.trim() || null })));
   };
 
+  // what modules keep on the entry and would lose with it (core/handlers/anime.js delete_loses)
+  const losses = [
+    anime?.delete_loses?.copies > 0 && tn('{n} Exemplar in der Sammlung', '{n} Exemplare in der Sammlung', anime.delete_loses.copies),
+    anime?.delete_loses?.recaps > 0 && tn('{n} Recap', '{n} Recaps', anime.delete_loses.recaps)
+  ].filter(Boolean);
   const description = shortDescription(anime?.description);
   const stale = anime ? staleText(anime) : null;
   const kind = anime ? kindOf(anime) : 'anime';
@@ -403,6 +409,9 @@ export default function AnimeDetailModal({
                     onRemove={onRemove} onDirtyChange={setProgressDirty} defaultVisibility={accountVisibility} sharing={sharing} visibilityRef={shownVisibility} />
                 </section>
               )}
+
+              {/* a module's part of the dialog (core/modules: "Filme & Serien" for films and shows) */}
+              {renderExtras && renderExtras(anime, { reload: load, onDirtyChange: setExtrasDirty })}
 
               {canEdit && kind !== 'movie' && !(anime.format === 'MOVIE' && !(anime.episodes > 1)) && (
                 <section className="mt-5 border-t border-slate-800 pt-4" aria-labelledby={`${titleId}-episodes`}>
@@ -558,7 +567,10 @@ export default function AnimeDetailModal({
       <ConfirmDialog
         isOpen={deleteConfirmOpen}
         title={t('Für alle löschen')}
-        message={t('„{title}“ für alle löschen? Der Fortschritt aller Benutzer geht verloren.', { title: displayTitle(anime) })}
+        message={[
+          t('„{title}“ für alle löschen? Der Fortschritt aller Benutzer geht verloren.', { title: displayTitle(anime) }),
+          losses.length ? t('Auch gelöscht werden: {list}.', { list: losses.join(', ') }) : null
+        ].filter(Boolean).join('\n')}
         confirmLabel={t('Löschen')}
         cancelLabel={t('Abbrechen')}
         busy={busy}

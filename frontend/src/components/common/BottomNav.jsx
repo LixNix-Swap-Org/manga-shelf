@@ -65,8 +65,8 @@ export default function BottomNav({
   const keyboardOpen = useKeyboardOpen(navRef);
   if (typeof document === 'undefined') return null;
   const id = (name) => (narrow ? name : undefined);
-  // the Radar tab holds the manga releases and the anime episodes
-  const radarActive = activeMainView === 'radar' || activeMainView === 'episodes';
+  // the Radar tab holds the manga releases, the anime episodes and the film dates
+  const radarActive = activeMainView === 'radar' || activeMainView === 'episodes' || activeMainView === 'filmdates';
   const go = (view) => {
     setMobileMenuOpen?.(false);
     setView(view);

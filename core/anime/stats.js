@@ -1,6 +1,7 @@
 // Anime block of GET /stats: only when the list has entries.
 const { sharedAnimeRows } = require('../lib/access');
 
+const ANIME_KINDS = ['anime', 'tv', 'movie'];
 const MONTHS = 12;
 const TOP = 8;
 
@@ -21,11 +22,11 @@ const monthOf = (text) => { const m = /^(\d{4})-(\d{2})/.exec(String(text || '')
  * The caller's own list in numbers: genres, studios and score spread (over every entry with progress), the last twelve months of
  * finished entries with their average score, and the recap of the current year.
  */
-function insightsOf(ctx) {
+function insightsOf(ctx, scope) {
     const rows = ctx.db.prepare(`
         SELECT a.genres, a.studios, a.duration, a.episodes, p.status, p.score, p.episodes_watched, p.finished_at, p.updated_at
-        FROM anime_progress p JOIN animes a ON a.id = p.anime_id WHERE p.user_id = ? AND p.status != 'Geplant'
-    `).all(ctx.user.id);
+        FROM anime_progress p JOIN animes a ON a.id = p.anime_id WHERE p.user_id = ? AND p.status != 'Geplant' AND ${scope.sql}
+    `).all(ctx.user.id, ...scope.params);
     if (!rows.length) return null;
     const genres = new Map();
     const studios = new Map();
@@ -72,32 +73,37 @@ function insightsOf(ctx) {
     return { genres: topOf(genres), studios: topOf(studios), scores, by_month: series, recap };
 }
 
-function animeStats(ctx) {
-    const total = ctx.db.prepare('SELECT count(*) AS n FROM animes').get().n;
+/** The numbers of the list for the entries of `kinds` (default: all); null without one. */
+function animeStats(ctx, kinds = ANIME_KINDS) {
+    if (!kinds.length) return null;
+    const all = kinds.length === ANIME_KINDS.length;
+    const scope = all ? { sql: '1 = 1', params: [] } : { sql: `a.kind IN (${kinds.map(() => '?').join(', ')})`, params: kinds };
+    const total = ctx.db.prepare(`SELECT count(*) AS n FROM animes a WHERE ${scope.sql}`).get(...scope.params).n;
     if (!total) return null;
     const counts = ctx.db.prepare(`
         SELECT
-            count(DISTINCT CASE WHEN status = 'Schaue' THEN anime_id END) AS watching,
-            count(DISTINCT CASE WHEN status = 'Gesehen' THEN anime_id END) AS completed,
-            count(DISTINCT CASE WHEN status = 'Geplant' THEN anime_id END) AS planned
-        FROM anime_progress WHERE user_id = ?
-    `).get(ctx.user.id);
+            count(DISTINCT CASE WHEN p.status = 'Schaue' THEN p.anime_id END) AS watching,
+            count(DISTINCT CASE WHEN p.status = 'Gesehen' THEN p.anime_id END) AS completed,
+            count(DISTINCT CASE WHEN p.status = 'Geplant' THEN p.anime_id END) AS planned
+        FROM anime_progress p JOIN animes a ON a.id = p.anime_id WHERE p.user_id = ? AND ${scope.sql}
+    `).get(ctx.user.id, ...scope.params);
     const perUser = ctx.db.prepare(`
         SELECT u.id AS user_id, u.username, u.share_anime_activity, sum(p.episodes_watched) AS episodes_watched,
                sum(p.episodes_watched * COALESCE(a.duration, 0)) AS watch_minutes,
                count(CASE WHEN p.status = 'Gesehen' THEN 1 END) AS completed
         FROM anime_progress p JOIN users u ON u.id = p.user_id JOIN animes a ON a.id = p.anime_id
+        WHERE ${scope.sql}
         GROUP BY u.id ORDER BY watch_minutes DESC, u.username COLLATE NOCASE
-    `).all();
+    `).all(...scope.params);
     const byKind = { anime: 0, tv: 0, movie: 0 };
-    for (const r of ctx.db.prepare('SELECT kind, count(*) AS n FROM animes GROUP BY kind').all()) if (Object.prototype.hasOwnProperty.call(byKind, r.kind)) byKind[r.kind] = r.n;
+    for (const r of ctx.db.prepare(`SELECT a.kind, count(*) AS n FROM animes a WHERE ${scope.sql} GROUP BY a.kind`).all(...scope.params)) if (Object.prototype.hasOwnProperty.call(byKind, r.kind)) byKind[r.kind] = r.n;
     return {
         total,
         by_kind: byKind,
         watching: counts.watching || 0,
         completed: counts.completed || 0,
         planned: counts.planned || 0,
-        insights: insightsOf(ctx),
+        insights: insightsOf(ctx, scope),
         // only accounts that share their anime list (and the caller), like the progress in the anime list
         per_user: sharedAnimeRows(ctx, perUser).map((r) => ({
             user_id: r.user_id,
@@ -109,4 +115,4 @@ function animeStats(ctx) {
     };
 }
 
-module.exports = { animeStats };
+module.exports = { animeStats, ANIME_KINDS };

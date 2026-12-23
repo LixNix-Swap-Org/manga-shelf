@@ -3,7 +3,8 @@
 //   overdue   a pre-ordered or ordered volume whose release date has passed (probably out: mark it owned)
 //   elsewhere a missing volume whose edition volume is owned or ordered in another of the caller's shelves
 //   lent      a copy of the caller (or of the household) lent out for the account's lent_reminder_days (default 90) or more, per series and borrower;
-//             in a shelf the caller may edit it carries `copies` ({ volume_id, copy_id, lent }) for "Zurückbekommen" and its undo
+//             in a shelf the caller may edit it carries `copies` ({ volume_id, copy_id, lent }) for "Zurückbekommen" and its undo;
+//             a module's lent item (todoLent hook) has `module`, `link` (where "Öffnen" leads) and a `path` per copy to PUT
 const access = require('../lib/access');
 const { qstr } = require('../lib/query');
 const { zonedToday } = require('../radar');
@@ -98,6 +99,10 @@ function todo(ctx, { query }) {
         lentBySeries.set(key, entry);
     }
     items.push(...lentBySeries.values());
+    // lent items of the modules that are on (core/modules: discs of "Filme & Serien"); they carry `link` and a `path` per copy
+    for (const { value } of require('../modules').runHook(ctx, 'todoLent', [{ day: todayString(ctx), period: lentDays, shelfIds }])) {
+        if (Array.isArray(value)) items.push(...value);
+    }
 
     // what to act on first: owned elsewhere (avoid a double purchase), then overdue orders, long lendings, then gaps
     const rank = { elsewhere: 0, overdue: 1, lent: 2, gap: 3 };

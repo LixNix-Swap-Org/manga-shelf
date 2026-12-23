@@ -117,7 +117,7 @@ export function applyVolumeChange(detail, change, me) {
 export function applyDetailToListRow(row, detail, me) {
   if (!row || !detail || !same(row.id, detail.id)) return row;
   const volumes = detail.volumes || [];
-  const counts = getVolumeProgressCounts(volumes);
+  const counts = getVolumeProgressCounts(volumes, detail.total_volumes ?? row.total_volumes);
   const meId = me?.id;
   const readOwned = meId === undefined
     ? row.read_volume_count

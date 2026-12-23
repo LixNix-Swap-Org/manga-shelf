@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Search, Tv, X, Plus, Check, KeyRound } from 'lucide-react';
+import { Clapperboard, Search, Tv, X, Plus, Check, KeyRound } from 'lucide-react';
 import useDialogA11y from '../../hooks/useDialogA11y';
 import useTabList from '../../hooks/useTabList';
 import CoverImage from '../common/CoverImage';
@@ -63,10 +63,11 @@ const chipClass = (on) => `text-xs px-3 py-1.5 rounded-full border whitespace-no
 // Add an anime, a TV show or a film: search AniList/MyAnimeList/TMDb via the server (on the button, not while typing) or
 // enter title and episodes manually. Optional link to a series of the collection (prefilled from ?add=<id>). `initialQuery`
 // (series title of a shared link) fills the search and runs it once. `animeOnly` (Crunchyroll share and match search)
-// searches anime only and ignores the remembered chips.
+// searches anime only and ignores the remembered chips. `filmsOnly` (tab "Filme & Serien") asks TMDB for films and shows
+// only; without a TMDB key it starts under "Manuell" and says why.
 export default function AddAnimeModal({
   isOpen, onClose, search, loadAdaptations, onAdd, onOpenExisting, mangas = [], initialMangaId = null, initialQuery = '', returnFocusRef,
-  sources = null, loadSources, animeOnly = false
+  sources = null, loadSources, animeOnly = false, filmsOnly = false
 }) {
   const [tab, setTab] = useState('search');
   const [query, setQuery] = useState(initialQuery || '');
@@ -77,9 +78,9 @@ export default function AddAnimeModal({
   const [mangaId, setMangaId] = useState(initialMangaId ? String(initialMangaId) : '');
   const [manualTitle, setManualTitle] = useState(initialQuery || '');
   const [manualEpisodes, setManualEpisodes] = useState('');
-  const [manualKind, setManualKind] = useState('anime');
-  const [picked, setPicked] = useState(() => (animeOnly ? SEARCH_SOURCES : readStoredSources()));
-  const [kind, setKind] = useState(() => (animeOnly ? 'anime' : readSetting(SEARCH_KIND_KEY, 'anime', (v) => SEARCH_KINDS.includes(v))));
+  const [manualKind, setManualKind] = useState(filmsOnly ? 'movie' : 'anime');
+  const [picked, setPicked] = useState(() => (animeOnly || filmsOnly ? SEARCH_SOURCES : readStoredSources()));
+  const [kind, setKind] = useState(() => (animeOnly ? 'anime' : filmsOnly ? ALL_FILTER : readSetting(SEARCH_KIND_KEY, 'anime', (v) => SEARCH_KINDS.includes(v))));
   const [asked, setAsked] = useState(null);
   const abortRef = useRef(null);
   const titleId = useId();
@@ -120,10 +121,12 @@ export default function AddAnimeModal({
 
   if (!isOpen) return null;
 
-  const chips = SEARCH_SOURCES.map((name) => ({ name, state: sourceChipState(sources, name, { animeOnly }) }));
+  const chips = (filmsOnly ? ['tmdb'] : SEARCH_SOURCES).map((name) => ({ name, state: sourceChipState(sources, name, { animeOnly }) }));
   const usable = chips.filter((c) => c.state === 'on').map((c) => c.name);
   const tmdbAvailable = usable.includes('tmdb');
-  const showKinds = !animeOnly && Boolean(sources?.tmdb?.enabled);
+  const noFilmSearch = filmsOnly && Boolean(sources) && !tmdbAvailable;
+  const showKinds = !animeOnly && Boolean(sources?.tmdb?.enabled) && !noFilmSearch;
+  const kinds = filmsOnly ? [ALL_FILTER, 'movie', 'tv'] : SEARCH_KINDS;
   const kindUsable = (k) => k === ALL_FILTER || k === 'anime' || tmdbAvailable;
   const activeKind = animeOnly ? 'anime' : (showKinds && kindUsable(kind) ? kind : ALL_FILTER);
   const activeSources = (list) => usable.filter((name) => list.includes(name));
@@ -164,13 +167,13 @@ export default function AddAnimeModal({
   const toggleSource = (name) => {
     const list = picked.includes(name) ? picked.filter((n) => n !== name) : SEARCH_SOURCES.filter((n) => n === name || picked.includes(n));
     setPicked(list);
-    if (!animeOnly) writeSetting(SOURCES_KEY, JSON.stringify(list));
+    if (!animeOnly && !filmsOnly) writeSetting(SOURCES_KEY, JSON.stringify(list));
     searchAgain({ list });
   };
 
   const chooseKind = (next) => {
     setKind(next);
-    writeSetting(SEARCH_KIND_KEY, next);
+    if (!filmsOnly) writeSetting(SEARCH_KIND_KEY, next);
     searchAgain({ kindChoice: next });
   };
 
@@ -198,7 +201,7 @@ export default function AddAnimeModal({
         onClose();
         return;
       }
-      setError(err.message || t('Anime konnte nicht hinzugefügt werden'));
+      setError(err.message || (filmsOnly ? t('Hinzufügen fehlgeschlagen') : t('Anime konnte nicht hinzugefügt werden')));
     } finally {
       setAdding(null);
     }
@@ -211,7 +214,7 @@ export default function AddAnimeModal({
       setError(t('Bitte einen Titel eingeben.'));
       return;
     }
-    const episodes = manualEpisodes.trim() === '' ? null : Number(manualEpisodes);
+    const episodes = manualEpisodes.trim() === '' || (filmsOnly && manualKind === 'movie') ? null : Number(manualEpisodes);
     if (episodes !== null && (!Number.isInteger(episodes) || episodes < 0)) {
       setError(t('Die Folgenzahl muss eine ganze Zahl ab 0 sein.'));
       return;
@@ -222,7 +225,7 @@ export default function AddAnimeModal({
       await onAdd({ title, episodes, kind: animeOnly ? 'anime' : manualKind, manga_id: link });
       onClose();
     } catch (err) {
-      setError(err.message || t('Anime konnte nicht angelegt werden'));
+      setError(err.message || (filmsOnly ? t('Hinzufügen fehlgeschlagen') : t('Anime konnte nicht angelegt werden')));
     } finally {
       setAdding(null);
     }
@@ -244,7 +247,7 @@ export default function AddAnimeModal({
       <div className="dialog-box glass-panel max-w-2xl rounded-2xl sm:rounded-3xl p-5 sm:p-7 short:p-4 border border-slate-700/80 shadow-2xl">
         <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-800">
           <h2 id={titleId} className="text-xl font-bold text-white flex items-center gap-2">
-            <Tv className="w-5 h-5 text-fuchsia-400" aria-hidden="true" /> {t('Anime hinzufügen')}
+            {filmsOnly ? <Clapperboard className="w-5 h-5 text-rose-300" aria-hidden="true" /> : <Tv className="w-5 h-5 text-fuchsia-400" aria-hidden="true" />} {filmsOnly ? t('Film oder Serie hinzufügen') : t('Anime hinzufügen')}
           </h2>
           <button type="button" onClick={onClose} aria-label={t('Schließen')} className="hit-44 shrink-0 text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800">
             <X className="w-5 h-5" aria-hidden="true" />
@@ -263,18 +266,27 @@ export default function AddAnimeModal({
           ))}
         </div>
 
-        <div className="mb-4">
+        {/* a film rarely belongs to a manga; its detail dialog has the link under "Verknüpfte Reihe" */}
+        {(!filmsOnly || initialMangaId) && <div className="mb-4">
           <label htmlFor={`${titleId}-manga`} className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">{t('Zu Reihe verknüpfen')}</label>
           <select id={`${titleId}-manga`} className="input-field text-base sm:text-sm" value={mangaId} onChange={(e) => setMangaId(e.target.value)}>
             <option value="">{t('Keine Verknüpfung')}</option>
             {sortedMangas.map((m) => <option key={m.id} value={m.id}>{m.title}</option>)}
           </select>
-        </div>
+        </div>}
 
         {error && <div role="alert" className="bg-red-500/15 border border-red-500/40 text-red-300 p-3 rounded-xl text-sm mb-3">{error}</div>}
 
         <div {...panelProps}>
-          {tab === 'search' ? (
+          {tab === 'search' && noFilmSearch ? (
+            <div className="text-sm text-slate-300 space-y-3" data-testid="film-search-no-key">
+              <p>{t('Die Suche nach Filmen und Serien läuft über TMDB und braucht einen kostenlosen Schlüssel. Ohne ihn lässt sich der Titel von Hand anlegen.')}</p>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" onClick={openKeys} className="btn-secondary text-xs flex items-center gap-1.5"><KeyRound className="w-3.5 h-3.5" aria-hidden="true" /> {t('Schlüssel hinterlegen')}</button>
+                <button type="button" onClick={() => setTab('manual')} className="btn-primary text-xs">{t('Von Hand anlegen')}</button>
+              </div>
+            </div>
+          ) : tab === 'search' ? (
             <>
               <form onSubmit={runSearch} className="flex gap-2 mb-3">
                 <label htmlFor={`${titleId}-q`} className="sr-only">{t('Titel suchen')}</label>
@@ -283,7 +295,7 @@ export default function AddAnimeModal({
                   type="search"
                   autoFocus
                   className="input-field flex-1 text-base sm:text-sm"
-                  placeholder={t('Titel (deutsch, englisch oder japanisch)')}
+                  placeholder={filmsOnly ? t('Titel des Films oder der Serie') : t('Titel (deutsch, englisch oder japanisch)')}
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                 />
@@ -292,7 +304,7 @@ export default function AddAnimeModal({
                 </button>
               </form>
               <div className="flex flex-wrap items-center gap-1.5 mb-3">
-                <div role="group" aria-label={t('Quellen')} className="flex flex-wrap gap-1.5">
+                {!filmsOnly && <div role="group" aria-label={t('Quellen')} className="flex flex-wrap gap-1.5">
                   {chips.filter((c) => c.state !== 'hidden').map((c) => (
                     <button
                       key={c.name}
@@ -306,10 +318,10 @@ export default function AddAnimeModal({
                       {chipLabel(c.name)}
                     </button>
                   ))}
-                </div>
+                </div>}
                 {showKinds && (
                   <div role="group" aria-label={t('Art')} className="flex flex-wrap gap-1.5">
-                    {SEARCH_KINDS.map((k) => (
+                    {kinds.map((k) => (
                       <button
                         key={k}
                         type="button"
@@ -347,10 +359,10 @@ export default function AddAnimeModal({
                     return (
                       <li key={key} className="flex gap-3 items-center bg-slate-900/70 border border-slate-800 rounded-xl p-2">
                         <div className="w-12 h-16 shrink-0 rounded-lg overflow-hidden bg-slate-950">
-                          <CoverImage src={hit.cover_url} className="w-full h-full object-cover" fallback={<Tv className="w-5 h-5 m-auto mt-5 text-slate-400" aria-hidden="true" />} />
+                          <CoverImage src={hit.cover_url} className="w-full h-full object-cover" fallback={filmsOnly ? <Clapperboard className="w-5 h-5 m-auto mt-5 text-slate-400" aria-hidden="true" /> : <Tv className="w-5 h-5 m-auto mt-5 text-slate-400" aria-hidden="true" />} />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="text-sm font-semibold text-white truncate">{name}</p>
+                          <p className="text-sm font-semibold text-white line-clamp-3 sm:line-clamp-2" title={name}>{name}</p>
                           {original && original !== name && <p className="text-[11px] text-slate-400 truncate">{original}</p>}
                           <p className="text-[11px] text-slate-400">
                             {[formatLabel(hit.format), hit.season_year, hit.episodes && !movie ? tn('{n} Folge', '{n} Folgen', hit.episodes) : null].filter(Boolean).join(' · ')}
@@ -364,7 +376,7 @@ export default function AddAnimeModal({
                         </div>
                         {hit.in_collection_id ? (
                           <button type="button" className="btn-secondary text-xs flex items-center gap-1 shrink-0" onClick={() => { onOpenExisting?.(hit.in_collection_id); onClose(); }}>
-                            <Check className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" /> {t('schon im Regal')}
+                            <Check className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" /> {filmsOnly ? t('schon auf der Liste') : t('schon im Regal')}
                           </button>
                         ) : (
                           <button type="button" className="btn-primary text-xs flex items-center gap-1 shrink-0" disabled={adding !== null} onClick={() => addHit(hit)}>
@@ -387,14 +399,14 @@ export default function AddAnimeModal({
                 <div>
                   <label htmlFor={`${titleId}-kind`} className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">{t('Art')}</label>
                   <select id={`${titleId}-kind`} className="input-field text-base sm:text-sm w-40" value={manualKind} onChange={(e) => setManualKind(e.target.value)}>
-                    {ANIME_KINDS.map((k) => <option key={k} value={k}>{kindLabel(k)}</option>)}
+                    {(filmsOnly ? kinds.slice(1) : ANIME_KINDS).map((k) => <option key={k} value={k}>{kindLabel(k)}</option>)}
                   </select>
                 </div>
               )}
-              <div>
+              {!(filmsOnly && manualKind === 'movie') && <div>
                 <label htmlFor={`${titleId}-episodes`} className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">{t('Folgen (optional)')}</label>
                 <input id={`${titleId}-episodes`} type="number" min="0" inputMode="numeric" className="input-field text-base sm:text-sm w-32" value={manualEpisodes} onChange={(e) => setManualEpisodes(e.target.value)} />
-              </div>
+              </div>}
               <div className="flex justify-end">
                 <button type="submit" className="btn-primary text-sm" disabled={adding !== null}>{adding === 'manual' ? t('Wird angelegt…') : t('Anlegen')}</button>
               </div>

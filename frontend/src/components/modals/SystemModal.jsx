@@ -11,6 +11,7 @@ import { Facts, Section } from '../system/SystemSection';
 import UpdateSection from '../system/UpdateSection';
 // push test: admin push test, only for testing (services/pushAdmin.js says how to remove it)
 import PushTestSection from '../system/PushTestSection';
+import ModulesSection from '../system/ModulesSection';
 import { useApiKeys } from './AccountModal';
 import { t, tn } from '../../i18n/index.js';
 import { payloadText } from '../../i18n/serverText.js';
@@ -427,6 +428,8 @@ export default function SystemModal({ isOpen, onClose, section = null }) {
             </Section>
 
             <SourcesSection info={info} />
+
+            <ModulesSection />
 
             {/* push test */}
             <PushTestSection />

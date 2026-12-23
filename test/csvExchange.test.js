@@ -278,7 +278,7 @@ test('Verworfene Zeilen tragen ihre Reihenfelder in series_source', () => {
     assert.deepEqual(records.map(r => [r.series, r.volume_number]), [['A', '2']]);
     assert.deepEqual(errors.map(e => e.line), [2, 4, 5]);
     assert.deepEqual(errors[0].series_source, {
-        line: 2, series: 'A', series_publisher: 'Carlsen', series_meta: { status: 'Abgeschlossen', total_volumes: 7, manga_passion_id: 42 }
+        line: 2, series: 'A', series_publisher: 'Carlsen', shelf: null, series_meta: { status: 'Abgeschlossen', total_volumes: 7, manga_passion_id: 42 }
     });
     assert.equal(errors[0].record.volume_number, '1');
     assert.deepEqual([errors[1].series_source.series_meta, errors[1].record], [{ status: 'Pausiert' }, undefined]);

@@ -199,7 +199,7 @@ export default function MangaDetail({ user, onUnauthorized }) {
   const preorderedCount = volumes.filter(v => v.status === 'Vorbestellt').length;
   const upcomingCount = volumes.filter(v => v.status === 'Erscheint bald').length;
   // progress counts distinct regular volumes only; schuber/extras show as "+N", a stale total follows the highest owned number
-  const seriesProgress = getSeriesProgress({ ...getVolumeProgressCounts(volumes), total_volumes: manga?.total_volumes });
+  const seriesProgress = getSeriesProgress({ ...getVolumeProgressCounts(volumes, manga?.total_volumes), total_volumes: manga?.total_volumes });
   const duplicateEntries = useMemo(() => findDuplicateEntries(volumes), [volumes]);
   const totalTarget = seriesProgress.total;
   const completionPct = seriesProgress.pct;

@@ -19,11 +19,12 @@ const MAX_IMPORT_ROWS = 20000;
 // an error of their row, except volume covers, images and series columns (mapCsvRows)
 const CSV_LIMITS = { maxRows: MAX_IMPORT_ROWS, maxCells: 100, maxCellLength: 2000000 };
 const OTHERS_ONLY_OWNERS = msg('Besitz anderer Benutzer kann nur ein Admin importieren');
+const VIEW_ONLY_SHELF = msg('Dieses Regal darfst du nur ansehen');
 // Unknown names in one cell: report this many individually, the rest summarised
 const MAX_NAME_WARNINGS = 5;
 
-// Like parseFlag in core/lib/validate.js ("false"/"0"/"nein" are false), but absent = no dry run
-const isDryRun = (val) => val !== undefined && val !== null && val !== false && val !== 0
+// Like parseFlag in core/lib/validate.js ("false"/"0"/"nein" are false), but absent = off
+const isFlagSet = (val) => val !== undefined && val !== null && val !== false && val !== 0
     && !/^(false|0|no|nein|)$/i.test(String(val).trim());
 
 const publisherKey = (name) => matchKey(normalizePublisher(name) || '');
@@ -45,7 +46,7 @@ const SERIES_DETAILS_SELECT = `
 
 // LEFT JOIN: series without volumes appear as a series row (type "Reihe", no volume number)
 const EXPORT_SELECT = `
-    SELECT m.id AS manga_id, m.title AS series, m.publisher AS series_publisher, NULLIF(TRIM(v.publisher), '') AS publisher, m.author,
+    SELECT m.id AS manga_id, m.shelf_id, m.title AS series, m.publisher AS series_publisher, NULLIF(TRIM(v.publisher), '') AS publisher, m.author,
            CASE WHEN v.id IS NULL THEN '${SERIES_ROW_TYPE}' ELSE v.type END AS type, v.volume_number, v.status, v.isbn,
            v.price, v.target_price, NULLIF(v.priority, 0) AS priority, v.buy_choice, v.release_date, v.release_year, v.purchase_date,
            v.condition, v.pages, v.notes, m.wish_priority AS series_wish,
@@ -57,12 +58,25 @@ const EXPORT_SELECT = `
 const EXPORT_ORDER = 'ORDER BY m.title COLLATE NOCASE, m.id, COALESCE(v.number_sort, 0), v.volume_number, v.id';
 
 /**
+ * The caller's shelves with their name in the "Regal" column. Two shelves of one name get their id behind it
+ * ("Manga (#7)"), so a file tells them apart.
+ */
+function shelvesOf(ctx) {
+    const scope = access.inShelves('id', access.accessibleShelfIds(ctx));
+    const shelves = ctx.db.prepare(`SELECT id, name FROM shelves WHERE ${scope.sql} ORDER BY id`).all(...scope.params);
+    const seen = new Map();
+    for (const s of shelves) seen.set(matchKey(s.name), (seen.get(matchKey(s.name)) || 0) + 1);
+    return shelves.map(s => ({ ...s, label: seen.get(matchKey(s.name)) > 1 ? `${s.name} (#${s.id})` : s.name }));
+}
+
+/**
  * All series and volumes as CSV, built in blocks of series so a large collection does not hold the event loop.
  * A database reopened meanwhile (restore) fails the export instead of mixing two databases.
  */
 async function exportCsv(ctx, { query } = {}) {
     const generation = ctx.db.generation();
     const scope = access.inShelves('shelf_id', access.requestedShelfIds(ctx, qstr(query && query.shelf_id)));
+    const shelfLabels = new Map(shelvesOf(ctx).map(s => [s.id, s.label]));
     const order = ctx.db.prepare(`SELECT id FROM mangas WHERE ${scope.sql} ORDER BY title COLLATE NOCASE, id`).all(...scope.params).map(r => r.id);
     const statements = new Map();
     const prepared = (n) => {
@@ -90,6 +104,7 @@ async function exportCsv(ctx, { query } = {}) {
         for (const row of rows) {
             const own = row.manga_id !== previous ? details.get(row.manga_id) : null;
             for (const key of SERIES_DETAIL_KEYS) row[key] = own ? own[key] : null;
+            row.series_shelf = shelfLabels.get(row.shelf_id) ?? null;
             previous = row.manga_id;
         }
         blocks.push(csvLines(rows));
@@ -103,7 +118,68 @@ async function exportCsv(ctx, { query } = {}) {
     };
 }
 
-// Body: { csv: "<text>", dry_run?: true }. Existing entries (series + type + number) are never changed.
+/**
+ * The rows of the file per shelf: [{ shelfId, readOnly, records, errors }]. The "Regal" column names the shelf; rows
+ * without one and names the caller has no shelf for go to `defaultId()`, a shelf the caller may only view changes nothing.
+ */
+function groupByShelf(ctx, { records, errors }, warnings, defaultId) {
+    const shelves = shelvesOf(ctx);
+    const editable = new Set(access.accessibleShelfIds(ctx, 'editor'));
+    const holdsTitle = ctx.db.prepare('SELECT title FROM mangas WHERE shelf_id = ?');
+    const titles = new Map();
+    const holds = (shelfId, title) => {
+        if (!titles.has(shelfId)) titles.set(shelfId, new Set(holdsTitle.all(shelfId).map(m => matchKey(m.title))));
+        return titles.get(shelfId).has(matchKey(title));
+    };
+    const unknown = new Map();
+    const shelfFor = (row) => {
+        const key = matchKey(row.shelf);
+        if (!key) return defaultId();
+        const labelled = shelves.find(s => matchKey(s.label) === key);
+        if (labelled) return labelled.id;
+        // a name two shelves carry by now: the one that holds the series, else the first the caller may change
+        const named = shelves.filter(s => matchKey(s.name) === key);
+        if (named.length) return (named.find(s => holds(s.id, row.series)) || named.find(s => editable.has(s.id)) || named[0]).id;
+        if (!unknown.has(key)) unknown.set(key, { line: row.line, name: row.shelf });
+        return defaultId();
+    };
+    const groups = new Map();
+    const groupOf = (row) => {
+        const shelfId = shelfFor(row);
+        if (!groups.has(shelfId)) groups.set(shelfId, { shelfId, readOnly: !editable.has(shelfId), records: [], errors: [] });
+        return groups.get(shelfId);
+    };
+    for (const r of records) groupOf(r).records.push(r);
+    const loose = [];
+    for (const e of errors) (e.series_source ? groupOf(e.series_source).errors : loose).push(e);
+    if (unknown.size) {
+        const all = [...unknown.values()];
+        const names = all.slice(0, MAX_NAME_WARNINGS).map(u => `„${u.name.slice(0, 60)}“`).join(', ') + (all.length > MAX_NAME_WARNINGS ? ', …' : '');
+        warnings.push(rowNote(all[0].line, msg('Kein Regal von dir heißt so: {names}. Diese Reihen kommen in „{shelf}“.', {
+            names, shelf: shelves.find(s => s.id === defaultId()).name
+        })));
+    }
+    return { groups: [...groups.values()], loose };
+}
+
+/** Without a "Regal" column everything goes into one shelf: names the series that already stand in another one of the caller. */
+function warnAboutOtherShelves(ctx, records, shelfId, warnings) {
+    const scope = access.inShelves('shelf_id', access.accessibleShelfIds(ctx).filter(id => id !== shelfId));
+    const elsewhere = new Set(ctx.db.prepare(`SELECT title FROM mangas WHERE ${scope.sql}`).all(...scope.params).map(m => matchKey(m.title)));
+    if (!elsewhere.size) return;
+    for (const m of ctx.db.prepare('SELECT title FROM mangas WHERE shelf_id = ?').all(shelfId)) elsewhere.delete(matchKey(m.title));
+    const hits = new Map();
+    for (const r of records) if (elsewhere.has(matchKey(r.series)) && !hits.has(matchKey(r.series))) hits.set(matchKey(r.series), r);
+    if (!hits.size) return;
+    const list = [...hits.values()];
+    warnings.push(rowNote(list[0].line, msg('Schon in einem anderen Regal, hier würden sie doppelt angelegt: {titles} ({count})', {
+        titles: list.slice(0, MAX_NAME_WARNINGS).map(r => `„${r.series.slice(0, 60)}“`).join(', ') + (list.length > MAX_NAME_WARNINGS ? ', …' : ''),
+        count: list.length
+    })));
+}
+
+// Body: { csv: "<text>", dry_run?: true, shelf_id?: n, one_shelf?: true }. Existing entries (series + type + number) are
+// never changed. Every row goes to the shelf its "Regal" column names; shelf_id or one_shelf puts all into one shelf.
 function importCsv(ctx, { body }) {
     const csv = body && body.csv;
     if (typeof csv !== 'string' || !csv.trim()) throw badRequest('CSV-Text fehlt');
@@ -114,9 +190,63 @@ function importCsv(ctx, { body }) {
         if (err instanceof CsvFormatError) throw badRequest(err.detail || err.message, 'CSV_FORMAT', { line: err.line });
         throw err;
     }
-    const { records, errors, warnings, columns } = mapCsvRows(rows);
-    const dryRun = isDryRun(body.dry_run);
-    const shelfId = access.targetShelfId(ctx, body.shelf_id);
+    const mapped = mapCsvRows(rows);
+    const { columns, warnings } = mapped;
+    const dryRun = isFlagSet(body.dry_run);
+    const targetId = access.targetShelfId(ctx, body.shelf_id);
+    const chosen = body.shelf_id !== undefined && body.shelf_id !== null && body.shelf_id !== '';
+    let groups;
+    let loose = [];
+    if (chosen || isFlagSet(body.one_shelf) || !columns.includes('series_shelf')) {
+        groups = [{ shelfId: targetId, readOnly: false, records: mapped.records, errors: mapped.errors }];
+        if (!chosen && !isFlagSet(body.one_shelf)) warnAboutOtherShelves(ctx, mapped.records, targetId, warnings);
+    } else ({ groups, loose } = groupByShelf(ctx, mapped, warnings, () => targetId));
+
+    // a manual key only means something in the database that made it: each one of the file gets a fresh key here
+    const manualKeys = new Map();
+    const importedWorkKey = (key) => {
+        if (!isManualWorkKey(key)) return key ?? null;
+        if (!manualKeys.has(key)) manualKeys.set(key, manualWorkKey(ctx.randomId()));
+        return manualKeys.get(key);
+    };
+    const imports = groups.map(group => ({ group, ...prepareImport(ctx, group, { columns, dryRun, importedWorkKey }) }));
+    const run = () => imports.forEach(i => i.run());
+    if (dryRun) {
+        // Dry run: writes nothing, still runs inside a transaction that is always rolled back, to be safe
+        try {
+            ctx.db.transaction(() => { run(); throw DRY_RUN_ROLLBACK; });
+        } catch (err) {
+            if (err !== DRY_RUN_ROLLBACK) throw err;
+        }
+    } else {
+        ctx.db.transaction(run);
+    }
+
+    const result = { created_series: 0, updated_series: 0, created_volumes: 0, skipped_existing: 0, errors: [...loose], warnings };
+    const shelfName = ctx.db.prepare('SELECT name FROM shelves WHERE id = ?');
+    // where new rows go, for the preview
+    const shelves = [];
+    for (const { group, finish } of imports) {
+        const part = finish();
+        for (const key of ['created_series', 'updated_series', 'created_volumes', 'skipped_existing']) result[key] += part[key];
+        result.errors.push(...part.errors);
+        result.warnings.push(...part.warnings);
+        if (part.created_series || part.created_volumes) {
+            shelves.push({ id: group.shelfId, name: shelfName.get(group.shelfId).name, created_series: part.created_series, created_volumes: part.created_volumes });
+        }
+    }
+    result.errors.sort((a, b) => a.line - b.line);
+    result.warnings.sort((a, b) => a.line - b.line);
+    // parallel to errors/warnings (their { line, message } entries keep their shape), for the client's catalog
+    const msgsOf = (list) => list.map(e => e.message_msg ?? null);
+    return { body: { success: true, dry_run: dryRun, ...result, shelves, errors_msg: msgsOf(result.errors), warnings_msg: msgsOf(result.warnings) } };
+}
+
+/**
+ * The import of one shelf's rows: reads what the shelf holds, `run()` (inside the caller's transaction) writes the new
+ * series and volumes, `finish()` returns the counts, row errors and warnings.
+ */
+function prepareImport(ctx, { shelfId, readOnly, records, errors }, { columns, dryRun, importedWorkKey }) {
     const bySeriesPublisher = columns.includes('series_publisher');
     // with a "Sprache" column, same-title editions in different languages stay apart
     const byLanguage = columns.includes('series_language');
@@ -307,16 +437,9 @@ function importCsv(ctx, { body }) {
         return labels.size > 1 && labels.has(matchKey(r.volume_number));
     };
 
-    const result = { created_series: 0, updated_series: 0, created_volumes: 0, skipped_existing: 0, errors: [], warnings: [...warnings] };
+    const result = { created_series: 0, updated_series: 0, created_volumes: 0, skipped_existing: 0, errors: [], warnings: [] };
     const rowErrors = [];
     let placeholderId = 0;
-    // a manual key only means something in the database that made it: each one of the file gets a fresh key here
-    const manualKeys = new Map();
-    const importedWorkKey = (key) => {
-        if (!isManualWorkKey(key)) return key ?? null;
-        if (!manualKeys.has(key)) manualKeys.set(key, manualWorkKey(ctx.randomId()));
-        return manualKeys.get(key);
-    };
     const createSeries = (r) => {
         const publisher = normalizePublisher(bySeriesPublisher ? r.series_publisher : r.publisher);
         const meta = seriesMeta.get(seriesMetaKey(r)) || {};
@@ -365,7 +488,7 @@ function importCsv(ctx, { body }) {
             if (r.series_only) {
                 const wish = r.series_meta?.wish_priority;
                 // a series row sets the wish of an existing series; otherwise existing series stay untouched
-                if (series && wish !== undefined && wish !== series.wish) {
+                if (!readOnly && series && wish !== undefined && wish !== series.wish) {
                     if (!dryRun && series.id > 0) {
                         updateWish.run(wish, ctx.user.id, series.id);
                         setWish(ctx.db, series.id, ctx.user.id, wish);
@@ -373,6 +496,7 @@ function importCsv(ctx, { body }) {
                     series.wish = wish;
                     result.updated_series++;
                 } else if (series) result.skipped_existing++;
+                else if (readOnly) rowErrors.push(rowNote(r.line, VIEW_ONLY_SHELF));
                 else createSeries(r);
                 continue;
             }
@@ -385,6 +509,10 @@ function importCsv(ctx, { body }) {
                 }
             } else if (series && volumeExists(series, r)) {
                 result.skipped_existing++;
+                continue;
+            }
+            if (readOnly) {
+                rowErrors.push(rowNote(r.line, VIEW_ONLY_SHELF));
                 continue;
             }
             // A non-admin is never put in the place of the owners the file names
@@ -426,29 +554,17 @@ function importCsv(ctx, { body }) {
             for (const userId of new Set(readerIds)) markRead(loopDb, newVolumeId, userId);
         }
     };
-    if (dryRun) {
-        // Dry run: writes nothing, still runs inside a transaction that is always rolled back, to be safe
-        try {
-            ctx.db.transaction(() => { run(); throw DRY_RUN_ROLLBACK; });
-        } catch (err) {
-            if (err !== DRY_RUN_ROLLBACK) throw err;
+    const finish = () => {
+        // Faulty rows whose volume already exists would be skipped anyway
+        for (const e of errors) {
+            const series = e.record ? findSeries(e.record) : null;
+            if (series && volumeExists(series, e.record)) result.skipped_existing++;
+            else result.errors.push(e);
         }
-    } else {
-        ctx.db.transaction(run);
-    }
-
-    // Faulty rows whose volume already exists would be skipped anyway
-    for (const e of errors) {
-        const series = e.record ? findSeries(e.record) : null;
-        if (series && volumeExists(series, e.record)) result.skipped_existing++;
-        else result.errors.push(e);
-    }
-    result.errors.push(...rowErrors);
-    result.errors.sort((a, b) => a.line - b.line);
-    result.warnings.sort((a, b) => a.line - b.line);
-    // parallel to errors/warnings (their { line, message } entries keep their shape), for the client's catalog
-    const msgsOf = (list) => list.map(e => e.message_msg ?? null);
-    return { body: { success: true, dry_run: dryRun, ...result, errors_msg: msgsOf(result.errors), warnings_msg: msgsOf(result.warnings) } };
+        result.errors.push(...rowErrors);
+        return result;
+    };
+    return { run, finish };
 }
 
 module.exports = { exportCsv, importCsv, exportOptions, MAX_IMPORT_ROWS };

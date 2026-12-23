@@ -18,7 +18,7 @@ import * as offlineStore from '../utils/offlineStore';
 import { clearDataCache, writeCache, readCache, LIST_KEY, detailKey } from '../utils/dataCache';
 import useDetailKeyboard, { resolveVolumeShortcut } from '../hooks/useDetailKeyboard';
 import useVolumeActions, {
-  readApiError, localDateString, volumeDeleteConfirmText, READ_OTHERS_ADMIN_ONLY, UNAUTHORIZED_TEXT, QUEUED_TEXT, UPLOAD_CANCELLED,
+  readApiError, localDateString, volumeDeleteConfirmText, READ_OTHERS_ADMIN_ONLY, UNAUTHORIZED_TEXT, QUEUED_TEXT, QUEUED_ERROR_TEXT, UPLOAD_CANCELLED,
   ownedToggleChange
 } from '../hooks/useVolumeActions';
 import useMangaData, { mergeEditLookup, normalizeLookupStatus, isFormDirty, buildFormData, changedFormFields } from '../hooks/useMangaData';
@@ -486,6 +486,15 @@ describe('useVolumeActions', () => {
     expect(toasts.messages('error')).toEqual([]);
     expect(toasts.messages('info')).toEqual([QUEUED_TEXT]);
     expect(getOutbox().list(outboxScope(editor.id))).toMatchObject([{ kind: 'read', volumeId: 4, value: true, attempts: 1 }]);
+  });
+
+  it('a toggle the app answers with a 500 stays queued and says so instead of a bare server error', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => res(500, { error: 'Interner Serverfehler' })));
+    const { result } = renderActions();
+    await act(() => result.current.handleToggleVolumeRead({ id: 4, read_users: [] }));
+    expect(toasts.messages('error')).toEqual([]);
+    expect(toasts.messages('info')).toEqual([QUEUED_ERROR_TEXT]);
+    expect(getOutbox().list(outboxScope(editor.id))).toMatchObject([{ kind: 'read', volumeId: 4, attempts: 1 }]);
   });
 
   it('a refused toggle (4xx) shows the server text, leaves the outbox and reloads the series', async () => {

@@ -412,7 +412,10 @@ function overdueLoans(ctx, day) {
         if (overdueOn > entry.overdueOn) entry.overdueOn = overdueOn;
         groups.set(key, entry);
     }
-    return [...groups.values()];
+    // lent items of the modules that are on (core/modules overdueLoans hook: discs of "Filme & Serien")
+    const shelfIds = access.requestedShelfIds(ctx, null);
+    const more = require('../core/modules').runHook(ctx, 'overdueLoans', [{ day, period, shelfIds }]).flatMap(({ value }) => (Array.isArray(value) ? value : []));
+    return [...groups.values(), ...more];
 }
 
 /** At most 6 lines, the last one "+ N weitere". */

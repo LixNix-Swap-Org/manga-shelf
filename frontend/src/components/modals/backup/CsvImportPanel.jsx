@@ -166,13 +166,19 @@ export default function CsvImportPanel({ disabled = false, onImported, onImporti
   const previewText = warnings.length > 0
     ? t('Vorschau: {volumes} ({series}), {existing} schon vorhanden, {errors}, {notes}.', { ...previewCounts, notes: formatCount(warnings.length, 'Hinweis', 'Hinweise') })
     : t('Vorschau: {volumes} ({series}), {existing} schon vorhanden, {errors}.', previewCounts);
+  // the shelves the new rows go to (older servers name none)
+  const targets = (preview?.shelves || []).map(s => t('„{shelf}“ ({volumes}, {series})', {
+    shelf: s.name,
+    volumes: formatCount(s.created_volumes, 'neuer Band', 'neue Bände'),
+    series: formatCount(s.created_series, 'neue Reihe', 'neue Reihen')
+  }));
   const locked = disabled || importing;
 
   return (
     <div className="p-4 rounded-2xl bg-slate-900/40 border border-slate-800 space-y-3">
       <div className="text-sm font-semibold text-slate-200">{t('Aus CSV importieren')}</div>
       <p className="text-xs text-slate-400">
-        {t('Spalten: Reihe und Bandnummer (Pflicht) sowie Reihenverlag, Verlag (nur wenn der Band abweicht), Autor, Typ („Reihe“ = Zeile nur für die Reihe), Status (Vorhanden, Fehlt, Vorbestellt, Erscheint bald, Bestellt; „Gelesen“ = Vorhanden + gelesen), ISBN, Preis, Zielpreis, Priorität (0–3), Erscheinungsdatum, Erscheinungsjahr, Kaufdatum, Zustand, Seiten, Notizen, Reihen-Wunsch (0–3), Reihenstatus, Sammelstatus (aktiv, pausiert, abgebrochen; leer = aktiv), Gesamtbände, Alternativtitel, Sprache (Sprachcode wie de, en, ja oder der Name), Region (zwei Buchstaben, z. B. US), Währung (drei Buchstaben, z. B. EUR), Werk (gleicher Wert = Ausgaben derselben Reihe), Tags, Manga-Passion-ID, Reihen-Cover, Reihen-Banner, Beschreibung, Band-Cover, Bilder (durch | getrennt), MP-Band-ID, Bandsprache (leer = Sprache der Reihe), Gelesen von und Besitzer (Benutzernamen, durch Komma oder | getrennt; Besitzer nur bei Status Vorhanden; unbekannte Namen werden ignoriert, ohne Treffer wirst du Besitzer). Nur Admins können andere Personen als Besitzer oder Leser eintragen; alle anderen nur sich selbst. Eine Zeile ohne Bandnummer oder mit Typ „Reihe“ legt nur die Reihe an bzw. setzt deren Wunsch. Bereits vorhandene Bände (Reihe + Typ + Nummer) werden nie verändert. Am einfachsten: erst exportieren und die Datei als Vorlage nutzen. In Excel die Spalten ISBN und Bandnummer als Text formatieren. Höchstens 20.000 Zeilen und 10 MB pro Datei. Bilddateien und Preise je Besitzer sind nicht in der CSV – dafür das ZIP-Backup nutzen. Zu lange Cover- oder Reihenwerte (z. B. alte data:-Cover) werden mit Hinweis übersprungen, der Band wird trotzdem angelegt.')}
+        {t('Spalten: Reihe und Bandnummer (Pflicht) sowie Reihenverlag, Verlag (nur wenn der Band abweicht), Autor, Typ („Reihe“ = Zeile nur für die Reihe), Status (Vorhanden, Fehlt, Vorbestellt, Erscheint bald, Bestellt; „Gelesen“ = Vorhanden + gelesen), ISBN, Preis, Zielpreis, Priorität (0–3), Erscheinungsdatum, Erscheinungsjahr, Kaufdatum, Zustand, Seiten, Notizen, Reihen-Wunsch (0–3), Reihenstatus, Sammelstatus (aktiv, pausiert, abgebrochen; leer = aktiv), Gesamtbände, Alternativtitel, Sprache (Sprachcode wie de, en, ja oder der Name), Region (zwei Buchstaben, z. B. US), Währung (drei Buchstaben, z. B. EUR), Werk (gleicher Wert = Ausgaben derselben Reihe), Tags, Manga-Passion-ID, Reihen-Cover, Reihen-Banner, Beschreibung, Band-Cover, Bilder (durch | getrennt), MP-Band-ID, Bandsprache (leer = Sprache der Reihe), Regal (Name eines deiner Regale; ohne Angabe kommt die Reihe in dein eigenes Regal), Gelesen von und Besitzer (Benutzernamen, durch Komma oder | getrennt; Besitzer nur bei Status Vorhanden; unbekannte Namen werden ignoriert, ohne Treffer wirst du Besitzer). Nur Admins können andere Personen als Besitzer oder Leser eintragen; alle anderen nur sich selbst. Eine Zeile ohne Bandnummer oder mit Typ „Reihe“ legt nur die Reihe an bzw. setzt deren Wunsch. Bereits vorhandene Bände (Reihe + Typ + Nummer) werden nie verändert. Am einfachsten: erst exportieren und die Datei als Vorlage nutzen. In Excel die Spalten ISBN und Bandnummer als Text formatieren. Höchstens 20.000 Zeilen und 10 MB pro Datei. Bilddateien und Preise je Besitzer sind nicht in der CSV – dafür das ZIP-Backup nutzen. Zu lange Cover- oder Reihenwerte (z. B. alte data:-Cover) werden mit Hinweis übersprungen, der Band wird trotzdem angelegt.')}
       </p>
       <input
         ref={fileInputRef}
@@ -218,6 +224,9 @@ export default function CsvImportPanel({ disabled = false, onImported, onImporti
           <div className="text-xs text-slate-200">
             {previewText}
           </div>
+          {targets.length > 0 && (
+            <div className="text-xs text-slate-400">{t('Kommt ins Regal: {shelves}', { shelves: targets.join(' · ') })}</div>
+          )}
           <LineList label={t('Fehlerhafte Zeilen')} body={preview} field="errors" className="text-amber-300" more={t('weitere')} />
           <LineList label={t('Hinweise')} body={preview} field="warnings" className="text-amber-200/80" more={t('weitere Hinweise')} />
           <button

@@ -1,6 +1,7 @@
 // ShoppingListView: list, purchases, ISBN scan flow, offline outbox and session expiry.
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, act, within, cleanup } from '@testing-library/react';
+import { getOutbox } from '../utils/outbox';
 import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom';
 import ShoppingListView, { keepNumberWithWord } from '../components/dashboard/ShoppingListView';
 import { SCAN_LIST_KEY } from '../utils/scanHelpers';
@@ -416,6 +417,21 @@ describe('ShoppingListView app shortcut and foreground', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Scan-Hinweis schließen' }));
     expect(document.getElementById('shop-scan-start')).toBeNull();
     expect(screen.getByTestId('search').textContent).toBe('?view=shopping');
+  });
+
+  it('a page left during the undo time books the purchases and hands them to the outbox', () => {
+    vi.useFakeTimers();
+    const p = props();
+    renderView(p);
+    const leave = vi.spyOn(getOutbox(), 'leave');
+    const [first] = screen.getAllByRole('button', { name: /^Gekauft: / });
+    fireEvent.click(first);
+    expect(p.handleQuickBuy).not.toHaveBeenCalled();
+    act(() => { window.dispatchEvent(new Event('pagehide')); });
+    expect(p.handleQuickBuy).toHaveBeenCalledTimes(1);
+    expect(leave).toHaveBeenCalledTimes(1);
+    expect(p.handleQuickBuy.mock.invocationCallOrder[0]).toBeLessThan(leave.mock.invocationCallOrder[0]);
+    leave.mockRestore();
   });
 
   it('reloads the list when the app returns after more than a minute in the background', () => {
