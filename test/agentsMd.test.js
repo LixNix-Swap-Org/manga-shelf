@@ -211,7 +211,9 @@ test('§7 says the desktop installers build only on main and in pull requests', 
 
 test('Gotcha 31 lists the console passwort-reset among the feed revocations', () => {
     assert.match(fs.readFileSync(path.join(ROOT, 'services/console.js'), 'utf8'), /revokeFeedTokens\(db, user\.id\)/);
-    const gotcha = AGENTS.slice(AGENTS.indexOf('31. **System page'), AGENTS.indexOf('\n32. '));
+    // §3 numbers its tables too: the end is the next 32. after the start
+    const start = AGENTS.indexOf('31. **System page');
+    const gotcha = AGENTS.slice(start, AGENTS.indexOf('\n32. ', start));
     assert.match(gotcha, /console `passwort-reset` likewise \(`services\/console\.js`\)/);
     assert.doesNotMatch(gotcha, /still leaves the feed address/);
 });

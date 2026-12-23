@@ -15,7 +15,7 @@ import { apiFetch, failureText, readJson, sessionEndAnnounced, TIMEOUTS } from '
 import { BEFORE_LOGOUT_EVENT } from '../../appShell';
 import { notify, UNDO_MS } from '../../utils/notify';
 import { getOutbox } from '../../utils/outbox';
-import { formatCount, formatEuro, formatMoney } from '../../utils/format';
+import { formatCount, formatEuro, formatMoney, formatMonth } from '../../utils/format';
 import LanguagePill from '../common/LanguagePill';
 import OtherCurrencies from '../common/OtherCurrencies';
 import ShelfScopeBadge from '../common/ShelfScopeBadge';
@@ -35,6 +35,9 @@ import NotBuyingSection from './shopping/NotBuyingSection';
 import { useHelpTexts } from '../../utils/helpTexts';
 import { canEditEntry } from '../../utils/shelfRights';
 import { withoutPendingBuys } from '../../utils/shoppingPending';
+import useBudget from '../../hooks/useBudget';
+import PaidPriceDialog from '../budget/PaidPriceDialog';
+import { freeAfter, storePaidPrice } from '../budget/paidPrice';
 import { FROM_SHOPPING, COVER_FALLBACK, PrintSheet, ListProgress, WishedSeriesSection } from './shopping/ShoppingSections';
 
 const PAGE_STEP = 50;
@@ -98,7 +101,8 @@ export default function ShoppingListView({
   readOnlySeries = null,
   people = null,
   scanRef = null,
-  onPendingBuys = null
+  onPendingBuys = null,
+  budgetOn = false
 }) {
   const userId = user?.id ?? null;
   const ownerChoices = useMemo(() => ownerOptions(people, user), [people, user]);
@@ -217,6 +221,8 @@ export default function ShoppingListView({
     finish(classifyShopScan(cleanIsbn, data, itemsRef.current, scanOptionsRef.current));
   };
   // the dashboard's scan buttons (header, bottom bar) scan into this list while it is shown
+  // module "Mein Budget": what is still free this month, and "Preis ändern" after "Gekauft"
+  const { budget, reload: reloadBudget } = useBudget({ user, enabled: budgetOn && !isOfflineMode, refreshKey: shoppingData });
   const scanHandlerRef = useRef(handleBarcodeScan);
   scanHandlerRef.current = handleBarcodeScan;
   useEffect(() => {
@@ -230,6 +236,15 @@ export default function ShoppingListView({
   const deferredTimers = useRef(new Map());
   const deferredToasts = useRef(new Map());
   const deferredOwners = useRef(new Map());
+  const deferredPrices = useRef(new Map());
+  // own buys the budget does not know yet (id -> euro), so "noch frei" follows a tap at once
+  const [unbooked, setUnbooked] = useState(() => new Map());
+  const forgetUnbooked = useCallback((id) => setUnbooked((prev) => {
+    if (!prev.has(id)) return prev;
+    const next = new Map(prev);
+    next.delete(id);
+    return next;
+  }), []);
   const [inFlight, setInFlight] = useState(() => new Set());
   const quickBuyRef = useRef(handleQuickBuy);
   quickBuyRef.current = handleQuickBuy;
@@ -239,6 +254,7 @@ export default function ShoppingListView({
     clearTimeout(deferredTimers.current.get(id));
     deferredTimers.current.delete(id);
     deferredOwners.current.delete(id);
+    deferredPrices.current.delete(id);
     // forget the toast before announcing the dismiss, so the eviction listener below ignores our own dismiss
     const toastId = deferredToasts.current.get(id);
     deferredToasts.current.delete(id);
@@ -251,15 +267,17 @@ export default function ShoppingListView({
   const commitsRef = useRef(new Map());
   const commitBuy = useCallback((id) => {
     const choice = deferredOwners.current.get(id) || FOR_ME;
+    const price = deferredPrices.current.get(id);
     if (!dropDeferred(id)) return commitsRef.current.get(id) || null;
     setInFlight((prev) => new Set(prev).add(id));
     const run = (async () => {
       try {
         const extra = ownerBody(choice);
         const hasOwner = Object.prototype.hasOwnProperty.call(extra, 'owner_user_id');
-        return hasOwner
-          ? await quickBuyRef.current(id, { targetUserId: extra.owner_user_id })
-          : await quickBuyRef.current(id);
+        const options = { ...(hasOwner ? { targetUserId: extra.owner_user_id } : {}), ...(price !== undefined ? { price } : {}) };
+        const status = Object.keys(options).length ? await quickBuyRef.current(id, options) : await quickBuyRef.current(id);
+        if (status === 'failed') forgetUnbooked(id);
+        return status;
       } finally {
         commitsRef.current.delete(id);
         setInFlight((prev) => withoutId(prev, id));
@@ -267,7 +285,11 @@ export default function ShoppingListView({
     })();
     commitsRef.current.set(id, run);
     return run;
-  }, [dropDeferred]);
+  }, [dropDeferred, forgetUnbooked]);
+  // fresh figures hold every finished buy; only those still waiting or on their way stay
+  useEffect(() => {
+    setUnbooked((prev) => (prev.size ? new Map([...prev].filter(([id]) => deferredTimers.current.has(id) || commitsRef.current.has(id))) : prev));
+  }, [budget]);
 
   // the Toaster keeps only the newest undo toasts: an evicted one commits its buy at once (its undo is gone)
   useEffect(() => notify.subscribe((event) => {
@@ -283,13 +305,54 @@ export default function ShoppingListView({
   const startBuy = (item) => {
     if (deferredTimers.current.has(item.id) || inFlight.has(item.id)) return;
     deferredOwners.current.set(item.id, forWhomRef.current);
+    setDeferred((prev) => [...prev, { id: item.id }]);
+    armBuy(item);
+  };
+  /** Starts the undo time of a buy (again, after "Preis ändern") with its message. */
+  const armBuy = (item) => {
+    const extra = ownerBody(deferredOwners.current.get(item.id) || FOR_ME);
+    const owner = Object.prototype.hasOwnProperty.call(extra, 'owner_user_id') ? extra.owner_user_id : userId;
+    const price = deferredPrices.current.get(item.id) ?? item.price ?? null;
+    const name = { title: item.manga_title, volume: getVolumeDisplayTitle(item) };
     deferredTimers.current.set(item.id, setTimeout(() => commitBuy(item.id), UNDO_MS));
-    const toastId = notify.success(t('„{title} {volume}“ als gekauft markiert', { title: item.manga_title, volume: getVolumeDisplayTitle(item) }), {
+    if (String(owner) === String(userId) && (item.currency || 'EUR') === 'EUR') setUnbooked((prev) => new Map(prev).set(item.id, price || 0));
+    const toastId = notify.success(budgetOn && price !== null
+      ? t('„{title} {volume}“ für {price} als gekauft markiert', { ...name, price: formatMoney(price, item.currency || 'EUR') })
+      : t('„{title} {volume}“ als gekauft markiert', name), {
       duration: UNDO_MS,
-      action: { label: t('Rückgängig'), onClick: () => dropDeferred(item.id) }
+      action: { label: t('Rückgängig'), onClick: () => { dropDeferred(item.id); forgetUnbooked(item.id); } },
+      // the household's copy has no price of its own here: its purchase goes through the volume
+      ...(budgetOn && owner !== null ? { secondary: { label: t('Preis ändern'), onClick: () => editPrice(item, price) } } : {})
     });
     deferredToasts.current.set(item.id, toastId);
-    setDeferred((prev) => [...prev, { id: item.id }]);
+  };
+
+  // "Preis ändern": the undo time stands still while the dialog is open; leaving the page still books the purchase
+  const [priceEdit, setPriceEdit] = useState(null); // { item, price }
+  const editPrice = (item, price) => {
+    if (deferredTimers.current.has(item.id)) {
+      clearTimeout(deferredTimers.current.get(item.id));
+      deferredTimers.current.set(item.id, null);
+      deferredToasts.current.delete(item.id);
+    }
+    setPriceEdit({ item, price });
+  };
+  const closePriceEdit = () => {
+    const { item } = priceEdit;
+    setPriceEdit(null);
+    if (deferredTimers.current.has(item.id)) armBuy(item);
+  };
+  const savePrice = async (price) => {
+    const { item } = priceEdit;
+    setPriceEdit(null);
+    if (deferredTimers.current.has(item.id)) {
+      deferredPrices.current.set(item.id, price);
+      armBuy(item);
+      return;
+    }
+    // booked meanwhile (the app went to the background): the price goes to the stored copy
+    await commitsRef.current.get(item.id);
+    if (await storePaidPrice(item.id, price)) reloadBudget();
   };
 
   useEffect(() => {
@@ -336,8 +399,11 @@ export default function ShoppingListView({
       );
     }
     // a 'Gekauft' tap still in its undo window is cancelled only now; entries after a stop keep theirs
+    const price = deferredPrices.current.get(entry.itemId);
     const single = dropDeferred(entry.itemId) ? null : commitsRef.current.get(entry.itemId);
-    return single || handleQuickBuy(entry.itemId, hasOwner ? { batch: true, targetUserId: extra.owner_user_id } : { batch: true });
+    return single || handleQuickBuy(entry.itemId, {
+      batch: true, ...(hasOwner ? { targetUserId: extra.owner_user_id } : {}), ...(price !== undefined ? { price } : {})
+    });
   };
   const bookAll = async () => {
     if (booking) return;
@@ -653,6 +719,8 @@ export default function ShoppingListView({
       </ul>
     </div>
   );
+  const freeNow = freeAfter(budget, unbooked);
+  const budgetMonth = budget ? formatMonth(budget.months[0].month, { year: false }) : '';
   const liveScan = liveScanSupported();
   const helpTexts = useHelpTexts();
 
@@ -660,6 +728,16 @@ export default function ShoppingListView({
     <div className="space-y-3.5 sm:space-y-6 animate-fade-in">
       {printSheet && (
         <PrintSheet items={visibleItems} wished={visibleWished} normalizePubName={normalizePubName} filtered={filtersActive} summary={printSummary} />
+      )}
+      {priceEdit && (
+        <PaidPriceDialog
+          name={`${priceEdit.item.manga_title} ${getVolumeDisplayTitle(priceEdit.item)}`}
+          price={priceEdit.price}
+          listPrice={priceEdit.item.price ?? null}
+          currency={priceEdit.item.currency || 'EUR'}
+          onSave={savePrice}
+          onClose={closePriceEdit}
+        />
       )}
       {/* Offline Banner when offline or using cached shopping list */}
       {isOfflineMode && (
@@ -762,7 +840,7 @@ export default function ShoppingListView({
       )}
 
       {/* Shopping Summary Card */}
-      <div className="glass-panel p-3.5 sm:p-6 rounded-2xl border border-slate-800/80 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-gradient-to-r from-slate-900/90 via-slate-900/70 to-emerald-950/20">
+      <div className={`glass-panel p-3.5 sm:p-6 rounded-2xl border border-slate-800/80 flex flex-col justify-between items-start gap-4 ${freeNow === null ? 'md:flex-row md:items-center' : 'xl:flex-row xl:items-center'} bg-gradient-to-r from-slate-900/90 via-slate-900/70 to-emerald-950/20`}>
         <div className="flex items-center gap-4 min-w-0">
           <div className="hidden sm:flex w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 items-center justify-center shrink-0">
             <ShoppingCart className="w-6 h-6 text-emerald-400" aria-hidden="true" />
@@ -785,7 +863,7 @@ export default function ShoppingListView({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
+        <div className={`flex flex-wrap items-center gap-3 w-full ${freeNow === null ? 'md:w-auto' : 'xl:w-auto xl:flex-nowrap xl:shrink-0'}`}>
           <div className="bg-slate-950/70 border border-slate-800 px-4 py-2 rounded-xl text-right flex-1 sm:flex-initial">
             <p className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">{t('Geschätzter Gesamtpreis')}</p>
             <p className="text-lg font-extrabold text-emerald-400 font-mono">
@@ -793,6 +871,14 @@ export default function ShoppingListView({
             </p>
             <OtherCurrencies list={shoppingData?.other_currencies} />
           </div>
+          {freeNow !== null && (
+            <div id="shop-budget-free" className="bg-slate-950/70 border border-slate-800 px-4 py-2 rounded-xl text-right flex-1 sm:flex-initial">
+              <p className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">
+                {freeNow < 0 ? t('Im {month} über dem Limit', { month: budgetMonth }) : t('Im {month} noch frei', { month: budgetMonth })}
+              </p>
+              <p className={`text-lg font-extrabold font-mono ${freeNow < 0 ? 'text-amber-400' : 'text-sky-300'}`}>{formatEuro(Math.abs(freeNow))}</p>
+            </div>
+          )}
           <div className="flex items-center gap-1.5">
             <div className="flex items-center gap-1.5" role="group" aria-label={t('Liste weitergeben')}>
               {canShareText() && (

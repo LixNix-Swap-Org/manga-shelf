@@ -86,6 +86,8 @@ export function normalizeOutboxEntry(raw, { now = Date.now() } = {}) {
   if ((entry.kind === 'purchase' || entry.kind === 'owned') && typeof raw.purchase_date === 'string' && DATE.test(raw.purchase_date)) {
     entry.purchase_date = raw.purchase_date;
   }
+  // the price really paid ("Preis ändern"); without one the server takes the volume's list price
+  if (entry.kind === 'purchase' && Number.isFinite(raw.price) && raw.price >= 0) entry.price = raw.price;
   if (entry.kind === 'read' && entry.value && typeof raw.read_at === 'string' && READ_AT.test(raw.read_at)) entry.read_at = raw.read_at;
   if (Number.isFinite(raw.nextAt)) entry.nextAt = raw.nextAt;
   if (raw.mangaId !== undefined && raw.mangaId !== null) entry.mangaId = raw.mangaId;
@@ -114,6 +116,7 @@ export function outboxRequest(entry) {
   }
   const body = { owned: entry.value };
   if (entry.value && entry.purchase_date) body.purchase_date = entry.purchase_date;
+  if (entry.value && entry.price !== undefined) body.price = entry.price;
   if (String(entry.targetUserId) !== String(entry.userId)) body.user_id = entry.targetUserId;
   return { path: `${base}/owners`, method: 'POST', body };
 }

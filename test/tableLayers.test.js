@@ -12,7 +12,7 @@ const TABLE_LAYERS = {
         'anime_airings', 'anime_work_links', 'franchises', 'franchise_items'],
     shelf: ['shelves', 'shelf_members', 'shelf_invites', 'shelf_share_links', 'mangas', 'volumes', 'trash', 'mp_volume_watch', 'media_copies'],
     person: ['users', 'volume_copies', 'volume_reads', 'chapter_progress', 'anime_progress', 'anime_tags', 'anime_sync',
-        'user_api_credentials', 'calendar_feeds', 'saved_filters', 'series_wishes', 'push_subscriptions', 'push_announced', 'lend_recent', 'user_sessions', 'year_log', 'recap_notes'],
+        'user_api_credentials', 'calendar_feeds', 'saved_filters', 'series_wishes', 'push_subscriptions', 'push_announced', 'lend_recent', 'user_sessions', 'year_log', 'recap_notes', 'user_budgets'],
     technical: ['app_settings', 'schema_migrations', 'data_versions', 'api_cache', 'manga_passion_cache', 'sqlite_sequence',
         'sqlite_stat1', 'sqlite_stat4']
 };
@@ -49,7 +49,8 @@ const ACCOUNT_REFERENCES = {
     'media_copies.owner_user_id': 'SET NULL',
     'media_copies.lent_to_user_id': 'SET NULL',
     'franchises.created_by': 'SET NULL',
-    'recap_notes.user_id': 'CASCADE'
+    'recap_notes.user_id': 'CASCADE',
+    'user_budgets.user_id': 'CASCADE'
 };
 
 const fresh = () => {

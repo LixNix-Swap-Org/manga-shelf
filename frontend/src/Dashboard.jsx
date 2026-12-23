@@ -856,6 +856,7 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
         onClearShelf={clearShelfScope}
         readOnlySeries={readOnlySeries}
         people={householdPeople}
+        budgetOn={modules.shown('budget')}
       />
     )}
 
@@ -999,6 +1000,8 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
         shelfFilter={shelfFilter}
         setShelfFilter={setShelfFilter}
         userId={user?.id}
+        user={user}
+        budgetOn={modules.shown('budget')}
       />
     )}
     </main>

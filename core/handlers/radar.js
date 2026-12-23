@@ -226,5 +226,5 @@ function calendarFeed(ctx, { query }) {
 
 module.exports = {
     releaseRadar, dashboardSummary, dateChanges, calendarFeed, feedEntryFor, feedsOf, addFeed, touchFeed, feedVolumeLabel, revokeFeedTokens, loadUserMangas,
-    loadUserVolumes
+    loadUserVolumes, RADAR_WHERE
 };

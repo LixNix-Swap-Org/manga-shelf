@@ -29,7 +29,7 @@ export function patchVolume(vol, change, { detail, me } = {}) {
     const householdPurchase = change.kind === 'purchase' && change.targetUserId === null;
     if (wantOwned && !householdPurchase) {
       const purchaseDate = change.purchase_date || vol.purchase_date || null;
-      owners.push({ user_id: target, username: usernameOf(detail, target, me), price: vol.price ?? null, purchase_date: purchaseDate });
+      owners.push({ user_id: target, username: usernameOf(detail, target, me), price: change.price ?? vol.price ?? null, purchase_date: purchaseDate });
     }
     let status = vol.status;
     if (householdPurchase || (owners.length && status !== OWNED)) status = OWNED;

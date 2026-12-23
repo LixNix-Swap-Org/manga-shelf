@@ -19,8 +19,9 @@
 const { HttpError, badRequest } = require('../errors');
 const anime = require('./anime');
 const films = require('./films');
+const budget = require('./budget');
 
-const MODULES = [anime, films];
+const MODULES = [anime, films, budget];
 const SETTING_KEY = 'modules';
 const byId = new Map(MODULES.map((m) => [m.id, m]));
 

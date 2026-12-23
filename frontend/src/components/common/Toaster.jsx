@@ -112,9 +112,9 @@ function Toast({ toast, onClose, hidden = false }) {
     };
   }, [paused, toast.id, toast.duration, onClose]);
 
-  const runAction = () => {
+  const run = (chosen) => () => {
     onClose(toast.id);
-    toast.action.onClick();
+    chosen.onClick();
   };
 
   return (
@@ -136,9 +136,18 @@ function Toast({ toast, onClose, hidden = false }) {
       <div className="min-w-0 flex-1">
         <p className="break-words" aria-live={toast.updated ? 'off' : undefined}>{toast.message}</p>
         {toast.ref && <p className="mt-0.5 text-[11px] opacity-75">{rich('Fehler-ID: {ref}', { ref: <span className="font-mono">{toast.ref}</span> })}</p>}
+        {toast.action && toast.secondary && (
+          <div className="mt-2 flex flex-wrap gap-2">
+            {[toast.secondary, toast.action].map((a) => (
+              <button key={a.label} type="button" onClick={run(a)} className={`btn-secondary text-xs min-h-[40px] ${a === toast.action ? action : ''}`}>{/* i18n-ignore: the label is translated where the toast is created */}
+                {a.label}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
-      {toast.action && (
-        <button type="button" onClick={runAction} className={`hit-44 shrink-0 font-semibold underline hover:text-white ${action}`}>{/* i18n-ignore: the label is translated where the toast is created */}
+      {toast.action && !toast.secondary && (
+        <button type="button" onClick={run(toast.action)} className={`hit-44 shrink-0 font-semibold underline hover:text-white ${action}`}>{/* i18n-ignore: the label is translated where the toast is created */}
           {toast.action.label}
         </button>
       )}
