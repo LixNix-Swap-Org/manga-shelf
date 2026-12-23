@@ -7,13 +7,13 @@ import { isAppMode, isLocalMode } from '../../utils/api';
 import useConnection from '../../app/useConnection';
 import { LOCAL_SERVER_NAME } from '../../app/connection';
 import { getCoverOrigin } from '../../utils/coverOrigin';
-import { BookOpen, Calendar, ChartColumn, ChevronDown, Clapperboard, Download, Globe, LogOut, Menu, Plus, Search, Settings, ShieldCheck, Sparkles, Tv, X } from 'lucide-react';
+import { BookOpen, Calendar, ChartColumn, ChevronDown, Clapperboard, Download, GalleryHorizontalEnd, Globe, LogOut, Menu, Plus, Search, Settings, ShieldCheck, Sparkles, Tv, X } from 'lucide-react';
 import { BetaPill } from '../films/filmLabels';
 import { APP_VERSION, roleBadgeClass, roleLabel } from './dashboardShell';
 import { adminSections } from './adminSections';
 import QuickAccessPanel, { quickAccessEntries, quickOptionId, QUICK_LISTBOX_ID } from './QuickAccess';
 import { getRecentSeries } from '../../utils/recentSeries';
-import { t } from '../../i18n/index.js';
+import { t, tc } from '../../i18n/index.js';
 import useReturnAfterDialogs from '../../hooks/useReturnAfterDialogs';
 import { OPEN_SYSTEM_EVENT } from '../../utils/adminNotices';
 
@@ -198,7 +198,8 @@ export default function DashboardHeader({
   shoppingData,
   user,
   showAnime = true,
-  showFilms = false
+  showFilms = false,
+  showCards = false
 }) {
   const menuToggleRef = useRef(null);
   const headerRef = useRef(null);
@@ -309,6 +310,7 @@ export default function DashboardHeader({
     list.push({ id: 'view-shopping', label: t('Einkaufsliste'), hint: t('Ansicht'), run: () => setView('shopping') });
     if (showAnime) list.push({ id: 'view-anime', label: t('Anime'), hint: t('Ansicht'), run: () => setView('anime') });
     if (showFilms) list.push({ id: 'view-films', label: t('Filme & Serien'), hint: t('Ansicht'), run: () => setView('films') });
+    if (showCards) list.push({ id: 'view-cards', label: tc('trading', 'Karten'), hint: t('Ansicht'), run: () => setView('cards') });
     list.push({ id: 'view-radar', label: t('Radar'), hint: t('Ansicht'), run: () => setView('radar') });
     // typed on another view: the shelf with this search is one choice of the list (or Enter), not a forced switch
     const typed = search.trim();
@@ -340,7 +342,7 @@ export default function DashboardHeader({
       for (const entry of section.entries) list.push({ id: entry.id, label: entry.label, hint: section.title, run: entry.run });
     }
     return list;
-  }, [canEdit, handleOpenModal, handleOpenStats, setView, adminEntries, todoCount, search, activeMainView, setSearch, showAnime, showFilms]);
+  }, [canEdit, handleOpenModal, handleOpenStats, setView, adminEntries, todoCount, search, activeMainView, setSearch, showAnime, showFilms, showCards]);
   // in the Verwaltung every entry that opens a dialog of its own returns there; "App installieren" opens none
   const hubEntries = adminEntries.map((section) => ({
     ...section,
@@ -723,8 +725,8 @@ export default function DashboardHeader({
             </span>
           </div>
 
-          {(showAnime || showFilms) && (
-            <div className={showAnime && showFilms ? 'grid grid-cols-2 gap-2' : ''}>
+          {(showAnime || showFilms || showCards) && (
+            <div className={[showAnime, showFilms, showCards].filter(Boolean).length > 1 ? 'grid grid-cols-2 gap-2' : ''}>
               {showAnime && (
                 <button
                   id="btn-mobile-menu-anime"
@@ -749,6 +751,19 @@ export default function DashboardHeader({
                   className="w-full btn-secondary text-sm py-3 px-3 flex items-center justify-center gap-2 text-rose-100 border-rose-500/40 bg-rose-500/10"
                 >
                   <Clapperboard className="w-5 h-5 text-rose-300" aria-hidden="true" /> {t('Filme & Serien')} <BetaPill />
+                </button>
+              )}
+              {showCards && (
+                <button
+                  id="btn-mobile-menu-cards"
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    setView('cards');
+                  }}
+                  className="w-full btn-secondary text-sm py-3 px-3 flex items-center justify-center gap-2 text-sky-100 border-sky-500/40 bg-sky-500/10"
+                >
+                  <GalleryHorizontalEnd className="w-5 h-5 text-sky-300" aria-hidden="true" /> {tc('trading', 'Karten')} <BetaPill />
                 </button>
               )}
             </div>

@@ -682,6 +682,33 @@ function runNewSeasonsCheck(now = new Date()) {
     return entry;
 }
 
+const CARD_PRICES_DAY_KEY = 'card_prices_day';
+// at about two requests a second a full night takes a quarter of an hour; the rest follows the next night
+const CARD_PRICES_PER_NIGHT = 1800;
+let cardPricesRun = null;
+
+/**
+ * Prices of the trading cards (module "Karten", core/modules/cards/store.js): once a day, two hours after the backup hour,
+ * those somebody has, then missing ones older than a week. Resolves with the report, or null when it was not due.
+ */
+function runCardPricesIfDue(now = new Date(), schedule = backupSchedule(), { shouldStop = () => false } = {}) {
+    if (cardPricesRun) return cardPricesRun;
+    const local = localParts(now, schedule.timeZone);
+    const done = db.prepare('SELECT value FROM app_settings WHERE key = ?').get(CARD_PRICES_DAY_KEY);
+    if (local.hour < Math.min(23, schedule.hour + 2) || (done && done.value === local.date)) return Promise.resolve(null);
+    cardPricesRun = (async () => {
+        const { createCtx } = require('../db');
+        const stop = () => shouldStop() || lifecycle.isShuttingDown();
+        const report = await lifecycle.trackJob('Kartenpreise', require('../core/modules/cards/store').refreshPrices(createCtx(), { limit: CARD_PRICES_PER_NIGHT, shouldStop: stop }));
+        // an unreachable TCGdex is asked again at the next hourly check
+        if (!report.stopped) db.prepare('INSERT OR REPLACE INTO app_settings (key, value) VALUES (?, ?)').run(CARD_PRICES_DAY_KEY, local.date);
+        if (report.checked) log.info(`[Karten] ${report.checked} Karten geprüft, ${report.priced} mit Preis`);
+        if (report.failed) log.warn('[Karten] Die Kartendatenbank TCGdex war nicht erreichbar, die letzten Preise bleiben stehen');
+        return report;
+    })().finally(() => { cardPricesRun = null; });
+    return cardPricesRun;
+}
+
 /** Browser push of the release-day reminders (services/push.js), from 9:00 local time once a day; after the anime refresh. */
 function runPushRemindersIfDue({ now = new Date(), shouldStop = () => false } = {}) {
     const { createCtx } = require('../db');
@@ -766,6 +793,12 @@ function initScheduler() {
         } catch (e) {
             log.warn('[Push] Erinnerungen fehlgeschlagen:', e);
         }
+        // last: a night with many cards takes minutes
+        try {
+            if (jobEnabled(moduleCtx, 'cardPrices')) await runCardPricesIfDue(new Date(), backupSchedule(), { shouldStop: () => stopped });
+        } catch (e) {
+            log.warn('[Karten] Preise laden fehlgeschlagen:', e);
+        }
     };
     const first = setTimeout(check, 10000);
     const interval = setInterval(check, CHECK_INTERVAL_MS);
@@ -807,6 +840,7 @@ module.exports = {
     runNewVolumesIfDue,
     runAnimeListSyncIfDue,
     runNewSeasonsCheck,
+    runCardPricesIfDue,
     purgeTrashIfDue,
     runDatabaseMaintenanceIfDue,
     sweepTempArtefacts,

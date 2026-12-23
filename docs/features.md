@@ -68,6 +68,15 @@ The interface has four main views: the collection (Sammlung), the shopping list 
 * **Ratings:** with an OMDb key (instance key under Verwaltung → System → Quellen, or `OMDB_API_KEY`) the detail shows IMDb, Rotten Tomatoes and Metacritic ratings.
 * **Film-Termine:** Radar → "Film-Termine" lists cinema, disc and streaming dates in Germany from TMDB (needs a TMDB key).
 
+## Trading cards (beta)
+
+Off by default: an admin switches it on under Verwaltung → System → Bereiche, and each account can hide it for itself. On a PC it shares the tab "Mehr" with "Filme & Serien" when both are on.
+
+* **Sets:** add German or Japanese Pokémon sets and see what you have, what is missing, what you own twice and roughly what it is worth. Names, pictures and prices come from TCGdex (Cardmarket trend, refreshed once a day, without condition or language).
+* **Fast entry:** type the numbers of a set in one line (`1 4 4 7r`; r = reverse holo), or tap the plus on a card. The missing list can be copied as text.
+* **Copies:** variant, language, condition, owner, price paid, own value and a photo. Graded cards (PSA, CGC, BGS and others) keep company, grade and certificate number and count only with the value you enter.
+* **Own cards:** any other game, new promos or stickers, with your own picture, in own sets or loose.
+
 ## Statistics and housekeeping
 
 * **Statistics:** spending by purchase date, ownership per person, most valuable series, publishers, reading history over 24 months, series and volumes per language, anime figures (the status tiles count your own list). Totals add euro prices only and list other currencies beside them. The collecting time starts at the earliest purchase or creation date unless an admin sets the start date by hand; a hand-set date is marked, and the date form has a button to go back to the automatic start.

@@ -1886,6 +1886,107 @@ function migrationList(log = silentLog) {
                 d.exec('ALTER TABLE user_api_credentials_new RENAME TO user_api_credentials;');
                 d.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_user_api_credentials_owner ON user_api_credentials (COALESCE(user_id, 0), provider);');
             }
+        },
+        {
+            version: 74,
+            name: 'add_cards_module',
+            up: (d) => {
+                // the module "Karten" (core/modules/cards, beta): trading cards by set. The tables exist whether the module is
+                // on or off, so switching it off keeps the data.
+                // card_sets + cards (shared): what a set holds, loaded once from TCGdex, with the last known price in euro.
+                //   A row with a shelf_id is an own set or an own card of that shelf (any game) and seen only there.
+                // card_shelf_sets (shelf): the sets a shelf collects. card_copies (shelf): the copies, equal ones as a count,
+                //   per owner like volume_copies; a graded copy (grader, grade, cert) is only worth its own_value.
+                d.exec(`
+                    CREATE TABLE IF NOT EXISTS card_sets (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        source TEXT NOT NULL CHECK (source IN ('tcgdex', 'own')),
+                        shelf_id INTEGER REFERENCES shelves(id) ON DELETE CASCADE,
+                        game TEXT NOT NULL,
+                        lang TEXT,
+                        source_id TEXT,
+                        name TEXT NOT NULL,
+                        series TEXT,
+                        release_date TEXT,
+                        official INTEGER,
+                        logo TEXT,
+                        created_at TEXT NOT NULL,
+                        CHECK ((source = 'own') = (shelf_id IS NOT NULL))
+                    );
+                    CREATE UNIQUE INDEX IF NOT EXISTS idx_card_sets_source ON card_sets (source, lang, source_id) WHERE source = 'tcgdex';
+                    CREATE INDEX IF NOT EXISTS idx_card_sets_shelf ON card_sets (shelf_id) WHERE shelf_id IS NOT NULL;
+                    CREATE TABLE IF NOT EXISTS cards (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        set_id INTEGER NOT NULL REFERENCES card_sets(id) ON DELETE CASCADE,
+                        shelf_id INTEGER REFERENCES shelves(id) ON DELETE CASCADE,
+                        source_id TEXT,
+                        number TEXT,
+                        position INTEGER NOT NULL DEFAULT 0,
+                        extra INTEGER NOT NULL DEFAULT 0 CHECK (extra IN (0, 1)),
+                        name TEXT NOT NULL,
+                        name_de TEXT,
+                        rarity TEXT,
+                        illustrator TEXT,
+                        dex_id INTEGER,
+                        variants TEXT,
+                        image TEXT,
+                        image_large TEXT,
+                        image_lang TEXT,
+                        price REAL,
+                        price_low REAL,
+                        price_reverse REAL,
+                        price_date TEXT,
+                        checked_at TEXT,
+                        created_at TEXT NOT NULL
+                    );
+                    CREATE UNIQUE INDEX IF NOT EXISTS idx_cards_source ON cards (set_id, source_id) WHERE source_id IS NOT NULL;
+                    CREATE INDEX IF NOT EXISTS idx_cards_set ON cards (set_id, position);
+                    CREATE INDEX IF NOT EXISTS idx_cards_image ON cards (image) WHERE image IS NOT NULL;
+                    CREATE INDEX IF NOT EXISTS idx_cards_image_large ON cards (image_large) WHERE image_large IS NOT NULL;
+                    CREATE TABLE IF NOT EXISTS card_shelf_sets (
+                        shelf_id INTEGER NOT NULL REFERENCES shelves(id) ON DELETE CASCADE,
+                        set_id INTEGER NOT NULL REFERENCES card_sets(id) ON DELETE CASCADE,
+                        created_at TEXT NOT NULL,
+                        PRIMARY KEY (shelf_id, set_id)
+                    );
+                    CREATE INDEX IF NOT EXISTS idx_card_shelf_sets_set ON card_shelf_sets (set_id);
+                    CREATE TABLE IF NOT EXISTS card_copies (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        shelf_id INTEGER NOT NULL REFERENCES shelves(id) ON DELETE CASCADE,
+                        card_id INTEGER NOT NULL REFERENCES cards(id) ON DELETE CASCADE,
+                        owner_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+                        count INTEGER NOT NULL DEFAULT 1 CHECK (count BETWEEN 1 AND 999),
+                        variant TEXT NOT NULL DEFAULT 'normal' CHECK (variant IN ('normal', 'holo', 'reverse', 'first', 'other')),
+                        language TEXT,
+                        condition TEXT,
+                        price REAL,
+                        purchase_date TEXT,
+                        own_value REAL,
+                        value_estimated INTEGER NOT NULL DEFAULT 0 CHECK (value_estimated IN (0, 1)),
+                        grader TEXT,
+                        grade TEXT,
+                        cert TEXT,
+                        photo TEXT,
+                        notes TEXT,
+                        created_at TEXT NOT NULL,
+                        updated_at TEXT NOT NULL
+                    );
+                    CREATE INDEX IF NOT EXISTS idx_card_copies_shelf ON card_copies (shelf_id, card_id);
+                    CREATE INDEX IF NOT EXISTS idx_card_copies_card ON card_copies (card_id);
+                    INSERT OR IGNORE INTO data_versions (scope, version) VALUES ('cards', 0);
+                `);
+                // the server's cover cache (services/coverCache.js) only fetches images a row names and follows this counter:
+                // raised by a new or removed card and a changed image or logo, not by the daily prices
+                const raise = "UPDATE data_versions SET version = version + 1 WHERE scope = 'cards';";
+                d.exec(`
+                    CREATE TRIGGER IF NOT EXISTS trg_dv_card_sets_ins AFTER INSERT ON card_sets WHEN NEW.logo IS NOT NULL BEGIN ${raise} END;
+                    CREATE TRIGGER IF NOT EXISTS trg_dv_card_sets_upd AFTER UPDATE OF logo ON card_sets WHEN NEW.logo IS NOT OLD.logo BEGIN ${raise} END;
+                    CREATE TRIGGER IF NOT EXISTS trg_dv_cards_ins AFTER INSERT ON cards WHEN NEW.image IS NOT NULL BEGIN ${raise} END;
+                    CREATE TRIGGER IF NOT EXISTS trg_dv_cards_del AFTER DELETE ON cards WHEN OLD.image IS NOT NULL BEGIN ${raise} END;
+                    CREATE TRIGGER IF NOT EXISTS trg_dv_cards_upd AFTER UPDATE OF image, image_large ON cards
+                        WHEN NEW.image IS NOT OLD.image OR NEW.image_large IS NOT OLD.image_large BEGIN ${raise} END;
+                `);
+            }
         }
     ];
 }
