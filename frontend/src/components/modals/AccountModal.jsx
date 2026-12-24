@@ -10,6 +10,7 @@ import ApiKeyCard from './ApiKeyCard';
 import TmdbAttribution from '../TmdbAttribution';
 import { WATCH_BUILD, watchAvailable } from '../../app/watch/watchState';
 import { REMINDER_BUILD, canRemind, remindersAvailable } from '../../app/reminders/reminderState';
+import { APP_UPDATE_BUILD, appUpdateAvailable } from '../../app/appUpdate/appUpdateState';
 import { canWebPush } from '../../utils/webPush';
 import LanguageSelect from '../common/LanguageSelect';
 import { t, tn } from '../../i18n/index.js';
@@ -27,6 +28,8 @@ const CrunchyrollCard = WATCH_BUILD ? lazy(() => import('../../app/watch/Crunchy
 const ReminderSwitch = REMINDER_BUILD ? lazy(() => import('../../app/reminders/ReminderSwitch')) : null;
 // browsers: the same reminders by Web Push from the server (utils/webPush.js)
 const WebPushSwitch = REMINDER_BUILD ? null : lazy(() => import('./WebPushSwitch'));
+// the Android app: "App-Updates" (the app updates itself from a GitHub release)
+const AppUpdateSettings = APP_UPDATE_BUILD ? lazy(() => import('../../app/appUpdate/AppUpdateSettings')) : null;
 
 /** Own password change (PUT /api/auth/password): current password, new password twice. Other devices are logged out. */
 function PasswordForm({ onClose }) {
@@ -631,6 +634,11 @@ function GeneralTab({ user = null, offline = false, onShowDevices = null }) {
             </div>
           )}
         </SettingsSection>
+      )}
+      {AppUpdateSettings && appUpdateAvailable() && (
+        <Suspense fallback={null}>
+          <AppUpdateSettings />
+        </Suspense>
       )}
       <ResetViewField />
     </div>

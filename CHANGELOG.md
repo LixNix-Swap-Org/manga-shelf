@@ -1,5 +1,34 @@
 # Changelog
 
+## 4.6.0-beta.3 – 2026-12-25
+
+### Für alle
+- **Das ist die dritte Beta:** Sie ist wieder zum Ausprobieren da, am besten mit einer Kopie deiner Daten. Wer schon eine Beta benutzt, macht mit seinen Daten einfach weiter.
+- **Seltener neu anmelden:** Wer die App regelmäßig benutzt, bleibt angemeldet. Jede Nutzung verlängert die Anmeldung wieder auf 30 Tage, bisher endete sie immer 7 Tage nach dem Einloggen. Ein Gerät, das 30 Tage niemand benutzt, wird abgemeldet; einzelne Geräte meldest du wie bisher unter Konto → Geräte ab. [Zu den Einstellungen](app:einstellungen)
+- **Die Android-App aktualisiert sich selbst:** Gibt es eine neue Version, fragt die App beim Start, ob du aktualisieren willst, und zeigt, was neu ist. Ein Tipp lädt sie von GitHub, prüft sie und öffnet die Installation, ganz ohne Play Store. Beim allerersten Mal erlaubst du Android einmal, dass Manga Shelf Apps installieren darf. „Später“ fragt am nächsten Tag wieder, „Diese Version überspringen“ erst bei der nächsten Version. Unter Einstellungen → Allgemein → „App-Updates“ siehst du deine Version und kannst selbst nachsehen. Diese Version installierst du noch von Hand, danach meldet sich die App selbst, sobald 4.6.0 fertig ist. [Zu den Einstellungen](app:einstellungen)
+- **Fehlende Bände überall gleich gezählt:** „Fehlt noch“ über den Bänden nennt jetzt dieselbe Zahl wie der Knopf in der kompakten Ansicht. Schuber und Sonderausgaben stehen extra daneben, zum Beispiel „Lücken: 15 fehlend + 1 Extra“.
+
+### Before updating
+- **This is a beta.** Coming from 4.6.0-beta.1 or 4.6.0-beta.2 there is nothing to prepare: no new database migration. Coming from 4.5.0, start it with a copy of the data: afterwards 4.5.0 can no longer open the database. A database that ran another test build must not be reused.
+- **From 4.5.0, database migrations 73–78** run at the first start, after the usual backup; what they do is listed under 4.6.0-beta.1. Going back restores that backup.
+- **The new areas are off** until an admin switches them on in the administration ("Verwaltung → Bereiche"). With the trading cards on, the server also connects to `api.tcgdex.net` and `assets.tcgdex.net` (card data, prices and pictures, no key, no personal data).
+- **Sign-ins last longer:** 30 days from the last use instead of 7 days from signing in. A sign-in that is still valid is extended by itself.
+
+### Before updating (de)
+- **Das ist eine Beta.** Von 4.6.0-beta.1 oder 4.6.0-beta.2 aus ist nichts vorzubereiten, es gibt keine neue Datenbank-Migration. Von 4.5.0 aus starte sie mit einer Kopie der Daten: Danach lässt sich die Datenbank nicht mehr mit 4.5.0 öffnen. Eine Datenbank, die mit einem anderen Test-Stand gelaufen ist, darfst du nicht weiterverwenden.
+- **Von 4.5.0 aus laufen beim ersten Start die Datenbank-Migrationen 73–78**, nach dem üblichen Backup; was sie tun, steht bei 4.6.0-beta.1. Zurück geht es über dieses Backup.
+- **Die neuen Bereiche sind aus**, bis ein Admin sie unter Verwaltung → Bereiche einschaltet. Mit „Karten“ fragt der Server auch `api.tcgdex.net` und `assets.tcgdex.net` ab (Kartendaten, Preise und Bilder, ohne Schlüssel und ohne persönliche Daten).
+- **Anmeldungen halten länger:** 30 Tage ab der letzten Nutzung statt 7 Tage ab dem Einloggen. Eine noch gültige Anmeldung verlängert sich von selbst.
+
+### Changes
+- **Sliding sign-in** (`middleware/auth.js`, `services/sessions.js`): a session token is valid for 30 days instead of 7 (cookie `maxAge` too). `requireAuth` signs a token that is older than a day again with the same `jti` and session version for another 30 days and moves its `user_sessions.expires_at` along (`renewSession`, `sessions.renew`); the browser gets the new cookie, an app (bearer) the header `X-Session-Token` (exposed to the app origins through CORS), never the cookie session's token in a header. A route that signs a new token or clears the cookie drops that renewal from its answer (`setAuthCookie`/`clearAuthCookie`). The app build (`utils/api.js` → `renewToken` in `app/connection.js`) keeps the renewed token only while the one it sent is still stored and the new one has the same `jti` and a later expiry, so a logout, a new sign-in or a server switch in the meantime is never undone; running downloads keep going (`downloadManager` compares the sign-in, not the token). Logout now marks the sign-in's row ended until it expires instead of deleting it, so every copy of its token, an older one from before a renewal included, is refused. Tokens without `jti` are not renewed.
+
+### Fixes
+- **Missing volumes counted alike:** the chip "Fehlt noch" counts only regular volumes among the gaps, like "N fehlen" in the compact head and the rows in the list; box sets and special editions Manga Passion knows stand apart on the gap switch ("Lücken: 15 fehlend + 1 Extra"; `extraGapCount` of `VolumeFilterBar`).
+
+### Apps
+- **The Android app updates itself without the Play Store** (`frontend/src/app/appUpdate/`, `AppUpdatePlugin` in `mobile/plugins/mangashelf-native`, bridge version 5): a few seconds after the start, and when the app comes back to the foreground, it looks at the latest GitHub release at most once a day (`api.github.com/repos/…/releases/latest`, stored per device in Preferences `app-update`). When the release carries `manga-shelf-X.Y.Z-android.apk` and is newer than the installed version, a sheet "Neue Version verfügbar" names the version, the download size and the "Für alle" items of every version in between (the CHANGELOG at the release tag; other UI languages get the non-technical English sections). "Jetzt aktualisieren" takes the APK's SHA-256 from `SHA256SUMS.txt` and lets the plugin download it into the app's cache (only release asset URLs of this repository, redirects only to the GitHub download hosts, at most 300 MB) and check it: the checksum, the same package, no lower `versionCode` and exactly the signing certificates of the installed app. Then it hands the file to the system installer through the app's FileProvider; Android asks once for "Install unknown apps" (`REQUEST_INSTALL_PACKAGES`, the sheet explains it and opens that setting) and again before every update, it never installs silently. "Später" waits a day, "Diese Version überspringen" until a newer version; a checked file waiting in the cache is installed without a second download. Einstellungen → Allgemein has a section "App-Updates" (this device): the switch of the daily check, the installed version, the last check, "Jetzt prüfen", "Auf X aktualisieren" and "Wieder anzeigen" for a skipped version. Browsers, the desktop app and the iPhone app have none of it (the web build drops the chunks). It works from the version after the one that brings it: installed apps up to 4.6.0-beta.2 have to be updated by hand once. A beta app is never offered another beta, only its finished version (`installedVersion`; both carry the same `versionCode`).
+
 ## 4.6.0-beta.2 – 2026-12-24
 
 ### Für alle

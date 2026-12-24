@@ -789,6 +789,7 @@ export default function MangaDetail({ user, onUnauthorized }) {
             currentReaderReadCount={currentReaderReadCount}
             currentReaderUnreadCount={currentReaderUnreadCount}
             detectedGaps={detectedGaps}
+            extraGapCount={detectedGaps.length - shoppingGapNumbers.size}
             gapsAllowedByFilters={gapsAllowedByFilters}
             isOffline={isOffline}
             handleResetFilters={handleResetFilters}

@@ -172,6 +172,20 @@ describe('downloads belong to one session', () => {
     expect(clickSpy).not.toHaveBeenCalled();
   });
 
+  it('a renewed token of the same sign-in keeps the download running', async () => {
+    const b64url = (value) => btoa(JSON.stringify(value)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
+    const token = (claims) => `${b64url({ alg: 'HS256' })}.${b64url(claims)}.c2ln`;
+    setServer({ token: token({ jti: 'one', exp: 100 }) });
+    const net = streamingFetch();
+    const first = startDownload('/api/backup');
+    setServer({ token: token({ jti: 'one', exp: 200 }) });
+    expect(net.signal.aborted).toBe(false);
+    expect(startDownload('/api/backup')).toBe(first);
+    setServer({ token: token({ jti: 'two', exp: 300 }) });
+    expect(net.signal.aborted).toBe(true);
+    expect(await first).toBe(false);
+  });
+
   it('a logout (cancelAllDownloads) never lets a start right after it join the cancelled download', async () => {
     streamingFetch();
     const first = startDownload('/api/backup');
