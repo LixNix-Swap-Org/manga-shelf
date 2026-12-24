@@ -64,5 +64,8 @@
     <!-- Android 13+: release-day reminders (LocalNotifications); asked only when the switch is turned on. No
          SCHEDULE_EXACT_ALARM: the plugin falls back to an inexact alarm, which is enough for a morning reminder -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- the app updates itself from a GitHub release (AppUpdatePlugin): Android asks the person once to allow installing
+         from this app, and the system installer asks again before every update. Never installs silently -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 </manifest>
