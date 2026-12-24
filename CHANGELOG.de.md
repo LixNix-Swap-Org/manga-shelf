@@ -2,6 +2,11 @@
 
 Die vollständige Liste jeder Version ab 4.0.0 auf Deutsch, für „Was ist neu“ in der App. Versionen, Abschnitte und Punkte entsprechen `CHANGELOG.md`; „Für alle“ und die Hinweise vor dem Update (`### Before updating (de)`) stehen dort.
 
+## Unreleased
+
+### Korrekturen
+- **Lücken-Hinweis zählt wie der Filter:** Der gelbe Hinweis über den Bänden nennt die fehlenden Bände („15 Lücken entdeckt“) und danach Schuber und Sonderausgaben („dazu Sonderausgabe/Schuber: …“), statt beides zusammenzuzählen (`GapNotices.jsx`).
+
 ## 4.6.0-beta.3 – 2026-12-25
 
 ### Änderungen

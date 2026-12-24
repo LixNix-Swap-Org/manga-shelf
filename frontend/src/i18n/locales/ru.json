@@ -1,7 +1,7 @@
 {
   " (+ {count} weitere)": " (+ ещё {count})",
   " · ca. {price}": " · ок. {price}",
-  " · davon {count}": " · из них {count}",
+  " · dazu {count}": " · плюс {count}",
   " · gefiltert": " · отфильтровано",
   "\"{name}\" im Backup ist verschlüsselt.": "Резервная копия: файл «{name}» зашифрован.",
   "\"{name}\" im Backup ist zu groß (erlaubt sind {max}).": "Резервная копия: файл «{name}» слишком большой (допустимо {max}).",
@@ -3844,7 +3844,7 @@
   "copy::Übernehmen": "Перенести",
   "das Backup von vor dem Update fehlt": "нет резервной копии, созданной перед обновлением",
   "das Backup von vor dem Update wurde verändert": "резервная копия, созданная перед обновлением, изменена",
-  "davon Sonderausgabe/Schuber: {list}": "из них спецвыпуск/бокс: {list}",
+  "dazu Sonderausgabe/Schuber: {list}": "плюс спецвыпуск/бокс: {list}",
   "dazu {expected} erwartet": "плюс ожидается {expected}",
   "diesen Band": "этот том",
   "drei Buchstaben, z. B. EUR": "три буквы, например EUR",

@@ -1,7 +1,7 @@
 {
   " (+ {count} weitere)": " （另有 {count} 个）",
   " · ca. {price}": " · 约 {price}",
-  " · davon {count}": " · 其中 {count}",
+  " · dazu {count}": " · 另有 {count}",
   " · gefiltert": " · 已筛选",
   "\"{name}\" im Backup ist verschlüsselt.": "备份中的“{name}”已加密。",
   "\"{name}\" im Backup ist zu groß (erlaubt sind {max}).": "备份中的“{name}”过大（上限为 {max}）。",
@@ -3658,7 +3658,7 @@
   "copy::Übernehmen": "导入",
   "das Backup von vor dem Update fehlt": "缺少更新前的备份",
   "das Backup von vor dem Update wurde verändert": "更新前的备份已被更改",
-  "davon Sonderausgabe/Schuber: {list}": "其中特装版/套装：{list}",
+  "dazu Sonderausgabe/Schuber: {list}": "另有特装版/套装：{list}",
   "dazu {expected} erwartet": "另有 {expected} 预计",
   "diesen Band": "此卷",
   "drei Buchstaben, z. B. EUR": "三个字母，如 EUR",

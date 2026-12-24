@@ -46,6 +46,16 @@ describe('GapNotices: announced volumes and extras', () => {
     expect(screen.queryByText(/angekündigt/)).toBeNull();
   });
 
+  it('counts the missing volumes like the filter chip and names box sets and special editions after them', () => {
+    const mixed = entries({ label: 7, type: 'volume' }, { label: '3 (Collectors Edition)', type: 'special_edition' }, { label: 8, type: 'volume' });
+    const { container, rerender } = render(<GapNotices {...base({ ...mixed, ghostsShown: true })} />);
+    expect(container.textContent).toContain('2 Lücken entdeckt · dazu Sonderausgabe/Schuber: 3 (Collectors Edition)');
+    rerender(<GapNotices {...base(mixed)} />);
+    expect(container.textContent).toMatch(/2 Lücken entdeckt: [^·]*7, [^·]*8 · dazu 1 Sonderausgabe\/Schuber/);
+    rerender(<GapNotices {...base({ ...entries({ label: '11 (Schuber)', type: 'schuber' }), ghostsShown: true })} />);
+    expect(container.textContent).toContain('1 Sonderausgabe/Schuber entdeckt: 11 (Schuber)');
+  });
+
   it('announced volumes alone show no gap banner', () => {
     render(<GapNotices {...base({ ...entries(), announcedGapCount: 19 })} />);
     expect(screen.queryByText(/angekündigt/)).toBeNull();

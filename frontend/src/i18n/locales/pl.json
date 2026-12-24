@@ -1,7 +1,7 @@
 {
   " (+ {count} weitere)": " (+ {count} więcej)",
   " · ca. {price}": " · ok. {price}",
-  " · davon {count}": " · w tym {count}",
+  " · dazu {count}": " · oraz {count}",
   " · gefiltert": " · przefiltrowane",
   "\"{name}\" im Backup ist verschlüsselt.": "„{name}” w kopii zapasowej jest zaszyfrowany.",
   "\"{name}\" im Backup ist zu groß (erlaubt sind {max}).": "„{name}” w kopii zapasowej jest za duży (dozwolone: {max}).",
@@ -3844,7 +3844,7 @@
   "copy::Übernehmen": "Przenieś",
   "das Backup von vor dem Update fehlt": "brakuje kopii zapasowej sprzed aktualizacji",
   "das Backup von vor dem Update wurde verändert": "kopia zapasowa sprzed aktualizacji została zmieniona",
-  "davon Sonderausgabe/Schuber: {list}": "w tym wydanie specjalne/box: {list}",
+  "dazu Sonderausgabe/Schuber: {list}": "oraz wydanie specjalne/box: {list}",
   "dazu {expected} erwartet": "plus oczekiwane {expected}",
   "diesen Band": "ten tom",
   "drei Buchstaben, z. B. EUR": "trzy litery, np. EUR",

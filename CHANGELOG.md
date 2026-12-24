@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+- **Gap notice counts like the filter:** the yellow notice above the volumes names the missing volumes ("15 Lücken entdeckt") and the box sets and special editions after them ("dazu Sonderausgabe/Schuber: …"), instead of adding both up (`GapNotices.jsx`).
+
 ## 4.6.0-beta.3 – 2026-12-25
 
 ### Für alle

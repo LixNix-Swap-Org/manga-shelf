@@ -1,7 +1,7 @@
 {
   " (+ {count} weitere)": " (+ altri {count})",
   " · ca. {price}": " · circa {price}",
-  " · davon {count}": " · di cui {count}",
+  " · dazu {count}": " · più {count}",
   " · gefiltert": " · filtrato",
   "\"{name}\" im Backup ist verschlüsselt.": "“{name}” nel backup è cifrato.",
   "\"{name}\" im Backup ist zu groß (erlaubt sind {max}).": "“{name}” nel backup è troppo grande (massimo consentito: {max}).",
@@ -3782,7 +3782,7 @@
   "copy::Übernehmen": "Copia",
   "das Backup von vor dem Update fehlt": "manca il backup precedente all’aggiornamento",
   "das Backup von vor dem Update wurde verändert": "il backup precedente all’aggiornamento è stato modificato",
-  "davon Sonderausgabe/Schuber: {list}": "di cui edizione speciale/cofanetto: {list}",
+  "dazu Sonderausgabe/Schuber: {list}": "più edizione speciale/cofanetto: {list}",
   "dazu {expected} erwartet": "più {expected} previsti",
   "diesen Band": "questo volume",
   "drei Buchstaben, z. B. EUR": "tre lettere, ad es. EUR",
