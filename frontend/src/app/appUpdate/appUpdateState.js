@@ -81,6 +81,11 @@ export function writeState(native, patch) {
 /** Whether a check is due: switched on and the last one is a day old (or `force`). */
 export const checkDue = (state, now, force = false) => Boolean(state?.enabled) && (force || !state.checkedAt || now - state.checkedAt >= CHECK_EVERY_MS || now < state.checkedAt);
 
+const BUILD_VERSION = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '';
+
+/** The installed version: Android's versionName leaves out "-beta.N" (mobile/scripts/sync-version.js), so a beta build adds it and is offered its finished version. */
+export const installedVersion = (versionName, build = BUILD_VERSION) => (isVersion(build) && build.startsWith(`${versionName}-`) ? build : versionName);
+
 /** Whether the stored release is newer than the installed version. */
 export const isNewer = (latest, installed) => Boolean(latest) && isVersion(installed) && compareVersions(latest.version, installed) > 0;
 

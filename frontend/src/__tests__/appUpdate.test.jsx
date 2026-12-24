@@ -10,7 +10,7 @@ import { act, render, screen, waitFor, fireEvent } from '@testing-library/react'
 import { fakeResponse } from './fakeResponse';
 import {
   APP_UPDATE_BUILD, APP_UPDATE_KEY, APP_UPDATE_OPEN_EVENT, CHECK_EVERY_MS, LATER_MS, appUpdateBridge, checkDue, cleanLatest,
-  readState, shouldOffer, writeState
+  installedVersion, isNewer, readState, shouldOffer, writeState
 } from '../app/appUpdate/appUpdateState';
 import {
   LATEST_URL, apkName, changelogUrl, checksumFor, fetchChecksum, fetchLatest, newItems, releaseFromApi
@@ -259,6 +259,14 @@ describe('the sheet', () => {
     expect(fetchMock).toHaveBeenCalledWith(LATEST_URL, expect.anything());
     expect(bridge.stored()).toMatchObject({ latest: { version: '4.6.0' } });
     expect(bridge.stored().checkedAt).toBeGreaterThan(0);
+  });
+
+  it('a beta knows its finished version as newer: Android names both X.Y.Z', () => {
+    expect(installedVersion('4.6.0', '4.6.0-beta.3')).toBe('4.6.0-beta.3');
+    expect(isNewer(LATEST, installedVersion('4.6.0', '4.6.0-beta.3'))).toBe(true);
+    expect(installedVersion('4.6.0', '4.6.0')).toBe('4.6.0');
+    expect(isNewer(LATEST, installedVersion('4.6.0', '4.6.0'))).toBe(false);
+    expect(installedVersion('4.5.0', '4.6.0-beta.3')).toBe('4.5.0');
   });
 
   it('stays closed when the installed app is current, and drops downloaded leftovers', async () => {

@@ -7,7 +7,7 @@ import { useLanguage } from '../../i18n/react.jsx';
 import { getLanguage, t } from '../../i18n/index.js';
 import { formatNumber } from '../../utils/format';
 import {
-  APP_UPDATE_CHANGED_EVENT, APP_UPDATE_OPEN_EVENT, LATER_MS, START_DELAY_MS, appUpdateBridge, checkDue, isNewer, megabytes,
+  APP_UPDATE_CHANGED_EVENT, APP_UPDATE_OPEN_EVENT, LATER_MS, START_DELAY_MS, appUpdateBridge, checkDue, installedVersion, isNewer, megabytes,
   readState, shouldOffer, writeState
 } from './appUpdateState';
 import { RELEASES_PAGE, fetchChecksum, fetchLatest } from './appUpdateCheck';
@@ -94,13 +94,14 @@ export default function AppUpdateHost() {
     busyRef.current = true;
     try {
       const info = await plugin.info();
-      setInstalled(info.versionName);
+      const own = installedVersion(info.versionName);
+      setInstalled(own);
       let state = await readState(native);
       const now = Date.now();
-      if (checkDue(state, now, force) || (state.latest && state.latest.language !== getLanguage() && isNewer(state.latest, info.versionName))) {
+      if (checkDue(state, now, force) || (state.latest && state.latest.language !== getLanguage() && isNewer(state.latest, own))) {
         setChecking(true);
         try {
-          const { latest: found } = await fetchLatest({ installed: info.versionName, language: getLanguage() });
+          const { latest: found } = await fetchLatest({ installed: own, language: getLanguage() });
           state = await writeState(native, { checkedAt: Date.now(), latest: found });
         } catch (_) {
           // offline or GitHub unreachable: the next start tries again
@@ -109,8 +110,8 @@ export default function AppUpdateHost() {
         }
       }
       // a checked file of an older or the running version is deleted natively; a stale one of another version too
-      if (!isNewer(state.latest, info.versionName)) plugin.cleanup().catch(() => {});
-      offer(state, info.versionName, info.ready, { asked });
+      if (!isNewer(state.latest, own)) plugin.cleanup().catch(() => {});
+      offer(state, own, info.ready, { asked });
     } catch (err) {
       console.warn('[App-Update]', err?.message || err);
     } finally {

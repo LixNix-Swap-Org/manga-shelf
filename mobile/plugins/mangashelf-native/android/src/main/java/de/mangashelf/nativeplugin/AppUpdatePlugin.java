@@ -42,7 +42,7 @@ import okhttp3.ResponseBody;
 
 /**
  * Updates the Android app from a GitHub release without the Play Store (frontend/src/app/appUpdate). The app asks; this
- * plugin downloads the release APK into the cache, checks it (SHA-256 of SHA256SUMS.txt, the same package, a higher
+ * plugin downloads the release APK into the cache, checks it (SHA-256 of SHA256SUMS.txt, the same package, no lower
  * versionCode, the same signing certificates as the installed app) and hands it to the system installer, which asks
  * the person once more. Android never installs silently, and it refuses an APK signed with another key anyway.
  * Only release asset URLs of this repository are fetched; the file to install is never a path from JavaScript.
@@ -211,12 +211,15 @@ public class AppUpdatePlugin extends Plugin {
         notifyListeners("progress", event);
     }
 
-    /** Same package, a newer versionCode and exactly the signing certificates of the installed app. */
+    /**
+     * Same package, no lower versionCode and exactly the signing certificates of the installed app. A beta carries the
+     * versionCode of its finished version (sync-version.js), so an equal one has to pass; Android installs it as well.
+     */
     private void checkPackage(File apk) throws Exception {
         PackageInfo own = installed();
         PackageInfo other = archive(apk);
         if (other == null || !getContext().getPackageName().equals(other.packageName)) throw new UpdateError("package", "Andere App");
-        if (PackageInfoCompat.getLongVersionCode(other) <= PackageInfoCompat.getLongVersionCode(own)) throw new UpdateError("older", "Nicht neuer");
+        if (PackageInfoCompat.getLongVersionCode(other) < PackageInfoCompat.getLongVersionCode(own)) throw new UpdateError("older", "Nicht neuer");
         Set<String> mine = certs(own);
         if (mine.isEmpty() || !mine.equals(certs(other))) throw new UpdateError("signature", "Anders signiert");
     }
@@ -317,7 +320,7 @@ public class AppUpdatePlugin extends Plugin {
         return "manga-shelf-" + version + ".apk";
     }
 
-    /** The version of a checked APK in the cache that is newer than the installed one; older leftovers are deleted. */
+    /** The version of a checked APK in the cache that is not older than the installed one; older leftovers are deleted. */
     private String readyVersion(long ownCode) {
         if (running != null) return null;
         File[] files = updateDir().listFiles();
@@ -326,7 +329,7 @@ public class AppUpdatePlugin extends Plugin {
         for (File f : files) {
             String name = f.getName();
             PackageInfo info = name.endsWith(".apk") ? archive(f) : null;
-            if (info != null && PackageInfoCompat.getLongVersionCode(info) > ownCode && name.equals(apkName(info.versionName))) {
+            if (info != null && PackageInfoCompat.getLongVersionCode(info) >= ownCode && name.equals(apkName(info.versionName))) {
                 ready = info.versionName;
             } else {
                 f.delete();

@@ -1,6 +1,6 @@
 {
   "name": "manga-shelf-backend",
-  "version": "4.6.0-beta.2",
+  "version": "4.6.0-beta.3",
   "description": "Manga Shelf Backend for Pterodactyl",
   "main": "index.js",
   "engines": {

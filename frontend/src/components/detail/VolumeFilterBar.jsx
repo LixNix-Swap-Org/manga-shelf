@@ -3,7 +3,7 @@ import { ArrowUpDown, BookCheck, BookOpen, Calendar, Check, ListChecks, Building
 import { CONDITION_NONE, READ_FILTER, UNREAD_FILTER } from '../../utils/volumeHelpers';
 import { mpPillText } from './volumeViewHelpers';
 import { formatCount } from '../../utils/format';
-import { t } from '../../i18n/index.js';
+import { t, tn } from '../../i18n/index.js';
 import { payloadText } from '../../i18n/serverText.js';
 import { rich } from '../../i18n/react.jsx';
 import { conditionLabel } from '../../utils/enumLabels';
@@ -20,6 +20,7 @@ export default function VolumeFilterBar({
   currentReaderReadCount,
   currentReaderUnreadCount,
   detectedGaps,
+  extraGapCount = 0,
   gapsAllowedByFilters = true,
   handleResetFilters,
   handleSetVolumeViewMode,
@@ -63,7 +64,10 @@ export default function VolumeFilterBar({
 }) {
   const showTypeChip = (type, count) => count > 0 || volumeTypeFilter === type;
   const showTypeRow = specialEditionCount > 0 || schuberCount > 0 || specialCount > 0 || volumeTypeFilter !== 'ALL';
-  const visibleGapCount = showGaps && gapsAllowedByFilters ? detectedGaps.length : 0;
+  // box sets and special editions Manga Passion knows besides the volumes are no missing volumes: named apart, as the
+  // list shows no ghost for them and "N fehlen" in the compact head leaves them out
+  const regularGapCount = detectedGaps.length - extraGapCount;
+  const visibleGapCount = showGaps && gapsAllowedByFilters ? regularGapCount : 0;
   // phones: publisher, condition, sort, search and the type row wait behind "Filter" (as on the collection); from sm on
   // everything sits in the bar as before
   const [panelOpen, setPanelOpen] = useState(false);
@@ -168,7 +172,10 @@ export default function VolumeFilterBar({
           title={showGaps ? t('Lücken-Erkennung in Regal & Karten aktiv (Klicken zum Ausblenden)') : t('Lücken-Erkennung ausgeblendet (Klicken zum Aktivieren)')}
         >
           {showGaps ? <Eye className="w-3.5 h-3.5 text-amber-400" /> : <EyeOff className="w-3.5 h-3.5 text-slate-400" />}
-          <span>{rich('Lücken: {missing}', { missing: <strong>{t('{count} fehlend', { count: detectedGaps.length })}</strong> })}</span>
+          <span>{rich('Lücken: {missing}', { missing: <strong>{[
+            regularGapCount > 0 ? t('{count} fehlend', { count: regularGapCount }) : null,
+            extraGapCount > 0 ? (regularGapCount > 0 ? tn('+ {n} Extra', '+ {n} Extras', extraGapCount) : tn('{n} Extra', '{n} Extras', extraGapCount)) : null
+          ].filter(Boolean).join(' ')}</strong> })}</span>
           <span className={`text-[10px] px-1.5 py-0.5 rounded font-bold ${showGaps ? 'bg-amber-400/20 text-amber-300' : 'bg-slate-800 text-slate-400'}`}>
             {showGaps ? t('AN') : t('AUS')}
           </span>

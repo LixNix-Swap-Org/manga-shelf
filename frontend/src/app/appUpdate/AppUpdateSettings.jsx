@@ -4,7 +4,7 @@ import SettingsHelp from '../../components/modals/SettingsHelp';
 import { SettingsSection } from '../../components/modals/SettingsExtras';
 import { formatDateTime } from '../../utils/format';
 import { getLanguage, t } from '../../i18n/index.js';
-import { APP_UPDATE_CHANGED_EVENT, APP_UPDATE_OPEN_EVENT, appUpdateBridge, isNewer, readState, writeState } from './appUpdateState';
+import { APP_UPDATE_CHANGED_EVENT, APP_UPDATE_OPEN_EVENT, appUpdateBridge, installedVersion, isNewer, readState, writeState } from './appUpdateState';
 import { fetchLatest } from './appUpdateCheck';
 
 /**
@@ -25,7 +25,7 @@ export default function AppUpdateSettings() {
     let active = true;
     Promise.all([native.plugins.AppUpdate.info(), readState(native)]).then(([info, stored]) => {
       if (!active) return;
-      setInstalled(info.versionName);
+      setInstalled(installedVersion(info.versionName));
       setState(stored);
     }).catch(() => {});
     const onChanged = (e) => { if (e.detail) setState(e.detail); };

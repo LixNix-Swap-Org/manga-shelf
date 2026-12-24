@@ -351,7 +351,9 @@ describe('mangashelf-native plugin package', () => {
     assert.match(src, /@CapacitorPlugin\(name = "AppUpdate"\)/);
     assert.match(src, /DOWNLOAD_PREFIX = "https:\/\/github\.com\/LixNix-Swap-Org\/manga-shelf\/releases\/download\/"/);
     assert.deepEqual(quoted(/DOWNLOAD_HOSTS = [^;]*;/.exec(src)[0]), ['github.com', 'objects.githubusercontent.com', 'release-assets.githubusercontent.com']);
-    // SHA-256 of SHA256SUMS.txt, same package, newer versionCode, same signing certificates
+    // SHA-256 of SHA256SUMS.txt, same package, no lower versionCode (a beta has the one of its finished version), same signing certificates
+    assert.match(src, /getLongVersionCode\(other\) < PackageInfoCompat/);
+    assert.match(src, /getLongVersionCode\(info\) >= ownCode/);
     assert.match(src, /new UpdateError\("checksum"/);
     assert.match(src, /new UpdateError\("package"/);
     assert.match(src, /new UpdateError\("older"/);
