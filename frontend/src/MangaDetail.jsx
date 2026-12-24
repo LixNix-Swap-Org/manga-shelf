@@ -46,6 +46,7 @@ import { useShelfAccess } from './hooks/useShelfViewer';
 import { editionCurrency } from './utils/editions';
 import useModules from './hooks/useModules';
 import useRelatedEntries from './hooks/useRelatedEntries';
+import useSeriesView from './hooks/useSeriesView';
 
 export { DETAIL_SCROLL_KEY, findDuplicateEntries, backLinkTarget } from './components/detail/detailPage';
 
@@ -82,6 +83,10 @@ export default function MangaDetail({ user, onUnauthorized }) {
   const navigate = useNavigate();
   const backTo = backLinkTarget(location.state);
   const addVolumeRef = useRef(null);
+  const volumeListRef = useRef(null);
+  // compact or classic head on a phone, chosen per account; its menu button sits in the row of "Zurück"
+  const seriesView = useSeriesView(user?.id);
+  const [menuSlot, setMenuSlot] = useState(null);
   const detailTab = detailTabFromSearch(location.search);
   const setDetailTab = (tab) => {
     const params = new URLSearchParams(location.search);
@@ -395,6 +400,22 @@ export default function MangaDetail({ user, onUnauthorized }) {
     field.focus({ preventScroll: true });
     revealAboveKeyboard(field);
   });
+  // "N fehlen" in the compact head: only the missing volumes with their gaps, a second tap shows everything again. Counts
+  // what the list then shows: gaps of regular volumes, not the box sets and editions Manga Passion knows besides them
+  const shownMissing = missingCount + shoppingGapNumbers.size;
+  const missingOnly = volumeFilter === 'Fehlt' && detailTab === 'baende';
+  const toggleMissing = () => {
+    handleResetFilters();
+    if (missingOnly) return;
+    setVolumeFilter('Fehlt');
+    if (shoppingGapNumbers.size > 0 && !showGaps) handleToggleShowGaps();
+    showVolumes(() => setTimeout(() => volumeListRef.current?.scrollIntoView?.({ block: 'start', behavior: 'smooth' }), 0));
+  };
+  const markNextRead = nextUnreadVolume ? () => handleToggleVolumeRead(nextUnreadVolume, nextReaderId) : undefined;
+  const nextReader = readers.find((r) => String(r.user_id) === String(nextReaderId));
+  const nextReadText = nextUnreadVolume && (String(nextReaderId) === String(user?.id) || !nextReader
+    ? t('Band {volume} gelesen', { volume: nextUnreadVolume.volume_number })
+    : t('{name}: Band {volume} gelesen', { name: nextReader.display_name || nextReader.username, volume: nextUnreadVolume.volume_number }));
   const openScannedVolume = (vol) => {
     if (canEdit) {
       handleOpenEditVolume(vol);
@@ -569,13 +590,14 @@ export default function MangaDetail({ user, onUnauthorized }) {
   return (
     <div className={`${PAGE_CLASS} ${isOffline ? PHONE_PADDING_OFFLINE : PHONE_PADDING}`}>
       <SkipLink />
-      <nav aria-label={t('Seitennavigation')} className="max-w-[1680px] 2xl:max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-8 pt-[max(1.5rem,env(safe-area-inset-top))] pb-4">
+      <nav aria-label={t('Seitennavigation')} className="max-w-[1680px] 2xl:max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-8 pt-[max(1.5rem,env(safe-area-inset-top))] pb-4 max-sm:flex max-sm:items-center max-sm:justify-between max-sm:gap-3">
         <Link 
           to={backTo} 
           className="inline-flex items-center gap-2 text-slate-400 hover:text-white transition-colors text-sm font-medium bg-slate-900/60 hover:bg-slate-800/80 px-3.5 py-2 rounded-xl border border-slate-800 shadow-sm"
         >
           <ArrowLeft className="w-4 h-4 text-brand-400" /> {t('Zurück zur Übersicht')}
         </Link>
+        <div ref={setMenuSlot} className="shrink-0 sm:hidden" />
       </nav>
 
       <main id={MAIN_ID} tabIndex={-1} className="focus:outline-none max-w-[1680px] 2xl:max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-8">
@@ -632,6 +654,10 @@ export default function MangaDetail({ user, onUnauthorized }) {
           canWish={Boolean(user) && !isOffline && !['guest', 'visitor'].includes(user?.role)}
           onWishSaved={(wish) => patchManga((m) => ({ ...m, ...wish, wished: wish.wish_priority !== null && !(Number(m.owned_volumes) > 0) ? 1 : 0 }))}
           onEditionsChanged={fetchManga}
+          view={seriesView}
+          menuSlot={menuSlot}
+          reading={{ count: Math.min(currentReaderReadCount, ownedCount), nextText: nextReadText, onMarkNext: markNextRead }}
+          missing={manga.collecting === 'abgebrochen' ? null : { count: shownMissing, active: missingOnly, onToggle: toggleMissing }}
           related={related}
           // the link to "Infos" goes while that tab is open
           onShowInfo={detailTab === 'infos' ? null : () => {
@@ -699,7 +725,7 @@ export default function MangaDetail({ user, onUnauthorized }) {
 
         {/* VOLUMES CHECKLIST SECTION */}
         {detailTab === 'baende' && (
-        <section aria-labelledby="volumes-heading" className="glass-panel p-6 sm:p-8 rounded-3xl border border-slate-800/80 shadow-2xl">
+        <section aria-labelledby="volumes-heading" className={`glass-panel ${seriesView.compact ? 'p-4' : 'p-6'} sm:p-8 rounded-3xl border border-slate-800/80 shadow-2xl`}>
           
           <VolumesHeader
             canEdit={canEdit}
@@ -728,7 +754,8 @@ export default function MangaDetail({ user, onUnauthorized }) {
             readDate={readDate}
             setReadDate={setReadDate}
             nextUnreadVolume={nextUnreadVolume}
-            onMarkNextRead={nextUnreadVolume ? () => handleToggleVolumeRead(nextUnreadVolume, nextReaderId) : undefined}
+            onMarkNextRead={seriesView.compact && seriesView.parts.actions ? undefined : markNextRead}
+            showProgress={!(seriesView.compact && seriesView.parts.progress)}
             owners={{
               users: readers,
               volumes,
@@ -820,6 +847,7 @@ export default function MangaDetail({ user, onUnauthorized }) {
           </NoticesGroup>
 
           {/* Volumes Grid */}
+          <div ref={volumeListRef} className="scroll-mt-4" />
           {displayVolumeItems.length === 0 ? (
             <VolumesEmptyState hasVolumes={volumes.length > 0} hasActiveFilters={hasActiveFilters} onResetFilters={handleResetFilters} />
           ) : (

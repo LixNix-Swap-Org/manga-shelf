@@ -1,0 +1,190 @@
+// The phone head of a series page: compact or classic per account, its parts, the menu and the two big buttons.
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, renderHook, screen, waitFor, within } from '@testing-library/react';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import MangaDetail from '../MangaDetail';
+import useSeriesView, { SERIES_VIEW_PARTS, parseSeriesView, seriesViewKey } from '../hooks/useSeriesView';
+import { resetViewPreferences } from '../utils/viewReset';
+import { fakeResponse } from './fakeResponse';
+
+const EDITOR = { id: 1, username: 'max', role: 'admin' };
+const vol = (n, status = 'Vorhanden', read = false) => ({
+  id: n, manga_id: 5, volume_number: String(n), type: 'volume', status, price: 8, is_read: read, read_by: read ? [{ user_id: 1, username: 'max' }] : [], copies: []
+});
+const SERIES = {
+  id: 5, title: 'Billy Bat', alt_title: 'ビリーバット', author: 'Naoki Urasawa', publisher: 'Carlsen Manga', status: 'Abgeschlossen', language: 'en',
+  collecting: 'aktiv', total_volumes: 5, description: 'Ein Zeichner und eine Fledermaus.', owned_volumes: 3, wishes: [], my_wish: null,
+  volumes: [vol(1, 'Vorhanden', true), vol(2), vol(3), vol(4, 'Fehlt')],
+  reader_stats: [{ user_id: 1, username: 'max', read_count: 1, unread_count: 2, total_owned: 3 }]
+};
+
+const phone = (matches = true) => vi.stubGlobal('matchMedia', (query) => ({
+  matches: matches && String(query).includes('639.98'), media: query, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}
+}));
+
+let calls;
+function open({ user = EDITOR, series = SERIES } = {}) {
+  calls = [];
+  vi.stubGlobal('fetch', vi.fn(async (url, init = {}) => {
+    const path = String(url).replace(/^https?:\/\/[^/]+/, '').split('?')[0];
+    calls.push([init.method || 'GET', path]);
+    if (path === '/api/mangas/5' && (init.method || 'GET') === 'GET') return fakeResponse(200, series);
+    if (path === '/api/shelves') return fakeResponse(200, []);
+    return fakeResponse(200, {});
+  }));
+  return render(<MemoryRouter initialEntries={['/manga/5']}><MangaDetailAtRoute user={user} /></MemoryRouter>);
+}
+const MangaDetailAtRoute = ({ user }) => <Routes><Route path="/manga/:id" element={<MangaDetail user={user} onUnauthorized={() => {}} />} /></Routes>;
+
+const head = () => document.getElementById('series-compact-head');
+const loaded = () => screen.findByRole('heading', { level: 1, name: 'Billy Bat' });
+const openMenu = async () => {
+  await loaded();
+  fireEvent.click(await screen.findByRole('button', { name: 'Menü der Reihe' }));
+  return screen.getByRole('dialog', { name: 'Billy Bat' });
+};
+const openView = async () => {
+  fireEvent.click(within(await openMenu()).getByRole('button', { name: 'Ansicht anpassen' }));
+  return screen.findByRole('dialog', { name: 'Ansicht anpassen' });
+};
+
+beforeEach(() => { localStorage.clear(); phone(); });
+afterEach(() => { vi.unstubAllGlobals(); localStorage.clear(); });
+
+describe('stored choice', () => {
+  it('starts compact without the description and survives a damaged entry', () => {
+    const start = parseSeriesView(null);
+    expect(start.style).toBe('compact');
+    expect(Object.keys(start.parts)).toEqual(SERIES_VIEW_PARTS.map((p) => p.id));
+    expect(start.parts).toMatchObject({ value: true, actions: true, description: false });
+    for (const raw of ['{', '5', 'null', '{"style":"x","parts":[1]}', '{"parts":{"value":"no"}}']) expect(parseSeriesView(raw)).toEqual(start);
+    expect(parseSeriesView('{"style":"classic","parts":{"value":false,"gone":true}}')).toEqual({ style: 'classic', parts: { ...start.parts, value: false } });
+  });
+
+  it('belongs to one account, keeps the parts while classic, and "Ansicht zurücksetzen" clears it', () => {
+    const max = renderHook(() => useSeriesView(1));
+    const lukas = renderHook(() => useSeriesView(2));
+    act(() => max.result.current.setPart('value', false));
+    act(() => max.result.current.setStyle('classic'));
+    expect(max.result.current).toMatchObject({ style: 'classic', compact: false, phone: true, parts: { value: false } });
+    expect(lukas.result.current).toMatchObject({ style: 'compact', compact: true, parts: { value: true } });
+    expect(JSON.parse(localStorage.getItem(seriesViewKey(1))).style).toBe('classic');
+    resetViewPreferences();
+    expect(localStorage.getItem(seriesViewKey(1))).toBeNull();
+  });
+
+  it('is never compact on a wide screen', () => {
+    phone(false);
+    expect(renderHook(() => useSeriesView(1)).result.current).toMatchObject({ phone: false, compact: false });
+  });
+});
+
+describe('series page', () => {
+  it('a wide screen keeps the classic head without the menu button', async () => {
+    phone(false);
+    open();
+    await loaded();
+    expect(head()).toBeNull();
+    expect(document.getElementById('btn-series-menu')).toBeNull();
+    expect(document.getElementById('detail-hero-actions')).toBeTruthy();
+  });
+
+  it('a phone shows the numbers once and no edit or delete button in the open', async () => {
+    open();
+    await loaded();
+    expect(document.getElementById('series-numbers').textContent).toMatch(/3 von 5 Bänden · 1 gelesen/);
+    expect(screen.getAllByRole('progressbar')).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: 'Reihe löschen' })).toBeNull();
+    expect(document.getElementById('btn-mark-next-read')).toBeNull();
+    expect(document.getElementById('detail-description-excerpt')).toBeNull();
+  });
+
+  it('"Band 2 gelesen" marks the next volume for the own account', async () => {
+    open();
+    await loaded();
+    fireEvent.click(within(head()).getByRole('button', { name: 'Band 2 gelesen' }));
+    await waitFor(() => expect(calls.some(([method, path]) => method !== 'GET' && path.startsWith('/api/volumes/2/'))).toBe(true));
+  });
+
+  it('"N fehlen" counts missing volumes and gaps, filters the list and lets go again', async () => {
+    open();
+    await loaded();
+    const button = within(head()).getByRole('button', { name: '2 fehlen' });
+    expect(button.getAttribute('aria-pressed')).toBe('false');
+    fireEvent.click(button);
+    expect(button.getAttribute('aria-pressed')).toBe('true');
+    expect(document.querySelector('[data-volume-id="1"]')).toBeNull();
+    fireEvent.click(button);
+    expect(button.getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('a webtoon without print volumes leaves the numbers to its chapter card', async () => {
+    open({ series: { ...SERIES, format: 'webtoon', total_volumes: null, volumes: [], owned_volumes: 0, total_value: 0, chapters_total: 50, reader_stats: [] } });
+    await loaded();
+    expect(head()).toBeTruthy();
+    expect(document.getElementById('series-numbers')).toBeNull();
+  });
+
+  it('a dropped series offers no "fehlen" button', async () => {
+    open({ series: { ...SERIES, collecting: 'abgebrochen' } });
+    await loaded();
+    expect(document.getElementById('btn-compact-missing')).toBeNull();
+  });
+
+  it('the menu holds edit, cover, anime, edition and delete; delete still asks', async () => {
+    open();
+    const menu = await openMenu();
+    expect(within(menu).getAllByRole('button').map((b) => b.textContent)).toEqual([
+      'Reihe bearbeiten', 'Cover ändern', 'Anime-Adaption suchen', 'Ausgabe anlegen oder verknüpfen', 'Ansicht anpassen', 'Reihe löschen', 'Abbrechen'
+    ]);
+    fireEvent.click(within(menu).getByRole('button', { name: 'Reihe löschen' }));
+    const ask = await screen.findByRole('dialog', { name: 'Reihe löschen' });
+    expect(document.getElementById('series-menu')).toBeNull();
+    fireEvent.click(within(ask).getByRole('button', { name: 'Abbrechen' }));
+    expect(calls.some(([method]) => method === 'DELETE')).toBe(false);
+  });
+
+  it('"Cover ändern" opens the file picker inside the tap', async () => {
+    open();
+    const menu = await openMenu();
+    const picker = vi.spyOn(document.getElementById('cover-upload'), 'click').mockImplementation(() => {});
+    fireEvent.click(within(menu).getByRole('button', { name: 'Cover ändern' }));
+    expect(picker).toHaveBeenCalledTimes(1);
+  });
+
+  it('a guest only gets "Ansicht anpassen" in the menu', async () => {
+    open({ user: { id: 9, username: 'gast', role: 'guest' } });
+    const menu = await openMenu();
+    expect(within(menu).getAllByRole('button').map((b) => b.textContent)).toEqual(['Ansicht anpassen', 'Abbrechen']);
+    expect(head().textContent).toMatch(/Nur Leseansicht \(Gast\)/);
+  });
+
+  it('parts are switched one by one and show at once', async () => {
+    open();
+    const dialog = await openView();
+    fireEvent.click(within(dialog).getByLabelText('Sammlungswert'));
+    fireEvent.click(within(dialog).getByLabelText('Beschreibung'));
+    expect(document.getElementById('series-numbers').textContent).not.toMatch(/€/);
+    expect(document.getElementById('detail-description-excerpt').textContent).toMatch(/Fledermaus/);
+    // without the big buttons and numbers the reader row has its own back
+    fireEvent.click(within(dialog).getByLabelText('Große Knöpfe „gelesen“ und „fehlen“'));
+    fireEvent.click(within(dialog).getByLabelText('Fortschritt'));
+    expect(document.getElementById('btn-mark-next-read')).toBeTruthy();
+    expect(document.getElementById('series-numbers')).toBeNull();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Zurücksetzen' }));
+    expect(document.getElementById('series-numbers').textContent).toMatch(/€/);
+  });
+
+  it('classic brings the old head back and the way to compact stays on the page', async () => {
+    open();
+    fireEvent.click(within(await openView()).getByLabelText('Klassisch'));
+    expect(head()).toBeNull();
+    const dialog = screen.getByRole('dialog', { name: 'Ansicht anpassen' });
+    expect(within(dialog).queryByLabelText('Sammlungswert')).toBeNull();
+    fireEvent.click(within(dialog).getAllByRole('button', { name: 'Schließen' })[0]);
+    expect(document.getElementById('detail-hero-actions')).toBeTruthy();
+    fireEvent.click(await screen.findByRole('button', { name: 'Ansicht anpassen' }));
+    fireEvent.click(within(await screen.findByRole('dialog', { name: 'Ansicht anpassen' })).getByLabelText('Kompakt'));
+    expect(head()).toBeTruthy();
+  });
+});

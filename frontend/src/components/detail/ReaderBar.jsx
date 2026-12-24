@@ -18,10 +18,11 @@ const shortDate = (iso) => {
  * "Gelesen am" date for the next read toggles (with setReadDate and canToggle; an empty field means now). The panel stays
  * mounted while closed, so its labels keep working for assistive tech and tests. With `onMarkNextRead`, "+ Band n gelesen"
  * marks the first owned volume the shown reader has not read (undo from the toast, like a tick on the volume).
+ * `showProgress: false` leaves the numbers out where the head of the page already shows them (compact phone view).
  */
 export default function ReaderBar({
   readers, selectedReaderId, setSelectedReaderId, user, ownedCount, currentReaderReadCount, currentReaderUnreadCount,
-  canToggle = false, readDate = null, setReadDate, nextUnreadVolume = null, onMarkNextRead, owners = null
+  canToggle = false, readDate = null, setReadDate, nextUnreadVolume = null, onMarkNextRead, owners = null, showProgress = true
 }) {
   const dateId = useId();
   const panelId = useId();
@@ -208,7 +209,7 @@ export default function ReaderBar({
       </div>
 
       {/* Reading Progress Percentage Bar for current selected reader */}
-      <div className="flex items-center gap-3 w-full lg:w-auto justify-between lg:justify-end">
+      {showProgress && <div className="flex items-center gap-3 w-full lg:w-auto justify-between lg:justify-end">
         <div className="text-xs text-slate-300 flex flex-wrap items-center gap-x-2 gap-y-1">
           <span className="whitespace-nowrap">{rich('Gelesen: {read} von {owned}', { read: <strong className="font-mono text-emerald-400">{readOfOwned}</strong>, owned: <span className="font-mono">{ownedCount}</span> })}</span>
           <span className="text-slate-400" aria-hidden="true">|</span>
@@ -232,7 +233,7 @@ export default function ReaderBar({
         <span className="text-xs font-mono font-bold text-emerald-400">
           {pct}%
         </span>
-      </div>
+      </div>}
     </div>
   );
 }
