@@ -3,17 +3,18 @@ import { Layers, Plus, BookCheck } from 'lucide-react';
 import { t } from '../../i18n/index.js';
 import { rich } from '../../i18n/react.jsx';
 
-export default function VolumesHeader({ canEdit, canBatchRead, onBatchRead, onBatchAdd }) {
+/** `compact` (the compact phone view) leaves the hint out and moves the volumes up. */
+export default function VolumesHeader({ canEdit, canBatchRead, onBatchRead, onBatchAdd, compact = false }) {
   return (
-    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 pb-6 border-b border-slate-800">
+    <div className={`flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-slate-800 ${compact ? 'gap-3 mb-4 pb-4' : 'gap-4 mb-6 pb-6'}`}>
       <div>
         <h2 id="volumes-heading" className="text-xl font-bold text-white flex items-center gap-2.5">
           <Layers className="w-5 h-5 text-brand-400" />
           {t('Bände-Checkliste')}
         </h2>
-        <p className="text-xs text-slate-400 mt-1">
+        {!compact && <p className="text-xs text-slate-400 mt-1">
           {rich('Klicke auf das Häkchen für Schnell-Status oder auf die Karte für {details}', { details: <b>{t('Preise & Detailangaben')}</b> })}
-        </p>
+        </p>}
       </div>
 
       {/* Quick Actions */}

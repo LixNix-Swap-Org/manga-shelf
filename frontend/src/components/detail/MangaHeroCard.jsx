@@ -1,15 +1,19 @@
-import { lazy, Suspense, useState } from 'react';
-import { Link, useInRouterContext } from 'react-router-dom';
-import { BookOpen, BuildingComplex, CircleCheck, PenLine, Trash, Tv, Upload, X } from 'lucide-react';
+import { lazy, Suspense, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Link, useInRouterContext, useNavigate } from 'react-router-dom';
+import { BookOpen, BuildingComplex, CircleCheck, EllipsisVertical, Heart, Languages, PenLine, SlidersHorizontal, Trash, Tv, Upload, X } from 'lucide-react';
 import { assetImgProps } from '../../utils/api';
 import { formatCount, formatMoney, formatNumber } from '../../utils/format';
 import { getChapterProgress } from '../../utils/volumeHelpers';
 import FilePickerButton from '../common/FilePickerButton';
 import { langFor } from '../common/lang';
-import WishControl from './WishControl';
+import WishControl, { useWishToggle } from './WishControl';
 import { authorShelfPath, splitAuthors } from '../../utils/seriesMeta';
 import CollectingControl from './CollectingControl';
-import EditionSwitcher from './EditionSwitcher';
+import EditionSwitcher, { EditionDialog } from './EditionSwitcher';
+import SeriesCompactHead from './SeriesCompactHead';
+import SeriesMenuSheet from './SeriesMenuSheet';
+import SeriesViewDialog from './SeriesViewDialog';
 import { askConfirm } from '../modals/askConfirm';
 import SeriesEditPanel, { COVER_UPLOAD_TEXT } from './SeriesEditPanel';
 import WebtoonPill from '../common/WebtoonPill';
@@ -50,7 +54,54 @@ export { TagEditor, lookupBadgeLabels } from './SeriesEditPanel';
 /** A broken URL is remembered per URL: a new cover (upload, other URL) gets a fresh attempt without a reload. */
 export const shouldShowCover = (url, failedUrl) => Boolean(url) && url !== failedUrl;
 
-/** Cover, metadata, edit form and progress of the series. Purely presentational; all state and handlers come in via props. */
+/**
+ * The menu button on a phone, portalled into `slot` (beside the title of the compact head, in the row of "Zurück" with
+ * the classic one): the menu with everything the classic head has as buttons, or, with the classic head and for readers
+ * who have nothing else to choose, straight to "Ansicht anpassen".
+ */
+function PhoneMenu({ slot, view, manga, canEdit, isOffline, onEdit, onPickCover, onDelete, uploadingCover, wish, onEditionsChanged }) {
+  const navigate = useNavigate();
+  const [open, setOpen] = useState(null); // 'menu' | 'view' | 'edition'
+  const close = () => setOpen(null);
+  const items = [
+    canEdit && { id: 'btn-edit-manga', menuText: tr('Reihe bearbeiten'), Icon: PenLine, onSelect: onEdit },
+    canEdit && !uploadingCover && { id: 'btn-menu-cover', menuText: tr('Cover ändern'), Icon: Upload, onSelect: onPickCover, now: true },
+    canEdit && { id: 'btn-anime-adaption', menuText: tr('Anime-Adaption suchen'), Icon: Tv, onSelect: () => navigate(`/?view=anime&add=${manga.id}`) },
+    canEdit && !isOffline && { id: 'btn-add-edition', menuText: tr('Ausgabe anlegen oder verknüpfen'), Icon: Languages, onSelect: () => setOpen('edition') },
+    wish.offer && { id: 'detail-wish-toggle', menuText: wish.mine ? tr('Von meiner Wunschliste') : tr('Auf meine Wunschliste'), Icon: Heart, onSelect: wish.toggle },
+    { id: 'btn-series-view', menuText: tr('Ansicht anpassen'), Icon: SlidersHorizontal, onSelect: () => setOpen('view') },
+    canEdit && { id: 'btn-delete-manga', menuText: tr('Reihe löschen'), Icon: Trash, onSelect: onDelete, danger: true }
+  ].filter(Boolean);
+  const asMenu = view.compact && items.length > 1;
+  const label = asMenu ? tr('Menü der Reihe') : tr('Ansicht anpassen');
+  const Icon = asMenu ? EllipsisVertical : SlidersHorizontal;
+  return (
+    <>
+      {createPortal(
+        <button
+          type="button"
+          id="btn-series-menu"
+          aria-haspopup="dialog"
+          aria-label={label}
+          title={label}
+          onClick={() => setOpen(asMenu ? 'menu' : 'view')}
+          className="w-11 h-11 rounded-xl border border-slate-800 bg-slate-900/60 text-slate-300 hover:text-white flex items-center justify-center"
+        >
+          <Icon className="w-5 h-5" aria-hidden="true" />
+        </button>,
+        slot
+      )}
+      {open === 'menu' && <SeriesMenuSheet title={manga.title} items={items} onClose={close} />}
+      {open === 'view' && createPortal(<SeriesViewDialog view={view} onClose={close} />, document.body)}
+      {open === 'edition' && createPortal(<EditionDialog manga={manga} editions={editionsOf(manga)} onClose={close} onChanged={onEditionsChanged} />, document.body)}
+    </>
+  );
+}
+
+/**
+ * Cover, metadata, edit form and progress of the series. Purely presentational; all state and handlers come in via props.
+ * On a phone `view` (hooks/useSeriesView.js) picks the compact head instead; `menuSlot` is the place of its menu button.
+ */
 export default function MangaHeroCard({
   applyEditLookupResult,
   canEdit,
@@ -88,11 +139,19 @@ export default function MangaHeroCard({
   tagSuggestions = null,
   onEditionsChanged,
   onShowInfo,
-  related = []
+  related = [],
+  view = null,
+  menuSlot = null,
+  menuSlotRef = null,
+  reading = null,
+  missing = null
 }) {
   const [failedCoverUrl, setFailedCoverUrl] = useState(null);
   const inRouter = useInRouterContext();
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+  const coverInputRef = useRef(null);
+  const wish = useWishToggle({ manga, canWish, onSaved: onWishSaved });
+  const compact = Boolean(view?.compact);
   const coverUrl = heroCoverUrl({ manga, formData, editing });
   const authors = splitAuthors(manga.author);
   const currency = editionCurrency(manga);
@@ -113,9 +172,56 @@ export default function MangaHeroCard({
     handleCoverUpload(e);
     e.target.value = '';
   };
+  const readOnlyLabel = isOffline ? tr('Nur Leseansicht (Offline)') : viewerShelf ? tr('Nur Leseansicht (Leser)') : tr('Nur Leseansicht (Gast)');
   return (
-    <div className="glass-panel p-6 sm:p-8 rounded-3xl border border-slate-800/80 shadow-2xl flex flex-col md:flex-row gap-8 mb-8 relative overflow-hidden">
-
+    <div className={compact ? 'mb-4' : 'glass-panel p-6 sm:p-8 rounded-3xl border border-slate-800/80 shadow-2xl flex flex-col md:flex-row gap-8 mb-8 relative overflow-hidden'}>
+      {view?.phone && menuSlot && inRouter && (
+        <PhoneMenu
+          slot={menuSlot}
+          view={view}
+          manga={manga}
+          canEdit={canEdit}
+          isOffline={isOffline}
+          onEdit={beginEdit}
+          onPickCover={() => coverInputRef.current?.click()}
+          onDelete={() => setConfirmDeleteOpen(true)}
+          uploadingCover={uploadingCover}
+          wish={wish}
+          onEditionsChanged={onEditionsChanged}
+        />
+      )}
+      {compact ? (
+        <>
+          {canEdit && <input ref={coverInputRef} id="cover-upload" type="file" accept="image/*" className="hidden" tabIndex={-1} aria-hidden="true" disabled={uploadingCover} onChange={handleCoverInput} />}
+          <p role="status" className="sr-only">{uploadingCover ? tr(COVER_UPLOAD_TEXT) : ''}</p>
+          <SeriesCompactHead
+            manga={manga}
+            canEdit={canEdit}
+            isOffline={isOffline}
+            readOnlyLabel={readOnlyLabel}
+            headingRef={headingRef}
+            coverUrl={coverUrl}
+            showCover={shouldShowCover(coverUrl, failedCoverUrl)}
+            onCoverError={() => setFailedCoverUrl(coverUrl)}
+            uploadingCover={uploadingCover}
+            onCancelCoverUpload={onCancelCoverUpload}
+            ownedCount={ownedCount}
+            totalTarget={totalTarget}
+            extrasCount={extrasCount}
+            completionPct={completionPct}
+            totalOwnedValue={totalOwnedValue}
+            reading={reading}
+            missing={missing}
+            parts={view.parts}
+            menuSlotRef={menuSlotRef}
+            wish={wish}
+            onCollectingSaved={onCollectingSaved}
+            onShowInfo={onShowInfo}
+            related={related}
+          />
+        </>
+      ) : (
+        <>
       {/* Subtle glow background */}
       <div aria-hidden="true" className="absolute inset-0 overflow-hidden rounded-3xl pointer-events-none"><div className="absolute top-0 right-0 w-96 h-96 bg-brand-500/10 rounded-full blur-3xl -mr-20 -mt-20" /></div>
 
@@ -251,7 +357,7 @@ export default function MangaHeroCard({
                     </>
                   ) : (
                     <span className="text-xs bg-slate-800/80 text-slate-400 px-3 py-1.5 rounded-xl border border-slate-700/60 font-medium">
-                      {isOffline ? tr('Nur Leseansicht (Offline)') : viewerShelf ? tr('Nur Leseansicht (Leser)') : tr('Nur Leseansicht (Gast)')}
+                      {readOnlyLabel}
                     </span>
                   )}
                 </div>
@@ -339,6 +445,8 @@ export default function MangaHeroCard({
 
           </div>
       </div>
+        </>
+      )}
 
       {editing && (
         <SeriesEditPanel

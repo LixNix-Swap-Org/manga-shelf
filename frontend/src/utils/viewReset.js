@@ -4,7 +4,7 @@ export const VIEW_PREFERENCE_KEYS = [
   'mangashelf_status_filter', 'mangashelf_publisher_filter', 'mangashelf_collect_filter', 'mangashelf_tag_filter',
   'mangashelf_language_filter', 'mangashelf_shelf_filter', 'mangashelf_person_filter', 'mangashelf_sort_by',
   'mangashelf_view_mode', 'mangashelf_shelf_mode', 'mangashelf_shelf_scale', 'mangashelf_show_gaps',
-  'mangashelf_volume_view_mode', 'mangashelf_detail_notices_open', 'mangashelf_search', 'mangashelf_search_scope',
+  'mangashelf_volume_view_mode', 'mangashelf_series_view', 'mangashelf_detail_notices_open', 'mangashelf_search', 'mangashelf_search_scope',
   'mangashelf_anime_kind', 'mangashelf_anime_language', 'mangashelf_anime_calendar_view', 'mangashelf_anime_search_kind'
 ];
 
