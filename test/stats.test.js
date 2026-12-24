@@ -505,7 +505,7 @@ test('year review: reads and pages against the year before, series started, best
     setRead(a3, `${year}-01-20 12:00:00`);
     setRead(b1, `${year}-02-02 12:00:00`);
 
-    const res = await admin('GET', '/stats/year');
+    const res = await admin('GET', `/stats/year?year=${year}`);
     assert.equal(res.status, 200, JSON.stringify(res.body));
     const r = res.body;
     assert.equal(r.year, year);
@@ -530,4 +530,29 @@ test('year review: reads and pages against the year before, series started, best
         assert.equal((await admin('GET', `/stats/year?year=${bad}`)).status, 400, bad);
     }
     assert.equal((await admin('GET', '/stats/year?user_id=999')).status, 404);
+});
+
+test('year review without a year: in January the year that just ended, from February the current one', () => {
+    db.exec('DELETE FROM mangas; DELETE FROM year_log;');
+    const user = db.prepare("SELECT id, username, role FROM users WHERE username = 'admin'").get();
+    const shelf = db.prepare('SELECT id FROM shelves ORDER BY id').get().id;
+    const { createCtx } = require('../db');
+    const { withUser } = require('../core/ctx');
+    const { yearReview } = require('../core/handlers/stats');
+    const at = (iso, query) => yearReview({ ...withUser(createCtx(), user), now: () => new Date(iso) }, { query }).body;
+
+    assert.deepEqual([at('2027-01-02T12:00:00Z').year, at('2027-01-02T12:00:00Z').years], [2027, [2027]], 'nothing in 2026: the new year');
+
+    const manga = db.prepare("INSERT INTO mangas (title, shelf_id) VALUES ('Januarreihe', ?)").run(shelf).lastInsertRowid;
+    const volume = db.prepare("INSERT INTO volumes (manga_id, volume_number, status) VALUES (?, '1', 'Fehlt')").run(manga).lastInsertRowid;
+    db.prepare("INSERT INTO volume_reads (catalog_volume_id, user_id, read_at) VALUES ((SELECT catalog_volume_id FROM volumes WHERE id = ?), ?, '2026-05-10 12:00:00')")
+        .run(volume, user.id);
+
+    const january = at('2027-01-31T12:00:00Z');
+    assert.deepEqual([january.year, january.years, january.read.volumes], [2026, [2027, 2026], 1], 'the new year stays pickable');
+    assert.equal(at('2027-01-31T12:00:00Z', { year: '2027' }).year, 2027, 'a picked year wins');
+    assert.equal(at('2027-02-01T12:00:00Z').year, 2027);
+    assert.equal(at('2026-12-31T12:00:00Z').year, 2026);
+    assert.equal(at('2026-12-31T23:30:00Z').year, 2026, 'New Year in the zone of the app: already January 2027 there');
+    assert.equal(at('2028-01-05T12:00:00Z').year, 2028, 'nothing in 2027');
 });

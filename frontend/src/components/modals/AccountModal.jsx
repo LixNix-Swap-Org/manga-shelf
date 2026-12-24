@@ -464,7 +464,7 @@ function ProfileSwitch({ offline, field, storedKey, label, hint, more = '' }) {
   return (
     <div className="space-y-1">
       <label htmlFor={`${id}-${field}`} className="flex items-center gap-2 text-xs font-semibold text-slate-300">
-        <input id={`${id}-${field}`} type="checkbox" className="h-4 w-4 accent-brand-500" checked={checked} disabled={saving || offline || !stored.loaded} onChange={(e) => save(e.target.checked)} />
+        <input id={`${id}-${field}`} type="checkbox" className="h-4 w-4 shrink-0 accent-brand-500" checked={checked} disabled={saving || offline || !stored.loaded} onChange={(e) => save(e.target.checked)} />
         {label}
       </label>
       <SettingsHelp text={hint} more={more} />

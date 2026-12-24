@@ -2,7 +2,7 @@
 
 Die vollständige Liste jeder Version ab 4.0.0 auf Deutsch, für „Was ist neu“ in der App. Versionen, Abschnitte und Punkte entsprechen `CHANGELOG.md`; „Für alle“ und die Hinweise vor dem Update (`### Before updating (de)`) stehen dort.
 
-## Unreleased
+## 4.6.0-beta.2 – 2026-12-24
 
 ### Änderungen
 - **Kompakte Reihen-Seite zum Auswählen** (`hooks/useSeriesView.js`, `SeriesCompactHead.jsx`, `SeriesWideHead.jsx`): Unter 640 px steht ein kleines Cover neben Titel, Autor und Status, die Zahlen stehen nur einmal in einer Zeile, und zwei Knöpfe haken den nächsten Band ab oder zeigen nur die fehlenden. Bearbeiten, Cover, Anime-Adaption, Ausgabe, Wunschliste und Löschen liegen im Menü oben rechts. Eine Reihe ohne eigene Bände bietet die Wunschliste als Knopf an, und „Zurück“ steht nur noch in der Leiste unten. Die Seite bleibt klassisch, bis jemand unter „Ansicht anpassen“ (Knopf oben rechts) „Kompakt“ wählt; dort lassen sich auch einzelne Teile ausblenden (Autor, Status, Fortschritt, Wert, Knöpfe, Beschreibung), pro Konto auf diesem Gerät; „Ansicht zurücksetzen“ in den Einstellungen stellt den Anfang wieder her. Auf größeren Bildschirmen zeigt „Kompakt“ ein kleines Cover mit den Zahlen in einer Zeile, ein Menü neben „Bearbeiten“ und eine einzige Bedienzeile über den Bänden: Leser, Ansicht, Auswahl und Status stehen offen da, Verlag, Zustand, Sortierung und Suche liegen hinter „Filter“, „Bis Band X als gelesen“ steckt im Feld des Lesers. Bei 1440 × 900 sind die ersten fünf Bände zu sehen.
@@ -10,6 +10,7 @@ Die vollständige Liste jeder Version ab 4.0.0 auf Deutsch, für „Was ist neu�
 - **Kein Löschknopf mehr in der Sammlung:** Kacheln und Listenzeilen haben keinen mehr, man traf ihn zu leicht aus Versehen. Eine Reihe löschst du auf ihrer eigenen Seite, mit Nachfrage und Papierkorb wie bisher.
 
 ### Korrekturen
+- **„Mein Manga-Jahr“ im Januar:** Ohne `year` liefert `GET /api/stats/year` im Januar das Jahr davor, wenn die Person darin etwas mit Datum gelesen, gekauft oder im Jahresprotokoll hat; vorher öffnete die Karte ein leeres neues Jahr („0 Bände, −107 zu 2026“). Das neue Jahr bleibt in der Auswahl.
 - **Rückgängig bei einem bestellten Band:** Wer einen Band abhakt, der „Vorbestellt“, „Bestellt“ oder „Nicht kaufen“ war, bekommt „Rückgängig“ und damit genau diesen Stand zurück; ein zweiter Klick machte daraus „Fehlt“ (`undoOwn` in `useVolumeActions.js`).
 - **Listenansicht am Handy:** Status, Bände und Lesestand stehen unter dem Titel statt in eigenen Spalten, sodass Titel lesbar sind und die Tabelle nicht mehr zur Seite scrollt.
 - **Statistik:** Der Zurück-Knopf des Browsers führt zum vorigen Reiter; „Zurück“ auf der Seite verlässt die Statistik weiterhin.
@@ -19,7 +20,8 @@ Die vollständige Liste jeder Version ab 4.0.0 auf Deutsch, für „Was ist neu�
 - **Reiter der Statistik am Handy** laufen am Rand weich aus und zeigen einen Pfeil, solange weitere folgen; der gewählte Reiter rückt ins Bild (`ScrollTabRow.jsx`).
 - **Einkaufsliste:** Die Zahl im Kopf nennt auch die gewünschten Reihen („7 Bände · 1 Wunschreihe“) und passt damit zu „Alle Verlage (8)“.
 - **Seitentitel** von „Filme & Serien“, „Karten“, „Brettspiele“ und „Film-Termine“ nennen die Ansicht statt „Sammlung“, und die leere Filmliste zeigt ein Filmsymbol.
-- **Kleinigkeiten:** „Zurücksetzen“ hebt auch die Gruppierung auf; Kapitel zeigen „12,5“ statt „12.5“; eine Kartenadresse ohne passendes Set meldet „Set nicht gefunden“; die geteilten Seiten für Regal und Wunschliste zeigen einen leeren Rahmen statt eines kaputten Bildsymbols, wenn ein Cover nicht lädt.
+- **Kleinigkeiten:** „Zurücksetzen“ hebt auch die Gruppierung auf; Kapitel zeigen „12,5“ statt „12.5“; eine Kartenadresse ohne passendes Set meldet „Set nicht gefunden“; die geteilten Seiten für Regal und Wunschliste zeigen einen leeren Rahmen statt eines kaputten Bildsymbols, wenn ein Cover nicht lädt; die Kästchen unter „Bereiche“ bleiben neben einer langen Beschreibung gleich groß.
+- **Prüfsummen einer Beta:** `SHA256SUMS.txt` nennt die Server-Dateien `.deb`/`.rpm` so, wie GitHub sie zeigt (Punkt statt `~`), damit `sha256sum -c` sie findet.
 
 ## 4.6.0-beta.1 – 2026-12-23
 
