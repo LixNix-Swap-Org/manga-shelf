@@ -33,6 +33,8 @@ const lastMoreView = (parts) => {
 };
 const morePartName = (view) => (view === 'films' ? t('Filme & Serien') : view === 'cards' ? tc('trading', 'Karten') : t('Brettspiele'));
 
+const MORE_ICONS = { films: [Clapperboard, 'text-rose-300'], cards: [GalleryHorizontalEnd, 'text-sky-300'], boardgames: [Dices, 'text-teal-300'] };
+
 /**
  * Tabs Sammlung / Einkaufsliste / Anime / Radar plus the mode hint next to them. Radar holds both calendars: the manga
  * releases (view `radar`) and the anime episodes (view `episodes`), switched by RadarKindSwitch. `onSelectView` is
@@ -56,7 +58,15 @@ export default function MainViewSwitcher({
   const narrow = useIsNarrow();
   if (narrow) {
     if (isRadar) return <RadarKindSwitch activeMainView={activeMainView} onSelectView={onSelectView} top {...kinds} />;
-    return shared && isMore ? <MoreKindSwitch activeMainView={activeMainView} onSelectView={onSelectView} parts={parts} top /> : null;
+    if (!isMore) return null;
+    if (shared) return <MoreKindSwitch activeMainView={activeMainView} onSelectView={onSelectView} parts={parts} top />;
+    // a single part has no switch, so its name stands here once
+    const [Icon, tone] = MORE_ICONS[activeMainView];
+    return (
+      <p id="more-view-name" className="mb-4 flex items-center gap-2 text-sm font-semibold text-white">
+        <Icon className={`w-4 h-4 ${tone}`} aria-hidden="true" /> {morePartName(activeMainView)} <BetaPill />
+      </p>
+    );
   }
   return (
     <>

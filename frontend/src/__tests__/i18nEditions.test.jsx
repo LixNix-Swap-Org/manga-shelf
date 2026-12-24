@@ -372,7 +372,11 @@ describe('statistics and radar', () => {
     vi.stubGlobal('fetch', vi.fn(async () => json(200, {})));
     const shelves = [{ id: 1, name: 'Familie', count: 2 }, { id: 2, name: 'Anna allein', count: 1 }];
     const { rerender } = render(<MemoryRouter><ReleaseRadarView {...props} shelves={shelves} shelfFilter="1" setShelfFilter={vi.fn()} userId={1} /></MemoryRouter>);
-    expect(screen.getByRole('button', { name: /^Regal und Person: Familie/ })).toBeTruthy();
+    const chip = screen.getByRole('button', { name: /^Regal und Person: Familie/ });
+    // in the row of the tabs, behind them: switching the tab moves nothing
+    const tabs = screen.getByRole('tablist', { name: 'Release-Radar' });
+    expect(tabs.parentElement.contains(chip)).toBe(true);
+    expect(tabs.compareDocumentPosition(chip) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     rerender(<MemoryRouter><ReleaseRadarView {...props} shelves={[shelves[0]]} shelfFilter="1" setShelfFilter={vi.fn()} userId={1} /></MemoryRouter>);
     expect(screen.queryByRole('button', { name: /^Regal und Person/ })).toBeNull();
     expect(screen.getByText(/Familie/)).toBeTruthy();

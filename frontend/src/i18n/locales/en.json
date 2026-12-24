@@ -4681,8 +4681,6 @@
   "Karten eintragen": "Enter cards",
   "Karten filtern": "Filter cards",
   "Karten im Set, wenn bekannt": "Cards in the set, if known",
-  "Karten von allen": "Everyone’s cards",
-  "Karten von {name}": "Cards of {name}",
   "Kein Set gefunden.": "No set found.",
   "Keine Karte für diese Auswahl.": "No card for this selection.",
   "Keine Karte in deinen Sets gefunden.": "No card found in your sets.",
@@ -4693,7 +4691,6 @@
     "other": "I am still missing {n} cards from “{set}”:"
   },
   "Mit Extra-Karten": "With extra cards",
-  "Mit doppelten": "Incl. doubles",
   "Mit ihr wird {n} eingetragenes Exemplar gelöscht.|Mit ihr werden {n} eingetragene Exemplare gelöscht.": {
     "one": "{n} entered copy will be deleted with it.",
     "other": "{n} entered copies will be deleted with it."
@@ -4712,7 +4709,6 @@
   "Nummer, wenn es eine gibt": "Number, if there is one",
   "Nummern": "Numbers",
   "Nummern aus dem Set „{set}“": "Numbers from the set “{set}”",
-  "Nur meine Karten": "Only my cards",
   "Ohne Set (Eigene Karten)": "No set (Own cards)",
   "Pokémon {language}": "Pokémon {language}",
   "Preis bei Cardmarket": "Price on Cardmarket",
@@ -4746,14 +4742,12 @@
   "Treffer in der Kartendatenbank": "Results in the card database",
   "Ungültiges Bild": "Invalid image",
   "Variante": "Variant",
-  "Verschiedene Karten": "Different cards",
   "Von dieser Karte sind noch {count} Stück eingetragen": "{count} copies of this card are still entered",
   "Was in „{set}“ noch fehlt": "What is still missing in “{set}”",
   "Was „Mehr“ zeigt": "What “More” shows",
   "Welche Sets": "Which sets",
   "Wert ungefähr": "Approx. value",
   "Wert: Trendpreis von Cardmarket über TCGdex, einmal am Tag aktualisiert. Zustand und Sprache sind darin nicht eingerechnet.": "Value: Cardmarket trend price via TCGdex, updated once a day. Condition and language are not taken into account.",
-  "Wessen Karten": "Whose cards",
   "Wird gesucht…": "Searching…",
   "Wird hochgeladen…": "Uploading…",
   "Zertifikat {number}": "Certificate {number}",
@@ -4885,7 +4879,6 @@
   "Partie {name} eingetragen": "Play of {name} logged",
   "Partien": "Plays",
   "Partien gehören zum Grundspiel, nicht zur Erweiterung": "Plays belong to the base game, not to the expansion",
-  "Partien {year}": "Plays {year}",
   "Person dazu:": "Add a person:",
   "Person mit Namen dazu": "Add a person by name",
   "Personen bis": "Players to",
@@ -4984,5 +4977,26 @@
   "{winner} gewinnen gegen {others}": "{winner} win against {others}",
   "{winner} gewinnt": "{winner} wins",
   "{winner} gewinnt gegen {others}": "{winner} wins against {others}",
-  "„{title}“ verleihen": "Lend “{title}”"
+  "„{title}“ verleihen": "Lend “{title}”",
+  "Filme, Karten, Brettspiele, Budget ein- und ausschalten": "Switch films, cards, board games and budget on or off",
+  "{n} Wunschreihe|{n} Wunschreihen": {
+    "one": "{n} wishlist series",
+    "other": "{n} wishlist series"
+  },
+  "Dazu gehört: {n} Eintrag|Dazu gehört: {n} Einträge": {
+    "one": "Goes with it: {n} entry",
+    "other": "Goes with it: {n} entries"
+  },
+  "Wert ungefähr {value}": "Value about {value}",
+  "Zeigt nur die Karten dieser Person.": "Shows only the cards of this person.",
+  "{n} Partie {year}|{n} Partien {year}": {
+    "one": "{n} play in {year}",
+    "other": "{n} plays in {year}"
+  },
+  "{n} lange nicht gespielt": "{n} not played for a long time",
+  "{n} mit doppelten": "{n} with duplicates",
+  "{n} verschiedene Karte|{n} verschiedene Karten": {
+    "one": "{n} different card",
+    "other": "{n} different cards"
+  }
 }

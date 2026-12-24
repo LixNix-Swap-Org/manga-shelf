@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { BookOpen, Check, ChevronDown, Users } from 'lucide-react';
+import { BookCheck, BookOpen, Check, ChevronDown, Users } from 'lucide-react';
 import { localDateString } from '../../hooks/useVolumeActions';
 import { rich } from '../../i18n/react.jsx';
 import { t } from '../../i18n/index.js';
@@ -18,11 +18,14 @@ const shortDate = (iso) => {
  * "Gelesen am" date for the next read toggles (with setReadDate and canToggle; an empty field means now). The panel stays
  * mounted while closed, so its labels keep working for assistive tech and tests. With `onMarkNextRead`, "+ Band n gelesen"
  * marks the first owned volume the shown reader has not read (undo from the toast, like a tick on the volume).
- * `showProgress: false` leaves the numbers out where the head of the page already shows them (compact phone view).
+ * `showProgress: false` leaves the numbers out where the head of the page already shows them (compact phone view); `bare` is
+ * the chip alone for the one control row of the compact view on wider screens, with "Bis Band X als gelesen"
+ * (`onBatchRead`) in its panel.
  */
 export default function ReaderBar({
   readers, selectedReaderId, setSelectedReaderId, user, ownedCount, currentReaderReadCount, currentReaderUnreadCount,
-  canToggle = false, readDate = null, setReadDate, nextUnreadVolume = null, onMarkNextRead, owners = null, showProgress = true
+  canToggle = false, readDate = null, setReadDate, nextUnreadVolume = null, onMarkNextRead, owners = null, showProgress = true,
+  bare = false, onBatchRead = null
 }) {
   const dateId = useId();
   const panelId = useId();
@@ -107,7 +110,7 @@ export default function ReaderBar({
   const row = (on) => `w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-left text-sm ${on ? 'bg-brand-700/30 text-white font-semibold' : 'text-slate-300 hover:bg-slate-800/70'}`;
 
   return (
-    <div className="mb-4 p-3.5 bg-slate-950/80 rounded-2xl border border-slate-800 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3 shadow-inner">
+    <div className={bare ? 'contents' : 'mb-4 p-3.5 bg-slate-950/80 rounded-2xl border border-slate-800 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3 shadow-inner'}>
       {/* min-w-0/max-w-full: the chip never gets wider than the card (a 100vw cap ignores the card's padding on phones) */}
       <div className="flex flex-wrap items-center gap-2.5 min-w-0 max-w-full">
         <div ref={rootRef} className="relative min-w-0 max-w-full">
@@ -190,6 +193,23 @@ export default function ReaderBar({
                   )}
                 </div>
               )}
+              {onBatchRead && (
+                <div className="border-t border-slate-800 pt-3">
+                  <button
+                    type="button"
+                    id="btn-chip-batch-read"
+                    onClick={() => {
+                      buttonRef.current?.focus();
+                      setOpen(false);
+                      onBatchRead();
+                    }}
+                    className="w-full btn-secondary text-xs flex items-center justify-center gap-1.5 py-2 px-3 border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/10"
+                    title={t('Mehrere Bände auf einmal als gelesen oder ungelesen markieren')}
+                  >
+                    <BookCheck className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" /> {t('Bis Band X als gelesen')}
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -209,7 +229,7 @@ export default function ReaderBar({
       </div>
 
       {/* Reading Progress Percentage Bar for current selected reader */}
-      {showProgress && <div className="flex items-center gap-3 w-full lg:w-auto justify-between lg:justify-end">
+      {showProgress && !bare && <div className="flex items-center gap-3 w-full lg:w-auto justify-between lg:justify-end">
         <div className="text-xs text-slate-300 flex flex-wrap items-center gap-x-2 gap-y-1">
           <span className="whitespace-nowrap">{rich('Gelesen: {read} von {owned}', { read: <strong className="font-mono text-emerald-400">{readOfOwned}</strong>, owned: <span className="font-mono">{ownedCount}</span> })}</span>
           <span className="text-slate-400" aria-hidden="true">|</span>

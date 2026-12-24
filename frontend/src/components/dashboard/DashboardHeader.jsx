@@ -296,6 +296,10 @@ export default function DashboardHeader({
     onTrash: () => handleOpenTool?.('trash'),
     onPublishers: () => handleOpenTool?.('publishers'),
     onSystem: () => setSystemOpen(true),
+    onModules: () => {
+      setSystemSection('modules');
+      setSystemOpen(true);
+    },
     onInstall: isInstallable && !isInstalledApp ? handleInstallClick : null
   });
 
@@ -305,7 +309,7 @@ export default function DashboardHeader({
   const quickActions = useMemo(() => {
     const list = [];
     if (canEdit) list.push({ id: 'add', label: t('Neuer Manga'), hint: t('Aktion'), run: handleOpenModal });
-    list.push({ id: 'scan', label: t('Band scannen'), hint: t('Aktion'), run: () => document.getElementById('btn-header-scan')?.click() });
+    list.push({ id: 'scan', label: t('Band scannen'), hint: t('Aktion'), run: () => (document.getElementById('btn-bottom-scan') || document.getElementById('btn-header-scan'))?.click() });
     list.push({ id: 'stats', label: t('Statistiken'), hint: t('Seite'), run: handleOpenStats });
     list.push({ id: 'view-shelf', label: t('Sammlung'), hint: t('Ansicht'), run: () => setView('shelf') });
     list.push({ id: 'view-shopping', label: t('Einkaufsliste'), hint: t('Ansicht'), run: () => setView('shopping') });
@@ -574,7 +578,10 @@ export default function DashboardHeader({
             {!search && !quickOpen && (
               <kbd aria-hidden="true" className="hidden xl:inline-flex items-center px-1.5 py-0.5 rounded border border-slate-700 text-[10px] font-semibold text-slate-400 whitespace-nowrap">{t('Strg K')}</kbd>
             )}
-            <BarcodeScannerButton compact id="btn-header-scan" onDetected={handleBarcodeDetected} className={HEADER_SCAN_CLASS} />
+            {/* phones scan with the big button of the bottom bar; hidden, not unmounted, so an open scanner survives rotating */}
+            <div className="max-sm:hidden inline-flex items-center">
+              <BarcodeScannerButton compact id="btn-header-scan" onDetected={handleBarcodeDetected} className={HEADER_SCAN_CLASS} />
+            </div>
             {showScope && (
               <button
                 id="btn-search-scope"

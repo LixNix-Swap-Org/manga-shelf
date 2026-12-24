@@ -60,6 +60,23 @@ const show = (entry = '/?view=cards', props = {}) => render(<MemoryRouter initia
 const sent = (method, path) => calls.filter((c) => c.method === method && c.path.split('?')[0] === path).map((c) => c.body);
 
 describe('CardsView', () => {
+  it('names itself for screen readers only, sums up in one line and asks for the chosen shelf and person', async () => {
+    answers['GET /api/shelves'] = { shelves: [SHELF, { id: 8, name: 'Lenas Regal', role: 'viewer', people: [] }] };
+    answers['GET /api/cards/sets'] = { ...LIST, people: [...SHELF.people, { user_id: 2, username: 'lena' }] };
+    show();
+    await screen.findByRole('button', { name: /151/ });
+    expect(screen.getByRole('heading', { level: 2, name: 'Karten' }).className).toBe('sr-only');
+    expect(document.getElementById('card-totals').textContent).toMatch(/^1 Set · 1 verschiedene Karte · 2 mit doppelten · Wert ungefähr 0,50/);
+    fireEvent.click(await screen.findByRole('button', { name: 'Regal und Person: Alle Regale · Alle Personen' }));
+    expect(screen.getByText('Zeigt nur die Karten dieser Person.')).toBeTruthy();
+    const shelf = screen.getByLabelText('Regal filtern');
+    expect([...shelf.options].map((o) => o.textContent)).toEqual(['Alle Regale', 'Regal', 'Lenas Regal']);
+    fireEvent.change(shelf, { target: { value: '7' } });
+    fireEvent.change(screen.getByLabelText('Person filtern'), { target: { value: '2' } });
+    await waitFor(() => expect(calls.at(-1).path).toBe('/api/cards/sets?shelf_id=7&owner=2'));
+    expect(screen.getByRole('button', { name: 'Regal und Person: Regal · lena' })).toBeTruthy();
+  });
+
   it('lists the sets with progress and opens one', async () => {
     show();
     const tile = await screen.findByRole('button', { name: /151/ });
@@ -213,5 +230,17 @@ describe('the shared tab "Mehr"', () => {
     bar({ showFilms: true, showCards: true, onSelectView });
     fireEvent.click(document.getElementById('btn-nav-more'));
     expect(onSelectView).toHaveBeenLastCalledWith('cards');
+  });
+  it('on a phone a single part shows its name, two show their switch', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }));
+    bar({ showCards: true, activeMainView: 'cards' });
+    expect(document.getElementById('more-view-name').textContent).toMatch(/^ ?Karten/);
+    cleanup();
+    bar({ showCards: true });
+    expect(document.getElementById('more-view-name')).toBeNull();
+    cleanup();
+    bar({ showCards: true, showFilms: true, activeMainView: 'cards' });
+    expect(document.getElementById('more-view-name')).toBeNull();
+    expect(document.getElementById('btn-more-cards').getAttribute('aria-pressed')).toBe('true');
   });
 });

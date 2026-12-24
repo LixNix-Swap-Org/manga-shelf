@@ -4846,8 +4846,6 @@
   "Karten eintragen": "Registrar cartas",
   "Karten filtern": "Filtrar cartas",
   "Karten im Set, wenn bekannt": "Cartas del set, si lo sabes",
-  "Karten von allen": "Cartas de todos",
-  "Karten von {name}": "Cartas de {name}",
   "Kein Set gefunden.": "No se encontró ningún set.",
   "Keine Karte für diese Auswahl.": "Ninguna carta para esta selección.",
   "Keine Karte in deinen Sets gefunden.": "Ninguna carta encontrada en tus sets.",
@@ -4859,7 +4857,6 @@
     "other": "Todavía me faltan {n} cartas de «{set}»:"
   },
   "Mit Extra-Karten": "Con cartas extra",
-  "Mit doppelten": "Con repetidas",
   "Mit ihr wird {n} eingetragenes Exemplar gelöscht.|Mit ihr werden {n} eingetragene Exemplare gelöscht.": {
     "many": "Con ella se eliminarán {n} copias registradas.",
     "one": "Con ella se eliminará {n} copia registrada.",
@@ -4879,7 +4876,6 @@
   "Nummer, wenn es eine gibt": "Número, si lo tiene",
   "Nummern": "Números",
   "Nummern aus dem Set „{set}“": "Números del set «{set}»",
-  "Nur meine Karten": "Solo mis cartas",
   "Ohne Set (Eigene Karten)": "Sin set (Cartas propias)",
   "Pokémon {language}": "Pokémon {language}",
   "Preis bei Cardmarket": "Precio en Cardmarket",
@@ -4914,14 +4910,12 @@
   "Treffer in der Kartendatenbank": "Resultados en la base de datos de cartas",
   "Ungültiges Bild": "Imagen no válida",
   "Variante": "Variante",
-  "Verschiedene Karten": "Cartas distintas",
   "Von dieser Karte sind noch {count} Stück eingetragen": "Todavía hay {count} copias registradas de esta carta",
   "Was in „{set}“ noch fehlt": "Lo que aún falta en «{set}»",
   "Was „Mehr“ zeigt": "Qué muestra «Más»",
   "Welche Sets": "Qué sets",
   "Wert ungefähr": "Valor aprox.",
   "Wert: Trendpreis von Cardmarket über TCGdex, einmal am Tag aktualisiert. Zustand und Sprache sind darin nicht eingerechnet.": "Valor: precio de tendencia de Cardmarket a través de TCGdex, actualizado una vez al día. No tiene en cuenta el estado ni el idioma.",
-  "Wessen Karten": "Cartas de quién",
   "Wird gesucht…": "Buscando…",
   "Wird hochgeladen…": "Subiendo…",
   "Zertifikat {number}": "Certificado {number}",
@@ -5063,7 +5057,6 @@
   "Partie {name} eingetragen": "Partida de {name} registrada",
   "Partien": "Partidas",
   "Partien gehören zum Grundspiel, nicht zur Erweiterung": "Las partidas pertenecen al juego base, no a la expansión",
-  "Partien {year}": "Partidas {year}",
   "Person dazu:": "Añadir persona:",
   "Person mit Namen dazu": "Añadir persona con nombre",
   "Personen bis": "Personas a",
@@ -5171,5 +5164,30 @@
   "{winner} gewinnen gegen {others}": "{winner} ganan a {others}",
   "{winner} gewinnt": "{winner} gana",
   "{winner} gewinnt gegen {others}": "{winner} gana a {others}",
-  "„{title}“ verleihen": "Prestar «{title}»"
+  "„{title}“ verleihen": "Prestar «{title}»",
+  "Filme, Karten, Brettspiele, Budget ein- und ausschalten": "Activar o desactivar películas, cartas, juegos de mesa y presupuesto",
+  "{n} Wunschreihe|{n} Wunschreihen": {
+    "one": "{n} serie deseada",
+    "many": "{n} series deseadas",
+    "other": "{n} series deseadas"
+  },
+  "Dazu gehört: {n} Eintrag|Dazu gehört: {n} Einträge": {
+    "one": "Relacionado: {n} entrada",
+    "many": "Relacionado: {n} entradas",
+    "other": "Relacionado: {n} entradas"
+  },
+  "Wert ungefähr {value}": "Valor aproximado {value}",
+  "Zeigt nur die Karten dieser Person.": "Muestra solo las cartas de esta persona.",
+  "{n} Partie {year}|{n} Partien {year}": {
+    "one": "{n} partida en {year}",
+    "many": "{n} partidas en {year}",
+    "other": "{n} partidas en {year}"
+  },
+  "{n} lange nicht gespielt": "{n} sin jugar desde hace mucho",
+  "{n} mit doppelten": "{n} con repetidas",
+  "{n} verschiedene Karte|{n} verschiedene Karten": {
+    "one": "{n} carta distinta",
+    "many": "{n} cartas distintas",
+    "other": "{n} cartas distintas"
+  }
 }

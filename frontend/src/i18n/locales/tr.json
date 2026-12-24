@@ -4681,8 +4681,6 @@
   "Karten eintragen": "Kartları kaydet",
   "Karten filtern": "Kartları filtrele",
   "Karten im Set, wenn bekannt": "Setteki kart sayısı, biliniyorsa",
-  "Karten von allen": "Herkesin kartları",
-  "Karten von {name}": "{name} adlı kişinin kartları",
   "Kein Set gefunden.": "Set bulunamadı.",
   "Keine Karte für diese Auswahl.": "Bu seçim için kart yok.",
   "Keine Karte in deinen Sets gefunden.": "Setlerinde kart bulunamadı.",
@@ -4693,7 +4691,6 @@
     "other": "“{set}” setinden {n} kartım eksik:"
   },
   "Mit Extra-Karten": "Ekstra kartlarla",
-  "Mit doppelten": "Çiftlerle birlikte",
   "Mit ihr wird {n} eingetragenes Exemplar gelöscht.|Mit ihr werden {n} eingetragene Exemplare gelöscht.": {
     "one": "Onunla birlikte {n} kayıtlı adet silinecek.",
     "other": "Onunla birlikte {n} kayıtlı adet silinecek."
@@ -4712,7 +4709,6 @@
   "Nummer, wenn es eine gibt": "Numara, varsa",
   "Nummern": "Numaralar",
   "Nummern aus dem Set „{set}“": "“{set}” setinden numaralar",
-  "Nur meine Karten": "Yalnızca benim kartlarım",
   "Ohne Set (Eigene Karten)": "Setsiz (Kendi kartların)",
   "Pokémon {language}": "Pokémon {language}",
   "Preis bei Cardmarket": "Cardmarket fiyatı",
@@ -4746,14 +4742,12 @@
   "Treffer in der Kartendatenbank": "Kart veritabanındaki sonuçlar",
   "Ungültiges Bild": "Geçersiz görsel",
   "Variante": "Varyant",
-  "Verschiedene Karten": "Farklı kartlar",
   "Von dieser Karte sind noch {count} Stück eingetragen": "Bu karttan hâlâ {count} adet kayıtlı",
   "Was in „{set}“ noch fehlt": "“{set}” setinde hâlâ eksik olanlar",
   "Was „Mehr“ zeigt": "“Daha fazla” neyi gösterir",
   "Welche Sets": "Hangi setler",
   "Wert ungefähr": "Yaklaşık değer",
   "Wert: Trendpreis von Cardmarket über TCGdex, einmal am Tag aktualisiert. Zustand und Sprache sind darin nicht eingerechnet.": "Değer: TCGdex üzerinden Cardmarket eğilim fiyatı, günde bir kez güncellenir. Durum ve dil hesaba katılmaz.",
-  "Wessen Karten": "Kimin kartları",
   "Wird gesucht…": "Aranıyor…",
   "Wird hochgeladen…": "Yükleniyor…",
   "Zertifikat {number}": "Sertifika {number}",
@@ -4885,7 +4879,6 @@
   "Partie {name} eingetragen": "{name} partisi girildi",
   "Partien": "Partiler",
   "Partien gehören zum Grundspiel, nicht zur Erweiterung": "Partiler ana oyuna aittir, ek pakete değil",
-  "Partien {year}": "Partiler {year}",
   "Person dazu:": "Kişi ekle:",
   "Person mit Namen dazu": "Adıyla kişi ekle",
   "Personen bis": "En çok kişi",
@@ -4984,5 +4977,26 @@
   "{winner} gewinnen gegen {others}": "{winner} kazandı, rakipler: {others}",
   "{winner} gewinnt": "{winner} kazandı",
   "{winner} gewinnt gegen {others}": "{winner} kazandı, rakipler: {others}",
-  "„{title}“ verleihen": "“{title}” ödünç ver"
+  "„{title}“ verleihen": "“{title}” ödünç ver",
+  "Filme, Karten, Brettspiele, Budget ein- und ausschalten": "Film, kart, kutu oyunu ve bütçeyi aç veya kapat",
+  "{n} Wunschreihe|{n} Wunschreihen": {
+    "one": "{n} istenen seri",
+    "other": "{n} istenen seri"
+  },
+  "Dazu gehört: {n} Eintrag|Dazu gehört: {n} Einträge": {
+    "one": "İlgili yapımlar: {n} kayıt",
+    "other": "İlgili yapımlar: {n} kayıt"
+  },
+  "Wert ungefähr {value}": "Değer yaklaşık {value}",
+  "Zeigt nur die Karten dieser Person.": "Yalnızca bu kişinin kartlarını gösterir.",
+  "{n} Partie {year}|{n} Partien {year}": {
+    "one": "{year}: {n} oyun",
+    "other": "{year}: {n} oyun"
+  },
+  "{n} lange nicht gespielt": "{n} uzun süredir oynanmadı",
+  "{n} mit doppelten": "kopyalarla {n}",
+  "{n} verschiedene Karte|{n} verschiedene Karten": {
+    "one": "{n} farklı kart",
+    "other": "{n} farklı kart"
+  }
 }

@@ -3,13 +3,20 @@
 ## Unreleased
 
 ### Changes
-- **Compact series page on phones, off until chosen** (`hooks/useSeriesView.js`, `SeriesCompactHead.jsx`): below 640 px a small cover stands beside title, author and status, the numbers show once in one line, and two buttons mark the next volume read or show only the missing ones. Edit, cover, anime adaptation, edition, wishlist and delete are in the menu at the top right. A series without own volumes offers the wishlist as a button, and "Zurück" is only in the bar at the bottom. The page stays classic until someone picks "Kompakt" under "Ansicht anpassen" (button at the top right); there single parts can be hidden too (author, status, progress, value, buttons, description), per account on this device; "Ansicht zurücksetzen" in the settings clears it. Wider screens keep the page as it was.
+- **Compact series page, off until chosen** (`hooks/useSeriesView.js`, `SeriesCompactHead.jsx`, `SeriesWideHead.jsx`): below 640 px a small cover stands beside title, author and status, the numbers show once in one line, and two buttons mark the next volume read or show only the missing ones. Edit, cover, anime adaptation, edition, wishlist and delete are in the menu at the top right. A series without own volumes offers the wishlist as a button, and "Zurück" is only in the bar at the bottom. The page stays classic until someone picks "Kompakt" under "Ansicht anpassen" (button at the top right); there single parts can be hidden too (author, status, progress, value, buttons, description), per account on this device; "Ansicht zurücksetzen" in the settings clears it. On wider screens "Kompakt" is a small cover with the numbers in one line, a menu beside "Bearbeiten" and one row of controls above the volumes: reader, view, selection and status are in the open, publisher, condition, sorting and search are behind "Filter", "Bis Band X als gelesen" is in the panel of the reader. At 1440 × 900 the first five volumes are in view.
+- **"Filme & Serien", "Karten" and "Brettspiele" start alike:** the name stands once, in the switch above, and the framed heads are gone. Search, shelf and person (the chip of the collection) and the actions share one row; the totals are one line of text below it.
 - **No delete button in the collection:** cards and list rows no longer carry one, it was too easy to hit by accident. A series is deleted on its own page, with the question and the trash as before.
 
 ### Fixes
 - **Undo for an ordered volume:** ticking a volume that was "Vorbestellt", "Bestellt" or "Nicht kaufen" shows "Rückgängig", which brings that state back; a second tick left it as "Fehlt" (`undoOwn` in `useVolumeActions.js`).
 - **List view on phones:** status, volumes and reading progress stand under the title instead of in columns of their own, so titles are readable and the table no longer scrolls sideways.
 - **Statistics:** the browser's Back leads to the tab before; "Zurück" on the page still leaves the statistics.
+- **Radar:** the shelf chip of "Meine Vorbestellungen" stands in the row of the tabs, so they no longer move by 54 px on a switch (`scope` in `RadarTabs.jsx`).
+- **"Bereiche" found at once:** Verwaltung has an entry of its own that opens the system dialog at the module switches; the head of that dialog with "Schließen" stays put while it scrolls.
+- **Phones scan with one button:** the camera in the search field is gone below 640 px, where the big button of the bottom bar does the same.
+- **Statistics tabs on phones** fade out at the edge and show an arrow while more tabs follow; the chosen tab is brought into view (`ScrollTabRow.jsx`).
+- **Shopping list:** the pill in the head also names the wished series ("7 Bände · 1 Wunschreihe") and so adds up to "Alle Verlage (8)".
+- **Page titles** of "Filme & Serien", "Karten", "Brettspiele" and "Film-Termine" name the view instead of "Sammlung", and the empty film list shows a film icon.
 - **Small things:** "Zurücksetzen" ends the grouping too; chapters show "12,5" instead of "12.5"; a card address that names no set says "Set nicht gefunden"; the shared shelf and wishlist pages show an empty frame instead of a broken-image icon when a cover does not load.
 
 ## 4.6.0-beta.1 – 2026-12-23

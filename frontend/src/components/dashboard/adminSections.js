@@ -1,4 +1,4 @@
-import { BrushCleaning, CloudUpload, Download, FileSpreadsheet, GitMerge, Library, Server, Settings, Trash2, Users } from 'lucide-react';
+import { BrushCleaning, CloudUpload, Download, FileSpreadsheet, GitMerge, LayoutGrid, Library, Server, Settings, Trash2, Users } from 'lucide-react';
 import { t } from '../../i18n/index.js';
 
 /**
@@ -8,7 +8,7 @@ import { t } from '../../i18n/index.js';
  */
 export function adminSections({
   local = false, offline = false, isAdmin = false, canEdit = false, toolsAvailable = true,
-  onAccount, onUsers, onShelves, onBackups, onCsv, onCleanup, onTrash, onPublishers, onSystem, onInstall
+  onAccount, onUsers, onShelves, onBackups, onCsv, onCleanup, onTrash, onPublishers, onSystem, onModules, onInstall
 }) {
   const sections = [
     {
@@ -42,7 +42,8 @@ export function adminSections({
       id: 'system',
       title: t('System'),
       entries: [
-        isAdmin && !local && !offline && { id: 'btn-admin-system', Icon: Server, label: t('System'), hint: t('System: Version, Speicher, Backups, Quellen'), run: onSystem }
+        isAdmin && !local && !offline && { id: 'btn-admin-system', Icon: Server, label: t('System'), hint: t('System: Version, Speicher, Backups, Quellen'), run: onSystem },
+        isAdmin && !local && !offline && { id: 'btn-admin-modules', Icon: LayoutGrid, label: t('Bereiche'), hint: t('Filme, Karten, Brettspiele, Budget ein- und ausschalten'), run: onModules }
       ]
     }
   ];

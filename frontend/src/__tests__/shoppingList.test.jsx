@@ -721,6 +721,8 @@ describe('ShoppingListView wished series', () => {
     expect(within(cards[0]).getByText('Noch keine Bände bekannt')).toBeTruthy();
     expect(section.compareDocumentPosition(screen.getAllByRole('button', { name: /^Gekauft/ })[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(within(section).getByRole('link', { name: 'Zur Reihe Vinland Saga' }).getAttribute('href')).toBe('/manga/40');
+    // the pill in the head names both, so it adds up to the count of "Alle Verlage"
+    expect(document.getElementById('shop-total-pill').textContent).toMatch(/^\d+ (Band|Bände) · 2 Wunschreihen$/);
   });
 
   it('"Wichtigste zuerst" sorts the section, publisher chips and search filter it, chips count wished series', () => {

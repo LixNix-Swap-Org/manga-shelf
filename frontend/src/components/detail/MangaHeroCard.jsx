@@ -12,6 +12,7 @@ import { authorShelfPath, splitAuthors } from '../../utils/seriesMeta';
 import CollectingControl from './CollectingControl';
 import EditionSwitcher, { EditionDialog } from './EditionSwitcher';
 import SeriesCompactHead from './SeriesCompactHead';
+import SeriesWideHead from './SeriesWideHead';
 import SeriesMenuSheet from './SeriesMenuSheet';
 import SeriesViewDialog from './SeriesViewDialog';
 import { askConfirm } from '../modals/askConfirm';
@@ -55,16 +56,17 @@ export { TagEditor, lookupBadgeLabels } from './SeriesEditPanel';
 export const shouldShowCover = (url, failedUrl) => Boolean(url) && url !== failedUrl;
 
 /**
- * The menu button on a phone, portalled into `slot` (beside the title of the compact head, in the row of "Zurück" with
- * the classic one): the menu with everything the classic head has as buttons, or, with the classic head and for readers
- * who have nothing else to choose, straight to "Ansicht anpassen".
+ * The menu button, portalled into `slot` (beside the title of the compact heads, in the row of "Zurück" with the classic
+ * one): the menu with everything the classic head has as buttons, or, with the classic head and for readers who have
+ * nothing else to choose, straight to "Ansicht anpassen". From 640 px on "Bearbeiten" stands beside it, not inside.
  */
-function PhoneMenu({ slot, view, manga, canEdit, isOffline, onEdit, onPickCover, onDelete, uploadingCover, wish, onEditionsChanged }) {
+function SeriesMenu({ slot, view, manga, canEdit, isOffline, onEdit, onPickCover, onDelete, uploadingCover, wish, onEditionsChanged }) {
   const navigate = useNavigate();
   const [open, setOpen] = useState(null); // 'menu' | 'view' | 'edition'
+  const [anchor, setAnchor] = useState(null);
   const close = () => setOpen(null);
   const items = [
-    canEdit && { id: 'btn-edit-manga', menuText: tr('Reihe bearbeiten'), Icon: PenLine, onSelect: onEdit },
+    canEdit && view.phone && { id: 'btn-edit-manga', menuText: tr('Reihe bearbeiten'), Icon: PenLine, onSelect: onEdit },
     canEdit && !uploadingCover && { id: 'btn-menu-cover', menuText: tr('Cover ändern'), Icon: Upload, onSelect: onPickCover, now: true },
     canEdit && { id: 'btn-anime-adaption', menuText: tr('Anime-Adaption suchen'), Icon: Tv, onSelect: () => navigate(`/?view=anime&add=${manga.id}`) },
     canEdit && !isOffline && { id: 'btn-add-edition', menuText: tr('Ausgabe anlegen oder verknüpfen'), Icon: Languages, onSelect: () => setOpen('edition') },
@@ -84,14 +86,22 @@ function PhoneMenu({ slot, view, manga, canEdit, isOffline, onEdit, onPickCover,
           aria-haspopup="dialog"
           aria-label={label}
           title={label}
-          onClick={() => setOpen(asMenu ? 'menu' : 'view')}
-          className="w-11 h-11 rounded-xl border border-slate-800 bg-slate-900/60 text-slate-300 hover:text-white flex items-center justify-center"
+          onClick={(e) => {
+            setAnchor(view.phone ? null : e.currentTarget.getBoundingClientRect());
+            setOpen(asMenu ? 'menu' : 'view');
+          }}
+          className={view.phone
+            ? 'w-11 h-11 rounded-xl border border-slate-800 bg-slate-900/60 text-slate-300 hover:text-white flex items-center justify-center'
+            : view.compact
+              ? 'btn-secondary hit-44 text-xs py-2 px-3 min-h-[34px] flex items-center justify-center'
+              : 'inline-flex items-center gap-2 text-slate-400 hover:text-white transition-colors text-sm font-medium bg-slate-900/60 hover:bg-slate-800/80 px-3.5 py-2 rounded-xl border border-slate-800 shadow-sm'}
         >
-          <Icon className="w-5 h-5" aria-hidden="true" />
+          <Icon className={view.phone ? 'w-5 h-5' : 'w-4 h-4'} aria-hidden="true" />
+          {!view.phone && !view.compact && label}
         </button>,
         slot
       )}
-      {open === 'menu' && <SeriesMenuSheet title={manga.title} items={items} onClose={close} />}
+      {open === 'menu' && <SeriesMenuSheet title={manga.title} items={items} onClose={close} anchor={anchor} />}
       {open === 'view' && createPortal(<SeriesViewDialog view={view} onClose={close} />, document.body)}
       {open === 'edition' && createPortal(<EditionDialog manga={manga} editions={editionsOf(manga)} onClose={close} onChanged={onEditionsChanged} />, document.body)}
     </>
@@ -100,7 +110,8 @@ function PhoneMenu({ slot, view, manga, canEdit, isOffline, onEdit, onPickCover,
 
 /**
  * Cover, metadata, edit form and progress of the series. Purely presentational; all state and handlers come in via props.
- * On a phone `view` (hooks/useSeriesView.js) picks the compact head instead; `menuSlot` is the place of its menu button.
+ * `view` (hooks/useSeriesView.js) picks a compact head instead (one for phones, one for wider screens); `menuSlot` is the
+ * place of the menu button.
  */
 export default function MangaHeroCard({
   applyEditLookupResult,
@@ -152,6 +163,7 @@ export default function MangaHeroCard({
   const coverInputRef = useRef(null);
   const wish = useWishToggle({ manga, canWish, onSaved: onWishSaved });
   const compact = Boolean(view?.compact);
+  const CompactHead = view?.phone ? SeriesCompactHead : SeriesWideHead;
   const coverUrl = heroCoverUrl({ manga, formData, editing });
   const authors = splitAuthors(manga.author);
   const currency = editionCurrency(manga);
@@ -174,9 +186,9 @@ export default function MangaHeroCard({
   };
   const readOnlyLabel = isOffline ? tr('Nur Leseansicht (Offline)') : viewerShelf ? tr('Nur Leseansicht (Leser)') : tr('Nur Leseansicht (Gast)');
   return (
-    <div className={compact ? 'mb-4' : 'glass-panel p-6 sm:p-8 rounded-3xl border border-slate-800/80 shadow-2xl flex flex-col md:flex-row gap-8 mb-8 relative overflow-hidden'}>
-      {view?.phone && menuSlot && inRouter && (
-        <PhoneMenu
+    <div className={compact ? (view.phone ? 'mb-4' : 'glass-panel px-6 py-5 rounded-3xl border border-slate-800/80 shadow-2xl mb-4') : 'glass-panel p-6 sm:p-8 rounded-3xl border border-slate-800/80 shadow-2xl flex flex-col md:flex-row gap-8 mb-8 relative overflow-hidden'}>
+      {view && menuSlot && inRouter && (
+        <SeriesMenu
           slot={menuSlot}
           view={view}
           manga={manga}
@@ -194,7 +206,7 @@ export default function MangaHeroCard({
         <>
           {canEdit && <input ref={coverInputRef} id="cover-upload" type="file" accept="image/*" className="hidden" tabIndex={-1} aria-hidden="true" disabled={uploadingCover} onChange={handleCoverInput} />}
           <p role="status" className="sr-only">{uploadingCover ? tr(COVER_UPLOAD_TEXT) : ''}</p>
-          <SeriesCompactHead
+          <CompactHead
             manga={manga}
             canEdit={canEdit}
             isOffline={isOffline}
@@ -217,6 +229,7 @@ export default function MangaHeroCard({
             wish={wish}
             onCollectingSaved={onCollectingSaved}
             onShowInfo={onShowInfo}
+            onEdit={beginEdit}
             related={related}
           />
         </>

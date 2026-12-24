@@ -5011,8 +5011,6 @@
   "Karten eintragen": "Внести карты",
   "Karten filtern": "Фильтр карт",
   "Karten im Set, wenn bekannt": "Карт в наборе, если известно",
-  "Karten von allen": "Карты всех",
-  "Karten von {name}": "Карты: {name}",
   "Kein Set gefunden.": "Набор не найден.",
   "Keine Karte für diese Auswahl.": "Нет карт для этого выбора.",
   "Keine Karte in deinen Sets gefunden.": "В ваших наборах карта не найдена.",
@@ -5025,7 +5023,6 @@
     "other": "Из «{set}» мне не хватает {n} карты:"
   },
   "Mit Extra-Karten": "С дополнительными картами",
-  "Mit doppelten": "С повторами",
   "Mit ihr wird {n} eingetragenes Exemplar gelöscht.|Mit ihr werden {n} eingetragene Exemplare gelöscht.": {
     "few": "Вместе с ней будут удалены {n} внесённых экземпляра.",
     "many": "Вместе с ней будут удалены {n} внесённых экземпляров.",
@@ -5046,7 +5043,6 @@
   "Nummer, wenn es eine gibt": "Номер, если есть",
   "Nummern": "Номера",
   "Nummern aus dem Set „{set}“": "Номера из набора «{set}»",
-  "Nur meine Karten": "Только мои карты",
   "Ohne Set (Eigene Karten)": "Без набора (Свои карты)",
   "Pokémon {language}": "Pokémon {language}",
   "Preis bei Cardmarket": "Цена на Cardmarket",
@@ -5082,14 +5078,12 @@
   "Treffer in der Kartendatenbank": "Результаты в базе карт",
   "Ungültiges Bild": "Недопустимое изображение",
   "Variante": "Вариант",
-  "Verschiedene Karten": "Разных карт",
   "Von dieser Karte sind noch {count} Stück eingetragen": "Этой карты ещё внесено: {count} шт.",
   "Was in „{set}“ noch fehlt": "Чего ещё не хватает в «{set}»",
   "Was „Mehr“ zeigt": "Что показывает «Ещё»",
   "Welche Sets": "Какие наборы",
   "Wert ungefähr": "Примерная стоимость",
   "Wert: Trendpreis von Cardmarket über TCGdex, einmal am Tag aktualisiert. Zustand und Sprache sind darin nicht eingerechnet.": "Стоимость: трендовая цена Cardmarket через TCGdex, обновляется раз в день. Состояние и язык не учитываются.",
-  "Wessen Karten": "Чьи карты",
   "Wird gesucht…": "Поиск…",
   "Wird hochgeladen…": "Загрузка…",
   "Zertifikat {number}": "Сертификат {number}",
@@ -5241,7 +5235,6 @@
   "Partie {name} eingetragen": "Партия {name} записана",
   "Partien": "Партии",
   "Partien gehören zum Grundspiel, nicht zur Erweiterung": "Партии относятся к базовой игре, а не к дополнению",
-  "Partien {year}": "Партии {year}",
   "Person dazu:": "Добавить человека:",
   "Person mit Namen dazu": "Добавить человека по имени",
   "Personen bis": "Игроков до",
@@ -5358,5 +5351,34 @@
   "{winner} gewinnen gegen {others}": "Побеждают {winner}, соперники: {others}",
   "{winner} gewinnt": "Побеждает {winner}",
   "{winner} gewinnt gegen {others}": "Побеждает {winner}, соперники: {others}",
-  "„{title}“ verleihen": "Одолжить «{title}»"
+  "„{title}“ verleihen": "Одолжить «{title}»",
+  "Filme, Karten, Brettspiele, Budget ein- und ausschalten": "Включение и отключение фильмов, карт, настольных игр и бюджета",
+  "{n} Wunschreihe|{n} Wunschreihen": {
+    "one": "{n} желаемая серия",
+    "few": "{n} желаемые серии",
+    "many": "{n} желаемых серий",
+    "other": "{n} желаемой серии"
+  },
+  "Dazu gehört: {n} Eintrag|Dazu gehört: {n} Einträge": {
+    "one": "Связанное: {n} запись",
+    "few": "Связанное: {n} записи",
+    "many": "Связанное: {n} записей",
+    "other": "Связанное: {n} записи"
+  },
+  "Wert ungefähr {value}": "Стоимость около {value}",
+  "Zeigt nur die Karten dieser Person.": "Показывает только карты этого человека.",
+  "{n} Partie {year}|{n} Partien {year}": {
+    "one": "{n} партия в {year}",
+    "few": "{n} партии в {year}",
+    "many": "{n} партий в {year}",
+    "other": "{n} партии в {year}"
+  },
+  "{n} lange nicht gespielt": "{n} давно не играли",
+  "{n} mit doppelten": "{n} с повторами",
+  "{n} verschiedene Karte|{n} verschiedene Karten": {
+    "one": "{n} разная карта",
+    "few": "{n} разные карты",
+    "many": "{n} разных карт",
+    "other": "{n} разной карты"
+  }
 }

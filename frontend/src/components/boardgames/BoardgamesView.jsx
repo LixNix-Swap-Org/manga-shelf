@@ -5,8 +5,8 @@ import api from '../../utils/api';
 import { afterDialogEntriesDropped } from '../../hooks/useDialogA11y';
 import { useIsNarrow } from '../common/BottomNav';
 import { t, tn } from '../../i18n/index.js';
-import { BetaPill } from '../films/filmLabels';
-import { chip, Tile } from '../cards/CardSetView';
+import ShelfPersonChip from '../dashboard/ShelfPersonChip';
+import { chip } from '../cards/CardSetView';
 import GameCard from './GameCard';
 import GameDialog from './GameDialog';
 import GamePage from './GamePage';
@@ -122,12 +122,18 @@ export default function BoardgamesView({ user, canEdit, offline = false, refresh
   const typed = fold(query.trim());
   const list = games.filter((g) => GAME_FILTERS[filter](g, today) && (!typed || [g, ...g.expansions].some((x) => fold(x.name).includes(typed))));
   const longAgo = games.filter((g) => isLongAgo(g, today)).length;
-  const shelfSelect = shelves.length > 1 && (
-    <select aria-label={t('Regal')} className="input-field flex-1 min-w-0 sm:flex-none sm:!w-auto text-sm py-2" value={shelfId || ''} onChange={(e) => setShelfId(Number(e.target.value) || null)}>
-      <option value="">{t('Alle Regale')}</option>
-      {shelves.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-    </select>
+  const shelfChip = shelves.length > 1 && (
+    <ShelfPersonChip tall shelves={shelves} shelfFilter={shelfId ? String(shelfId) : 'ALL'} setShelfFilter={(value) => setShelfId(Number(value) || null)} userId={user?.id} />
   );
+  const totals = data && [
+    tn('{n} Spiel', '{n} Spiele', data.totals.games),
+    data.totals.expansions > 0 && tn('{n} Erweiterung', '{n} Erweiterungen', data.totals.expansions),
+    tn('{n} Partie {year}', '{n} Partien {year}', data.totals.year_plays, { year: data.year }),
+    longAgo > 0 && t('{n} lange nicht gespielt', { n: longAgo })
+  ].filter(Boolean).join(' · ');
+  // searching and filtering is about the whole list, so it takes the place of the suggestions
+  const search = (text) => { setQuery(text); setAsking(false); };
+  const choose = (id) => { setFilter(id); setAsking(false); };
   const dialogGame = dialog?.game || null;
 
   return (
@@ -162,54 +168,44 @@ export default function BoardgamesView({ user, canEdit, offline = false, refresh
       )}
       {!openId && data && !tonight && (
         <section aria-labelledby="boardgames-heading" className="pb-6">
-          <div className="sm:glass-panel sm:rounded-2xl sm:border sm:border-slate-800 sm:p-5 mb-4 flex flex-wrap items-center gap-3 sm:gap-4">
-            <span className="hidden sm:flex w-12 h-12 rounded-xl border border-teal-800 bg-teal-950 items-center justify-center shrink-0"><Dices className="w-6 h-6 text-teal-300" aria-hidden="true" /></span>
-            <div className="min-w-0 flex-1 basis-40">
-              <h2 id="boardgames-heading" className="text-lg sm:text-xl font-bold text-white flex items-center gap-2">{t('Brettspiele')} <BetaPill /></h2>
-              <p className="text-xs sm:text-sm text-slate-400">{tn('{n} Spiel', '{n} Spiele', data.totals.games)}{data.totals.expansions > 0 && <>, {tn('{n} Erweiterung', '{n} Erweiterungen', data.totals.expansions)}</>}</p>
-            </div>
-            {games.length > 0 && (
-              <div className="hidden sm:flex gap-2">
-                <Tile label={t('Partien {year}', { year: data.year })} value={data.totals.year_plays} />
-                <Tile label={t('Lange nicht gespielt')} value={longAgo} tone="text-amber-200" />
+          {/* the visible name stands in the switch above (MainViewSwitcher) */}
+          <h2 id="boardgames-heading" className="sr-only">{t('Brettspiele')}</h2>
+          {games.length > 0 && (
+            <>
+              <div className="flex flex-wrap items-center gap-2 mb-3">
+                <div className="relative flex-1 basis-full lg:basis-60 min-w-0">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+                  <input id="game-search" type="search" aria-label={t('Spiel suchen')} className="input-field w-full !pl-9" value={query} onChange={(e) => search(e.target.value)} placeholder={t('Spiel suchen')} />
+                </div>
+                {shelfChip}
+                <div role="group" aria-label={t('Spiele filtern')} className="flex flex-wrap gap-1.5 max-sm:order-last max-sm:w-full">
+                  {[['all', t('Alle')], ['two', t('Zu zweit')], ['short', t('Bis 30 Min.')], ['long', t('Lange nicht gespielt')]].map(([id, text]) => (
+                    <button key={id} type="button" aria-pressed={filter === id} onClick={() => choose(id)} className={chip(filter === id)}>{text}</button>
+                  ))}
+                </div>
+                {mayEdit && (
+                  <div className="flex gap-2 shrink-0 sm:ml-auto lg:ml-0">
+                    {playable.length > 0 && <button id="btn-play-any" type="button" onClick={() => setDialog({ kind: 'play' })} className="btn-secondary text-xs sm:text-sm px-2 sm:px-3 py-2.5 sm:py-2 whitespace-nowrap flex items-center justify-center gap-1.5"><Trophy className="w-4 h-4 hidden sm:block" aria-hidden="true" /> {t('Partie eintragen')}</button>}
+                    <button id="btn-game-add" type="button" onClick={() => setDialog({ kind: 'game' })} aria-label={t('Spiel hinzufügen')} className="btn-primary text-xs sm:text-sm px-2 sm:px-3 py-2.5 sm:py-2 whitespace-nowrap flex items-center gap-1.5"><Plus className="w-4 h-4" aria-hidden="true" /> <span className="hidden sm:inline">{t('Spiel hinzufügen')}</span><span className="sm:hidden" aria-hidden="true">{t('Spiel')}</span></button>
+                  </div>
+                )}
               </div>
-            )}
-            {narrow && mayEdit && games.length > 0 && <button id="btn-game-add" type="button" onClick={() => setDialog({ kind: 'game' })} aria-label={t('Spiel hinzufügen')} className="btn-primary text-sm px-3 py-2.5 flex items-center gap-1.5"><Plus className="w-4 h-4" aria-hidden="true" /> {t('Spiel')}</button>}
-          </div>
-
-          {games.length > 0 && (narrow
-            ? <button id="btn-tonight-phone" type="button" onClick={() => go({ tonight: 1 })} className="w-full rounded-2xl border border-sky-700 bg-sky-950/60 text-white font-semibold text-sm py-3.5 mb-4 flex items-center justify-center gap-2"><Dices className="w-5 h-5 text-sky-300" aria-hidden="true" /> {t('Was spielen wir heute?')}</button>
-            : <TonightBar ask={ask} onAsk={change} open={asking} onOpen={() => { setAsking(true); setDrawnId(null); }} onClose={() => setAsking(false)} />)}
+              <p id="game-totals" className="text-xs text-slate-400 mb-4">{totals}</p>
+              {narrow
+                ? <button id="btn-tonight-phone" type="button" onClick={() => go({ tonight: 1 })} className="w-full rounded-2xl border border-sky-700 bg-sky-950/60 text-white font-semibold text-sm py-3.5 mb-4 flex items-center justify-center gap-2"><Dices className="w-5 h-5 text-sky-300" aria-hidden="true" /> {t('Was spielen wir heute?')}</button>
+                : <TonightBar ask={ask} onAsk={change} open={asking} onOpen={() => { setAsking(true); setDrawnId(null); }} onClose={() => setAsking(false)} />}
+            </>
+          )}
 
           {asking && !narrow && games.length > 0 ? results : games.length > 0 ? (
             <>
-              <div className="flex flex-wrap items-center gap-2 mb-4">
-                <div className="relative flex-1 basis-full lg:basis-60 min-w-0">
-                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
-                  <input id="game-search" type="search" aria-label={t('Spiel suchen')} className="input-field w-full !pl-9" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('Spiel suchen')} />
-                </div>
-                <div role="group" aria-label={t('Spiele filtern')} className="flex flex-wrap gap-1.5">
-                  {[['all', t('Alle')], ['two', t('Zu zweit')], ['short', t('Bis 30 Min.')], ['long', t('Lange nicht gespielt')]].map(([id, text]) => (
-                    <button key={id} type="button" aria-pressed={filter === id} onClick={() => setFilter(id)} className={chip(filter === id)}>{text}</button>
-                  ))}
-                </div>
-                <div className="flex gap-2 w-full sm:contents">
-                {shelfSelect}
-                {mayEdit && (
-                  <div className="flex gap-2 flex-1 sm:flex-none sm:ml-auto lg:ml-0">
-                    {playable.length > 0 && <button id="btn-play-any" type="button" onClick={() => setDialog({ kind: 'play' })} className="btn-secondary text-sm px-3 py-2.5 sm:py-2 flex-1 sm:flex-none whitespace-nowrap flex items-center justify-center gap-1.5"><Trophy className="w-4 h-4" aria-hidden="true" /> {t('Partie eintragen')}</button>}
-                    {!narrow && <button id="btn-game-add" type="button" onClick={() => setDialog({ kind: 'game' })} className="btn-primary text-sm px-3 py-2 whitespace-nowrap flex items-center gap-1.5"><Plus className="w-4 h-4" aria-hidden="true" /> {t('Spiel hinzufügen')}</button>}
-                  </div>
-                )}
-                </div>
-              </div>
               {list.length
                 ? <ul id="game-grid" className={GRID}>{list.map((g) => <GameCard key={g.id} game={g} today={today} onOpen={open} />)}</ul>
                 : <p className="text-sm text-slate-400">{t('Kein Spiel für diese Auswahl.')}</p>}
             </>
           ) : (
             <>
-              {shelfSelect && <div className="mb-4">{shelfSelect}</div>}
+              {shelfChip && <div className="flex mb-4">{shelfChip}</div>}
               <div className="text-center py-14 px-6 border border-dashed border-slate-700 rounded-3xl">
                 <Dices className="w-10 h-10 mx-auto text-slate-400 mb-3" aria-hidden="true" />
                 <p className="text-slate-200 font-semibold">{t('Noch keine Brettspiele')}</p>
