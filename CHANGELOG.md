@@ -1,6 +1,24 @@
 # Changelog
 
-## Unreleased
+## 4.6.0-beta.2 – 2026-12-24
+
+### Für alle
+- **Das ist die zweite Beta:** Sie ist wieder zum Ausprobieren da, am besten mit einer Kopie deiner Daten. Wer schon die erste Beta benutzt, macht mit seinen Daten einfach weiter.
+- **Kompakte Seite für Reihen:** Über „Ansicht anpassen“ oben rechts auf der Seite einer Reihe wählst du „Kompakt“. Dann siehst du die Bände viel früher und blendest aus, was du nicht brauchst. Ohne deine Wahl bleibt alles klassisch.
+- **Mein Manga-Jahr im Januar:** Im Januar siehst du zuerst das Jahr, das gerade zu Ende ging, und nicht ein leeres neues. Das neue Jahr wählst du oben rechts in der Karte. [Ansehen](app:statistik/verlauf)
+- **Nichts mehr aus Versehen löschen:** In der Sammlung gibt es keinen Löschknopf mehr. Eine Reihe löschst du auf ihrer eigenen Seite.
+- **Rückgängig auch bei bestellten Bänden:** Hakst du einen vorbestellten oder bestellten Band aus Versehen ab, bringt „Rückgängig“ genau den alten Stand zurück.
+- **Besser am Handy:** Die Liste der Sammlung passt auf den Bildschirm, die Reiter der Statistik zeigen, dass noch mehr kommt, und der Zurück-Knopf führt zum vorigen Reiter.
+
+### Before updating
+- **This is a beta.** Coming from 4.6.0-beta.1 there is nothing to prepare: no new database migration. Coming from 4.5.0, start it with a copy of the data: afterwards 4.5.0 can no longer open the database. A database that ran another test build must not be reused.
+- **From 4.5.0, database migrations 73–78** run at the first start, after the usual backup; what they do is listed under 4.6.0-beta.1. Going back restores that backup.
+- **The new areas are off** until an admin switches them on under Verwaltung → Bereiche. With "Karten" on, the server also connects to `api.tcgdex.net` and `assets.tcgdex.net` (card data, prices and pictures, no key, no personal data).
+
+### Before updating (de)
+- **Das ist eine Beta.** Von 4.6.0-beta.1 aus ist nichts vorzubereiten, es gibt keine neue Datenbank-Migration. Von 4.5.0 aus starte sie mit einer Kopie der Daten: Danach lässt sich die Datenbank nicht mehr mit 4.5.0 öffnen. Eine Datenbank, die mit einem anderen Test-Stand gelaufen ist, darfst du nicht weiterverwenden.
+- **Von 4.5.0 aus laufen beim ersten Start die Datenbank-Migrationen 73–78**, nach dem üblichen Backup; was sie tun, steht bei 4.6.0-beta.1. Zurück geht es über dieses Backup.
+- **Die neuen Bereiche sind aus**, bis ein Admin sie unter Verwaltung → Bereiche einschaltet. Mit „Karten“ fragt der Server auch `api.tcgdex.net` und `assets.tcgdex.net` ab (Kartendaten, Preise und Bilder, ohne Schlüssel und ohne persönliche Daten).
 
 ### Changes
 - **Compact series page, off until chosen** (`hooks/useSeriesView.js`, `SeriesCompactHead.jsx`, `SeriesWideHead.jsx`): below 640 px a small cover stands beside title, author and status, the numbers show once in one line, and two buttons mark the next volume read or show only the missing ones. Edit, cover, anime adaptation, edition, wishlist and delete are in the menu at the top right. A series without own volumes offers the wishlist as a button, and "Zurück" is only in the bar at the bottom. The page stays classic until someone picks "Kompakt" under "Ansicht anpassen" (button at the top right); there single parts can be hidden too (author, status, progress, value, buttons, description), per account on this device; "Ansicht zurücksetzen" in the settings clears it. On wider screens "Kompakt" is a small cover with the numbers in one line, a menu beside "Bearbeiten" and one row of controls above the volumes: reader, view, selection and status are in the open, publisher, condition, sorting and search are behind "Filter", "Bis Band X als gelesen" is in the panel of the reader. At 1440 × 900 the first five volumes are in view.
@@ -8,6 +26,7 @@
 - **No delete button in the collection:** cards and list rows no longer carry one, it was too easy to hit by accident. A series is deleted on its own page, with the question and the trash as before.
 
 ### Fixes
+- **"Mein Manga-Jahr" in January:** without `year` `GET /api/stats/year` answers the year before while it is January, when the reader has a dated read, purchase or year-log row in it; before, the card opened on an empty new year ("0 Bände, −107 zu 2026"). The new year stays in the picker.
 - **Undo for an ordered volume:** ticking a volume that was "Vorbestellt", "Bestellt" or "Nicht kaufen" shows "Rückgängig", which brings that state back; a second tick left it as "Fehlt" (`undoOwn` in `useVolumeActions.js`).
 - **List view on phones:** status, volumes and reading progress stand under the title instead of in columns of their own, so titles are readable and the table no longer scrolls sideways.
 - **Statistics:** the browser's Back leads to the tab before; "Zurück" on the page still leaves the statistics.
@@ -18,6 +37,7 @@
 - **Shopping list:** the pill in the head also names the wished series ("7 Bände · 1 Wunschreihe") and so adds up to "Alle Verlage (8)".
 - **Page titles** of "Filme & Serien", "Karten", "Brettspiele" and "Film-Termine" name the view instead of "Sammlung", and the empty film list shows a film icon.
 - **Small things:** "Zurücksetzen" ends the grouping too; chapters show "12,5" instead of "12.5"; a card address that names no set says "Set nicht gefunden"; the shared shelf and wishlist pages show an empty frame instead of a broken-image icon when a cover does not load.
+- **Checksums of a beta:** `SHA256SUMS.txt` names the server `.deb`/`.rpm` files as GitHub shows them (a dot instead of `~`), so `sha256sum -c` finds them.
 
 ## 4.6.0-beta.1 – 2026-12-23
 
