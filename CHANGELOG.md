@@ -36,7 +36,7 @@
 - **Statistics tabs on phones** fade out at the edge and show an arrow while more tabs follow; the chosen tab is brought into view (`ScrollTabRow.jsx`).
 - **Shopping list:** the pill in the head also names the wished series ("7 Bände · 1 Wunschreihe") and so adds up to "Alle Verlage (8)".
 - **Page titles** of "Filme & Serien", "Karten", "Brettspiele" and "Film-Termine" name the view instead of "Sammlung", and the empty film list shows a film icon.
-- **Small things:** "Zurücksetzen" ends the grouping too; chapters show "12,5" instead of "12.5"; a card address that names no set says "Set nicht gefunden"; the shared shelf and wishlist pages show an empty frame instead of a broken-image icon when a cover does not load.
+- **Small things:** "Zurücksetzen" ends the grouping too; chapters show "12,5" instead of "12.5"; a card address that names no set says "Set nicht gefunden"; the shared shelf and wishlist pages show an empty frame instead of a broken-image icon when a cover does not load; the check boxes under "Bereiche" keep one size next to a long description.
 - **Checksums of a beta:** `SHA256SUMS.txt` names the server `.deb`/`.rpm` files as GitHub shows them (a dot instead of `~`), so `sha256sum -c` finds them.
 
 ## 4.6.0-beta.1 – 2026-12-23

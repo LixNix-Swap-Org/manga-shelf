@@ -20,7 +20,7 @@ Die vollständige Liste jeder Version ab 4.0.0 auf Deutsch, für „Was ist neu�
 - **Reiter der Statistik am Handy** laufen am Rand weich aus und zeigen einen Pfeil, solange weitere folgen; der gewählte Reiter rückt ins Bild (`ScrollTabRow.jsx`).
 - **Einkaufsliste:** Die Zahl im Kopf nennt auch die gewünschten Reihen („7 Bände · 1 Wunschreihe“) und passt damit zu „Alle Verlage (8)“.
 - **Seitentitel** von „Filme & Serien“, „Karten“, „Brettspiele“ und „Film-Termine“ nennen die Ansicht statt „Sammlung“, und die leere Filmliste zeigt ein Filmsymbol.
-- **Kleinigkeiten:** „Zurücksetzen“ hebt auch die Gruppierung auf; Kapitel zeigen „12,5“ statt „12.5“; eine Kartenadresse ohne passendes Set meldet „Set nicht gefunden“; die geteilten Seiten für Regal und Wunschliste zeigen einen leeren Rahmen statt eines kaputten Bildsymbols, wenn ein Cover nicht lädt.
+- **Kleinigkeiten:** „Zurücksetzen“ hebt auch die Gruppierung auf; Kapitel zeigen „12,5“ statt „12.5“; eine Kartenadresse ohne passendes Set meldet „Set nicht gefunden“; die geteilten Seiten für Regal und Wunschliste zeigen einen leeren Rahmen statt eines kaputten Bildsymbols, wenn ein Cover nicht lädt; die Kästchen unter „Bereiche“ bleiben neben einer langen Beschreibung gleich groß.
 - **Prüfsummen einer Beta:** `SHA256SUMS.txt` nennt die Server-Dateien `.deb`/`.rpm` so, wie GitHub sie zeigt (Punkt statt `~`), damit `sha256sum -c` sie findet.
 
 ## 4.6.0-beta.1 – 2026-12-23

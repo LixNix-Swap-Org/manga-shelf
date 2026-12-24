@@ -46,12 +46,12 @@ export default function ModulesSection() {
       <p className="text-xs text-slate-400">{t('Was die App für alle zeigt. Ausgeschaltet bleiben die Daten erhalten, nur Tab und Hintergrundarbeit ruhen.')}</p>
       <ul className="space-y-2">
         <li className="flex items-start gap-3 text-sm text-slate-300">
-          <input type="checkbox" className="h-4 w-4 mt-0.5 accent-brand-500" checked disabled aria-label={t('Manga')} />
+          <input type="checkbox" className="h-4 w-4 shrink-0 mt-0.5 accent-brand-500" checked disabled aria-label={t('Manga')} />
           <div><p className="font-semibold text-white">{t('Manga')}</p><p className="text-xs text-slate-400">{t('Der Kern der App, immer an.')}</p></div>
         </li>
         {modules.modules.map((m) => (
           <li key={m.id} className="flex items-start gap-3 text-sm">
-            <input id={`module-switch-${m.id}`} type="checkbox" className="h-4 w-4 mt-0.5 accent-brand-500" checked={m.enabled} disabled={busy} onChange={(e) => toggle(m.id, e.target.checked)} />
+            <input id={`module-switch-${m.id}`} type="checkbox" className="h-4 w-4 shrink-0 mt-0.5 accent-brand-500" checked={m.enabled} disabled={busy} onChange={(e) => toggle(m.id, e.target.checked)} />
             <label htmlFor={`module-switch-${m.id}`} className="min-w-0">
               <span className="font-semibold text-white flex items-center gap-2">{moduleName(m)} {m.beta && <BetaPill />}</span>
               <span className="block text-xs text-slate-400">{moduleHint(m)}</span>
@@ -84,7 +84,7 @@ export function ModulesForMe({ offline = false }) {
     <div className="space-y-1.5" data-testid="modules-for-me">
       {available.map((m) => (
         <label key={m.id} className="flex items-center gap-2 text-xs font-semibold text-slate-300">
-          <input type="checkbox" className="h-4 w-4 accent-brand-500" checked={!m.hidden} disabled={busy || offline} onChange={(e) => toggle(m.id, e.target.checked)} />
+          <input type="checkbox" className="h-4 w-4 shrink-0 accent-brand-500" checked={!m.hidden} disabled={busy || offline} onChange={(e) => toggle(m.id, e.target.checked)} />
           {moduleName(m)} {m.beta && <BetaPill />}
         </label>
       ))}
