@@ -618,7 +618,8 @@ describe('MangaCollectionGrid', () => {
 
   it('clamps the read percentage and counts only owned volumes', () => {
     renderGrid({ viewMode: 'list', filtered: [series(1, { owned_volumes: 2, regular_owned: 2, read_volume_count: 5 })] });
-    expect(screen.getByText(/2 gelesen • 100%/)).toBeTruthy();
+    // once under the title (phones) and once in its own column
+    expect(screen.getAllByText(/2 gelesen • 100%/)).toHaveLength(2);
   });
 
   it('a broken cover only swaps its own card to the placeholder', () => {
@@ -722,11 +723,12 @@ describe('MangaCollectionGrid: author links', () => {
 
   it('list rows keep the volume count and the read share on one line each', () => {
     renderGrid({ filtered: [series(1)], viewMode: 'list' });
-    const count = screen.getByText('4 / 10');
+    const [phone, count] = screen.getAllByText('4 / 10');
+    expect(phone.closest('[data-testid="row-phone-progress"]').className).toContain('sm:hidden');
     expect(count.className).toContain('whitespace-nowrap');
     expect(count.parentElement.className).toContain('flex-col');
     expect(count.closest('td').className).toContain('min-w-[9rem]');
-    expect(screen.getByText(/gelesen •/).className).toContain('whitespace-nowrap');
+    for (const share of screen.getAllByText(/gelesen •/)) expect(share.className).toContain('whitespace-nowrap');
     expect(screen.getByRole('columnheader', { name: 'Bände / Fortschritt' }).className).toContain('whitespace-nowrap');
   });
 
