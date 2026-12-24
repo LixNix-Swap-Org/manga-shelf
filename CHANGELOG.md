@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+- **Undo for an ordered volume:** ticking a volume that was "Vorbestellt", "Bestellt" or "Nicht kaufen" shows "Rückgängig", which brings that state back; a second tick left it as "Fehlt" (`undoOwn` in `useVolumeActions.js`).
+- **List view on phones:** status, volumes and reading progress stand under the title instead of in columns of their own, so titles are readable and the table no longer scrolls sideways.
+- **Statistics:** the browser's Back leads to the tab before; "Zurück" on the page still leaves the statistics.
+- **Small things:** "Zurücksetzen" ends the grouping too; chapters show "12,5" instead of "12.5"; a card address that names no set says "Set nicht gefunden"; the shared shelf and wishlist pages show an empty frame instead of a broken-image icon when a cover does not load.
+
 ## 4.6.0-beta.1 – 2026-12-23
 
 ### Für alle

@@ -4890,6 +4890,7 @@
   "„{title}“ ist nicht mehr auf der Wunschliste": "«{title}» больше нет в списке желаемого",
   "„{title}“ nach „{shelf}“ verschieben? Wer dieses Regal nicht sieht, verliert seine Besitzmarkierungen an der Reihe: {people}. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "Переместить «{title}» на полку «{shelf}»? Те, кто не видит эту полку, потеряют свои отметки о наличии по этой серии: {people}. Тома, которых после этого ни у кого нет, получат статус «Нет в наличии». Отметки о прочтении сохранятся. Сразу после этого действие можно отменить в течение 30 секунд.",
   "„{title}“ nach „{shelf}“ verschieben? Wer dieses Regal nicht sieht, verliert seine Besitzmarkierungen an der Reihe; Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "Переместить «{title}» на полку «{shelf}»? Те, кто не видит эту полку, потеряют свои отметки о наличии по этой серии; тома, которых после этого ни у кого нет, получат статус «Нет в наличии». Отметки о прочтении сохранятся. Сразу после этого действие можно отменить в течение 30 секунд.",
+  "„{title}“ als vorhanden markiert": "«{title}» отмечено как имеющееся",
   "„{title}“ nicht mehr im Besitz": "«{title}» больше нет в наличии",
   "„{title}“ steht schon in deiner Sammlung.": "«{title}» уже есть в вашей коллекции.",
   "„{title}“ wiederhergestellt": "«{title}» восстановлено",

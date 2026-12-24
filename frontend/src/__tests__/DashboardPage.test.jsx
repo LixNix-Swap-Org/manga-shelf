@@ -162,6 +162,18 @@ describe('Dashboard', () => {
     expect(document.getElementById('btn-nav-shelf').getAttribute('aria-current')).toBe('page');
   });
 
+  it('the browser Back leads to the statistics tab before', async () => {
+    renderDashboard('/statistik/verlage');
+    fireEvent.click(await screen.findByRole('button', { name: 'Reiter Lesen' }));
+    await waitFor(() => expect(currentUrl()).toBe('/statistik/lesen'));
+    // how many tabs "Zurück" of the page has to skip
+    expect(JSON.parse(screen.getByTestId('location').dataset.state)).toEqual({ statsDepth: 1 });
+    // the open tab again is no further step
+    fireEvent.click(screen.getByRole('button', { name: 'Reiter Lesen' }));
+    act(() => navigateTo(-1));
+    await waitFor(() => expect(currentUrl()).toBe('/statistik/verlage'));
+  });
+
   it('an unknown tab shows the overview', async () => {
     renderDashboard('/statistik/gibtsnicht');
     expect(await screen.findByText('Statistik-Seite ueberblick')).toBeTruthy();

@@ -346,13 +346,13 @@ function MangaCollectionGrid({
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-slate-800 bg-slate-950/60 text-slate-400 font-semibold uppercase tracking-wider text-[11px]">
-                  <th scope="col" className="py-3 px-4 w-16">{t('Cover')}</th>
-                  <th scope="col" className="py-3 px-4">{t('Titel & Autor')}</th>
+                  <th scope="col" className="py-3 pl-3 pr-0 sm:px-4 w-16">{t('Cover')}</th>
+                  <th scope="col" className="py-3 px-3 sm:px-4">{t('Titel & Autor')}</th>
                   <th scope="col" className="py-3 px-4 hidden lg:table-cell">{t('Verlag')}</th>
-                  <th scope="col" className="py-3 px-4">{t('Status')}</th>
-                  <th scope="col" className="py-3 px-4 whitespace-nowrap">{t('Bände / Fortschritt')}</th>
+                  <th scope="col" className="py-3 px-4 hidden sm:table-cell">{t('Status')}</th>
+                  <th scope="col" className="py-3 px-4 whitespace-nowrap hidden sm:table-cell">{t('Bände / Fortschritt')}</th>
                   <th scope="col" className="py-3 px-4 text-right hidden lg:table-cell">{t('Wert')}</th>
-                  <th scope="col" className="py-3 px-4 text-right w-24 sm:w-auto lg:w-24"><span className="sm:sr-only lg:not-sr-only">{t('Aktion')}</span></th>
+                  <th scope="col" className="py-3 pl-0 pr-3 sm:px-4 text-right w-10 sm:w-auto lg:w-24"><span className="sr-only lg:not-sr-only">{t('Aktion')}</span></th>
                 </tr>
               </thead>
               {sections.length === 0 ? (

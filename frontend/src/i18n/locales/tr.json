@@ -4564,6 +4564,7 @@
   "„{title}“ ist nicht mehr auf der Wunschliste": "“{title}” artık istek listesinde değil",
   "„{title}“ nach „{shelf}“ verschieben? Wer dieses Regal nicht sieht, verliert seine Besitzmarkierungen an der Reihe: {people}. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "“{title}”, “{shelf}” rafına taşınsın mı? O rafı görmeyenler, serideki sahiplik işaretlerini kaybeder: {people}. Bundan sonra kimsenin sahip olmadığı ciltler “Eksik” sayılır. Okuma işaretleri korunur. Hemen ardından 30 saniye boyunca geri alınabilir.",
   "„{title}“ nach „{shelf}“ verschieben? Wer dieses Regal nicht sieht, verliert seine Besitzmarkierungen an der Reihe; Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "“{title}”, “{shelf}” rafına taşınsın mı? O rafı görmeyenler, serideki sahiplik işaretlerini kaybeder; bundan sonra kimsenin sahip olmadığı ciltler “Eksik” sayılır. Okuma işaretleri korunur. Hemen ardından 30 saniye boyunca geri alınabilir.",
+  "„{title}“ als vorhanden markiert": "“{title}” sahip olunan olarak işaretlendi",
   "„{title}“ nicht mehr im Besitz": "“{title}” artık sahip olunmuyor",
   "„{title}“ steht schon in deiner Sammlung.": "“{title}” zaten koleksiyonunda.",
   "„{title}“ wiederhergestellt": "“{title}” geri yüklendi",

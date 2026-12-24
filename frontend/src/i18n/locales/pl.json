@@ -4890,6 +4890,7 @@
   "„{title}“ ist nicht mehr auf der Wunschliste": "„{title}” nie jest już na liście życzeń",
   "„{title}“ nach „{shelf}“ verschieben? Wer dieses Regal nicht sieht, verliert seine Besitzmarkierungen an der Reihe: {people}. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "Przenieść „{title}” do „{shelf}”? Kto nie widzi tej półki, traci swoje oznaczenia posiadania w tej serii: {people}. Tomy, których potem nikt nie posiada, będą miały status „Brakuje”. Oznaczenia przeczytania zostają. Zaraz potem można to cofnąć przez 30 sekund.",
   "„{title}“ nach „{shelf}“ verschieben? Wer dieses Regal nicht sieht, verliert seine Besitzmarkierungen an der Reihe; Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "Przenieść „{title}” do „{shelf}”? Kto nie widzi tej półki, traci swoje oznaczenia posiadania w tej serii; tomy, których potem nikt nie posiada, będą miały status „Brakuje”. Oznaczenia przeczytania zostają. Zaraz potem można to cofnąć przez 30 sekund.",
+  "„{title}“ als vorhanden markiert": "„{title}” oznaczono jako posiadane",
   "„{title}“ nicht mehr im Besitz": "„{title}” nie jest już posiadane",
   "„{title}“ steht schon in deiner Sammlung.": "„{title}” jest już w twojej kolekcji.",
   "„{title}“ wiederhergestellt": "Przywrócono „{title}”",

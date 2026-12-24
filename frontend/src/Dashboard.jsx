@@ -212,10 +212,16 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
   const statsTab = isOfflineMode ? null : statsRoute;
   const shownView = statsTab ? null : activeMainView;
   const leaveStats = useCallback(() => {
-    // back where the page was opened from; a page opened from outside (a link, the app shortcut) leads to the shelf
-    if ((window.history.state?.idx ?? 0) > 0) navigate(-1);
+    // back where the page was opened from, past the tabs looked at since (statsDepth); a page opened from outside (a link,
+    // the app shortcut) leads to the shelf
+    const depth = Number(location.state?.statsDepth) || 0;
+    if ((window.history.state?.idx ?? 0) > depth) navigate(-(depth + 1));
     else navigate('/', { replace: true });
-  }, [navigate]);
+  }, [navigate, location.state]);
+  // every tab is its own step, so the browser's Back leads to the tab before
+  const openStatsTab = (tab) => {
+    if (tab !== statsTab) navigate(statsPath(tab), { state: { statsDepth: (Number(location.state?.statsDepth) || 0) + 1 } });
+  };
   useEffect(() => {
     if (statsRoute && isOfflineMode) navigate('/', { replace: true });
   }, [statsRoute, isOfflineMode, navigate]);
@@ -699,7 +705,7 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
             <StatsPage
               user={user}
               tab={statsTab}
-              onTab={(tab) => navigate(statsPath(tab), { replace: true })}
+              onTab={openStatsTab}
               onBack={leaveStats}
               onDataChanged={() => {
                 loadPublisherNames({ force: true });

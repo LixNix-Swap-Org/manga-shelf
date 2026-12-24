@@ -75,6 +75,15 @@ describe('CardsView', () => {
     expect(screen.getByText('Bisasam')).toBeTruthy();
   });
 
+  it('an address that names no set says so instead of showing every set', async () => {
+    show('/?view=cards&set=gibt-es-nicht');
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain('Set nicht gefunden');
+    expect(screen.queryByRole('heading', { name: /Karten/ })).toBeNull();
+    fireEvent.click(within(alert).getByRole('button', { name: 'Alle Sets' }));
+    expect(await screen.findByRole('heading', { name: /Karten/ })).toBeTruthy();
+  });
+
   it('a set that is gone says so, also when the list arrives later', async () => {
     const quick = globalThis.fetch;
     let listed = false;

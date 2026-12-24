@@ -4401,6 +4401,7 @@
   "„{title}“ ist nicht mehr auf der Wunschliste": "「{title}」はウィッシュリストから外れました",
   "„{title}“ nach „{shelf}“ verschieben? Wer dieses Regal nicht sieht, verliert seine Besitzmarkierungen an der Reihe: {people}. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "「{title}」を「{shelf}」に移動しますか？その本棚を見られない人は、このシリーズの所持の印を失います: {people}。その後だれも所持していない巻は「未所持」になります。既読の印は残ります。直後の30秒間は元に戻せます。",
   "„{title}“ nach „{shelf}“ verschieben? Wer dieses Regal nicht sieht, verliert seine Besitzmarkierungen an der Reihe; Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "「{title}」を「{shelf}」に移動しますか？その本棚を見られない人は、このシリーズの所持の印を失います。その後だれも所持していない巻は「未所持」になります。既読の印は残ります。直後の30秒間は元に戻せます。",
+  "„{title}“ als vorhanden markiert": "「{title}」を所持にしました",
   "„{title}“ nicht mehr im Besitz": "「{title}」を所持しなくなりました",
   "„{title}“ steht schon in deiner Sammlung.": "「{title}」はすでにコレクションにあります。",
   "„{title}“ wiederhergestellt": "「{title}」を復元しました",

@@ -25,13 +25,17 @@ const hasPublisher = (manga) => Boolean(manga.publisher) && manga.publisher !== 
 /**
  * One row of the list view; `onDelete(event, id, title)` and `onAuthorClick(name)` must be stable for the memo to hold.
  * Between 640 and 1023 px the publisher sits in the second line (in front of the author while the list is sorted by
- * publisher, `publisherFirst`) and "Details" is an arrow button, so the table fits without scrolling sideways.
+ * publisher, `publisherFirst`) and "Details" is an arrow button, so the table fits without scrolling sideways. On phones
+ * status and progress stand under the title instead of in columns of their own, and the title itself opens the series.
  */
 function MangaRow({ manga, canEdit, getStatusBadge, onDelete, onAuthorClick, className, publisherFirst = false }) {
   const { owned, total, extras, pct } = getSeriesProgress(manga);
   const readState = getReadState(manga);
   const authors = onAuthorClick ? splitAuthors(manga.author) : [];
   const chapters = isWebtoon(manga) ? getChapterProgress(manga) : null;
+  const chaptersText = chapters && `${formatNumber(chapters.read, 1)}${chapters.total > 0 ? ` / ${formatNumber(chapters.total)}` : ''} ${t('Kap.')}`;
+  const volumesText = `${owned} ${total > 0 ? `/ ${total}` : (owned === 1 ? t('Band') : t('Bde.'))}${extras > 0 ? ` +${extras}` : ''}`;
+  const readText = readState.read > 0 ? t('({read} gelesen • {pct}%)', { read: readState.read, pct: readState.pct }) : t('(Ungelesen)');
   const publisherLine = hasPublisher(manga) ? (
     <span className="hidden sm:inline lg:hidden" data-testid="row-publisher">
       {publisherFirst ? <>{manga.publisher}<span aria-hidden="true"> · </span></> : <><span aria-hidden="true"> · </span>{manga.publisher}</>}
@@ -40,7 +44,7 @@ function MangaRow({ manga, canEdit, getStatusBadge, onDelete, onAuthorClick, cla
 
   return (
     <tr className={className}>
-      <td className="py-2.5 px-4">
+      <td className="py-2.5 pl-3 pr-0 sm:px-4 align-top sm:align-middle">
         <Link to={`/manga/${manga.id}`} aria-label={manga.title} className="block w-10 h-14 rounded-lg overflow-hidden bg-slate-950 border border-slate-800 shrink-0">
           <CoverImage
             src={manga.cover_image}
@@ -50,9 +54,9 @@ function MangaRow({ manga, canEdit, getStatusBadge, onDelete, onAuthorClick, cla
         </Link>
       </td>
       {/* a title or author without spaces may break anywhere, so the table never grows past its panel */}
-      <td className="py-2.5 px-4 [overflow-wrap:anywhere]">
+      <td className="py-2.5 px-3 sm:px-4 [overflow-wrap:anywhere]">
         <div className="flex items-center gap-1.5 min-w-0">
-          <Link to={`/manga/${manga.id}`} className="font-bold text-white hover:text-brand-400 transition-colors text-sm line-clamp-1 min-w-0 break-words [overflow-wrap:anywhere]">
+          <Link to={`/manga/${manga.id}`} className="font-bold text-white hover:text-brand-400 transition-colors text-sm line-clamp-2 sm:line-clamp-1 min-w-0 break-words [overflow-wrap:anywhere]">
             {manga.title}
           </Link>
           <LanguagePill language={editionLanguage(manga)} region={editionRegion(manga)} />
@@ -63,6 +67,13 @@ function MangaRow({ manga, canEdit, getStatusBadge, onDelete, onAuthorClick, cla
           {authors.length ? <AuthorButtons names={authors} onAuthorClick={onAuthorClick} buttonClassName="hit-44" /> : (manga.author || t('Kein Autor'))}
           {manga.alt_title && <span className="text-slate-400 ml-1.5">(<span lang={langFor(manga.alt_title)}>{manga.alt_title}</span>)</span>}
           {!publisherFirst && publisherLine}
+        </div>
+        <div className="sm:hidden mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1" data-testid="row-phone-progress">
+          <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider border ${getStatusBadge(manga.status)}`}>
+            {mangaStatusLabel(manga.status)}
+          </span>
+          <span className="font-bold text-white font-mono whitespace-nowrap">{chaptersText || volumesText}</span>
+          {!chapters && <span className={`text-[10px] font-mono whitespace-nowrap ${readState.complete ? 'text-emerald-400 font-bold' : readState.read > 0 ? 'text-sky-300' : 'text-slate-400'}`}>{readText}</span>}
         </div>
       </td>
       <td className="py-2.5 px-4 hidden lg:table-cell text-slate-300 [overflow-wrap:anywhere]">
@@ -78,16 +89,16 @@ function MangaRow({ manga, canEdit, getStatusBadge, onDelete, onAuthorClick, cla
           </>
         )}
       </td>
-      <td className="py-2.5 px-4">
+      <td className="py-2.5 px-4 hidden sm:table-cell">
         <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider border ${getStatusBadge(manga.status)}`}>
           {mangaStatusLabel(manga.status)}
         </span>
       </td>
-      <td className="py-2.5 px-4 min-w-[9rem]">
+      <td className="py-2.5 px-4 min-w-[9rem] hidden sm:table-cell">
         {chapters ? (
           <>
             <span className="font-bold text-white font-mono whitespace-nowrap">
-              {chapters.read}{chapters.total > 0 ? ` / ${chapters.total}` : ''} {t('Kap.')}
+              {chaptersText}
             </span>
             {chapters.pct !== null && (
               <div
@@ -107,15 +118,9 @@ function MangaRow({ manga, canEdit, getStatusBadge, onDelete, onAuthorClick, cla
           <>
             <div className="flex flex-col items-start gap-0.5">
               <span className="font-bold text-white font-mono whitespace-nowrap">
-                {owned} {total > 0 ? `/ ${total}` : (owned === 1 ? t('Band') : t('Bde.'))}{extras > 0 ? ` +${extras}` : ''}
+                {volumesText}
               </span>
-              {readState.read > 0 ? (
-                <span className={`text-[10px] font-mono whitespace-nowrap ${readState.complete ? 'text-emerald-400 font-bold' : 'text-sky-300'}`}>
-                  {t('({read} gelesen • {pct}%)', { read: readState.read, pct: readState.pct })}
-                </span>
-              ) : (
-                <span className="text-[10px] text-slate-400 font-mono whitespace-nowrap">{t('(Ungelesen)')}</span>
-              )}
+              <span className={`text-[10px] font-mono whitespace-nowrap ${readState.complete ? 'text-emerald-400 font-bold' : readState.read > 0 ? 'text-sky-300' : 'text-slate-400'}`}>{readText}</span>
             </div>
             {pct !== null && (
               <div
@@ -136,9 +141,9 @@ function MangaRow({ manga, canEdit, getStatusBadge, onDelete, onAuthorClick, cla
       <td className="py-2.5 px-4 text-right hidden lg:table-cell font-mono font-bold text-emerald-400">
         {manga.total_value > 0 ? formatMoney(manga.total_value, editionCurrency(manga)) : '—'}
       </td>
-      <td className="py-2.5 px-4 text-right">
+      <td className="py-2.5 pl-0 pr-3 sm:px-4 text-right">
         <div className="flex items-center justify-end gap-1.5">
-          <Link to={`/manga/${manga.id}`} className="btn-secondary py-1 px-2.5 text-xs text-brand-400 hover:text-white sm:hidden lg:inline-flex">
+          <Link to={`/manga/${manga.id}`} className="btn-secondary py-1 px-2.5 text-xs text-brand-400 hover:text-white hidden lg:inline-flex">
             {t('Details')}
           </Link>
           <Link
@@ -153,7 +158,7 @@ function MangaRow({ manga, canEdit, getStatusBadge, onDelete, onAuthorClick, cla
             <button
               type="button"
               onClick={(e) => onDelete(e, manga.id, manga.title)}
-              className="p-1.5 hover:bg-red-500/20 text-slate-400 hover:text-red-400 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
+              className="hit-44 p-1.5 hover:bg-red-500/20 text-slate-400 hover:text-red-400 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
               title={t('Manga löschen')}
               aria-label={t('{title} löschen', { title: manga.title })}
             >

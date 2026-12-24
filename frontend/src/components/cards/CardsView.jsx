@@ -44,9 +44,11 @@ function SetTile({ set, onOpen }) {
   );
 }
 
+/** The set of ?set=: its id, null without one, NaN for an address that names no set. */
 const setIdOf = (search) => {
   const raw = new URLSearchParams(search).get('set');
-  return raw && /^\d+$/.test(raw) ? Number(raw) : null;
+  if (!raw) return null;
+  return /^\d+$/.test(raw) ? Number(raw) : NaN;
 };
 
 /**
@@ -56,7 +58,9 @@ const setIdOf = (search) => {
 export default function CardsView({ user, canEdit, offline = false, refreshKey = 0 }) {
   const location = useLocation();
   const navigate = useNavigate();
-  const openId = setIdOf(location.search);
+  const setParam = setIdOf(location.search);
+  const badSet = Number.isNaN(setParam);
+  const openId = badSet ? null : setParam;
   const [data, setData] = useState(null);
   const [detail, setDetail] = useState(null);
   const [listError, setListError] = useState('');
@@ -104,7 +108,7 @@ export default function CardsView({ user, canEdit, offline = false, refreshKey =
 
   const editable = shelves.filter((s) => (s.role === 'owner' || s.role === 'editor') && (!shelfId || s.id === shelfId));
   const mayEdit = canEdit && !offline && editable.length > 0;
-  const error = (openId && detailError) || listError;
+  const error = (badSet && t('Set nicht gefunden')) || (openId && detailError) || listError;
   const shown = openId && detail?.set.id === openId ? detail : null;
   const people = data?.people || [];
 
@@ -193,11 +197,11 @@ export default function CardsView({ user, canEdit, offline = false, refreshKey =
       {error && (
         <div role="alert" className="text-sm text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2 mb-4 flex flex-wrap items-center gap-3">
           <span>{error}</span>
-          <button type="button" onClick={refresh} className="btn-secondary text-xs py-1 px-2">{t('Erneut versuchen')}</button>
-          {openId && <button type="button" onClick={() => go(null)} className="btn-secondary text-xs py-1 px-2">{t('Alle Sets')}</button>}
+          {!badSet && <button type="button" onClick={refresh} className="btn-secondary text-xs py-1 px-2">{t('Erneut versuchen')}</button>}
+          {(openId || badSet) && <button type="button" onClick={() => go(null)} className="btn-secondary text-xs py-1 px-2">{t('Alle Sets')}</button>}
         </div>
       )}
-      {openId ? (
+      {badSet ? null : openId ? (
         <>
           {!shown && !error && <p role="status" className="text-sm text-slate-400">{t('Wird geladen…')}</p>}
           {shown && (

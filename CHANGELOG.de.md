@@ -2,6 +2,14 @@
 
 Die vollständige Liste jeder Version ab 4.0.0 auf Deutsch, für „Was ist neu“ in der App. Versionen, Abschnitte und Punkte entsprechen `CHANGELOG.md`; „Für alle“ und die Hinweise vor dem Update (`### Before updating (de)`) stehen dort.
 
+## Unreleased
+
+### Korrekturen
+- **Rückgängig bei einem bestellten Band:** Wer einen Band abhakt, der „Vorbestellt“, „Bestellt“ oder „Nicht kaufen“ war, bekommt „Rückgängig“ und damit genau diesen Stand zurück; ein zweiter Klick machte daraus „Fehlt“ (`undoOwn` in `useVolumeActions.js`).
+- **Listenansicht am Handy:** Status, Bände und Lesestand stehen unter dem Titel statt in eigenen Spalten, sodass Titel lesbar sind und die Tabelle nicht mehr zur Seite scrollt.
+- **Statistik:** Der Zurück-Knopf des Browsers führt zum vorigen Reiter; „Zurück“ auf der Seite verlässt die Statistik weiterhin.
+- **Kleinigkeiten:** „Zurücksetzen“ hebt auch die Gruppierung auf; Kapitel zeigen „12,5“ statt „12.5“; eine Kartenadresse ohne passendes Set meldet „Set nicht gefunden“; die geteilten Seiten für Regal und Wunschliste zeigen einen leeren Rahmen statt eines kaputten Bildsymbols, wenn ein Cover nicht lädt.
+
 ## 4.6.0-beta.1 – 2026-12-23
 
 ### Änderungen

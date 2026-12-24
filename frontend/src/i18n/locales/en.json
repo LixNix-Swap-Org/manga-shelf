@@ -4564,6 +4564,7 @@
   "„{title}“ ist nicht mehr auf der Wunschliste": "“{title}” is no longer on the wishlist",
   "„{title}“ nach „{shelf}“ verschieben? Wer dieses Regal nicht sieht, verliert seine Besitzmarkierungen an der Reihe: {people}. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "Move “{title}” to “{shelf}”? Anyone who cannot see that shelf loses their ownership marks on the series: {people}. Volumes that nobody owns afterwards count as “Missing”. Reading marks are kept. Right afterwards it can be undone for 30 seconds.",
   "„{title}“ nach „{shelf}“ verschieben? Wer dieses Regal nicht sieht, verliert seine Besitzmarkierungen an der Reihe; Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "Move “{title}” to “{shelf}”? Anyone who cannot see that shelf loses their ownership marks on the series; volumes that nobody owns afterwards count as “Missing”. Reading marks are kept. Right afterwards it can be undone for 30 seconds.",
+  "„{title}“ als vorhanden markiert": "“{title}” marked as owned",
   "„{title}“ nicht mehr im Besitz": "“{title}” no longer owned",
   "„{title}“ steht schon in deiner Sammlung.": "“{title}” is already in your collection.",
   "„{title}“ wiederhergestellt": "“{title}” restored",

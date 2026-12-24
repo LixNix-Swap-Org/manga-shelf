@@ -101,7 +101,9 @@ const PAGE_CSS = `
     .lead { color: #94a3b8; font-size: .875rem; margin: 0 0 24px; }
     ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
     li { display: flex; gap: 12px; padding: 12px; border-radius: 16px; background: rgba(15, 23, 42, .6); border: 1px solid rgba(244, 63, 94, .25); }
-    .cover { width: 64px; height: 96px; border-radius: 12px; object-fit: cover; border: 1px solid #1e293b; background: #0f172a; flex-shrink: 0; font-size: 0; color: transparent; }
+    .cover { width: 64px; height: 96px; border-radius: 12px; object-fit: cover; border: 1px solid #1e293b; background: #0f172a; flex-shrink: 0; font-size: 0; color: transparent; position: relative; overflow: hidden; }
+    /* only an image that did not load draws ::before: it covers the browser's broken-image icon */
+    img.cover::before { content: ''; position: absolute; inset: 0; background: #0f172a; }
     .title { font-weight: 700; font-size: .8rem; margin: 2px 0 4px; overflow-wrap: anywhere; }
     .meta { color: #94a3b8; font-size: .7rem; margin: 0 0 6px; }
     .prio { display: inline-block; font-size: .65rem; font-weight: 700; padding: 2px 6px; border-radius: 8px; border: 1px solid rgba(244, 63, 94, .4); background: rgba(244, 63, 94, .12); color: #fecdd3; }

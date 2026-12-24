@@ -4727,6 +4727,7 @@
   "„{title}“ ist nicht mehr auf der Wunschliste": "“{title}” non è più nella lista dei desideri",
   "„{title}“ nach „{shelf}“ verschieben? Wer dieses Regal nicht sieht, verliert seine Besitzmarkierungen an der Reihe: {people}. Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "Spostare “{title}” in “{shelf}”? Chi non vede quello scaffale perde i propri segni di possesso sulla serie: {people}. I volumi che in seguito non appartengono più a nessuno saranno considerati “Mancante”. I segni di lettura restano. Subito dopo si può annullare per 30 secondi.",
   "„{title}“ nach „{shelf}“ verschieben? Wer dieses Regal nicht sieht, verliert seine Besitzmarkierungen an der Reihe; Bände, die danach niemand mehr besitzt, gelten als „Fehlt“. Lesemarkierungen bleiben erhalten. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": "Spostare “{title}” in “{shelf}”? Chi non vede quello scaffale perde i propri segni di possesso sulla serie; i volumi che in seguito non appartengono più a nessuno saranno considerati “Mancante”. I segni di lettura restano. Subito dopo si può annullare per 30 secondi.",
+  "„{title}“ als vorhanden markiert": "“{title}” segnato come posseduto",
   "„{title}“ nicht mehr im Besitz": "“{title}” non più posseduto",
   "„{title}“ steht schon in deiner Sammlung.": "“{title}” è già nella tua collezione.",
   "„{title}“ wiederhergestellt": "“{title}” ripristinato",

@@ -2,7 +2,7 @@ import { lazy, Suspense, useState } from 'react';
 import { Link, useInRouterContext } from 'react-router-dom';
 import { BookOpen, BuildingComplex, CircleCheck, PenLine, Trash, Tv, Upload, X } from 'lucide-react';
 import { assetImgProps } from '../../utils/api';
-import { formatCount, formatMoney } from '../../utils/format';
+import { formatCount, formatMoney, formatNumber } from '../../utils/format';
 import { getChapterProgress } from '../../utils/volumeHelpers';
 import FilePickerButton from '../common/FilePickerButton';
 import { langFor } from '../common/lang';
@@ -176,7 +176,7 @@ export default function MangaHeroCard({
           {webtoon && (
             <div>
               <span className="text-[10px] uppercase font-semibold text-teal-300 block">{tr('Kapitel')}</span>
-              <span className="text-sm font-bold text-white">{chapters.total > 0 ? `${chapters.read} / ${chapters.total}` : chapters.read}</span>
+              <span className="text-sm font-bold text-white">{formatNumber(chapters.read, 1)}{chapters.total > 0 ? ` / ${formatNumber(chapters.total)}` : ''}</span>
             </div>
           )}
           {(!webtoon || ownedCount > 0 || totalTarget > 0) && (
