@@ -168,12 +168,55 @@ describe('series page', () => {
     expect(picker).toHaveBeenCalledTimes(1);
   });
 
-  it('a guest only gets "Ansicht anpassen" in the menu', async () => {
+  it('a guest has nothing to choose but the view, so the button opens it directly', async () => {
     choose({ style: 'compact' }, 9);
     open({ user: { id: 9, username: 'gast', role: 'guest' } });
-    const menu = await openMenu();
-    expect(within(menu).getAllByRole('button').map((b) => b.textContent)).toEqual(['Ansicht anpassen', 'Abbrechen']);
+    await loaded();
     expect(head().textContent).toMatch(/Nur Leseansicht \(Gast\)/);
+    expect(document.querySelector('[data-testid="collecting-select"]')).toBeNull();
+    fireEvent.click(await screen.findByRole('button', { name: 'Ansicht anpassen' }));
+    expect(await screen.findByRole('dialog', { name: 'Ansicht anpassen' })).toBeTruthy();
+    expect(document.getElementById('series-menu')).toBeNull();
+  });
+
+  it('has one "Zurück" (the bar at the bottom), no hint text, and the menu beside the title', async () => {
+    open();
+    await loaded();
+    expect(screen.getAllByRole('link', { name: /Zurück/ }).map((l) => l.id)).toEqual(['btn-detail-back']);
+    expect(document.body.textContent).not.toMatch(/Klicke auf das Häkchen/);
+    expect(head().contains(await screen.findByRole('button', { name: 'Menü der Reihe' }))).toBe(true);
+  });
+
+  it('the big button names the shown reader when it is somebody else', async () => {
+    const lena = { user_id: 2, username: 'lena', read_count: 0, unread_count: 3, total_owned: 3 };
+    open({ series: { ...SERIES, reader_stats: [...SERIES.reader_stats, lena] } });
+    await loaded();
+    fireEvent.click(document.getElementById('btn-reader-chip'));
+    fireEvent.click(within(screen.getByRole('group', { name: 'Leser auswählen' })).getByRole('button', { name: /^lena/ }));
+    expect(document.getElementById('btn-compact-read').textContent).toBe('lena: Band 1 gelesen');
+  });
+
+  it('a series without own volumes offers the wishlist in the open; once wished, taking it off is in the menu', async () => {
+    const empty = { ...SERIES, volumes: [], owned_volumes: 0, total_volumes: null, reader_stats: [] };
+    const page = open({ series: empty });
+    await loaded();
+    fireEvent.click(within(head()).getByRole('button', { name: 'Auf meine Wunschliste' }));
+    await waitFor(() => expect(calls).toContainEqual(['PUT', '/api/mangas/5/wish']));
+    page.unmount();
+    open({ series: { ...empty, my_wish: 2, wish_priority: 2, wishes: [{ user_id: 1, username: 'max', priority: 2 }] } });
+    const menu = await openMenu();
+    expect(document.getElementById('btn-compact-wish')).toBeNull();
+    expect(within(menu).getByRole('button', { name: 'Von meiner Wunschliste' })).toBeTruthy();
+  });
+
+  it('"N fehlen" shows the gaps also when the volumes were sorted by something else', async () => {
+    open({ series: { ...SERIES, volumes: [vol(1), vol(2)] } });
+    await loaded();
+    const sort = [...document.querySelectorAll('select')].find((el) => [...el.options].some((o) => o.value === 'number_asc'));
+    fireEvent.change(sort, { target: { value: [...sort.options].find((o) => !o.value.startsWith('number')).value } });
+    fireEvent.click(within(head()).getByRole('button', { name: '3 fehlen' }));
+    expect(sort.value).toBe('number_asc');
+    expect(document.body.textContent).toMatch(/Band 3 bis 5 fehlen/);
   });
 
   it('parts are switched one by one and show at once', async () => {

@@ -55,8 +55,9 @@ export { TagEditor, lookupBadgeLabels } from './SeriesEditPanel';
 export const shouldShowCover = (url, failedUrl) => Boolean(url) && url !== failedUrl;
 
 /**
- * The button in the page's top row on a phone (portalled into `slot`): the menu of the compact head with everything the
- * classic one has as buttons, or, beside the classic head, straight to "Ansicht anpassen".
+ * The menu button on a phone, portalled into `slot` (beside the title of the compact head, in the row of "Zurück" with
+ * the classic one): the menu with everything the classic head has as buttons, or, with the classic head and for readers
+ * who have nothing else to choose, straight to "Ansicht anpassen".
  */
 function PhoneMenu({ slot, view, manga, canEdit, isOffline, onEdit, onPickCover, onDelete, uploadingCover, wish, onEditionsChanged }) {
   const navigate = useNavigate();
@@ -71,8 +72,9 @@ function PhoneMenu({ slot, view, manga, canEdit, isOffline, onEdit, onPickCover,
     { id: 'btn-series-view', menuText: tr('Ansicht anpassen'), Icon: SlidersHorizontal, onSelect: () => setOpen('view') },
     canEdit && { id: 'btn-delete-manga', menuText: tr('Reihe löschen'), Icon: Trash, onSelect: onDelete, danger: true }
   ].filter(Boolean);
-  const label = view.compact ? tr('Menü der Reihe') : tr('Ansicht anpassen');
-  const Icon = view.compact ? EllipsisVertical : SlidersHorizontal;
+  const asMenu = view.compact && items.length > 1;
+  const label = asMenu ? tr('Menü der Reihe') : tr('Ansicht anpassen');
+  const Icon = asMenu ? EllipsisVertical : SlidersHorizontal;
   return (
     <>
       {createPortal(
@@ -82,7 +84,7 @@ function PhoneMenu({ slot, view, manga, canEdit, isOffline, onEdit, onPickCover,
           aria-haspopup="dialog"
           aria-label={label}
           title={label}
-          onClick={() => setOpen(view.compact ? 'menu' : 'view')}
+          onClick={() => setOpen(asMenu ? 'menu' : 'view')}
           className="w-11 h-11 rounded-xl border border-slate-800 bg-slate-900/60 text-slate-300 hover:text-white flex items-center justify-center"
         >
           <Icon className="w-5 h-5" aria-hidden="true" />
@@ -140,6 +142,7 @@ export default function MangaHeroCard({
   related = [],
   view = null,
   menuSlot = null,
+  menuSlotRef = null,
   reading = null,
   missing = null
 }) {
@@ -210,6 +213,8 @@ export default function MangaHeroCard({
             reading={reading}
             missing={missing}
             parts={view.parts}
+            menuSlotRef={menuSlotRef}
+            wish={wish}
             onCollectingSaved={onCollectingSaved}
             onShowInfo={onShowInfo}
             related={related}

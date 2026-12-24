@@ -3,7 +3,7 @@
 ## Unreleased
 
 ### Changes
-- **Compact series page on phones, off until chosen** (`hooks/useSeriesView.js`, `SeriesCompactHead.jsx`): below 640 px a small cover stands beside title, author and status, the numbers show once in one line, and two buttons mark the next volume read or show only the missing ones. Edit, cover, anime adaptation, edition, wishlist and delete are in the menu at the top right. The page stays classic until someone picks "Kompakt" under "Ansicht anpassen" (button at the top right); there single parts can be hidden too (author, status, progress, value, buttons, description), per account on this device; "Ansicht zurücksetzen" in the settings clears it. Wider screens keep the page as it was.
+- **Compact series page on phones, off until chosen** (`hooks/useSeriesView.js`, `SeriesCompactHead.jsx`): below 640 px a small cover stands beside title, author and status, the numbers show once in one line, and two buttons mark the next volume read or show only the missing ones. Edit, cover, anime adaptation, edition, wishlist and delete are in the menu at the top right. A series without own volumes offers the wishlist as a button, and "Zurück" is only in the bar at the bottom. The page stays classic until someone picks "Kompakt" under "Ansicht anpassen" (button at the top right); there single parts can be hidden too (author, status, progress, value, buttons, description), per account on this device; "Ansicht zurücksetzen" in the settings clears it. Wider screens keep the page as it was.
 - **No delete button in the collection:** cards and list rows no longer carry one, it was too easy to hit by accident. A series is deleted on its own page, with the question and the trash as before.
 
 ### Fixes

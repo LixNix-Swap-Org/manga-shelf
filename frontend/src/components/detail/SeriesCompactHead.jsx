@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { Link, useInRouterContext } from 'react-router-dom';
-import { BookOpen, Check, ShoppingCart, X } from 'lucide-react';
+import { BookOpen, Check, Heart, ListFilter, X } from 'lucide-react';
 import { assetImgProps } from '../../utils/api';
 import { formatCount, formatMoney } from '../../utils/format';
 import { editionCurrency, editionLanguage, editionRegion, editionsOf } from '../../utils/editions';
@@ -19,12 +19,12 @@ const RelatedEntries = lazy(() => import('./RelatedEntries'));
 /**
  * The compact head of a series page on a phone: small cover beside title, author and status, one line of numbers and two
  * buttons (next volume read, missing volumes). `parts` (hooks/useSeriesView.js) says what shows; editing, cover, anime,
- * edition, wish and delete are in the menu (SeriesMenuSheet, opened from the page's top row).
+ * edition, wish and delete are in the menu (SeriesMenuSheet; its button is portalled into `menuSlotRef` beside the title).
  */
 export default function SeriesCompactHead({
   manga, canEdit, isOffline, readOnlyLabel, headingRef, coverUrl, showCover, onCoverError, uploadingCover, onCancelCoverUpload,
   ownedCount, totalTarget, extrasCount, completionPct, totalOwnedValue, reading = null, missing = null, parts,
-  onCollectingSaved, onShowInfo, related = []
+  onCollectingSaved, onShowInfo, related = [], menuSlotRef = null, wish = null
 }) {
   const inRouter = useInRouterContext();
   const authors = splitAuthors(manga.author);
@@ -32,6 +32,9 @@ export default function SeriesCompactHead({
   const hasVolumes = !webtoon || ownedCount > 0 || totalTarget > 0;
   const showNext = Boolean(reading?.onMarkNext);
   const showMissing = Boolean(missing?.count > 0);
+  // a series without volumes of one's own: wishing for it is the likely next step (a webtoon is read
+  // without any); taking it off again is in the menu
+  const showWish = Boolean(!webtoon && wish?.offer && !wish.mine);
   const publisher = manga.publisher && manga.publisher !== 'Unbekannt' ? manga.publisher : ''; // i18n-ignore: stored placeholder value
 
   // the chapters of a webtoon are in their own card right below (ChapterProgress)
@@ -50,7 +53,7 @@ export default function SeriesCompactHead({
   return (
     <div id="series-compact-head">
       <div className="flex gap-3.5">
-        <div className="relative shrink-0 self-start w-28 aspect-[2/3] rounded-xl overflow-hidden border border-slate-700/80 bg-slate-950 flex items-center justify-center shadow-lg">
+        <div className="relative shrink-0 self-start w-24 aspect-[2/3] rounded-xl overflow-hidden border border-slate-700/80 bg-slate-950 flex items-center justify-center shadow-lg">
           {showCover
             ? <img key={coverUrl} {...assetImgProps(coverUrl)} alt={manga.title} onError={onCoverError} className="w-full h-full object-cover" />
             : <BookOpen className="w-9 h-9 stroke-[1.5] text-slate-400" role="img" aria-label={t('Kein Cover vorhanden')} />}
@@ -66,9 +69,12 @@ export default function SeriesCompactHead({
           )}
         </div>
         <div className="min-w-0 flex-1 flex flex-col gap-1">
-          <h1 ref={headingRef} tabIndex={-1} lang={langFor(manga.title) || 'de'} className="focus:outline-none text-xl font-extrabold leading-tight text-white tracking-tight break-words hyphens-auto [overflow-wrap:anywhere]">
-            {manga.title}
-          </h1>
+          <div className="flex items-start gap-2">
+            <h1 ref={headingRef} tabIndex={-1} lang={langFor(manga.title) || 'de'} title={manga.title} className="min-w-0 flex-1 line-clamp-3 focus:outline-none text-xl max-[359px]:text-lg font-extrabold leading-tight text-white tracking-tight break-words hyphens-auto [overflow-wrap:anywhere]">
+              {manga.title}
+            </h1>
+            <div ref={menuSlotRef} className="shrink-0 -mt-1" />
+          </div>
           {manga.alt_title && <p className="text-xs text-slate-400 line-clamp-2 break-words" lang={langFor(manga.alt_title)}>{manga.alt_title}</p>}
           {parts.credits && (
             <div id="series-credits" className="text-[13px] leading-snug">
@@ -127,12 +133,18 @@ export default function SeriesCompactHead({
         </div>
       )}
 
-      {parts.actions && (showNext || showMissing) && (
+      {parts.actions && (showNext || showMissing || showWish) && (
         <div className="mt-3 flex gap-2.5">
           {showNext && (
             <button type="button" id="btn-compact-read" onClick={reading.onMarkNext} className="btn-primary flex-1 min-w-0 min-h-[46px] px-3 text-sm flex items-center justify-center gap-2" title={t('Den nächsten ungelesenen Band als gelesen markieren')}>
               <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span className="min-w-0 break-words">{reading.nextText}</span>
+            </button>
+          )}
+          {showWish && (
+            <button type="button" id="btn-compact-wish" onClick={wish.toggle} disabled={wish.saving} className="flex-1 min-w-0 min-h-[46px] px-3 rounded-xl border border-rose-500/50 bg-rose-500/10 text-rose-200 text-sm font-semibold flex items-center justify-center gap-2 disabled:opacity-60">
+              <Heart className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span className="min-w-0 break-words">{t('Auf meine Wunschliste')}</span>
             </button>
           )}
           {showMissing && (
@@ -144,7 +156,7 @@ export default function SeriesCompactHead({
               className={`flex-1 min-w-0 min-h-[46px] px-3 rounded-xl border text-sm font-semibold flex items-center justify-center gap-2 ${missing.active ? 'bg-amber-700 border-amber-500 text-white' : 'bg-amber-500/10 border-amber-500/50 text-amber-300'}`}
               title={t('Nur die fehlenden Bände zeigen')}
             >
-              <ShoppingCart className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <ListFilter className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span className="min-w-0 break-words">{tn('{n} fehlt', '{n} fehlen', missing.count)}</span>
             </button>
           )}

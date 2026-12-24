@@ -408,6 +408,8 @@ export default function MangaDetail({ user, onUnauthorized }) {
     handleResetFilters();
     if (missingOnly) return;
     setVolumeFilter('Fehlt');
+    // gaps only show in the order of the numbers
+    if (shoppingGapNumbers.size > 0 && !['number_asc', 'number_desc'].includes(volumeSort)) setVolumeSort('number_asc');
     if (shoppingGapNumbers.size > 0 && !showGaps) handleToggleShowGaps();
     showVolumes(() => setTimeout(() => volumeListRef.current?.scrollIntoView?.({ block: 'start', behavior: 'smooth' }), 0));
   };
@@ -590,7 +592,8 @@ export default function MangaDetail({ user, onUnauthorized }) {
   return (
     <div className={`${PAGE_CLASS} ${isOffline ? PHONE_PADDING_OFFLINE : PHONE_PADDING}`}>
       <SkipLink />
-      <nav aria-label={t('Seitennavigation')} className="max-w-[1680px] 2xl:max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-8 pt-[max(1.5rem,env(safe-area-inset-top))] pb-4 max-sm:flex max-sm:items-center max-sm:justify-between max-sm:gap-3">
+      {/* the compact head has its menu beside the title, and "Zurück" is in the bar at the bottom: no row of its own */}
+      {!seriesView.compact && <nav aria-label={t('Seitennavigation')} className="max-w-[1680px] 2xl:max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-8 pt-[max(1.5rem,env(safe-area-inset-top))] pb-4 max-sm:flex max-sm:items-center max-sm:justify-between max-sm:gap-3">
         <Link 
           to={backTo} 
           className="inline-flex items-center gap-2 text-slate-400 hover:text-white transition-colors text-sm font-medium bg-slate-900/60 hover:bg-slate-800/80 px-3.5 py-2 rounded-xl border border-slate-800 shadow-sm"
@@ -598,9 +601,9 @@ export default function MangaDetail({ user, onUnauthorized }) {
           <ArrowLeft className="w-4 h-4 text-brand-400" /> {t('Zurück zur Übersicht')}
         </Link>
         <div ref={setMenuSlot} className="shrink-0 sm:hidden" />
-      </nav>
+      </nav>}
 
-      <main id={MAIN_ID} tabIndex={-1} className="focus:outline-none max-w-[1680px] 2xl:max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-8">
+      <main id={MAIN_ID} tabIndex={-1} className={`focus:outline-none max-w-[1680px] 2xl:max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-8 ${seriesView.compact ? 'pt-[max(1rem,env(safe-area-inset-top))]' : ''}`}>
         
         {refreshError && (
           <div role="status" className="mb-4 p-3 bg-amber-500/10 border border-amber-500/40 rounded-xl flex flex-wrap items-center justify-between gap-3 text-xs text-amber-200">
@@ -656,6 +659,7 @@ export default function MangaDetail({ user, onUnauthorized }) {
           onEditionsChanged={fetchManga}
           view={seriesView}
           menuSlot={menuSlot}
+          menuSlotRef={setMenuSlot}
           reading={{ count: Math.min(currentReaderReadCount, ownedCount), nextText: nextReadText, onMarkNext: markNextRead }}
           missing={manga.collecting === 'abgebrochen' ? null : { count: shownMissing, active: missingOnly, onToggle: toggleMissing }}
           related={related}
@@ -729,6 +733,7 @@ export default function MangaDetail({ user, onUnauthorized }) {
           
           <VolumesHeader
             canEdit={canEdit}
+            compact={seriesView.compact}
             canBatchRead={Boolean(baseCanEdit)}
             onBatchRead={() => setShowBatchReadModal(true)}
             onBatchAdd={() => setShowBatchModal(true)}
