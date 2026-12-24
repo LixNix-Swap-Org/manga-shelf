@@ -1,4 +1,4 @@
-// The phone head of a series page: compact or classic per account, its parts, the menu and the two big buttons.
+// The series page, compact or classic per account: the two compact heads (phone, wider screens), their parts and the menu.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, renderHook, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
@@ -75,9 +75,10 @@ describe('stored choice', () => {
     expect(localStorage.getItem(seriesViewKey(1))).toBeNull();
   });
 
-  it('is never compact on a wide screen', () => {
+  it('counts on a wide screen as well, where classic is the default too', () => {
     phone(false);
-    expect(renderHook(() => useSeriesView(1)).result.current).toMatchObject({ phone: false, compact: false });
+    expect(renderHook(() => useSeriesView(1)).result.current).toMatchObject({ phone: false, compact: true });
+    expect(renderHook(() => useSeriesView(2)).result.current).toMatchObject({ phone: false, compact: false });
   });
 });
 
@@ -94,15 +95,6 @@ describe('series page', () => {
     expect(within(dialog).queryByRole('button', { name: 'Zurücksetzen' })).toBeNull();
     fireEvent.click(within(dialog).getByLabelText('Kompakt'));
     expect(head()).toBeTruthy();
-  });
-
-  it('a wide screen keeps the classic head without the menu button', async () => {
-    phone(false);
-    open();
-    await loaded();
-    expect(head()).toBeNull();
-    expect(document.getElementById('btn-series-menu')).toBeNull();
-    expect(document.getElementById('detail-hero-actions')).toBeTruthy();
   });
 
   it('a phone shows the numbers once and no edit or delete button in the open', async () => {
@@ -247,5 +239,92 @@ describe('series page', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Ansicht anpassen' }));
     fireEvent.click(within(await screen.findByRole('dialog', { name: 'Ansicht anpassen' })).getByLabelText('Kompakt'));
     expect(head()).toBeTruthy();
+  });
+});
+
+describe('series page on a wide screen', () => {
+  const wide = () => document.getElementById('series-wide-head');
+  const row = () => document.getElementById('volume-control-row');
+  beforeEach(() => phone(false));
+
+  it('starts classic with everything in the open, and "Ansicht anpassen" switches to compact and back', async () => {
+    localStorage.clear();
+    open();
+    await loaded();
+    expect(wide()).toBeNull();
+    expect(row()).toBeNull();
+    expect(document.getElementById('detail-hero-actions')).toBeTruthy();
+    expect(document.body.textContent).toMatch(/Klicke auf das Häkchen/);
+    fireEvent.click(await screen.findByRole('button', { name: 'Ansicht anpassen' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Ansicht anpassen' });
+    fireEvent.click(within(dialog).getByLabelText('Kompakt'));
+    expect(wide()).toBeTruthy();
+    expect(row()).toBeTruthy();
+    expect(document.getElementById('detail-hero-actions')).toBeNull();
+    fireEvent.click(within(dialog).getByLabelText('Klassisch'));
+    expect(wide()).toBeNull();
+  });
+
+  it('compact shows the numbers once, keeps "Zurück zur Übersicht" and the names of both headings', async () => {
+    open();
+    await loaded();
+    expect(head()).toBeNull();
+    expect(document.getElementById('series-numbers').textContent).toMatch(/3 von 5 Bänden · 1 gelesen/);
+    expect(screen.getAllByRole('progressbar')).toHaveLength(1);
+    expect(screen.getByRole('link', { name: 'Zurück zur Übersicht' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 2, name: 'Bände-Checkliste' })).toBeTruthy();
+    expect(within(wide()).getByRole('button', { name: 'Band 2 gelesen' })).toBeTruthy();
+    expect(within(wide()).getByRole('button', { name: '2 fehlen' })).toBeTruthy();
+  });
+
+  it('the menu is a small list under its button; "Bearbeiten" stands beside it, Escape closes it', async () => {
+    open();
+    const menu = await openMenu();
+    expect(within(menu).getAllByRole('button').map((b) => b.textContent)).toEqual([
+      'Cover ändern', 'Anime-Adaption suchen', 'Ausgabe anlegen oder verknüpfen', 'Ansicht anpassen', 'Reihe löschen'
+    ]);
+    fireEvent.keyDown(document.activeElement, { key: 'Escape' });
+    await waitFor(() => expect(document.getElementById('series-menu')).toBeNull());
+    fireEvent.click(within(wide()).getByRole('button', { name: 'Bearbeiten' }));
+    expect(await screen.findByLabelText(/Titel \*|^Titel/)).toBeTruthy();
+  });
+
+  it('one row holds reader, view, status and "+ Bände"; publisher, condition, sorting and search wait behind "Filter"', async () => {
+    open();
+    await loaded();
+    expect(within(row()).getByRole('button', { name: /max liest/ })).toBeTruthy();
+    expect(within(row()).getByRole('button', { name: 'Regal' })).toBeTruthy();
+    expect(within(row()).getByRole('group', { name: 'Status-Filter' })).toBeTruthy();
+    expect(screen.queryByPlaceholderText('Suchen...')).toBeNull();
+    const filter = within(row()).getByRole('button', { name: /Filter/ });
+    expect(filter.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(filter);
+    expect(filter.getAttribute('aria-expanded')).toBe('true');
+    fireEvent.change(screen.getByPlaceholderText('Suchen...'), { target: { value: '3' } });
+    await waitFor(() => expect(document.querySelector('[data-volume-id="1"]')).toBeNull());
+    expect(document.querySelector('[data-volume-id="3"]')).toBeTruthy();
+    fireEvent.click(within(row()).getByRole('button', { name: 'Mehrere Bände anlegen' }));
+    expect(await screen.findByRole('dialog')).toBeTruthy();
+  });
+
+  it('"Bis Band X als gelesen" is in the panel of the reader', async () => {
+    open();
+    await loaded();
+    expect(screen.queryByRole('button', { name: /Bis Band X als gelesen/ })).toBeNull();
+    fireEvent.click(document.getElementById('btn-reader-chip'));
+    fireEvent.click(screen.getByRole('button', { name: /Bis Band X als gelesen/ }));
+    expect(await screen.findByRole('dialog')).toBeTruthy();
+    expect(screen.queryByRole('group', { name: 'Leser auswählen' })).toBeNull();
+  });
+
+  it('a guest sees the compact page without any button that changes something', async () => {
+    choose({ style: 'compact' }, 9);
+    open({ user: { id: 9, username: 'gast', role: 'guest' } });
+    await loaded();
+    expect(within(wide()).queryByRole('button', { name: 'Bearbeiten' })).toBeNull();
+    expect(document.getElementById('btn-add-volumes')).toBeNull();
+    expect(within(row()).queryByRole('button', { name: 'Auswählen' })).toBeNull();
+    fireEvent.click(await screen.findByRole('button', { name: 'Ansicht anpassen' }));
+    expect(await screen.findByRole('dialog', { name: 'Ansicht anpassen' })).toBeTruthy();
   });
 });

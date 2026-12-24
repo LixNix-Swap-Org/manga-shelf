@@ -123,7 +123,8 @@ describe('BoardgamesView', () => {
   it('lists, searches (also in expansions) and filters', async () => {
     show();
     await screen.findByRole('button', { name: /Azul/ });
-    expect(screen.getByText('6 Spiele, 1 Erweiterung')).toBeTruthy();
+    expect(document.getElementById('game-totals').textContent).toMatch(/^6 Spiele · 1 Erweiterung · 5 Partien 2026 · \d lange nicht gespielt$/);
+    expect(screen.getByRole('heading', { level: 2, name: 'Brettspiele' }).className).toBe('sr-only');
     expect(screen.getByRole('button', { name: /Codenames/ }).textContent).toContain('Verliehen an Jonas');
     expect(screen.getByRole('button', { name: /Dorfromantik/ }).textContent).toMatch(/noch nie gespielt.*Gemeinsam/);
     fireEvent.change(screen.getByRole('searchbox', { name: 'Spiel suchen' }), { target: { value: 'stadte' } });
@@ -140,6 +141,11 @@ describe('BoardgamesView', () => {
     fireEvent.click(screen.getByRole('button', { name: 'egal' }));
     expect(names('tonight-grid')).toEqual(['Dorfromantik', 'Catan', 'Kniffel']);
     expect(screen.getByText('mit „Für 5 bis 6 Personen“')).toBeTruthy();
+    // a filter is about all games, so it leaves the suggestions
+    fireEvent.click(screen.getByRole('button', { name: 'Zu zweit' }));
+    expect(document.getElementById('tonight-grid')).toBeNull();
+    expect(document.getElementById('game-grid')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Vorschläge zeigen' }));
     fireEvent.click(screen.getByRole('button', { name: 'Losen' }));
     fireEvent.click(within(screen.getByTestId('drawn-game')).getByRole('button', { name: 'Partie eintragen' }));
     expect(screen.getByRole('dialog')).toBeTruthy();

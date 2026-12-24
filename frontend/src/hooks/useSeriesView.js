@@ -1,4 +1,4 @@
-// How the head of a series page looks on a phone: classic (the default) or compact, and which parts the compact one shows. Each
+// How the head of a series page looks: classic (the default) or compact, and which parts the compact one shows. Each
 // account chooses for itself; the choice stays on this device like the other view settings (utils/viewReset.js).
 import { useMemo, useSyncExternalStore } from 'react';
 import { useIsNarrow } from '../components/common/BottomNav';
@@ -56,7 +56,8 @@ function subscribe(onChange) {
   };
 }
 
-/** `{ phone, compact, style, parts, setStyle, setPart, resetParts }`; `compact` is only ever true on a phone-sized screen. */
+/** `{ phone, compact, style, parts, setStyle, setPart, resetParts }`; `phone` tells which compact head it is: the one for
+ *  phones (SeriesCompactHead) or the one for wider screens (SeriesWideHead). */
 export default function useSeriesView(userId) {
   const phone = useIsNarrow();
   const key = seriesViewKey(userId);
@@ -67,7 +68,7 @@ export default function useSeriesView(userId) {
     return {
       ...view,
       phone,
-      compact: phone && view.style === 'compact',
+      compact: view.style === 'compact',
       setStyle: (style) => save({ style }),
       setPart: (id, on) => save({ parts: { ...view.parts, [id]: Boolean(on) } }),
       resetParts: () => save({ parts: {} })

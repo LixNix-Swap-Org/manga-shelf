@@ -2,16 +2,17 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { GalleryHorizontalEnd, Keyboard, Plus, Search } from 'lucide-react';
 import api from '../../utils/api';
+import { formatNumber } from '../../utils/format';
 import { notify } from '../../utils/notify';
 import { languageName } from '../../utils/editions';
 import { afterDialogEntriesDropped } from '../../hooks/useDialogA11y';
 import CoverImage from '../common/CoverImage';
 import { t, tc, tn } from '../../i18n/index.js';
-import { BetaPill } from '../films/filmLabels';
+import ShelfPersonChip from '../dashboard/ShelfPersonChip';
 import AddSetDialog from './AddSetDialog';
 import CardDialog from './CardDialog';
 import CardSearch from './CardSearch';
-import CardSetView, { Progress, Tile } from './CardSetView';
+import CardSetView, { Progress } from './CardSetView';
 import EditSetDialog from './EditSetDialog';
 import OwnCardDialog from './OwnCardDialog';
 import QuickEntryDialog from './QuickEntryDialog';
@@ -52,7 +53,7 @@ const setIdOf = (search) => {
 };
 
 /**
- * The tab of the module "Karten" (beta): every set with its progress (wireframe board 1), the open set in ?set= so Back
+ * The tab of the module "Karten" (beta): one row with search, shelf and person, and the actions, a line of totals, every set with its progress (wireframe board 1), the open set in ?set= so Back
  * leaves it, the search, and the dialogs to add sets and cards.
  */
 export default function CardsView({ user, canEdit, offline = false, refreshKey = 0 }) {
@@ -175,22 +176,26 @@ export default function CardsView({ user, canEdit, offline = false, refreshKey =
     }
   };
 
-  const filters = (shelves.length > 1 || people.length > 1) && (
-    <div className="flex gap-2 mb-4 [&>*]:min-w-0 [&>*]:flex-1 sm:[&>*]:flex-none">
-      {shelves.length > 1 && (
-        <select aria-label={t('Regal')} className="input-field sm:!w-auto text-sm py-2" value={shelfId || ''} onChange={(e) => setShelfId(Number(e.target.value) || null)}>
-          <option value="">{t('Alle Regale')}</option>
-          {shelves.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-        </select>
-      )}
-      {people.length > 1 && (
-        <select aria-label={t('Wessen Karten')} className="input-field sm:!w-auto text-sm py-2" value={owner} onChange={(e) => setOwner(e.target.value)}>
-          <option value="all">{t('Karten von allen')}</option>
-          {people.map((p) => <option key={p.user_id} value={String(p.user_id)}>{p.user_id === user?.id ? t('Nur meine Karten') : t('Karten von {name}', { name: p.username })}</option>)}
-        </select>
-      )}
-    </div>
+  const scopeChip = (shelves.length > 1 || people.length > 1) && (
+    <ShelfPersonChip
+      tall
+      shelves={shelves}
+      shelfFilter={shelfId ? String(shelfId) : 'ALL'}
+      setShelfFilter={(value) => setShelfId(Number(value) || null)}
+      persons={people.map((p) => ({ id: p.user_id, name: p.username }))}
+      personFilter={owner === 'all' ? 'ALL' : owner}
+      setPersonFilter={(value) => setOwner(value === 'ALL' ? 'all' : value)}
+      personHint={t('Zeigt nur die Karten dieser Person.')}
+      userId={user?.id}
+    />
   );
+  const totals = data && [
+    tn('{n} Set', '{n} Sets', data.totals.sets),
+    data.totals.complete > 0 && tn('{n} davon komplett', '{n} davon komplett', data.totals.complete),
+    data.totals.copies > 0 && tn('{n} verschiedene Karte', '{n} verschiedene Karten', data.totals.cards),
+    data.totals.copies > 0 && t('{n} mit doppelten', { n: formatNumber(data.totals.copies) }),
+    data.totals.copies > 0 && t('Wert ungefähr {value}', { value: euro(data.totals.value) || '0 €' })
+  ].filter(Boolean).join(' · ');
 
   return (
     <div data-testid="cards-view">
@@ -206,7 +211,7 @@ export default function CardsView({ user, canEdit, offline = false, refreshKey =
           {!shown && !error && <p role="status" className="text-sm text-slate-400">{t('Wird geladen…')}</p>}
           {shown && (
             <>
-              {filters}
+              {scopeChip && <div className="flex mb-4">{scopeChip}</div>}
               <CardSetView
                 detail={shown}
                 reload={loadDetail}
@@ -228,29 +233,17 @@ export default function CardsView({ user, canEdit, offline = false, refreshKey =
         </>
       ) : (
         <section aria-labelledby="cards-heading" className="pb-6">
-          <div className="sm:glass-panel sm:rounded-2xl sm:border sm:border-slate-800 sm:p-5 mb-4 flex flex-wrap items-center gap-3 sm:gap-4">
-            <span className="hidden sm:flex w-12 h-12 rounded-xl border border-sky-800 bg-sky-950 items-center justify-center shrink-0"><GalleryHorizontalEnd className="w-6 h-6 text-sky-300" aria-hidden="true" /></span>
-            <div className="min-w-0 flex-1 basis-40">
-              <h2 id="cards-heading" className="text-lg sm:text-xl font-bold text-white flex items-center gap-2">{tc('trading', 'Karten')} <BetaPill /></h2>
-              {data && <p className="text-xs sm:text-sm text-slate-400">{tn('{n} Set', '{n} Sets', data.totals.sets)}{data.totals.complete > 0 && <>, {tn('{n} davon komplett', '{n} davon komplett', data.totals.complete)}</>}</p>}
-            </div>
-            {data && data.totals.copies > 0 && (
-              <div className="flex flex-wrap gap-2 w-full sm:w-auto [&>*]:flex-1 sm:[&>*]:flex-none">
-                <Tile label={t('Verschiedene Karten')} value={data.totals.cards} />
-                <Tile label={t('Mit doppelten')} value={data.totals.copies} />
-                <Tile label={t('Wert ungefähr')} value={euro(data.totals.value) || '0 €'} tone="text-emerald-300" />
-              </div>
-            )}
-          </div>
-
+          {/* the visible name stands in the switch above (MainViewSwitcher) */}
+          <h2 id="cards-heading" className="sr-only">{tc('trading', 'Karten')}</h2>
           {data && (data.sets.length > 0 || query) && (
-            <div className="flex flex-wrap gap-2 mb-4">
+            <div className="flex flex-wrap items-center gap-2 mb-3">
               <div className="relative flex-1 basis-full lg:basis-60 min-w-0">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                 <input id="card-search" type="search" aria-label={t('Karte suchen')} className="input-field w-full !pl-9" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('Name oder Nummer, z. B. Glurak oder 006/165')} />
               </div>
+              {scopeChip}
               {mayEdit && (
-                <div className="flex gap-2 w-full lg:w-auto">
+                <div className="flex gap-2 w-full sm:w-auto sm:ml-auto lg:ml-0">
                   {data.sets.some((s) => s.total > 0 && !s.loose) && <button type="button" onClick={() => setDialog({ kind: 'quick' })} className="btn-secondary text-xs sm:text-sm px-2 sm:px-3 py-2.5 sm:py-2 flex-1 sm:flex-none whitespace-nowrap flex items-center justify-center gap-1.5"><Keyboard className="w-4 h-4 hidden sm:block" aria-hidden="true" /> {t('Schnell eintragen')}</button>}
                   <button type="button" onClick={() => setDialog({ kind: 'own', setId: '' })} className="btn-secondary text-xs sm:text-sm px-2 sm:px-3 py-2.5 sm:py-2 flex-1 sm:flex-none whitespace-nowrap flex items-center justify-center gap-1.5"><Plus className="w-4 h-4 hidden sm:block" aria-hidden="true" /> {t('Eigene Karte')}</button>
                   <button id="btn-card-set-add" type="button" aria-label={t('Set hinzufügen')} onClick={() => setDialog({ kind: 'set' })} className="btn-primary text-xs sm:text-sm px-2 sm:px-3 py-2.5 sm:py-2 flex-1 sm:flex-none whitespace-nowrap flex items-center justify-center gap-1.5"><Plus className="w-4 h-4" aria-hidden="true" /> <span className="hidden sm:inline">{t('Set hinzufügen')}</span><span className="sm:hidden" aria-hidden="true">{t('Set')}</span></button>
@@ -258,7 +251,8 @@ export default function CardsView({ user, canEdit, offline = false, refreshKey =
               )}
             </div>
           )}
-          {filters}
+          {data && !(data.sets.length > 0 || query) && scopeChip && <div className="flex mb-4">{scopeChip}</div>}
+          {data && data.sets.length > 0 && <p id="card-totals" className="text-xs text-slate-400 mb-4">{totals}</p>}
           {!data && !error && <p role="status" className="text-sm text-slate-400">{t('Wird geladen…')}</p>}
           {query.trim() ? (
             <CardSearch query={query} shelfId={shelfId} revision={revision} canEdit={mayEdit} online={!offline} onOpenCard={(card) => setCardId(card.id)} onAddCard={addOne} onOpenHit={openHit} busyCard={busyCard} />

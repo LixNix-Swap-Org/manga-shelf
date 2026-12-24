@@ -5365,5 +5365,27 @@
     "few": "{n} желаемые серии",
     "many": "{n} желаемых серий",
     "other": "{n} желаемой серии"
+  },
+  "Dazu gehört: {n} Eintrag|Dazu gehört: {n} Einträge": {
+    "one": "Связанное: {n} запись",
+    "few": "Связанное: {n} записи",
+    "many": "Связанное: {n} записей",
+    "other": "Связанное: {n} записи"
+  },
+  "Wert ungefähr {value}": "Стоимость около {value}",
+  "Zeigt nur die Karten dieser Person.": "Показывает только карты этого человека.",
+  "{n} Partie {year}|{n} Partien {year}": {
+    "one": "{n} партия в {year}",
+    "few": "{n} партии в {year}",
+    "many": "{n} партий в {year}",
+    "other": "{n} партии в {year}"
+  },
+  "{n} lange nicht gespielt": "{n} давно не играли",
+  "{n} mit doppelten": "{n} с повторами",
+  "{n} verschiedene Karte|{n} verschiedene Karten": {
+    "one": "{n} разная карта",
+    "few": "{n} разные карты",
+    "many": "{n} разных карт",
+    "other": "{n} разной карты"
   }
 }

@@ -1,7 +1,6 @@
-import { Clapperboard, Disc3, Layers, List, Moon } from 'lucide-react';
+import { Disc3, Layers, List, Moon } from 'lucide-react';
 import AnimeView from '../dashboard/AnimeView';
 import { t } from '../../i18n/index.js';
-import { BetaPill } from './filmLabels';
 import FilmCollection from './FilmCollection';
 import FranchisesPanel from './FranchisesPanel';
 import TonightPanel from './TonightPanel';
@@ -23,8 +22,8 @@ export default function FilmsView({ tab, onTab, listProps, entries, user, canEdi
   const current = FILM_TABS.includes(tab) ? tab : 'liste';
   return (
     <div data-testid="films-view">
-      <div className="flex flex-wrap items-center gap-2 mb-4">
-        <p className="text-xs text-slate-400 flex items-center gap-1.5 mr-1"><Clapperboard className="w-4 h-4 text-rose-300" aria-hidden="true" /> {t('Filme & Serien')} <BetaPill /></p>
+      {/* the name stands in the switch above (MainViewSwitcher) and not again here */}
+      <div className="mb-4">
         <div role="tablist" aria-label={t('Bereich von Filme & Serien')} className="inline-flex items-center gap-1 bg-slate-900/90 border border-slate-800 p-1 rounded-xl max-w-full overflow-x-auto">
           {FILM_TABS.map((id) => {
             const Icon = TAB_ICONS[id];

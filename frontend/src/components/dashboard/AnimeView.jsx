@@ -114,7 +114,8 @@ const FILM_KIND_KEY = `${KIND_FILTER_KEY}:films`;
 
 /**
  * Anime tab: toolbar (search in the list, filter by my status, sort), the grid of AnimeCard and the source hints.
- * Visitors and offline users only read. `mode="films"` is the list of "Filme & Serien": own headings and kind filter,
+ * Visitors and offline users only read. `mode="films"` is the list of "Filme & Serien": own kind filter, heading only for
+ * screen readers (the switch above names the tab),
  * no anime-only notices (new seasons, Crunchyroll).
  */
 export default function AnimeView({
@@ -168,8 +169,8 @@ export default function AnimeView({
   return (
     <section aria-labelledby="anime-view-heading" className="pb-6">
       <div className="flex flex-col xl:flex-row xl:items-center gap-3 mb-4">
-        <h2 id="anime-view-heading" className="text-lg font-bold text-white flex items-center gap-2 shrink-0">
-          {films ? <Clapperboard className="w-5 h-5 text-rose-300" aria-hidden="true" /> : <Tv className="w-5 h-5 text-fuchsia-400" aria-hidden="true" />} {films ? t('Filme & Serien') : showKinds ? t('Anime & Serien') : t('Anime')}
+        <h2 id="anime-view-heading" className={films ? 'sr-only' : 'text-lg font-bold text-white flex items-center gap-2 shrink-0'}>
+          {!films && <Tv className="w-5 h-5 text-fuchsia-400" aria-hidden="true" />} {films ? t('Filme & Serien') : showKinds ? t('Anime & Serien') : t('Anime')}
         </h2>
         <div className="flex items-center gap-2 bg-slate-950/80 border border-slate-700/80 rounded-xl px-3 py-2 flex-1 min-w-0 sm:min-w-[280px] focus-within:ring-2 focus-within:ring-brand-400">
           <Search className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />

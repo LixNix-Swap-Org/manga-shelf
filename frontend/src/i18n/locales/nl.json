@@ -4989,5 +4989,21 @@
   "{n} Wunschreihe|{n} Wunschreihen": {
     "one": "{n} gewenste reeks",
     "other": "{n} gewenste reeksen"
+  },
+  "Dazu gehört: {n} Eintrag|Dazu gehört: {n} Einträge": {
+    "one": "Hoort erbij: {n} item",
+    "other": "Hoort erbij: {n} items"
+  },
+  "Wert ungefähr {value}": "Waarde ongeveer {value}",
+  "Zeigt nur die Karten dieser Person.": "Toont alleen de kaarten van deze persoon.",
+  "{n} Partie {year}|{n} Partien {year}": {
+    "one": "{n} potje in {year}",
+    "other": "{n} potjes in {year}"
+  },
+  "{n} lange nicht gespielt": "{n} lang niet gespeeld",
+  "{n} mit doppelten": "{n} met dubbele",
+  "{n} verschiedene Karte|{n} verschiedene Karten": {
+    "one": "{n} verschillende kaart",
+    "other": "{n} verschillende kaarten"
   }
 }

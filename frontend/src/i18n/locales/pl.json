@@ -5365,5 +5365,27 @@
     "few": "{n} upragnione serie",
     "many": "{n} upragnionych serii",
     "other": "{n} upragnionej serii"
+  },
+  "Dazu gehört: {n} Eintrag|Dazu gehört: {n} Einträge": {
+    "one": "Powiązane: {n} wpis",
+    "few": "Powiązane: {n} wpisy",
+    "many": "Powiązane: {n} wpisów",
+    "other": "Powiązane: {n} wpisu"
+  },
+  "Wert ungefähr {value}": "Wartość około {value}",
+  "Zeigt nur die Karten dieser Person.": "Pokazuje tylko karty tej osoby.",
+  "{n} Partie {year}|{n} Partien {year}": {
+    "one": "{n} partia w {year}",
+    "few": "{n} partie w {year}",
+    "many": "{n} partii w {year}",
+    "other": "{n} partii w {year}"
+  },
+  "{n} lange nicht gespielt": "{n} dawno niegrane",
+  "{n} mit doppelten": "{n} z duplikatami",
+  "{n} verschiedene Karte|{n} verschiedene Karten": {
+    "one": "{n} różna karta",
+    "few": "{n} różne karty",
+    "many": "{n} różnych kart",
+    "other": "{n} różnej karty"
   }
 }

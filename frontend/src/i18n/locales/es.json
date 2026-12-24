@@ -5177,5 +5177,24 @@
     "one": "{n} serie deseada",
     "many": "{n} series deseadas",
     "other": "{n} series deseadas"
+  },
+  "Dazu gehört: {n} Eintrag|Dazu gehört: {n} Einträge": {
+    "one": "Relacionado: {n} entrada",
+    "many": "Relacionado: {n} entradas",
+    "other": "Relacionado: {n} entradas"
+  },
+  "Wert ungefähr {value}": "Valor aproximado {value}",
+  "Zeigt nur die Karten dieser Person.": "Muestra solo las cartas de esta persona.",
+  "{n} Partie {year}|{n} Partien {year}": {
+    "one": "{n} partida en {year}",
+    "many": "{n} partidas en {year}",
+    "other": "{n} partidas en {year}"
+  },
+  "{n} lange nicht gespielt": "{n} sin jugar desde hace mucho",
+  "{n} mit doppelten": "{n} con repetidas",
+  "{n} verschiedene Karte|{n} verschiedene Karten": {
+    "one": "{n} carta distinta",
+    "many": "{n} cartas distintas",
+    "other": "{n} cartas distintas"
   }
 }

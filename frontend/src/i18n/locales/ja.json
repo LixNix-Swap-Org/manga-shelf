@@ -4801,5 +4801,18 @@
   "Filme, Karten, Brettspiele, Budget ein- und ausschalten": "映画、カード、ボードゲーム、予算のオン・オフ",
   "{n} Wunschreihe|{n} Wunschreihen": {
     "other": "ウィッシュリスト{n}シリーズ"
+  },
+  "Dazu gehört: {n} Eintrag|Dazu gehört: {n} Einträge": {
+    "other": "関連作品：{n}件"
+  },
+  "Wert ungefähr {value}": "価値 約{value}",
+  "Zeigt nur die Karten dieser Person.": "この人のカードだけを表示します。",
+  "{n} Partie {year}|{n} Partien {year}": {
+    "other": "{year}年：{n}プレイ"
+  },
+  "{n} lange nicht gespielt": "長く遊んでいない：{n}",
+  "{n} mit doppelten": "重複込み{n}枚",
+  "{n} verschiedene Karte|{n} verschiedene Karten": {
+    "other": "{n}種類のカード"
   }
 }

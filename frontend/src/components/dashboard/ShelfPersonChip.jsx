@@ -7,12 +7,13 @@ import useViewportClamp from '../../hooks/useViewportClamp';
 /**
  * One chip for "whose collection": the shelf (Regal) and the person whose volumes count (Person), plus the saved filter
  * sets. Closed it names the choice ("Familie · Ich"); with one shelf and nobody else it reads "Meine Sammlung". The
- * selects stay mounted while the chip is closed, so their labels keep working for assistive tech and tests.
+ * selects stay mounted while the chip is closed, so their labels keep working for assistive tech and tests. `personHint`
+ * says what a person narrows where that is not series; `tall` is as high as the search field beside it; `count` is optional.
  */
 export default function ShelfPersonChip({
   shelves = [], shelfFilter = 'ALL', setShelfFilter,
   persons = [], personFilter = 'ALL', setPersonFilter,
-  userId, saved
+  userId, saved, personHint = null, tall = false
 }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
@@ -66,7 +67,7 @@ export default function ShelfPersonChip({
         aria-controls={panelId}
         aria-label={t('Regal und Person: {label}', { label })}
         onClick={() => setOpen((v) => !v)}
-        className={`flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold max-w-[260px] max-sm:max-w-full ${narrowed ? 'border-brand-500/50 bg-brand-500/15 text-brand-100' : 'border-slate-700 bg-slate-900/90 text-slate-200 hover:border-slate-600'}`}
+        className={`flex items-center gap-1.5 rounded-xl border px-3 ${tall ? 'py-2.5 min-h-[42px]' : 'py-1.5'} text-xs font-semibold max-w-[260px] max-sm:max-w-full ${narrowed ? 'border-brand-500/50 bg-brand-500/15 text-brand-100' : 'border-slate-700 bg-slate-900/90 text-slate-200 hover:border-slate-600'}`}
       >
         {showPersons ? <Users className="w-3.5 h-3.5 text-teal-400 shrink-0" aria-hidden="true" /> : <Library className="w-3.5 h-3.5 text-teal-400 shrink-0" aria-hidden="true" />}
         <span className="truncate">{label}</span>
@@ -85,7 +86,7 @@ export default function ShelfPersonChip({
             </span>
             <select id="filter-shelf-select" aria-label={t('Regal filtern')} value={shelfFilter} onChange={(e) => setShelfFilter(e.target.value)} className="w-full bg-slate-950/70 border border-slate-700 rounded-xl px-3 py-2 text-base sm:text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-400">
               <option value="ALL">{t('Alle Regale')}</option>
-              {shelves.map((s) => <option key={s.id} value={String(s.id)}>{s.name} ({s.count})</option>)}
+              {shelves.map((s) => <option key={s.id} value={String(s.id)}>{s.name}{s.count != null && ` (${s.count})`}</option>)}
             </select>
           </label>
         )}
@@ -96,9 +97,9 @@ export default function ShelfPersonChip({
             </span>
             <select id="filter-person-select" aria-label={t('Person filtern')} value={String(personFilter)} onChange={(e) => setPersonFilter(e.target.value)} className="w-full bg-slate-950/70 border border-slate-700 rounded-xl px-3 py-2 text-base sm:text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-400">
               <option value="ALL">{t('Alle Personen')}</option>
-              {persons.map((p) => <option key={p.id} value={String(p.id)}>{personName(p)} ({p.count})</option>)}
+              {persons.map((p) => <option key={p.id} value={String(p.id)}>{personName(p)}{p.count != null && ` (${p.count})`}</option>)}
             </select>
-            <span className="block mt-1 text-[11px] text-slate-400">{t('Zeigt die Reihen, von denen diese Person einen Band besitzt.')}</span>
+            <span className="block mt-1 text-[11px] text-slate-400">{personHint || t('Zeigt die Reihen, von denen diese Person einen Band besitzt.')}</span>
           </label>
         )}
         {!showShelves && !showPersons && (

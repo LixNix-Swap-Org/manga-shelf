@@ -4801,5 +4801,18 @@
   "Filme, Karten, Brettspiele, Budget ein- und ausschalten": "开启或关闭电影、卡牌、桌游和预算",
   "{n} Wunschreihe|{n} Wunschreihen": {
     "other": "{n} 个心愿系列"
+  },
+  "Dazu gehört: {n} Eintrag|Dazu gehört: {n} Einträge": {
+    "other": "相关作品：{n} 项"
+  },
+  "Wert ungefähr {value}": "价值约 {value}",
+  "Zeigt nur die Karten dieser Person.": "只显示此人的卡牌。",
+  "{n} Partie {year}|{n} Partien {year}": {
+    "other": "{year} 年 {n} 局"
+  },
+  "{n} lange nicht gespielt": "{n} 款很久没玩",
+  "{n} mit doppelten": "含重复共 {n} 张",
+  "{n} verschiedene Karte|{n} verschiedene Karten": {
+    "other": "{n} 张不同的卡"
   }
 }

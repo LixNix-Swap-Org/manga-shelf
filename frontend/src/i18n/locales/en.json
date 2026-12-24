@@ -4989,5 +4989,21 @@
   "{n} Wunschreihe|{n} Wunschreihen": {
     "one": "{n} wishlist series",
     "other": "{n} wishlist series"
+  },
+  "Dazu gehört: {n} Eintrag|Dazu gehört: {n} Einträge": {
+    "one": "Goes with it: {n} entry",
+    "other": "Goes with it: {n} entries"
+  },
+  "Wert ungefähr {value}": "Value about {value}",
+  "Zeigt nur die Karten dieser Person.": "Shows only the cards of this person.",
+  "{n} Partie {year}|{n} Partien {year}": {
+    "one": "{n} play in {year}",
+    "other": "{n} plays in {year}"
+  },
+  "{n} lange nicht gespielt": "{n} not played for a long time",
+  "{n} mit doppelten": "{n} with duplicates",
+  "{n} verschiedene Karte|{n} verschiedene Karten": {
+    "one": "{n} different card",
+    "other": "{n} different cards"
   }
 }

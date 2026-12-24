@@ -4989,5 +4989,21 @@
   "{n} Wunschreihe|{n} Wunschreihen": {
     "one": "{n} istenen seri",
     "other": "{n} istenen seri"
+  },
+  "Dazu gehört: {n} Eintrag|Dazu gehört: {n} Einträge": {
+    "one": "İlgili yapımlar: {n} kayıt",
+    "other": "İlgili yapımlar: {n} kayıt"
+  },
+  "Wert ungefähr {value}": "Değer yaklaşık {value}",
+  "Zeigt nur die Karten dieser Person.": "Yalnızca bu kişinin kartlarını gösterir.",
+  "{n} Partie {year}|{n} Partien {year}": {
+    "one": "{year}: {n} oyun",
+    "other": "{year}: {n} oyun"
+  },
+  "{n} lange nicht gespielt": "{n} uzun süredir oynanmadı",
+  "{n} mit doppelten": "kopyalarla {n}",
+  "{n} verschiedene Karte|{n} verschiedene Karten": {
+    "one": "{n} farklı kart",
+    "other": "{n} farklı kart"
   }
 }

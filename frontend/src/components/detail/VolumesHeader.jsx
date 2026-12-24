@@ -3,6 +3,15 @@ import { Layers, Plus, BookCheck } from 'lucide-react';
 import { t } from '../../i18n/index.js';
 import { rich } from '../../i18n/react.jsx';
 
+/** "+ Bände" of the control row of the compact view on wider screens. */
+export function AddVolumesButton({ onBatchAdd }) {
+  return (
+    <button type="button" id="btn-add-volumes" onClick={onBatchAdd} aria-label={t('Mehrere Bände anlegen')} title={t('Mehrere Bände anlegen')} className="btn-secondary text-xs flex items-center gap-1.5 min-h-[34px] py-1.5 px-3">
+      <Plus className="w-3.5 h-3.5 text-brand-400" aria-hidden="true" /> {t('Bände')}
+    </button>
+  );
+}
+
 /** `compact` (the compact phone view) leaves the hint out and moves the volumes up. */
 export default function VolumesHeader({ canEdit, canBatchRead, onBatchRead, onBatchAdd, compact = false }) {
   return (

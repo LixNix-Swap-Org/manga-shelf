@@ -17,7 +17,7 @@ import SeriesInfo from './components/detail/SeriesInfo';
 import useTabList from './hooks/useTabList';
 import ShelfSpine from './components/detail/ShelfSpine';
 import BulkActionBar from './components/detail/BulkActionBar';
-import VolumesHeader from './components/detail/VolumesHeader';
+import VolumesHeader, { AddVolumesButton } from './components/detail/VolumesHeader';
 import VolumesEmptyState from './components/detail/VolumesEmptyState';
 import DetailDialogs from './components/detail/DetailDialogs';
 import DetailBottomBar, { revealAboveKeyboard } from './components/detail/DetailBottomBar';
@@ -84,8 +84,10 @@ export default function MangaDetail({ user, onUnauthorized }) {
   const backTo = backLinkTarget(location.state);
   const addVolumeRef = useRef(null);
   const volumeListRef = useRef(null);
-  // compact or classic head on a phone, chosen per account; its menu button sits in the row of "Zurück"
+  // compact or classic page, chosen per account; the menu button sits in the row of "Zurück" or in the compact head
   const seriesView = useSeriesView(user?.id);
+  const phoneCompact = seriesView.compact && seriesView.phone;
+  const wideCompact = seriesView.compact && !seriesView.phone;
   const [menuSlot, setMenuSlot] = useState(null);
   const detailTab = detailTabFromSearch(location.search);
   const setDetailTab = (tab) => {
@@ -589,21 +591,49 @@ export default function MangaDetail({ user, onUnauthorized }) {
 
   if (!manga) return null;
 
+  const readerBar = (
+    <ReaderBar
+      readers={readers}
+      selectedReaderId={selectedReaderId}
+      setSelectedReaderId={setSelectedReaderId}
+      user={user}
+      ownedCount={ownedCount}
+      currentReaderReadCount={currentReaderReadCount}
+      currentReaderUnreadCount={currentReaderUnreadCount}
+      canToggle={canToggle}
+      readDate={readDate}
+      setReadDate={setReadDate}
+      nextUnreadVolume={nextUnreadVolume}
+      onMarkNextRead={seriesView.compact && seriesView.parts.actions ? undefined : markNextRead}
+      bare={wideCompact}
+      onBatchRead={wideCompact && baseCanEdit ? () => setShowBatchReadModal(true) : null}
+      showProgress={!(seriesView.compact && seriesView.parts.progress)}
+      owners={{
+        users: readers,
+        volumes,
+        ownerFilter: volumeOwnerFilter,
+        setOwnerFilter: setVolumeOwnerFilter,
+        ownerMissing: volumeOwnerMissing,
+        setOwnerMissing: setVolumeOwnerMissing
+      }}
+    />
+  );
+
   return (
     <div className={`${PAGE_CLASS} ${isOffline ? PHONE_PADDING_OFFLINE : PHONE_PADDING}`}>
       <SkipLink />
-      {/* the compact head has its menu beside the title, and "Zurück" is in the bar at the bottom: no row of its own */}
-      {!seriesView.compact && <nav aria-label={t('Seitennavigation')} className="max-w-[1680px] 2xl:max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-8 pt-[max(1.5rem,env(safe-area-inset-top))] pb-4 max-sm:flex max-sm:items-center max-sm:justify-between max-sm:gap-3">
+      {/* on a phone the compact head has its menu beside the title, and "Zurück" is in the bar at the bottom: no row of its own */}
+      {!phoneCompact && <nav aria-label={t('Seitennavigation')} className="max-w-[1680px] 2xl:max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-8 pt-[max(1.5rem,env(safe-area-inset-top))] pb-4 flex items-center justify-between gap-3">
         <Link 
           to={backTo} 
           className="inline-flex items-center gap-2 text-slate-400 hover:text-white transition-colors text-sm font-medium bg-slate-900/60 hover:bg-slate-800/80 px-3.5 py-2 rounded-xl border border-slate-800 shadow-sm"
         >
           <ArrowLeft className="w-4 h-4 text-brand-400" /> {t('Zurück zur Übersicht')}
         </Link>
-        <div ref={setMenuSlot} className="shrink-0 sm:hidden" />
+        {!wideCompact && <div ref={setMenuSlot} className="shrink-0" />}
       </nav>}
 
-      <main id={MAIN_ID} tabIndex={-1} className={`focus:outline-none max-w-[1680px] 2xl:max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-8 ${seriesView.compact ? 'pt-[max(1rem,env(safe-area-inset-top))]' : ''}`}>
+      <main id={MAIN_ID} tabIndex={-1} className={`focus:outline-none max-w-[1680px] 2xl:max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-8 ${phoneCompact ? 'pt-[max(1rem,env(safe-area-inset-top))]' : ''}`}>
         
         {refreshError && (
           <div role="status" className="mb-4 p-3 bg-amber-500/10 border border-amber-500/40 rounded-xl flex flex-wrap items-center justify-between gap-3 text-xs text-amber-200">
@@ -729,15 +759,17 @@ export default function MangaDetail({ user, onUnauthorized }) {
 
         {/* VOLUMES CHECKLIST SECTION */}
         {detailTab === 'baende' && (
-        <section aria-labelledby="volumes-heading" className={`glass-panel ${seriesView.compact ? 'p-4' : 'p-6'} sm:p-8 rounded-3xl border border-slate-800/80 shadow-2xl`}>
+        <section aria-labelledby="volumes-heading" className={`glass-panel ${wideCompact ? 'px-6 py-5' : `${phoneCompact ? 'p-4' : 'p-6'} sm:p-8`} rounded-3xl border border-slate-800/80 shadow-2xl`}>
           
-          <VolumesHeader
-            canEdit={canEdit}
-            compact={seriesView.compact}
-            canBatchRead={Boolean(baseCanEdit)}
-            onBatchRead={() => setShowBatchReadModal(true)}
-            onBatchAdd={() => setShowBatchModal(true)}
-          />
+          {wideCompact ? <h2 id="volumes-heading" className="sr-only">{t('Bände-Checkliste')}</h2> : (
+            <VolumesHeader
+              canEdit={canEdit}
+              compact={phoneCompact}
+              canBatchRead={Boolean(baseCanEdit)}
+              onBatchRead={() => setShowBatchReadModal(true)}
+              onBatchAdd={() => setShowBatchModal(true)}
+            />
+          )}
           {/* covers the server still fetches after "Bände von Manga Passion" (utils/coverFill.js): the page reloads quietly */}
           {coverFilling && volumes.some((v) => !v.cover_image) && (
             <p role="status" className="-mt-2 mb-3 text-xs text-slate-400 flex items-center gap-1.5" data-cover-fill>
@@ -746,30 +778,8 @@ export default function MangaDetail({ user, onUnauthorized }) {
             </p>
           )}
 
-          {/* Reading row: reader / ownership chip, "+ Band n gelesen", progress */}
-          <ReaderBar
-            readers={readers}
-            selectedReaderId={selectedReaderId}
-            setSelectedReaderId={setSelectedReaderId}
-            user={user}
-            ownedCount={ownedCount}
-            currentReaderReadCount={currentReaderReadCount}
-            currentReaderUnreadCount={currentReaderUnreadCount}
-            canToggle={canToggle}
-            readDate={readDate}
-            setReadDate={setReadDate}
-            nextUnreadVolume={nextUnreadVolume}
-            onMarkNextRead={seriesView.compact && seriesView.parts.actions ? undefined : markNextRead}
-            showProgress={!(seriesView.compact && seriesView.parts.progress)}
-            owners={{
-              users: readers,
-              volumes,
-              ownerFilter: volumeOwnerFilter,
-              setOwnerFilter: setVolumeOwnerFilter,
-              ownerMissing: volumeOwnerMissing,
-              setOwnerMissing: setVolumeOwnerMissing
-            }}
-          />
+          {/* Reading row: reader / ownership chip, "+ Band n gelesen", progress; on the compact wide page part of the row below */}
+          {!wideCompact && readerBar}
 
           {/* Filter, View & Sort Controls */}
           <VolumeFilterBar
@@ -816,6 +826,9 @@ export default function MangaDetail({ user, onUnauthorized }) {
             canSelect={canSelect}
             selectionMode={selecting}
             onToggleSelectionMode={selection.toggleMode}
+            compact={wideCompact}
+            lead={wideCompact ? readerBar : null}
+            trail={wideCompact && canEdit ? <AddVolumesButton onBatchAdd={() => setShowBatchModal(true)} /> : null}
           />
 
           {/* from two notices on they fold into "Hinweise (n)" with a badge per notice */}

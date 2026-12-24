@@ -10,7 +10,7 @@ const STYLES = [
   { id: 'compact', label: 'Kompakt', hint: 'Kleines Cover, die Bände stehen weiter oben.' }
 ];
 
-/** "Ansicht anpassen" of the series page on a phone (hooks/useSeriesView.js); every change shows at once behind it. */
+/** "Ansicht anpassen" of the series page (hooks/useSeriesView.js); every change shows at once behind it. */
 export default function SeriesViewDialog({ view, onClose }) {
   const ids = useId();
   const compact = view.style === 'compact';

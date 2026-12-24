@@ -5177,5 +5177,24 @@
     "one": "{n} serie desiderata",
     "many": "{n} serie desiderate",
     "other": "{n} serie desiderate"
+  },
+  "Dazu gehört: {n} Eintrag|Dazu gehört: {n} Einträge": {
+    "one": "Collegati: {n} voce",
+    "many": "Collegati: {n} voci",
+    "other": "Collegati: {n} voci"
+  },
+  "Wert ungefähr {value}": "Valore circa {value}",
+  "Zeigt nur die Karten dieser Person.": "Mostra solo le carte di questa persona.",
+  "{n} Partie {year}|{n} Partien {year}": {
+    "one": "{n} partita nel {year}",
+    "many": "{n} partite nel {year}",
+    "other": "{n} partite nel {year}"
+  },
+  "{n} lange nicht gespielt": "{n} non giocati da tempo",
+  "{n} mit doppelten": "{n} con i doppioni",
+  "{n} verschiedene Karte|{n} verschiedene Karten": {
+    "one": "{n} carta diversa",
+    "many": "{n} carte diverse",
+    "other": "{n} carte diverse"
   }
 }

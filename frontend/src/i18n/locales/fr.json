@@ -5177,5 +5177,24 @@
     "one": "{n} série souhaitée",
     "many": "{n} séries souhaitées",
     "other": "{n} séries souhaitées"
+  },
+  "Dazu gehört: {n} Eintrag|Dazu gehört: {n} Einträge": {
+    "one": "En lien : {n} entrée",
+    "many": "En lien : {n} entrées",
+    "other": "En lien : {n} entrées"
+  },
+  "Wert ungefähr {value}": "Valeur environ {value}",
+  "Zeigt nur die Karten dieser Person.": "Affiche seulement les cartes de cette personne.",
+  "{n} Partie {year}|{n} Partien {year}": {
+    "one": "{n} partie en {year}",
+    "many": "{n} parties en {year}",
+    "other": "{n} parties en {year}"
+  },
+  "{n} lange nicht gespielt": "{n} pas joués depuis longtemps",
+  "{n} mit doppelten": "{n} avec les doubles",
+  "{n} verschiedene Karte|{n} verschiedene Karten": {
+    "one": "{n} carte différente",
+    "many": "{n} cartes différentes",
+    "other": "{n} cartes différentes"
   }
 }

@@ -4801,5 +4801,18 @@
   "Filme, Karten, Brettspiele, Budget ein- und ausschalten": "영화, 카드, 보드게임, 예산 켜기/끄기",
   "{n} Wunschreihe|{n} Wunschreihen": {
     "other": "위시 시리즈 {n}개"
+  },
+  "Dazu gehört: {n} Eintrag|Dazu gehört: {n} Einträge": {
+    "other": "관련 작품 {n}개"
+  },
+  "Wert ungefähr {value}": "가치 약 {value}",
+  "Zeigt nur die Karten dieser Person.": "이 사람의 카드만 표시합니다.",
+  "{n} Partie {year}|{n} Partien {year}": {
+    "other": "{year}년 {n}판"
+  },
+  "{n} lange nicht gespielt": "오래 안 한 게임 {n}개",
+  "{n} mit doppelten": "중복 포함 {n}장",
+  "{n} verschiedene Karte|{n} verschiedene Karten": {
+    "other": "서로 다른 카드 {n}장"
   }
 }
