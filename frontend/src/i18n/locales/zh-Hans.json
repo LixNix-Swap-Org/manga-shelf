@@ -4797,5 +4797,9 @@
   "{winner} gewinnen gegen {others}": "{winner} 战胜 {others}",
   "{winner} gewinnt": "{winner} 获胜",
   "{winner} gewinnt gegen {others}": "{winner} 战胜 {others}",
-  "„{title}“ verleihen": "借出“{title}”"
+  "„{title}“ verleihen": "借出“{title}”",
+  "Filme, Karten, Brettspiele, Budget ein- und ausschalten": "开启或关闭电影、卡牌、桌游和预算",
+  "{n} Wunschreihe|{n} Wunschreihen": {
+    "other": "{n} 个心愿系列"
+  }
 }

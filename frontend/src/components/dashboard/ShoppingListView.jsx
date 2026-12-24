@@ -560,7 +560,10 @@ export default function ShoppingListView({
   const shownTotals = useMemo(() => withoutPendingBuys(shoppingData, pendingBuys), [shoppingData, pendingBuys]);
 
   // Filters
-  const wishedSeries = useMemo(() => shoppingData?.wished_series || [], [shoppingData]);
+  // a wish just taken off leaves the cards, the chips and the header at once
+  const [removedWish, setRemovedWish] = useState(() => new Set());
+  useEffect(() => { setRemovedWish(new Set()); }, [shoppingData]);
+  const wishedSeries = useMemo(() => (shoppingData?.wished_series || []).filter((s) => !removedWish.has(s.id)), [shoppingData, removedWish]);
   // the chips count without the buys still in their undo time, like the header (shownTotals below)
   const publisherChips = useMemo(
     () => mergeWishedPublisherChips(recountPublishers(shownTotals, normalizePubName), wishedSeries, normalizePubName),
@@ -587,14 +590,12 @@ export default function ShoppingListView({
   const itemPages = useProgressiveList(visibleItems, { step: PAGE_STEP, resetKey });
 
   const [removingWish, setRemovingWish] = useState(() => new Set());
-  const [removedWish, setRemovedWish] = useState(() => new Set());
-  useEffect(() => { setRemovedWish(new Set()); }, [shoppingData]);
   const visibleWished = useMemo(() => {
-    const filtered = filterWishedSeries(wishedSeries.filter((s) => !removedWish.has(s.id)), {
+    const filtered = filterWishedSeries(wishedSeries, {
       search: searchTerm, publisherFilter: activePublisher, normalizePubName, matches: wishedSearch.matches
     });
     return [...filtered].sort(prioritySort ? (a, b) => (b.wish_priority || 0) - (a.wish_priority || 0) || byTitle(a, b) : byTitle);
-  }, [wishedSeries, removedWish, searchTerm, activePublisher, normalizePubName, prioritySort]);
+  }, [wishedSeries, searchTerm, activePublisher, normalizePubName, prioritySort]);
 
   const removeWish = async (series, { household = false } = {}) => {
     if (removingWish.has(series.id) || isOfflineMode) return;
@@ -625,7 +626,7 @@ export default function ShoppingListView({
     }
   };
 
-  const wishedCount = wishedSeries.filter((s) => !removedWish.has(s.id)).length;
+  const wishedCount = wishedSeries.length;
 
   // share, copy and print hand on what the list shows: search and publisher filter apply, hidden buys do not
   const filtersActive = Boolean(String(searchTerm || '').trim()) || activePublisher !== 'ALL';
@@ -850,7 +851,7 @@ export default function ShoppingListView({
               <span>{t('Einkaufsliste & Wunschbände')}</span>
               {shoppingData && (
                 <span id="shop-total-pill" className="whitespace-nowrap bg-emerald-500/20 text-emerald-300 text-xs px-2.5 py-0.5 rounded-full border border-emerald-500/30">
-                  {formatCount(shownTotals.total_missing, 'Band', 'Bände')}
+                  {formatCount(shownTotals.total_missing, 'Band', 'Bände')}{wishedCount > 0 && ` · ${tn('{n} Wunschreihe', '{n} Wunschreihen', wishedCount)}`}
                 </span>
               )}
             </h2>

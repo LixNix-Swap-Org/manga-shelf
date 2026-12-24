@@ -4797,5 +4797,9 @@
   "{winner} gewinnen gegen {others}": "{winner} 승리, 상대: {others}",
   "{winner} gewinnt": "{winner} 승리",
   "{winner} gewinnt gegen {others}": "{winner} 승리, 상대: {others}",
-  "„{title}“ verleihen": "‘{title}’ 빌려주기"
+  "„{title}“ verleihen": "‘{title}’ 빌려주기",
+  "Filme, Karten, Brettspiele, Budget ein- und ausschalten": "영화, 카드, 보드게임, 예산 켜기/끄기",
+  "{n} Wunschreihe|{n} Wunschreihen": {
+    "other": "위시 시리즈 {n}개"
+  }
 }

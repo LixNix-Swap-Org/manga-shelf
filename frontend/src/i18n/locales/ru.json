@@ -5358,5 +5358,12 @@
   "{winner} gewinnen gegen {others}": "Побеждают {winner}, соперники: {others}",
   "{winner} gewinnt": "Побеждает {winner}",
   "{winner} gewinnt gegen {others}": "Побеждает {winner}, соперники: {others}",
-  "„{title}“ verleihen": "Одолжить «{title}»"
+  "„{title}“ verleihen": "Одолжить «{title}»",
+  "Filme, Karten, Brettspiele, Budget ein- und ausschalten": "Включение и отключение фильмов, карт, настольных игр и бюджета",
+  "{n} Wunschreihe|{n} Wunschreihen": {
+    "one": "{n} желаемая серия",
+    "few": "{n} желаемые серии",
+    "many": "{n} желаемых серий",
+    "other": "{n} желаемой серии"
+  }
 }

@@ -4797,5 +4797,9 @@
   "{winner} gewinnen gegen {others}": "{winner}が{others}に勝利",
   "{winner} gewinnt": "{winner}の勝ち",
   "{winner} gewinnt gegen {others}": "{winner}が{others}に勝利",
-  "„{title}“ verleihen": "「{title}」を貸す"
+  "„{title}“ verleihen": "「{title}」を貸す",
+  "Filme, Karten, Brettspiele, Budget ein- und ausschalten": "映画、カード、ボードゲーム、予算のオン・オフ",
+  "{n} Wunschreihe|{n} Wunschreihen": {
+    "other": "ウィッシュリスト{n}シリーズ"
+  }
 }

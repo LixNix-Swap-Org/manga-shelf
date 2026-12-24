@@ -5171,5 +5171,11 @@
   "{winner} gewinnen gegen {others}": "{winner} vencem {others}",
   "{winner} gewinnt": "{winner} vence",
   "{winner} gewinnt gegen {others}": "{winner} vence {others}",
-  "„{title}“ verleihen": "Emprestar “{title}”"
+  "„{title}“ verleihen": "Emprestar “{title}”",
+  "Filme, Karten, Brettspiele, Budget ein- und ausschalten": "Ativar ou desativar filmes, cartas, jogos de tabuleiro e orçamento",
+  "{n} Wunschreihe|{n} Wunschreihen": {
+    "one": "{n} série desejada",
+    "many": "{n} séries desejadas",
+    "other": "{n} séries desejadas"
+  }
 }

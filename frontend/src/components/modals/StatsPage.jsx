@@ -18,6 +18,7 @@ import { readApiError } from '../../hooks/useVolumeActions';
 import useLatestRequest from '../../hooks/useLatestRequest';
 import { apiFetch, isLocalMode, MESSAGES, readJson } from '../../utils/api';
 import { shelfQuery } from '../../utils/shelfScope';
+import ScrollTabRow from '../common/ScrollTabRow';
 import ShelfPersonChip from '../dashboard/ShelfPersonChip';
 import { localISODate } from '../../utils/radarHelpers';
 import { STATS_TAB_IDS } from '../../utils/statsRoute';
@@ -251,8 +252,8 @@ export default function StatsPage({
           {!shelfPicker && shelfName && <span className="text-xs text-slate-400">{t('Regal: {name}', { name: shelfName })}</span>}
         </div>
 
-        {/* phones scroll the tabs sideways; from 640 px they wrap, so every tab is in view on tablets */}
-        <div role="group" aria-label={t('Bereiche')} className="flex flex-nowrap sm:flex-wrap items-center gap-2 pt-4 pb-2 border-b border-slate-800/80 overflow-x-auto sm:overflow-visible no-scrollbar">
+        {/* phones scroll the tabs sideways (an arrow shows that more follow); from 640 px they wrap, so every tab is in view */}
+        <ScrollTabRow active={statsTab} aria-label={t('Bereiche')} className="pt-4 pb-2 border-b border-slate-800/80">
           {tabs.map(({ id, label, Icon }) => (
             <button
               key={id}
@@ -269,7 +270,7 @@ export default function StatsPage({
               <Icon className="w-3.5 h-3.5" aria-hidden="true" /> {t(label)}
             </button>
           ))}
-        </div>
+        </ScrollTabRow>
 
         {/* one live region that stays mounted, so the loading text is announced */}
         <p role="status" className="sr-only">{loadingStats ? t(LOADING_TEXT) : ''}</p>

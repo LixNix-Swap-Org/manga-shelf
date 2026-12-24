@@ -4984,5 +4984,10 @@
   "{winner} gewinnen gegen {others}": "{winner} win against {others}",
   "{winner} gewinnt": "{winner} wins",
   "{winner} gewinnt gegen {others}": "{winner} wins against {others}",
-  "„{title}“ verleihen": "Lend “{title}”"
+  "„{title}“ verleihen": "Lend “{title}”",
+  "Filme, Karten, Brettspiele, Budget ein- und ausschalten": "Switch films, cards, board games and budget on or off",
+  "{n} Wunschreihe|{n} Wunschreihen": {
+    "one": "{n} wishlist series",
+    "other": "{n} wishlist series"
+  }
 }

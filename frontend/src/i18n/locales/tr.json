@@ -4984,5 +4984,10 @@
   "{winner} gewinnen gegen {others}": "{winner} kazandı, rakipler: {others}",
   "{winner} gewinnt": "{winner} kazandı",
   "{winner} gewinnt gegen {others}": "{winner} kazandı, rakipler: {others}",
-  "„{title}“ verleihen": "“{title}” ödünç ver"
+  "„{title}“ verleihen": "“{title}” ödünç ver",
+  "Filme, Karten, Brettspiele, Budget ein- und ausschalten": "Film, kart, kutu oyunu ve bütçeyi aç veya kapat",
+  "{n} Wunschreihe|{n} Wunschreihen": {
+    "one": "{n} istenen seri",
+    "other": "{n} istenen seri"
+  }
 }

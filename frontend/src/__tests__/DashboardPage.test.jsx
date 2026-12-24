@@ -1,4 +1,5 @@
 // Covers the dashboard page: loading, routing, scanner and offline behaviour.
+import { rememberModules } from '../hooks/useModules';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, act, within } from '@testing-library/react';
 import { BrowserRouter, MemoryRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
@@ -569,6 +570,13 @@ describe('Dashboard page structure', () => {
     await waitFor(() => expect(document.title).toBe('Einkaufsliste – Manga Shelf'));
     fireEvent.click(document.getElementById('btn-nav-radar'));
     await waitFor(() => expect(document.title).toBe('Release-Radar – Manga Shelf'));
+  });
+
+  it.each([['films', 'Filme & Serien'], ['cards', 'Karten'], ['boardgames', 'Brettspiele'], ['filmdates', 'Film-Termine']])('names the tab after the module view %s', (view, title) => {
+    const on = (id) => ({ id, name: id, beta: true, enabled: true, hidden: false, shown: true });
+    rememberModules({ modules: ['anime', 'films', 'cards', 'boardgames'].map(on), can_manage: false });
+    renderDashboard(`/?view=${view}`);
+    expect(document.title).toBe(`${title} – Manga Shelf`);
   });
 
   it('the header reaches below the iOS status bar and names the app heading', () => {

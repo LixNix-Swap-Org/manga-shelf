@@ -4984,5 +4984,10 @@
   "{winner} gewinnen gegen {others}": "{winner} winnen van {others}",
   "{winner} gewinnt": "{winner} wint",
   "{winner} gewinnt gegen {others}": "{winner} wint van {others}",
-  "„{title}“ verleihen": "‘{title}’ uitlenen"
+  "„{title}“ verleihen": "‘{title}’ uitlenen",
+  "Filme, Karten, Brettspiele, Budget ein- und ausschalten": "Films, kaarten, bordspellen en budget in- of uitschakelen",
+  "{n} Wunschreihe|{n} Wunschreihen": {
+    "one": "{n} gewenste reeks",
+    "other": "{n} gewenste reeksen"
+  }
 }

@@ -12,6 +12,12 @@ Die vollständige Liste jeder Version ab 4.0.0 auf Deutsch, für „Was ist neu�
 - **Rückgängig bei einem bestellten Band:** Wer einen Band abhakt, der „Vorbestellt“, „Bestellt“ oder „Nicht kaufen“ war, bekommt „Rückgängig“ und damit genau diesen Stand zurück; ein zweiter Klick machte daraus „Fehlt“ (`undoOwn` in `useVolumeActions.js`).
 - **Listenansicht am Handy:** Status, Bände und Lesestand stehen unter dem Titel statt in eigenen Spalten, sodass Titel lesbar sind und die Tabelle nicht mehr zur Seite scrollt.
 - **Statistik:** Der Zurück-Knopf des Browsers führt zum vorigen Reiter; „Zurück“ auf der Seite verlässt die Statistik weiterhin.
+- **Radar:** Die Regal-Auswahl von „Meine Vorbestellungen“ steht in der Zeile der Reiter, deshalb springen sie beim Umschalten nicht mehr um 54 px (`scope` in `RadarTabs.jsx`).
+- **„Bereiche“ sofort zu finden:** Die Verwaltung hat dafür einen eigenen Eintrag, der den System-Dialog direkt bei den Schaltern öffnet; der Kopf dieses Dialogs mit „Schließen“ bleibt beim Scrollen stehen.
+- **Ein Scan-Knopf am Handy:** Die Kamera im Suchfeld fällt unter 640 px weg, der große Knopf in der Leiste unten macht dasselbe.
+- **Reiter der Statistik am Handy** laufen am Rand weich aus und zeigen einen Pfeil, solange weitere folgen; der gewählte Reiter rückt ins Bild (`ScrollTabRow.jsx`).
+- **Einkaufsliste:** Die Zahl im Kopf nennt auch die gewünschten Reihen („7 Bände · 1 Wunschreihe“) und passt damit zu „Alle Verlage (8)“.
+- **Seitentitel** von „Filme & Serien“, „Karten“, „Brettspiele“ und „Film-Termine“ nennen die Ansicht statt „Sammlung“, und die leere Filmliste zeigt ein Filmsymbol.
 - **Kleinigkeiten:** „Zurücksetzen“ hebt auch die Gruppierung auf; Kapitel zeigen „12,5“ statt „12.5“; eine Kartenadresse ohne passendes Set meldet „Set nicht gefunden“; die geteilten Seiten für Regal und Wunschliste zeigen einen leeren Rahmen statt eines kaputten Bildsymbols, wenn ein Cover nicht lädt.
 
 ## 4.6.0-beta.1 – 2026-12-23

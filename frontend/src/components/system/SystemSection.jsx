@@ -3,7 +3,7 @@ export function Section({ id, title, Icon, children, actions, busy = false }) {
   return (
     <section aria-labelledby={id} aria-busy={busy || undefined} className="p-4 rounded-2xl bg-slate-900/40 border border-slate-800 space-y-3">
       <div className="flex items-center justify-between gap-3">
-        <h3 id={id} className="text-sm font-bold text-white flex items-center gap-2">
+        <h3 id={id} className="scroll-mt-28 short:scroll-mt-4 text-sm font-bold text-white flex items-center gap-2">
           <Icon className="w-4 h-4 text-brand-400" aria-hidden="true" /> {title}
         </h3>
         {actions}

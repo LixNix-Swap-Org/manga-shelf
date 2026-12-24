@@ -157,13 +157,14 @@ export default function ReleaseRadarView({
     listRef.current?.focus({ preventScroll: true });
   };
 
+  // only the personal radar follows the shelf, the Manga Passion calendar is the same for everybody; with several shelves
+  // the same chip as in the collection changes or clears the shelf right here
+  const scope = shelves.length > 1 && setShelfFilter
+    ? <ShelfPersonChip shelves={shelves} shelfFilter={shelfFilter} setShelfFilter={setShelfFilter} userId={userId} />
+    : shelfName && <ShelfScopeBadge name={shelfName} onClear={onClearShelf} />;
+
   return (
     <div className="space-y-6 animate-fade-in">
-      {/* only the personal radar follows the shelf; the Manga Passion calendar is the same for everybody */}
-      {/* with several shelves the same chip as in the collection: change or clear the shelf right here */}
-      {radarSubView === 'personal' && shelves.length > 1 && setShelfFilter
-        ? <div className="flex flex-wrap items-center gap-2 text-xs"><ShelfPersonChip shelves={shelves} shelfFilter={shelfFilter} setShelfFilter={setShelfFilter} userId={userId} /></div>
-        : shelfName && radarSubView === 'personal' && <ShelfScopeBadge name={shelfName} onClear={onClearShelf} />}
       <RadarTabs
         radarSubView={radarSubView}
         setRadarSubView={setRadarSubView}
@@ -171,6 +172,7 @@ export default function ReleaseRadarView({
         mpCount={mpCurrent ? (mpPrintOnly ? mpData.print_count : mpData.total_items) : null}
         mpYear={mpYear}
         mpMonth={mpMonth}
+        scope={scope}
       />
 
       {radarSubView === 'passion' && (

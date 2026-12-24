@@ -10,7 +10,8 @@ export const radarTabId = (view) => `radar-tab-${view}`;
 
 /**
  * Switch between the Manga-Passion calendar and the personal pre-order radar. Short labels below lg, where the
- * full ones would wrap. `mpCount` is null while the selected month is not loaded.
+ * full ones would wrap. `mpCount` is null while the selected month is not loaded. `scope` (the shelf chip) stands at the
+ * right end in the personal radar, where the calendar names its source, so the tabs keep their place on a switch.
  */
 export default function RadarTabs({
   radarSubView,
@@ -18,7 +19,8 @@ export default function RadarTabs({
   radarData,
   mpCount,
   mpYear,
-  mpMonth
+  mpMonth,
+  scope = null
 }) {
   const tabProps = (view) => ({
     id: radarTabId(view),
@@ -86,6 +88,7 @@ export default function RadarTabs({
           </a>
         </div>
       )}
+      {radarSubView === 'personal' && scope && <div className="flex items-center gap-2 px-2 min-w-0 text-xs">{scope}</div>}
     </div>
   );
 }

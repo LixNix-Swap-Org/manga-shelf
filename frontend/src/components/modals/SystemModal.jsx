@@ -161,6 +161,7 @@ export default function SystemModal({ isOpen, onClose, section = null }) {
   const [loadError, setLoadError] = useState('');
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState(null);
+  const [scrolled, setScrolled] = useState(false);
 
   const load = useCallback(async ({ refresh = false, silent = false } = {}) => {
     if (!silent) {
@@ -265,9 +266,15 @@ export default function SystemModal({ isOpen, onClose, section = null }) {
         e.preventDefault();
         requestClose();
       }}
+      onScroll={(e) => { if (e.target === e.currentTarget) setScrolled(e.currentTarget.scrollTop > 0); }}
       className="outline-none dialog-overlay z-50 bg-black/75 backdrop-blur-sm animate-fade-in"
     >
-      <div className="dialog-box glass-panel max-w-2xl rounded-2xl sm:rounded-3xl p-5 sm:p-7 short:p-4 border border-slate-700/80 shadow-2xl space-y-4">
+      <div className="dialog-box glass-panel max-w-2xl rounded-2xl sm:rounded-3xl px-5 pb-5 sm:px-7 sm:pb-7 short:px-4 short:pb-4 border border-slate-700/80 shadow-2xl space-y-4">
+        {/* stays put while the long page scrolls, like the head of the settings */}
+        <div
+          data-testid="system-head"
+          className={`dialog-sticky-head short:static z-10 -mx-5 px-5 sm:-mx-7 sm:px-7 short:-mx-4 short:px-4 pt-5 sm:pt-7 short:pt-4 rounded-t-2xl sm:rounded-t-3xl transition-shadow ${scrolled ? 'bg-slate-900 shadow-[0_10px_18px_-8px_rgba(0,0,0,0.85)]' : ''}`}
+        >
         <div className="flex items-center justify-between pb-4 border-b border-slate-800">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-brand-500/15 border border-brand-500/40 text-brand-300 flex items-center justify-center">
@@ -297,6 +304,7 @@ export default function SystemModal({ isOpen, onClose, section = null }) {
               <X className="w-5 h-5" aria-hidden="true" />
             </button>
           </div>
+        </div>
         </div>
 
         {loadError && (

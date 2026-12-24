@@ -54,7 +54,7 @@ import useModules from './hooks/useModules';
 import { rewatchUndo } from './components/films/rewatchUndo';
 import { moduleById, moduleOfView } from './modules/index.js';
 import { kindOf } from './utils/animeHelpers';
-import { t } from './i18n/index.js';
+import { t, tc } from './i18n/index.js';
 
 // dialogs are loaded on first use and mounted only while open
 const UserManagementModal = lazy(() => import('./components/modals/UserManagementModal'));
@@ -78,7 +78,9 @@ const OnlineResults = lazy(() => import('./components/dashboard/OnlineResults'))
 const QuickOnlineHits = lazy(() => import('./components/dashboard/OnlineResults').then((m) => ({ default: m.QuickOnlineHits })));
 
 // i18n
-const VIEW_TITLES = { shelf: 'Sammlung', shopping: 'Einkaufsliste', radar: 'Release-Radar', anime: 'Anime', episodes: 'Anime-Radar' };
+const VIEW_TITLES = { shelf: 'Sammlung', shopping: 'Einkaufsliste', radar: 'Release-Radar', anime: 'Anime', episodes: 'Anime-Radar', films: 'Filme & Serien', filmdates: 'Film-Termine', boardgames: 'Brettspiele' };
+// "Karten" has two meanings in other languages, so the trading cards bring their context
+const viewTitle = (view) => (view === 'cards' ? tc('trading', 'Karten') : t(VIEW_TITLES[view] || VIEW_TITLES.shelf));
 const ANIME_VIEW = 'anime';
 // The Anime tab's count comes from the device cache until /api/anime ran once; load it in the
 // background a little after the page is up, so the count is current without opening the tab.
@@ -126,7 +128,7 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
   const [initialView] = useState(() => parseInitialView(location.search));
   const activeMainView = parseInitialView(location.search).mainView;
   const statsRoute = statsTabFromPath(location.pathname);
-  useDocumentTitle(t(statsRoute ? 'Statistiken' : (VIEW_TITLES[activeMainView] || VIEW_TITLES.shelf)));
+  useDocumentTitle(statsRoute ? t('Statistiken') : viewTitle(activeMainView));
   const headingRef = usePageHeading();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);

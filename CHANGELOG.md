@@ -10,6 +10,12 @@
 - **Undo for an ordered volume:** ticking a volume that was "Vorbestellt", "Bestellt" or "Nicht kaufen" shows "Rückgängig", which brings that state back; a second tick left it as "Fehlt" (`undoOwn` in `useVolumeActions.js`).
 - **List view on phones:** status, volumes and reading progress stand under the title instead of in columns of their own, so titles are readable and the table no longer scrolls sideways.
 - **Statistics:** the browser's Back leads to the tab before; "Zurück" on the page still leaves the statistics.
+- **Radar:** the shelf chip of "Meine Vorbestellungen" stands in the row of the tabs, so they no longer move by 54 px on a switch (`scope` in `RadarTabs.jsx`).
+- **"Bereiche" found at once:** Verwaltung has an entry of its own that opens the system dialog at the module switches; the head of that dialog with "Schließen" stays put while it scrolls.
+- **Phones scan with one button:** the camera in the search field is gone below 640 px, where the big button of the bottom bar does the same.
+- **Statistics tabs on phones** fade out at the edge and show an arrow while more tabs follow; the chosen tab is brought into view (`ScrollTabRow.jsx`).
+- **Shopping list:** the pill in the head also names the wished series ("7 Bände · 1 Wunschreihe") and so adds up to "Alle Verlage (8)".
+- **Page titles** of "Filme & Serien", "Karten", "Brettspiele" and "Film-Termine" name the view instead of "Sammlung", and the empty film list shows a film icon.
 - **Small things:** "Zurücksetzen" ends the grouping too; chapters show "12,5" instead of "12.5"; a card address that names no set says "Set nicht gefunden"; the shared shelf and wishlist pages show an empty frame instead of a broken-image icon when a cover does not load.
 
 ## 4.6.0-beta.1 – 2026-12-23

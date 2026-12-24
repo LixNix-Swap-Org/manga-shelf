@@ -5358,5 +5358,12 @@
   "{winner} gewinnen gegen {others}": "Wygrywają {winner}, przeciwnicy: {others}",
   "{winner} gewinnt": "Wygrywa {winner}",
   "{winner} gewinnt gegen {others}": "Wygrywa {winner}, przeciwnicy: {others}",
-  "„{title}“ verleihen": "Pożycz „{title}”"
+  "„{title}“ verleihen": "Pożycz „{title}”",
+  "Filme, Karten, Brettspiele, Budget ein- und ausschalten": "Włączanie i wyłączanie filmów, kart, gier planszowych i budżetu",
+  "{n} Wunschreihe|{n} Wunschreihen": {
+    "one": "{n} upragniona seria",
+    "few": "{n} upragnione serie",
+    "many": "{n} upragnionych serii",
+    "other": "{n} upragnionej serii"
+  }
 }
