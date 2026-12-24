@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { BookOpen, BuildingComplex, ChevronRight, Trash } from 'lucide-react';
+import { BookOpen, BuildingComplex, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import CoverImage from '../common/CoverImage';
 import { getSeriesProgress, getChapterProgress, isWebtoon } from '../../utils/volumeHelpers';
@@ -23,12 +23,13 @@ const COVER_FALLBACK = (
 const hasPublisher = (manga) => Boolean(manga.publisher) && manga.publisher !== 'Unbekannt'; // i18n-ignore: stored placeholder value
 
 /**
- * One row of the list view; `onDelete(event, id, title)` and `onAuthorClick(name)` must be stable for the memo to hold.
+ * One row of the list view; `onAuthorClick(name)` must be stable for the memo to hold.
  * Between 640 and 1023 px the publisher sits in the second line (in front of the author while the list is sorted by
  * publisher, `publisherFirst`) and "Details" is an arrow button, so the table fits without scrolling sideways. On phones
- * status and progress stand under the title instead of in columns of their own, and the title itself opens the series.
+ * status and progress stand under the title instead of in columns of their own, and the title itself opens the series. A series is deleted
+ * on its own page only: a button in every row is too easy to hit by accident.
  */
-function MangaRow({ manga, canEdit, getStatusBadge, onDelete, onAuthorClick, className, publisherFirst = false }) {
+function MangaRow({ manga, getStatusBadge, onAuthorClick, className, publisherFirst = false }) {
   const { owned, total, extras, pct } = getSeriesProgress(manga);
   const readState = getReadState(manga);
   const authors = onAuthorClick ? splitAuthors(manga.author) : [];
@@ -141,7 +142,7 @@ function MangaRow({ manga, canEdit, getStatusBadge, onDelete, onAuthorClick, cla
       <td className="py-2.5 px-4 text-right hidden lg:table-cell font-mono font-bold text-emerald-400">
         {manga.total_value > 0 ? formatMoney(manga.total_value, editionCurrency(manga)) : '—'}
       </td>
-      <td className="py-2.5 pl-0 pr-3 sm:px-4 text-right">
+      <td className="py-2.5 px-4 text-right hidden sm:table-cell">
         <div className="flex items-center justify-end gap-1.5">
           <Link to={`/manga/${manga.id}`} className="btn-secondary py-1 px-2.5 text-xs text-brand-400 hover:text-white hidden lg:inline-flex">
             {t('Details')}
@@ -154,17 +155,6 @@ function MangaRow({ manga, canEdit, getStatusBadge, onDelete, onAuthorClick, cla
           >
             <ChevronRight className="w-4 h-4" aria-hidden="true" />
           </Link>
-          {canEdit && (
-            <button
-              type="button"
-              onClick={(e) => onDelete(e, manga.id, manga.title)}
-              className="hit-44 p-1.5 hover:bg-red-500/20 text-slate-400 hover:text-red-400 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
-              title={t('Manga löschen')}
-              aria-label={t('{title} löschen', { title: manga.title })}
-            >
-              <Trash className="w-3.5 h-3.5" aria-hidden="true" />
-            </button>
-          )}
         </div>
       </td>
     </tr>

@@ -4,6 +4,9 @@ Die vollständige Liste jeder Version ab 4.0.0 auf Deutsch, für „Was ist neu�
 
 ## Unreleased
 
+### Änderungen
+- **Kein Löschknopf mehr in der Sammlung:** Kacheln und Listenzeilen haben keinen mehr, man traf ihn zu leicht aus Versehen. Eine Reihe löschst du auf ihrer eigenen Seite, mit Nachfrage und Papierkorb wie bisher.
+
 ### Korrekturen
 - **Rückgängig bei einem bestellten Band:** Wer einen Band abhakt, der „Vorbestellt“, „Bestellt“ oder „Nicht kaufen“ war, bekommt „Rückgängig“ und damit genau diesen Stand zurück; ein zweiter Klick machte daraus „Fehlt“ (`undoOwn` in `useVolumeActions.js`).
 - **Listenansicht am Handy:** Status, Bände und Lesestand stehen unter dem Titel statt in eigenen Spalten, sodass Titel lesbar sind und die Tabelle nicht mehr zur Seite scrollt.

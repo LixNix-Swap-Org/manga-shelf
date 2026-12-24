@@ -131,7 +131,7 @@ describe('Shelf: wishlist chip and card badge', () => {
     render(
       <MemoryRouter>
         <MangaCollectionGrid
-          canEdit={false} error={null} filtered={[wished, owned]} getStatusBadge={getStatusBadge} handleDeleteManga={vi.fn()}
+          canEdit={false} error={null} filtered={[wished, owned]} getStatusBadge={getStatusBadge}
           handleOpenModal={vi.fn()} isOffline={false} loading={false} onRetry={vi.fn()} publisherFilter="ALL" search=""
           setPublisherFilter={vi.fn()} setSearch={vi.fn()} setStatusFilter={vi.fn()} sortBy="title_asc" statusFilter="ALL" viewMode="grid"
         />

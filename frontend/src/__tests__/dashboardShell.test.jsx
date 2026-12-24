@@ -541,7 +541,6 @@ const gridProps = (overrides = {}) => ({
   error: null,
   filtered: [series(1)],
   getStatusBadge,
-  handleDeleteManga: vi.fn(),
   handleOpenModal: vi.fn(),
   isOffline: false,
   loading: false,
@@ -567,22 +566,14 @@ describe('MangaCollectionGrid', () => {
     expect(MangaCollectionGrid.$$typeof).toBe(Symbol.for('react.memo'));
   });
 
-  it('the grid delete button is named, keyboard visible, away from the count badge and calls the delete handler', () => {
-    const { props } = renderGrid();
-    const button = screen.getByRole('button', { name: 'Reihe 1 löschen' });
-    expect(button.getAttribute('type')).toBe('button');
-    expect(button.className).toContain('focus-visible:opacity-100');
-    expect(button.className).toContain('group-focus-within:opacity-100');
-    expect(button.className).toContain('[@media(hover:hover)]:pointer-events-none');
-    expect(button.className).not.toMatch(/(^|\s)opacity-0(\s|$)/);
-    expect(button.className).not.toMatch(/(^|\s)right-2\.5(\s|$)/);
-    fireEvent.click(button);
-    expect(props.handleDeleteManga).toHaveBeenCalledWith(expect.anything(), 1, 'Reihe 1');
-  });
-
-  it('has no delete buttons for read-only users', () => {
-    renderGrid({ canEdit: false });
-    expect(screen.queryByRole('button', { name: /löschen/ })).toBeNull();
+  it('offers no delete in the overview, also not to editors: a series is deleted on its own page', () => {
+    const { unmount } = renderGrid({ canEdit: true });
+    expect(screen.getByText('Reihe 1')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /löschen/i })).toBeNull();
+    unmount();
+    renderGrid({ canEdit: true, viewMode: 'list' });
+    expect(screen.getByText('Reihe 1')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /löschen/i })).toBeNull();
   });
 
   it('read-only users get no add button in the empty state', () => {
@@ -712,13 +703,6 @@ describe('MangaCollectionGrid: author links', () => {
     const count = status.nextElementSibling;
     expect(count.className).toContain('shrink-0');
     expect(count.className).toContain('whitespace-nowrap');
-  });
-
-  it('the grid delete button and the wish badge sit on the card frame; touch gets a 44 px hit area', () => {
-    renderGrid({ canEdit: true });
-    const button = screen.getByRole('button', { name: 'Reihe 1 löschen' });
-    expect(button.className).toContain('top-9 left-2');
-    expect(button.className).toContain('hit-44');
   });
 
   it('list rows keep the volume count and the read share on one line each', () => {
@@ -899,7 +883,7 @@ describe('Dashboard: desktop menu "Quellen & Schlüssel…" while the shelf is m
 
   it('opens the keys tab in place without a navigation; other details and an unmounted shelf leave the event alone', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => fakeResponse(404, { error: 'Nicht gefunden' })));
-    shelfHooks.mangaList = { mangas: [], loading: false, refreshing: false, error: null, fetchMangas: vi.fn(), handleDeleteManga: vi.fn(async () => true) };
+    shelfHooks.mangaList = { mangas: [], loading: false, refreshing: false, error: null, fetchMangas: vi.fn() };
     shelfHooks.offline = {
       networkOffline: false, setNetworkOffline: vi.fn(), isOfflineMode: false, offlineCopyAt: null,
       refreshingCopy: false, refreshError: null, handleRefreshOfflineCopy: vi.fn()

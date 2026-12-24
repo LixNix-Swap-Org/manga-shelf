@@ -10,7 +10,7 @@ import ConnectQr from '../components/common/ConnectQr';
 import CsvExchangeModal from '../components/dashboard/CsvExchangeModal';
 import ScanCandidatesDialog from '../components/dashboard/ScanCandidatesDialog';
 import MpEditionModal from '../components/detail/MpEditionModal';
-import MangaCollectionGrid, { GRID_DELETE_BUTTON_CLASS } from '../components/dashboard/MangaCollectionGrid';
+import MangaCollectionGrid from '../components/dashboard/MangaCollectionGrid';
 import MainViewSwitcher from '../components/dashboard/MainViewSwitcher';
 import MangaRow from '../components/dashboard/MangaRow';
 import UserManagementModal from '../components/modals/UserManagementModal';
@@ -80,22 +80,6 @@ describe('touch targets of 44 px', () => {
     expect(classes(within(screen.getByRole('dialog')).getAllByRole('button', { name: 'Schließen' })[0])).toContain('hit-44');
   });
 
-  it('the grid delete button uses the shared hit area instead of its own inset', () => {
-    expect(GRID_DELETE_BUTTON_CLASS.split(' ')).toContain('hit-44');
-    expect(GRID_DELETE_BUTTON_CLASS).not.toMatch(/before:-inset/);
-    render(
-      <MemoryRouter>
-        <MangaCollectionGrid
-          canEdit error={null} filtered={[{ id: 1, title: 'Reihe 1', status: 'Laufend', owned_volumes: 1, regular_owned: 1 }]}
-          getStatusBadge={getStatusBadge} handleDeleteManga={vi.fn()} handleOpenModal={vi.fn()} isOffline={false} loading={false}
-          onRetry={vi.fn()} publisherFilter="ALL" search="" setPublisherFilter={vi.fn()} setSearch={vi.fn()} setStatusFilter={vi.fn()}
-          sortBy="title_asc" statusFilter="ALL" viewMode="grid"
-        />
-      </MemoryRouter>
-    );
-    expect(classes(screen.getByRole('button', { name: 'Reihe 1 löschen' }))).toContain('hit-44');
-  });
-
   it('main view tabs grow to 44 px on touch screens', () => {
     render(<MainViewSwitcher activeMainView="collection" onSelectView={vi.fn()} mangaCount={1} shoppingData={null} radarData={null} />);
     for (const id of ['btn-nav-shelf', 'btn-nav-shopping', 'btn-nav-anime', 'btn-nav-radar']) {
@@ -108,7 +92,7 @@ describe('touch targets of 44 px', () => {
       <MemoryRouter>
         <table><tbody>
           <MangaRow manga={{ id: 3, title: 'Reihe', author: 'Oda, Toriyama', status: 'Laufend', owned_volumes: 1 }}
-            canEdit={false} getStatusBadge={getStatusBadge} onDelete={vi.fn()} onAuthorClick={vi.fn()} />
+            canEdit={false} getStatusBadge={getStatusBadge} onAuthorClick={vi.fn()} />
         </tbody></table>
       </MemoryRouter>
     );
@@ -211,7 +195,7 @@ describe('MangaCard title language', () => {
     render(
       <MemoryRouter>
         <MangaCollectionGrid
-          canEdit={false} error={null} getStatusBadge={getStatusBadge} handleDeleteManga={vi.fn()} handleOpenModal={vi.fn()}
+          canEdit={false} error={null} getStatusBadge={getStatusBadge} handleOpenModal={vi.fn()}
           filtered={[
             { id: 1, title: '進撃の巨人 – Shingeki no Kyojin', status: 'Laufend', owned_volumes: 1, regular_owned: 1 },
             { id: 2, title: 'Donaudampfschifffahrt', status: 'Laufend', owned_volumes: 1, regular_owned: 1 }

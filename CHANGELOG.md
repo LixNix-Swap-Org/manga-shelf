@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Changes
+- **No delete button in the collection:** cards and list rows no longer carry one, it was too easy to hit by accident. A series is deleted on its own page, with the question and the trash as before.
+
 ### Fixes
 - **Undo for an ordered volume:** ticking a volume that was "Vorbestellt", "Bestellt" or "Nicht kaufen" shows "Rückgängig", which brings that state back; a second tick left it as "Fehlt" (`undoOwn` in `useVolumeActions.js`).
 - **List view on phones:** status, volumes and reading progress stand under the title instead of in columns of their own, so titles are readable and the table no longer scrolls sideways.

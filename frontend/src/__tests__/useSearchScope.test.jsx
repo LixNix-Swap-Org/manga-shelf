@@ -75,7 +75,7 @@ beforeEach(() => {
   state.localHits.clear();
   state.mangaList = {
     mangas: [{ id: 1, title: 'Naruto', status: 'Laufend', owned_volumes: 1, regular_owned: 1, language: 'de' }],
-    loading: false, refreshing: false, error: null, fetchMangas: vi.fn(), handleDeleteManga: vi.fn(async () => true)
+    loading: false, refreshing: false, error: null, fetchMangas: vi.fn()
   };
   stubFetch();
 });

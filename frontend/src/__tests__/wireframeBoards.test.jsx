@@ -105,7 +105,7 @@ describe('list row between 640 and 1023 px', () => {
     <MemoryRouter>
       <table><tbody>
         <MangaRow manga={{ id: 3, title: 'Reihe', author: 'Oda', publisher: 'Carlsen', status: 'Laufend', owned_volumes: 1 }}
-          canEdit={false} getStatusBadge={() => null} onDelete={vi.fn()} {...props} />
+          getStatusBadge={() => null} {...props} />
       </tbody></table>
     </MemoryRouter>
   );
