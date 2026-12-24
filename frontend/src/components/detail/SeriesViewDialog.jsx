@@ -6,8 +6,8 @@ import { t } from '../../i18n/index.js';
 
 // i18n
 const STYLES = [
-  { id: 'compact', label: 'Kompakt', hint: 'Kleines Cover, die Bände stehen weiter oben.' },
-  { id: 'classic', label: 'Klassisch', hint: 'Großes Cover mit allen Angaben und Knöpfen.' }
+  { id: 'classic', label: 'Klassisch', hint: 'Großes Cover mit allen Angaben und Knöpfen.' },
+  { id: 'compact', label: 'Kompakt', hint: 'Kleines Cover, die Bände stehen weiter oben.' }
 ];
 
 /** "Ansicht anpassen" of the series page on a phone (hooks/useSeriesView.js); every change shows at once behind it. */
@@ -22,8 +22,8 @@ export default function SeriesViewDialog({ view, onClose }) {
       Icon={SlidersHorizontal}
       width="max-w-md"
       onClose={onClose}
-      footer={(
-        <button type="button" id="btn-series-view-reset" onClick={view.reset} className="btn-secondary text-xs px-4 py-2 inline-flex items-center gap-1.5">
+      footer={compact && (
+        <button type="button" id="btn-series-view-reset" onClick={view.resetParts} className="btn-secondary text-xs px-4 py-2 inline-flex items-center gap-1.5">
           <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" /> {t('Zurücksetzen')}
         </button>
       )}

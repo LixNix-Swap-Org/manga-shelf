@@ -48,27 +48,29 @@ const openView = async () => {
   return screen.findByRole('dialog', { name: 'Ansicht anpassen' });
 };
 
-beforeEach(() => { localStorage.clear(); phone(); });
+const choose = (view, userId = EDITOR.id) => localStorage.setItem(seriesViewKey(userId), JSON.stringify(view));
+beforeEach(() => { localStorage.clear(); phone(); choose({ style: 'compact' }); });
 afterEach(() => { vi.unstubAllGlobals(); localStorage.clear(); });
 
 describe('stored choice', () => {
-  it('starts compact without the description and survives a damaged entry', () => {
+  it('starts classic, the compact parts without the description, and survives a damaged entry', () => {
     const start = parseSeriesView(null);
-    expect(start.style).toBe('compact');
+    expect(start.style).toBe('classic');
     expect(Object.keys(start.parts)).toEqual(SERIES_VIEW_PARTS.map((p) => p.id));
     expect(start.parts).toMatchObject({ value: true, actions: true, description: false });
     for (const raw of ['{', '5', 'null', '{"style":"x","parts":[1]}', '{"parts":{"value":"no"}}']) expect(parseSeriesView(raw)).toEqual(start);
-    expect(parseSeriesView('{"style":"classic","parts":{"value":false,"gone":true}}')).toEqual({ style: 'classic', parts: { ...start.parts, value: false } });
+    expect(parseSeriesView('{"style":"compact","parts":{"value":false,"gone":true}}')).toEqual({ style: 'compact', parts: { ...start.parts, value: false } });
   });
 
-  it('belongs to one account, keeps the parts while classic, and "Ansicht zurücksetzen" clears it', () => {
+  it('belongs to one account, keeps the parts when the style changes, and "Ansicht zurücksetzen" clears it', () => {
     const max = renderHook(() => useSeriesView(1));
     const lukas = renderHook(() => useSeriesView(2));
     act(() => max.result.current.setPart('value', false));
     act(() => max.result.current.setStyle('classic'));
     expect(max.result.current).toMatchObject({ style: 'classic', compact: false, phone: true, parts: { value: false } });
-    expect(lukas.result.current).toMatchObject({ style: 'compact', compact: true, parts: { value: true } });
-    expect(JSON.parse(localStorage.getItem(seriesViewKey(1))).style).toBe('classic');
+    act(() => max.result.current.setStyle('compact'));
+    expect(max.result.current).toMatchObject({ compact: true, parts: { value: false } });
+    expect(lukas.result.current).toMatchObject({ style: 'classic', compact: false, parts: { value: true } });
     resetViewPreferences();
     expect(localStorage.getItem(seriesViewKey(1))).toBeNull();
   });
@@ -80,6 +82,20 @@ describe('stored choice', () => {
 });
 
 describe('series page', () => {
+  it('a phone without a choice shows the classic head and the button to change that', async () => {
+    localStorage.clear();
+    open();
+    await loaded();
+    expect(head()).toBeNull();
+    expect(document.getElementById('detail-hero-actions')).toBeTruthy();
+    fireEvent.click(await screen.findByRole('button', { name: 'Ansicht anpassen' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Ansicht anpassen' });
+    expect(within(dialog).getByLabelText('Klassisch').checked).toBe(true);
+    expect(within(dialog).queryByRole('button', { name: 'Zurücksetzen' })).toBeNull();
+    fireEvent.click(within(dialog).getByLabelText('Kompakt'));
+    expect(head()).toBeTruthy();
+  });
+
   it('a wide screen keeps the classic head without the menu button', async () => {
     phone(false);
     open();
@@ -153,6 +169,7 @@ describe('series page', () => {
   });
 
   it('a guest only gets "Ansicht anpassen" in the menu', async () => {
+    choose({ style: 'compact' }, 9);
     open({ user: { id: 9, username: 'gast', role: 'guest' } });
     const menu = await openMenu();
     expect(within(menu).getAllByRole('button').map((b) => b.textContent)).toEqual(['Ansicht anpassen', 'Abbrechen']);
@@ -173,6 +190,7 @@ describe('series page', () => {
     expect(document.getElementById('series-numbers')).toBeNull();
     fireEvent.click(within(dialog).getByRole('button', { name: 'Zurücksetzen' }));
     expect(document.getElementById('series-numbers').textContent).toMatch(/€/);
+    expect(head()).toBeTruthy();
   });
 
   it('classic brings the old head back and the way to compact stays on the page', async () => {

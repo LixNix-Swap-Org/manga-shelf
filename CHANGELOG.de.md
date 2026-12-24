@@ -5,7 +5,7 @@ Die vollständige Liste jeder Version ab 4.0.0 auf Deutsch, für „Was ist neu�
 ## Unreleased
 
 ### Änderungen
-- **Kompakte Reihen-Seite am Handy** (`hooks/useSeriesView.js`, `SeriesCompactHead.jsx`): Unter 640 px steht ein kleines Cover neben Titel, Autor und Status, die Zahlen stehen nur einmal in einer Zeile, und zwei Knöpfe haken den nächsten Band ab oder zeigen nur die fehlenden. Bearbeiten, Cover, Anime-Adaption, Ausgabe, Wunschliste und Löschen liegen im Menü oben rechts. „Ansicht anpassen“ wechselt zwischen kompakt und klassisch und blendet einzelne Teile aus (Autor, Status, Fortschritt, Wert, Knöpfe, Beschreibung), pro Konto auf diesem Gerät; „Ansicht zurücksetzen“ in den Einstellungen stellt den Anfang wieder her. Auf größeren Bildschirmen bleibt die Seite, wie sie war.
+- **Kompakte Reihen-Seite am Handy zum Auswählen** (`hooks/useSeriesView.js`, `SeriesCompactHead.jsx`): Unter 640 px steht ein kleines Cover neben Titel, Autor und Status, die Zahlen stehen nur einmal in einer Zeile, und zwei Knöpfe haken den nächsten Band ab oder zeigen nur die fehlenden. Bearbeiten, Cover, Anime-Adaption, Ausgabe, Wunschliste und Löschen liegen im Menü oben rechts. Die Seite bleibt klassisch, bis jemand unter „Ansicht anpassen“ (Knopf oben rechts) „Kompakt“ wählt; dort lassen sich auch einzelne Teile ausblenden (Autor, Status, Fortschritt, Wert, Knöpfe, Beschreibung), pro Konto auf diesem Gerät; „Ansicht zurücksetzen“ in den Einstellungen stellt den Anfang wieder her. Auf größeren Bildschirmen bleibt die Seite, wie sie war.
 - **Kein Löschknopf mehr in der Sammlung:** Kacheln und Listenzeilen haben keinen mehr, man traf ihn zu leicht aus Versehen. Eine Reihe löschst du auf ihrer eigenen Seite, mit Nachfrage und Papierkorb wie bisher.
 
 ### Korrekturen

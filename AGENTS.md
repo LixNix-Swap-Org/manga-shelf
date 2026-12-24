@@ -442,7 +442,7 @@ manga-shelf/
 │       │   ├── useMangaList.js   # shelf list (cache, offline copy), delete a series with a trash toast
 │       │   ├── useCollectionFilters.js # search, status/publisher/collecting/author/genre/language filters, sorting, grouping, view (localStorage + URL), publisher names
 │       │   ├── useSearchScope.js # search scope of the header (collection or online, per device) and the typed-only online query (onTyped with a 350 ms debounce and pending, submitOnline, clearOnline)
-│       │   ├── useSeriesView.js # head of the series page on a phone: compact or classic and the shown parts (SERIES_VIEW_PARTS), per account on this device (`mangashelf_series_view:<user id>`)
+│       │   ├── useSeriesView.js # head of the series page on a phone: classic (default) or compact and the shown parts (SERIES_VIEW_PARTS), per account on this device (`mangashelf_series_view:<user id>`)
 │       │   ├── useShoppingList.js # shopping list, quick buy via the outbox, buyingIds, shoppingError
 │       │   ├── useShelfViewer.js # useShelves (GET /api/shelves through the store in utils/shelfScope.js), useShelfAccess ({ viewer, movableShelves, shelfCount }); default: true while the user only views the shelf of the series (viewer), so the detail page hides edit and ownership controls and keeps own reads (the server answers 403 anyway)
 │       │   ├── useAccountDefaults.js # default visibility of new anime ratings from GET /api/auth/me (in dataCache, dropped with the session; fresh on demand), rememberAccountDefaults

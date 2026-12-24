@@ -1,4 +1,4 @@
-// How the head of a series page looks on a phone: compact or classic, and which parts the compact one shows. Each
+// How the head of a series page looks on a phone: classic (the default) or compact, and which parts the compact one shows. Each
 // account chooses for itself; the choice stays on this device like the other view settings (utils/viewReset.js).
 import { useMemo, useSyncExternalStore } from 'react';
 import { useIsNarrow } from '../components/common/BottomNav';
@@ -24,7 +24,7 @@ export function parseSeriesView(raw) {
   try { stored = JSON.parse(raw); } catch (_) { /* damaged entry: the default */ }
   const chosen = stored && typeof stored.parts === 'object' && stored.parts ? stored.parts : {};
   return {
-    style: stored?.style === 'classic' ? 'classic' : 'compact',
+    style: stored?.style === 'compact' ? 'compact' : 'classic',
     parts: Object.fromEntries(SERIES_VIEW_PARTS.map(({ id, on }) => [id, typeof chosen[id] === 'boolean' ? chosen[id] : on]))
   };
 }
@@ -40,8 +40,7 @@ function readRaw(key) {
 function writeRaw(key, raw) {
   unsaved.delete(key);
   try {
-    if (raw === null) window.localStorage.removeItem(key);
-    else window.localStorage.setItem(key, raw);
+    window.localStorage.setItem(key, raw);
   } catch (_) {
     unsaved.set(key, raw);
   }
@@ -57,7 +56,7 @@ function subscribe(onChange) {
   };
 }
 
-/** `{ phone, compact, style, parts, setStyle, setPart, reset }`; `compact` is only ever true on a phone-sized screen. */
+/** `{ phone, compact, style, parts, setStyle, setPart, resetParts }`; `compact` is only ever true on a phone-sized screen. */
 export default function useSeriesView(userId) {
   const phone = useIsNarrow();
   const key = seriesViewKey(userId);
@@ -71,7 +70,7 @@ export default function useSeriesView(userId) {
       compact: phone && view.style === 'compact',
       setStyle: (style) => save({ style }),
       setPart: (id, on) => save({ parts: { ...view.parts, [id]: Boolean(on) } }),
-      reset: () => writeRaw(key, null)
+      resetParts: () => save({ parts: {} })
     };
   }, [raw, key, phone]);
 }
