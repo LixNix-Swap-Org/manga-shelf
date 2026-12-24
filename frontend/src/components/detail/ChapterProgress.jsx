@@ -11,6 +11,8 @@ const MAX_CHAPTERS = 99999;
 // a read chapter may carry one decimal (an extra chapter such as 12.5), as core/lib/validate.js parseChapter
 const CHAPTER_RE = /^\d+(\.\d)?$/;
 const chapterText = (n) => formatNumber(n, 1);
+// the number in the field: decimal separator of the UI language, no thousands separator (submit reads it back)
+const draftText = (n) => (n ? `${Math.trunc(n)}${formatNumber(n % 1, 1).slice(1)}` : '');
 // +1 taps within this pause go out as one { add: n }
 export const PLUS_ONE_DELAY_MS = 400;
 
@@ -47,10 +49,10 @@ export default function ChapterProgress({ manga, user, canChange, isOffline, onS
   const base = taps > 0 ? Math.floor(stored.read) : stored.read;
   const read = base + (total > 0 ? Math.min(taps, Math.max(0, total - base)) : taps);
   const { pct } = getChapterProgress({ chapters_read: read, total_chapters: total });
-  const [draft, setDraft] = useState(stored.read ? String(stored.read) : '');
+  const [draft, setDraft] = useState(draftText(stored.read));
   const [capped, setCapped] = useState(false);
   const [busy, setBusy] = useState(false);
-  useEffect(() => { setDraft(stored.read ? String(stored.read) : ''); }, [stored.read]);
+  useEffect(() => { setDraft(draftText(stored.read)); }, [stored.read]);
   const others = (manga.chapter_progress || []).filter((p) => p.user_id !== user?.id);
   const atEnd = total > 0 && read >= total;
   const summary = total > 0
@@ -89,7 +91,7 @@ export default function ChapterProgress({ manga, user, canChange, isOffline, onS
       }
     } catch (err) {
       notify.error(err);
-      setDraft(stored.read ? String(stored.read) : '');
+      setDraft(draftText(stored.read));
     } finally {
       inFlight.current = false;
       setSending(0);

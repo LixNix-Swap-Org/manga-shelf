@@ -101,7 +101,7 @@ beforeEach(() => {
   try { sessionStorage.clear(); localStorage.clear(); } catch (_) {}
   state.mangaList = {
     mangas: [{ id: 1, title: 'Naruto', status: 'Laufend', owned_volumes: 1, regular_owned: 1 }],
-    loading: false, refreshing: false, error: null, fetchMangas: vi.fn(), handleDeleteManga: vi.fn(async () => true)
+    loading: false, refreshing: false, error: null, fetchMangas: vi.fn()
   };
   state.shopping = {
     shoppingData: null, loadingShopping: false, shoppingPublisherFilter: 'ALL', setShoppingPublisherFilter: vi.fn(),
@@ -160,6 +160,18 @@ describe('Dashboard', () => {
     await waitFor(() => expect(currentUrl()).toBe('/'));
     expect(screen.queryByText(/Statistik-Seite/)).toBeNull();
     expect(document.getElementById('btn-nav-shelf').getAttribute('aria-current')).toBe('page');
+  });
+
+  it('the browser Back leads to the statistics tab before', async () => {
+    renderDashboard('/statistik/verlage');
+    fireEvent.click(await screen.findByRole('button', { name: 'Reiter Lesen' }));
+    await waitFor(() => expect(currentUrl()).toBe('/statistik/lesen'));
+    // how many tabs "Zurück" of the page has to skip
+    expect(JSON.parse(screen.getByTestId('location').dataset.state)).toEqual({ statsDepth: 1 });
+    // the open tab again is no further step
+    fireEvent.click(screen.getByRole('button', { name: 'Reiter Lesen' }));
+    act(() => navigateTo(-1));
+    await waitFor(() => expect(currentUrl()).toBe('/statistik/verlage'));
   });
 
   it('an unknown tab shows the overview', async () => {
@@ -330,24 +342,6 @@ describe('Dashboard', () => {
     expect(screen.queryByText(/Anlegen-Dialog/)).toBeNull();
     fireEvent.click(document.getElementById('btn-open-add-manga'));
     expect(await screen.findByText('Anlegen-Dialog leer')).toBeTruthy();
-  });
-
-  it('a delete asks first; the confirmed one refreshes the shopping and radar badges', async () => {
-    renderDashboard('/');
-    state.shopping.fetchShoppingList.mockClear();
-    state.radar.fetchReleaseRadar.mockClear();
-    fireEvent.click(screen.getByRole('button', { name: 'Naruto löschen' }));
-    let question = await screen.findByRole('dialog', { name: 'Manga löschen' });
-    fireEvent.click(within(question).getByRole('button', { name: 'Abbrechen' }));
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Manga löschen' })).toBeNull());
-    expect(state.mangaList.handleDeleteManga).not.toHaveBeenCalled();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Naruto löschen' }));
-    question = await screen.findByRole('dialog', { name: 'Manga löschen' });
-    fireEvent.click(within(question).getByRole('button', { name: 'Löschen' }));
-    await waitFor(() => expect(state.shopping.fetchShoppingList).toHaveBeenCalled());
-    expect(state.radar.fetchReleaseRadar).toHaveBeenCalled();
-    expect(state.mangaList.handleDeleteManga).toHaveBeenCalledWith(null, 1, 'Naruto', true);
   });
 
   it('editors open the CSV dialog from Verwaltung; a closed dialog is not mounted', async () => {
@@ -707,12 +701,6 @@ describe('Dashboard: shelves and the tools menu', () => {
     fireEvent.change(screen.getByLabelText('Regal filtern'), { target: { value: '3' } });
     act(() => state.shoppingCalls.at(-1).onShelfMissing());
     expect(screen.getByLabelText('Regal filtern').value).toBe('ALL');
-  });
-
-  it('series of a shelf where the user is a viewer offer no delete', async () => {
-    renderDashboard('/');
-    await waitFor(() => expect(screen.queryByRole('button', { name: 'Dandadan löschen' })).toBeNull());
-    expect(screen.getByRole('button', { name: 'Naruto löschen' })).toBeTruthy();
   });
 
   it('Escape closes the account menu, hands focus back and leaves the search alone', () => {

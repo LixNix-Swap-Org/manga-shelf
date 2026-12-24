@@ -105,7 +105,7 @@ describe('list row between 640 and 1023 px', () => {
     <MemoryRouter>
       <table><tbody>
         <MangaRow manga={{ id: 3, title: 'Reihe', author: 'Oda', publisher: 'Carlsen', status: 'Laufend', owned_volumes: 1 }}
-          canEdit={false} getStatusBadge={() => null} onDelete={vi.fn()} {...props} />
+          getStatusBadge={() => null} {...props} />
       </tbody></table>
     </MemoryRouter>
   );
@@ -122,6 +122,17 @@ describe('list row between 640 and 1023 px', () => {
 
     renderRow({ publisherFirst: true });
     expect(screen.getByTestId('row-publisher').textContent).toBe('Carlsen · ');
+  });
+
+  it('phones: status and progress stand under the title, their columns are hidden', () => {
+    const { container } = renderRow({ manga: { id: 3, title: 'Reihe', author: 'Oda', status: 'Laufend', owned_volumes: 6, total_volumes: 22 } });
+    const line = screen.getByTestId('row-phone-progress');
+    expect(line.className).toContain('sm:hidden');
+    expect(line.textContent).toContain('Laufend');
+    expect(line.textContent).toContain('6 / 22');
+    const cells = [...container.querySelectorAll('td')];
+    expect(cells[3].className).toContain('hidden sm:table-cell');
+    expect(cells[4].className).toContain('hidden sm:table-cell');
   });
 });
 

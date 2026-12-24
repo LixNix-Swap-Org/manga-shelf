@@ -286,7 +286,7 @@ describe('collection grid and toolbar', () => {
     alt_title: '葬送のフリーレン', author: 'Kanehito Yamada', publisher: 'Egmont'
   };
   const gridProps = (over = {}) => ({
-    canEdit: true, error: null, filtered: [manga], getStatusBadge, handleDeleteManga: vi.fn(), handleOpenModal: vi.fn(),
+    canEdit: true, error: null, filtered: [manga], getStatusBadge, handleOpenModal: vi.fn(),
     isOffline: false, loading: false, onRetry: vi.fn(), publisherFilter: 'ALL', search: '', setPublisherFilter: vi.fn(),
     setSearch: vi.fn(), setStatusFilter: vi.fn(), statusFilter: 'ALL', viewMode: 'grid', ...over
   });
@@ -314,7 +314,6 @@ describe('collection grid and toolbar', () => {
     const bar = screen.getByRole('progressbar', { name: 'Fortschritt' });
     expect(bar.getAttribute('aria-valuetext')).toBe('4 von 12 Bänden');
     expect(screen.getByText('葬送のフリーレン').getAttribute('lang')).toBe('ja');
-    expect(screen.getByRole('button', { name: 'Frieren löschen' }).className).toMatch(/\bp-1\.5\b/);
   });
 
   it('grid cards carry no backdrop blur', () => {

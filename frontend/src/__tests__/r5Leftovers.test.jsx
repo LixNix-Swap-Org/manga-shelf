@@ -17,7 +17,7 @@ vi.mock('../utils/offlineStore', () => ({
 import * as offlineStore from '../utils/offlineStore';
 import useVolumeActions, { readAtForDate, localDateString, notifyTrashed } from '../hooks/useVolumeActions';
 import useMangaData, { canFillTags } from '../hooks/useMangaData';
-import useMangaList, { clearMangaListCache } from '../hooks/useMangaList';
+import { clearMangaListCache } from '../hooks/useMangaList';
 import useVolumeEditForm from '../hooks/useVolumeEditForm';
 import BatchReadModal from '../components/detail/BatchReadModal';
 import AddVolumeBar, { ADD_VOLUME_NUMBER_ID } from '../components/detail/AddVolumeBar';
@@ -292,27 +292,6 @@ describe('trash toasts', () => {
     await act(async () => { await toasts.last().action.onClick(); });
     expect(toasts.messages('error')).toEqual(['Die Reihe existiert bereits']);
     expect(result.current.location.pathname).toBe('/');
-  });
-
-  it('useMangaList calls onRestored after a series came back from the toast', async () => {
-    const onRestored = vi.fn();
-    const fetchMock = vi.fn(async (url, init) => {
-      if (init?.method === 'DELETE') return res(200, { success: true, trash_id: 5 });
-      if (String(url).endsWith('/restore')) return res(200, { success: true, kind: 'manga', id: 1 });
-      return res(200, [{ id: 1, title: 'Akira' }]);
-    });
-    vi.stubGlobal('fetch', fetchMock);
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
-    const { result } = renderHook(() => useMangaList({ user: editor, canEdit: true, onRestored }));
-    await act(() => result.current.fetchMangas());
-    await act(async () => { await result.current.handleDeleteManga(null, 1, 'Akira'); });
-    expect(onRestored).not.toHaveBeenCalled();
-    await act(async () => { await toasts.last().action.onClick(); });
-    expect(onRestored).toHaveBeenCalledTimes(1);
-
-    fetchMock.mockImplementation(async () => res(409, { error: 'belegt' }));
-    await act(async () => { await toasts.list.find((t) => t.action)?.action.onClick(); });
-    expect(onRestored).toHaveBeenCalledTimes(1);
   });
 });
 

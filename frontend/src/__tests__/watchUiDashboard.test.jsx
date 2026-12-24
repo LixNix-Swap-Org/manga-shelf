@@ -65,7 +65,7 @@ const openSearch = async (match) => {
 
 beforeEach(async () => {
   try { sessionStorage.clear(); localStorage.clear(); } catch (_) {}
-  state.mangaList = { mangas: [], loading: false, refreshing: false, error: null, fetchMangas: vi.fn(), handleDeleteManga: vi.fn(async () => true) };
+  state.mangaList = { mangas: [], loading: false, refreshing: false, error: null, fetchMangas: vi.fn() };
   state.shopping = {
     shoppingData: null, loadingShopping: false, shoppingPublisherFilter: 'ALL', setShoppingPublisherFilter: vi.fn(),
     shoppingSearch: '', setShoppingSearch: vi.fn(), buyingId: null, offlineLastUpdated: null, cacheWriteFailed: false,

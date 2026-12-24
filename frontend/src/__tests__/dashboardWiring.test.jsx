@@ -46,7 +46,7 @@ beforeEach(() => {
   state.radarProps = null;
   state.mangaList = {
     mangas: [{ id: 1, title: 'Naruto', status: 'Laufend' }, { id: 2, title: 'Berserk', status: 'Laufend' }],
-    loading: false, refreshing: false, error: null, fetchMangas: vi.fn(), handleDeleteManga: vi.fn(async () => true)
+    loading: false, refreshing: false, error: null, fetchMangas: vi.fn()
   };
   state.shopping = {
     shoppingData: null, loadingShopping: false, shoppingPublisherFilter: 'ALL', setShoppingPublisherFilter: vi.fn(),

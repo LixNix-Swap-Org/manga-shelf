@@ -121,6 +121,10 @@ export function ownedToggleChange(vol, user, today = localDateString(), targetUs
   return { kind: 'status', value: 'Fehlt' };
 }
 
+// what a second tick would not bring back: an order status, or the choice "Nicht kaufen"/"Doch kaufen"
+const losesOnSecondTick = (data) => Boolean(data?.previous_status) && data.previous_status !== 'Vorhanden'
+  && (data.previous_status !== 'Fehlt' || Boolean(data.previous_buy_choice));
+
 /**
  * Per-volume actions: add, toggle owned/read, open the editor, delete. Toggles go through the outbox: applied at once
  * (patchManga and cached copies), sent now or replayed later. `canToggle` (default canEdit) gates the toggles,
@@ -351,6 +355,22 @@ export default function useVolumeActions({
     }
   });
 
+  // undo of a tick on an ordered volume: a second tick would leave it as "Fehlt", so the status from before comes back
+  const undoOwn = (vol, data, targetUserId) => withVolumeLock(vol.id, async () => {
+    const other = targetUserId !== undefined && targetUserId !== null && String(targetUserId) !== String(user?.id);
+    try {
+      const res = await apiFetch(`/api/volumes/${vol.id}/owners`, { method: 'POST', body: ownersUndoBody(data, false, other ? { user_id: targetUserId } : {}) });
+      if (res.ok) {
+        releaseRemindersChanged();
+        await fetchManga();
+      } else {
+        await reportFailure(res, t(STATUS_FAILED));
+      }
+    } catch (err) {
+      notify.error(err);
+    }
+  });
+
   const handleToggleVolume = (vol, targetUserId) => {
     if (!canToggleOwned) return undefined;
     if (targetUserId !== undefined && targetUserId !== null && !canToggleOthers && String(targetUserId) !== String(user?.id)) {
@@ -362,6 +382,10 @@ export default function useVolumeActions({
       if (data?.removed_owner && change.kind === 'owned' && change.value === false) {
         notify.success(t('„{title}“ nicht mehr im Besitz', { title: getVolumeDisplayTitle(vol) }), {
           action: { label: t('Rückgängig'), onClick: () => undoUnown(vol, data) }
+        });
+      } else if (change.kind === 'owned' && change.value === true && losesOnSecondTick(data)) {
+        notify.success(t('„{title}“ als vorhanden markiert', { title: getVolumeDisplayTitle(vol) }), {
+          action: { label: t('Rückgängig'), onClick: () => undoOwn(vol, data, targetUserId) }
         });
       }
     });

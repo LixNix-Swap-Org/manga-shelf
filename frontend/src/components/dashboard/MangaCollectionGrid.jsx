@@ -1,5 +1,5 @@
 import { memo, useLayoutEffect, useRef } from 'react';
-import { BookOpen, Globe, Plus, RefreshCw, Trash, TriangleExclamationPoint, X } from 'lucide-react';
+import { BookOpen, Globe, Plus, RefreshCw, TriangleExclamationPoint, X } from 'lucide-react';
 import MangaCard from './MangaCard';
 import MangaRow from './MangaRow';
 import useProgressiveList from '../../hooks/useProgressiveList';
@@ -9,12 +9,6 @@ import { viewSessionEnding } from '../../utils/viewState';
 import { t } from '../../i18n/index.js';
 
 export { seriesSummary } from './MangaCard';
-
-// Visible on touch screens; on hover-capable screens only on hover or keyboard focus, and never clickable while hidden.
-export const GRID_DELETE_BUTTON_CLASS =
-  'hit-44 absolute top-9 left-2 z-10 bg-red-950/90 hover:bg-red-900 text-red-300 p-1.5 rounded-lg border border-red-700/50 transition-all shadow-lg hover:scale-105 ' +
-  '[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto ' +
-  'group-focus-within:opacity-100 group-focus-within:pointer-events-auto focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400';
 
 const ROW_CLASS = 'hover:bg-slate-850/60 transition-colors group';
 const GRID_CLASS = 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 min-[1800px]:grid-cols-8 gap-4 sm:gap-5 lg:gap-6 animate-fade-in';
@@ -204,7 +198,6 @@ function MangaCollectionGrid({
   error,
   filtered,
   getStatusBadge,
-  handleDeleteManga,
   handleOpenModal,
   isOffline,
   loading,
@@ -231,7 +224,6 @@ function MangaCollectionGrid({
   setLanguageFilter,
   shelfFilter = 'ALL',
   setShelfFilter,
-  readOnlyShelves = null,
   onAuthorClick,
   searchExtras = null,
   showOwners = false
@@ -302,17 +294,12 @@ function MangaCollectionGrid({
   const progress = hasMore ? <ListProgress shown={shown} total={total} onMore={showMore} sentinelRef={sentinelRef} /> : null;
   const online = searchExtras ? <OnlineRow extras={searchExtras} /> : null;
 
-  // a viewer of the series' shelf reads only: no delete (the server would refuse it)
-  const canDelete = (manga) => Boolean(canEdit) && !readOnlyShelves?.has(manga.shelf_id);
-
   const renderRow = (manga) => (
     <MangaRow
       key={manga.id}
       className={ROW_CLASS}
       manga={manga}
-      canEdit={canDelete(manga)}
       getStatusBadge={getStatusBadge}
-      onDelete={handleDeleteManga}
       onAuthorClick={onAuthorClick}
       publisherFirst={sortBy === 'publisher_asc'}
     />
@@ -322,17 +309,6 @@ function MangaCollectionGrid({
     <div key={manga.id} className={CARD_WRAPPER_CLASS}>
       <MangaCard manga={manga} getStatusBadge={getStatusBadge} onAuthorClick={onAuthorClick} showOwners={showOwners} />
       {isWishedSeries(manga) && <WishBadge manga={manga} />}
-      {canDelete(manga) && (
-        <button
-          type="button"
-          onClick={(e) => handleDeleteManga(e, manga.id, manga.title)}
-          className={GRID_DELETE_BUTTON_CLASS}
-          title={t('Manga löschen')}
-          aria-label={t('{title} löschen', { title: manga.title })}
-        >
-          <Trash className="w-3.5 h-3.5" aria-hidden="true" />
-        </button>
-      )}
     </div>
   );
 
@@ -346,13 +322,13 @@ function MangaCollectionGrid({
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-slate-800 bg-slate-950/60 text-slate-400 font-semibold uppercase tracking-wider text-[11px]">
-                  <th scope="col" className="py-3 px-4 w-16">{t('Cover')}</th>
-                  <th scope="col" className="py-3 px-4">{t('Titel & Autor')}</th>
+                  <th scope="col" className="py-3 pl-3 pr-0 sm:px-4 w-16">{t('Cover')}</th>
+                  <th scope="col" className="py-3 px-3 sm:px-4">{t('Titel & Autor')}</th>
                   <th scope="col" className="py-3 px-4 hidden lg:table-cell">{t('Verlag')}</th>
-                  <th scope="col" className="py-3 px-4">{t('Status')}</th>
-                  <th scope="col" className="py-3 px-4 whitespace-nowrap">{t('Bände / Fortschritt')}</th>
+                  <th scope="col" className="py-3 px-4 hidden sm:table-cell">{t('Status')}</th>
+                  <th scope="col" className="py-3 px-4 whitespace-nowrap hidden sm:table-cell">{t('Bände / Fortschritt')}</th>
                   <th scope="col" className="py-3 px-4 text-right hidden lg:table-cell">{t('Wert')}</th>
-                  <th scope="col" className="py-3 px-4 text-right w-24 sm:w-auto lg:w-24"><span className="sm:sr-only lg:not-sr-only">{t('Aktion')}</span></th>
+                  <th scope="col" className="py-3 px-4 text-right hidden sm:table-cell lg:w-24"><span className="sr-only lg:not-sr-only">{t('Aktion')}</span></th>
                 </tr>
               </thead>
               {sections.length === 0 ? (

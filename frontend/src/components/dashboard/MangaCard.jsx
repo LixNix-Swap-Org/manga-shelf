@@ -147,7 +147,7 @@ function MangaCard({ manga, getStatusBadge, onAuthorClick, showOwners = false })
 
             <span className="bg-slate-950/85 border border-slate-800 text-white text-[11px] font-bold px-1.5 py-0.5 rounded-lg shrink-0 whitespace-nowrap">
               {chapters
-                ? `${chapters.read}${chapters.total > 0 ? ` / ${chapters.total}` : ''} ${t('Kap.')}`
+                ? `${formatNumber(chapters.read, 1)}${chapters.total > 0 ? ` / ${formatNumber(chapters.total)}` : ''} ${t('Kap.')}`
                 : <>{owned} {total > 0 ? `/ ${total}` : (owned === 1 ? t('Band') : t('Bde.'))}{extras > 0 ? ` +${extras}` : ''}</>}
             </span>
           </div>

@@ -25,7 +25,7 @@ const series = (id, over = {}) => ({ id, title: `Reihe ${id}`, status: 'Laufend'
 const many = (n) => Array.from({ length: n }, (_, i) => series(i + 1));
 
 const gridProps = (over = {}) => ({
-  canEdit: true, error: null, filtered: [series(1)], getStatusBadge, handleDeleteManga: vi.fn(), handleOpenModal: vi.fn(),
+  canEdit: true, error: null, filtered: [series(1)], getStatusBadge, handleOpenModal: vi.fn(),
   isOffline: false, loading: false, onRetry: vi.fn(), publisherFilter: 'ALL', search: '', setPublisherFilter: vi.fn(),
   setSearch: vi.fn(), setStatusFilter: vi.fn(), sortBy: 'title_asc', statusFilter: 'ALL', viewMode: 'grid', ...over
 });
@@ -100,10 +100,9 @@ describe('memoised cards', () => {
 
   it('a grid re-render with the same list does not re-render the cards', () => {
     const filtered = many(3);
-    const onDelete = vi.fn();
-    const { rerenderGrid } = renderGrid({ filtered, handleDeleteManga: onDelete });
+    const { rerenderGrid } = renderGrid({ filtered });
     const calls = getSeriesProgress.mock.calls.length;
-    rerenderGrid({ filtered, handleDeleteManga: onDelete, refreshing: true });
+    rerenderGrid({ filtered, refreshing: true });
     expect(screen.getByText('aktualisiere…')).toBeTruthy();
     expect(getSeriesProgress.mock.calls.length).toBe(calls);
   });

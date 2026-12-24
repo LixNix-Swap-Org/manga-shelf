@@ -546,7 +546,7 @@ describe('lookupPrefill', () => {
 
 describe('MangaCollectionGrid search extras', () => {
   const base = {
-    canEdit: true, error: null, filtered: [], getStatusBadge: () => null, handleDeleteManga: vi.fn(), handleOpenModal: vi.fn(),
+    canEdit: true, error: null, filtered: [], getStatusBadge: () => null, handleOpenModal: vi.fn(),
     isOffline: false, loading: false, onRetry: vi.fn(), publisherFilter: 'ALL', search: 'rosa', statusFilter: 'ALL', viewMode: 'grid',
     setSearch: vi.fn(), setStatusFilter: vi.fn(), setPublisherFilter: vi.fn()
   };

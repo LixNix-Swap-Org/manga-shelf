@@ -76,7 +76,6 @@ const CardsView = lazy(() => import('./components/cards/CardsView'));
 const BoardgamesView = lazy(() => import('./components/boardgames/BoardgamesView'));
 const OnlineResults = lazy(() => import('./components/dashboard/OnlineResults'));
 const QuickOnlineHits = lazy(() => import('./components/dashboard/OnlineResults').then((m) => ({ default: m.QuickOnlineHits })));
-const ConfirmDialog = lazy(() => import('./components/modals/ConfirmDialog'));
 
 // i18n
 const VIEW_TITLES = { shelf: 'Sammlung', shopping: 'Einkaufsliste', radar: 'Release-Radar', anime: 'Anime', episodes: 'Anime-Radar' };
@@ -165,12 +164,7 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
   const showTodo = accountDefaults.showTodo !== false;
   const showNewVolumes = accountDefaults.showNewVolumes !== false;
 
-  // the badges of the other views follow a delete and a restore from the trash toast
-  const afterDeleteRef = useRef(null);
-  const onSeriesRestored = useCallback(() => afterDeleteRef.current?.(), []);
-  const { mangas, loading, refreshing, dataAt, error: mangasError, fetchMangas, handleDeleteManga } = useMangaList({
-    user, canEdit, onRestored: onSeriesRestored
-  });
+  const { mangas, loading, refreshing, dataAt, error: mangasError, fetchMangas } = useMangaList({ user });
 
   // the shelf filters are mirrored into the query string (replacing the entry), next to ?view=
   const filterUrl = {
@@ -187,7 +181,7 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
     loading: loading || refreshing, userId: user?.id, url: filterUrl, shelvesEnabled: !isOfflineMode, loadShelfRoles: canEdit && !isOfflineMode
   });
   const handleAuthorClick = useCallback((name) => setAuthorFilter(String(name || '').trim()), [setAuthorFilter]);
-  // shelves where the user is a viewer: their series cards offer no delete
+  // shelves where the user is a viewer
   const readOnlyShelves = useMemo(() => new Set((shelves || []).filter((s) => s.role === 'viewer').map((s) => s.id)), [shelves]);
   // their series: a scanned volume of one is not bookable in the shop basket
   const readOnlySeries = useMemo(() => new Set(readOnlyShelves.size ? (mangas || []).filter((m) => readOnlyShelves.has(m.shelf_id)).map((m) => m.id) : []), [mangas, readOnlyShelves]);
@@ -212,10 +206,16 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
   const statsTab = isOfflineMode ? null : statsRoute;
   const shownView = statsTab ? null : activeMainView;
   const leaveStats = useCallback(() => {
-    // back where the page was opened from; a page opened from outside (a link, the app shortcut) leads to the shelf
-    if ((window.history.state?.idx ?? 0) > 0) navigate(-1);
+    // back where the page was opened from, past the tabs looked at since (statsDepth); a page opened from outside (a link,
+    // the app shortcut) leads to the shelf
+    const depth = Number(location.state?.statsDepth) || 0;
+    if ((window.history.state?.idx ?? 0) > depth) navigate(-(depth + 1));
     else navigate('/', { replace: true });
-  }, [navigate]);
+  }, [navigate, location.state]);
+  // every tab is its own step, so the browser's Back leads to the tab before
+  const openStatsTab = (tab) => {
+    if (tab !== statsTab) navigate(statsPath(tab), { state: { statsDepth: (Number(location.state?.statsDepth) || 0) + 1 } });
+  };
   useEffect(() => {
     if (statsRoute && isOfflineMode) navigate('/', { replace: true });
   }, [statsRoute, isOfflineMode, navigate]);
@@ -557,20 +557,6 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
     setShowAddModal(true);
   }, [canEdit]);
 
-  const [deleteTarget, setDeleteTarget] = useState(null);
-
-  // stable for the memoised grid
-  afterDeleteRef.current = () => {
-    fetchShoppingList();
-    if (!user?.offline) fetchReleaseRadar();
-  };
-  const onDeleteManga = useCallback((e, id, title) => {
-    e?.stopPropagation?.();
-    e?.preventDefault?.();
-    setDeleteTarget({ id, title });
-  }, []);
-
-
   // a restore from the header's local backup dialog: App reloads the profile, the shelf reloads its data
   const handleLocalReplaced = async () => {
     const outcome = await onLocalReplaced?.();
@@ -699,7 +685,7 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
             <StatsPage
               user={user}
               tab={statsTab}
-              onTab={(tab) => navigate(statsPath(tab), { replace: true })}
+              onTab={openStatsTab}
               onBack={leaveStats}
               onDataChanged={() => {
                 loadPublisherNames({ force: true });
@@ -820,7 +806,6 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
           error={mangasError}
           filtered={filtered}
           getStatusBadge={getStatusBadge}
-          handleDeleteManga={onDeleteManga}
           handleOpenModal={handleOpenModal}
           isOffline={isOfflineMode}
           loading={loading}
@@ -847,7 +832,6 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
           setLanguageFilter={setLanguageFilter}
           shelfFilter={shelfFilter}
           setShelfFilter={setShelfFilter}
-          readOnlyShelves={readOnlyShelves}
           onAuthorClick={handleAuthorClick}
           searchExtras={searchExtras}
           showOwners={availablePersons.length > 1}
@@ -1139,25 +1123,6 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
               fetchShoppingList();
               if (!user?.offline) fetchReleaseRadar();
             }}
-          />
-        )}
-
-        {deleteTarget && (
-          <ConfirmDialog
-            isOpen
-            title={t('Manga löschen')}
-            message={t('Möchtest du „{title}“ wirklich löschen? Die Reihe kommt mit allen Bänden in den Papierkorb (30 Tage wiederherstellbar).', { title: deleteTarget.title })}
-            confirmLabel={t('Löschen')}
-            cancelLabel={t('Abbrechen')}
-            isDanger={true}
-            onConfirm={async () => {
-              const target = deleteTarget;
-              setDeleteTarget(null);
-              if (target && (await handleDeleteManga(null, target.id, target.title, true))) {
-                afterDeleteRef.current();
-              }
-            }}
-            onCancel={() => setDeleteTarget(null)}
           />
         )}
 

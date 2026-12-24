@@ -138,8 +138,10 @@ describe('shared shelf list', () => {
 describe('CollectionToolbar: Zurücksetzen', () => {
   it('resets the shelf filter with the others', () => {
     const setShelfFilter = vi.fn();
+    const setGroupBy = vi.fn();
     render(
       <CollectionToolbar
+        groupBy="publisher" setGroupBy={setGroupBy}
         availablePublishers={[]} filterCounts={{ ALL: 3 }} filtered={[]} publisherFilter="ALL" search=""
         setPublisherFilter={vi.fn()} setSearch={vi.fn()} setSortBy={vi.fn()} setStatusFilter={vi.fn()} setViewMode={vi.fn()}
         sortBy="title_asc" statusFilter="ALL" viewMode="grid"
@@ -150,6 +152,7 @@ describe('CollectionToolbar: Zurücksetzen', () => {
     expect(screen.getByLabelText('Regal filtern').value).toBe('3');
     fireEvent.click(screen.getByRole('button', { name: 'Filter und Suche zurücksetzen' }));
     expect(setShelfFilter).toHaveBeenCalledWith('ALL');
+    expect(setGroupBy).toHaveBeenCalledWith('none');
   });
 });
 

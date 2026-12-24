@@ -587,6 +587,38 @@ describe('useVolumeActions', () => {
     expect(ownedToggleChange({ status: 'Vorhanden', owners: [] }, editor)).toEqual({ kind: 'status', value: 'Fehlt' });
   });
 
+  it('ticking an ordered volume offers "Rückgängig", which brings the order back; a plain missing one needs none', async () => {
+    const answer = { success: true, status: 'Vorhanden', previous_status: 'Vorbestellt', previous_buy_choice: null, previous_purchase_date: null, claimed_household: false };
+    const fetchMock = vi.fn(async () => res(200, answer));
+    vi.stubGlobal('fetch', fetchMock);
+    const { result, fetchManga } = renderActions();
+    const vol = { id: 9, volume_number: '4', type: 'volume', status: 'Vorbestellt', owners: [] };
+    await act(() => result.current.handleToggleVolume(vol));
+    const toast = toasts.last();
+    expect(toast).toMatchObject({ kind: 'success', message: '„Band 4“ als vorhanden markiert', action: { label: 'Rückgängig' } });
+    await act(async () => { await toast.action.onClick(); });
+    expect(fetchMock.mock.calls[1][0]).toBe('/api/volumes/9/owners');
+    expect(bodyOf(fetchMock.mock.calls[1])).toEqual({ owned: false, previous_status: 'Vorbestellt', previous_purchase_date: null });
+    expect(fetchManga).toHaveBeenCalledTimes(2);
+
+    const before = toasts.messages('success').length;
+    fetchMock.mockImplementation(async () => res(200, { ...answer, previous_status: 'Fehlt' }));
+    await act(() => result.current.handleToggleVolume({ ...vol, status: 'Fehlt' }));
+    expect(toasts.messages('success')).toHaveLength(before);
+    fetchMock.mockImplementation(async () => res(200, { ...answer, previous_status: 'Fehlt', previous_buy_choice: 'skip' }));
+    await act(() => result.current.handleToggleVolume({ ...vol, status: 'Fehlt' }));
+    expect(toasts.messages('success')).toHaveLength(before + 1);
+  });
+
+  it('an admin undoing a tick for somebody else names that person', async () => {
+    const fetchMock = vi.fn(async () => res(200, { previous_status: 'Bestellt', previous_purchase_date: null }));
+    vi.stubGlobal('fetch', fetchMock);
+    const { result } = renderActions({ user: admin });
+    await act(() => result.current.handleToggleVolume({ id: 9, volume_number: '4', type: 'volume', status: 'Bestellt', owners: [] }, 2));
+    await act(async () => { await toasts.last().action.onClick(); });
+    expect(bodyOf(fetchMock.mock.calls[1])).toEqual({ owned: false, user_id: 2, previous_status: 'Bestellt', previous_purchase_date: null });
+  });
+
   it('delete names the volume in the dialog and alerts the server error', async () => {
     const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
     vi.stubGlobal('fetch', vi.fn(async () => res(403, { error: 'Keine Berechtigung' })));
