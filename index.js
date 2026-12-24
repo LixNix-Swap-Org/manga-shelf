@@ -120,7 +120,7 @@ const APP_CORS = {
     origin: true,
     credentials: false,
     allowedHeaders: ['Authorization', 'X-Client', 'Content-Type', 'If-None-Match'],
-    exposedHeaders: ['ETag', 'X-Request-Id', 'Retry-After', 'Content-Disposition'],
+    exposedHeaders: ['ETag', 'X-Request-Id', 'Retry-After', 'Content-Disposition', 'X-Session-Token'],
     maxAge: 600
 };
 

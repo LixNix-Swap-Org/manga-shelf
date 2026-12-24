@@ -2,6 +2,7 @@ import { downloadFile, isAbortError, isLocalMode } from '../utils/api';
 import { notify } from '../utils/notify';
 import { formatNumber } from '../utils/format';
 import { getActiveServer, subscribeServers } from './serverStore';
+import { sessionKey } from './connection.js';
 import { getLocalProfile, subscribeMode } from '../local/profile';
 import { t } from '../i18n/index.js';
 
@@ -33,7 +34,8 @@ function session() {
     return { id, signature: id };
   }
   const server = getActiveServer();
-  return { id: server?.id ?? '', signature: `${server?.id ?? ''}\n${server?.token ?? ''}` };
+  // the sign-in, not the token: a renewal of the same sign-in keeps the downloads running
+  return { id: server?.id ?? '', signature: `${server?.id ?? ''}\n${sessionKey(server?.token)}` };
 }
 
 const keyOf = (path) => `${session().id}:${epoch}:${path}`;

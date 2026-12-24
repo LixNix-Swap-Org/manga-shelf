@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Für alle
+- **Seltener neu anmelden:** Wer die App regelmäßig benutzt, bleibt angemeldet. Jede Nutzung verlängert die Anmeldung wieder auf 30 Tage, bisher endete sie immer 7 Tage nach dem Einloggen. Ein Gerät, das 30 Tage niemand benutzt, wird abgemeldet; einzelne Geräte meldest du wie bisher unter Konto → Geräte ab. [Zu den Einstellungen](app:einstellungen)
+
+### Changes
+- **Sliding sign-in** (`middleware/auth.js`, `services/sessions.js`): a session token is valid for 30 days instead of 7 (cookie `maxAge` too). `requireAuth` signs a token that is older than a day again with the same `jti` and session version for another 30 days and moves its `user_sessions.expires_at` along (`renewSession`, `sessions.renew`); the browser gets the new cookie, an app (bearer) the header `X-Session-Token` (exposed to the app origins through CORS), never the cookie session's token in a header. A route that signs a new token or clears the cookie drops that renewal from its answer (`setAuthCookie`/`clearAuthCookie`). The app build (`utils/api.js` → `renewToken` in `app/connection.js`) keeps the renewed token only while the one it sent is still stored and the new one has the same `jti` and a later expiry, so a logout, a new sign-in or a server switch in the meantime is never undone; running downloads keep going (`downloadManager` compares the sign-in, not the token). Logout now marks the sign-in's row ended until it expires instead of deleting it, so every copy of its token, an older one from before a renewal included, is refused. Tokens without `jti` are not renewed.
+
 ## 4.6.0-beta.2 – 2026-12-24
 
 ### Für alle

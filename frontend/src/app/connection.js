@@ -115,6 +115,35 @@ export function setToken(token, { rotate = false } = {}) {
   setConn({});
 }
 
+/** The claims of a session token (not verified: only to tell two tokens of the same sign-in apart), else null. */
+export function tokenClaims(token) {
+  const part = typeof token === 'string' ? token.split('.')[1] : '';
+  if (!part) return null;
+  try {
+    const base64 = part.replace(/-/g, '+').replace(/_/g, '/');
+    const claims = JSON.parse(atob(base64 + '='.repeat((4 - (base64.length % 4)) % 4)));
+    return claims && typeof claims === 'object' ? claims : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+/** The sign-in a token belongs to: its jti, so a renewal of the same sign-in counts as the same session. */
+export const sessionKey = (token) => (token ? (tokenClaims(token)?.jti ?? token) : '');
+
+/**
+ * The server renewed the sign-in (X-Session-Token: the same jti with a later expiry): the new token replaces `sent`
+ * while `sent` is still the stored one, so a logout, a new login or a server switch in the meantime is never undone.
+ */
+export function renewToken(sent, next) {
+  if (!sent || typeof next !== 'string' || !next || next === sent || getToken() !== sent) return false;
+  const before = tokenClaims(sent);
+  const after = tokenClaims(next);
+  if (!before?.jti || after?.jti !== before.jti || !(Number(after.exp) > Number(before.exp))) return false;
+  setToken(next, { rotate: true });
+  return true;
+}
+
 /** A 401 for the address in use: forgets the token only when it was sent there (another address keeps its session). */
 export function dropRejectedToken() {
   if (getToken()) setToken(null);
