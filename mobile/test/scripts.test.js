@@ -587,6 +587,13 @@ describe('native project settings', () => {
     assert.doesNotMatch(plugin, /void load\(/, 'the cold-start intent arrives through handleOnNewIntent only');
   });
 
+  it('Android 15+: the WebView ends above the keyboard, not only above the system bars', () => {
+    const activity = read('android/app/src/main/java/de/mangashelf/app/MainActivity.java');
+    const call = activity.indexOf('keepWebViewAboveKeyboard();');
+    assert.ok(call > activity.indexOf('super.onCreate('), 'after super.onCreate, so it replaces the listener of Capacitor');
+    assert.match(activity, /Type\.systemBars\(\) \| WindowInsetsCompat\.Type\.displayCutout\(\) \| WindowInsetsCompat\.Type\.ime\(\)/);
+  });
+
   it('share intent: a recreated or Recents-relaunched activity does not deliver the share again', () => {
     const activity = read('android/app/src/main/java/de/mangashelf/app/MainActivity.java');
     const guard = activity.indexOf('Intent.ACTION_SEND.equals(intent.getAction())');

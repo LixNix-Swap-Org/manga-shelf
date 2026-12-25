@@ -1,4 +1,5 @@
 import { getActiveBase, setActiveBase, getToken, setToken, renewToken } from '../app/connection.js';
+import { nativeImageUrl } from '../app/androidHttp.js';
 import { storedModeIsLocal } from '../local/profile.js';
 import { localTransport, localUploadUrl } from '../local/localTransport.js';
 import { serverText } from '../i18n/serverText.js';
@@ -139,11 +140,12 @@ export function coverCachePath(url) {
  * src (and crossOrigin) for an <img> of a possibly server-side path. Foreign https covers load through the server's
  * cover cache (not in the local app mode, which has no server). The app build loads server images in CORS mode:
  * /uploads answers with Cross-Origin-Resource-Policy same-origin, which only a CORS request from an app origin passes.
+ * In the Android app the images of an http server go through the native request (app/androidHttp.js).
  */
 export function assetImgProps(path) {
-  if (isForeignCover(path) && !isLocalMode()) return { src: apiUrl(coverCachePath(path)) };
+  if (isForeignCover(path) && !isLocalMode()) return { src: nativeImageUrl(apiUrl(coverCachePath(path))) };
   const src = assetUrl(path);
-  return isAppMode() && !storedModeIsLocal() && isServerPath(path) ? { src, crossOrigin: 'anonymous' } : { src };
+  return isAppMode() && !storedModeIsLocal() && isServerPath(path) ? { src: nativeImageUrl(src), crossOrigin: 'anonymous' } : { src };
 }
 
 /** JSON body of a response, or null for a missing, non-JSON (captive portal, proxy page) or unreadable one. */

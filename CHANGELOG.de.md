@@ -2,13 +2,20 @@
 
 Die vollständige Liste jeder Version ab 4.0.0 auf Deutsch, für „Was ist neu“ in der App. Versionen, Abschnitte und Punkte entsprechen `CHANGELOG.md`; „Für alle“ und die Hinweise vor dem Update (`### Before updating (de)`) stehen dort.
 
-## Unreleased
+## 4.6.0-beta.4 – 2026-12-25
 
 ### Änderungen
 - **Mehrere Bände in einem Rutsch scannen** (`components/scan/`, `hooks/useStackScan.js`, `core/handlers/scans.js`): Der Scanner der Sammlung hat oben die Wahl „Einzeln / Mehrere“ (pro Gerät gemerkt); „Mehr“ und der Schnellzugriff öffnen „Mehrere Bände scannen“ direkt. Die Kamera bleibt offen, jeder Barcode landet in einer Liste mit Cover, Preis und dem, was beim Speichern damit passiert. Vor der Bestätigung in der Übersicht wird nichts gespeichert; danach speichert `POST /api/scans/commit` alles zusammen als gekauft, oder gar nichts. Für wen, Kaufdatum (heute oder keines) und das Regal für neue Reihen gelten für die ganze Liste, Person und Preis lassen sich pro Band ändern. Vorhandene Bände werden übersprungen, unbekannte trägst du von Hand ein, bis dahin bleiben sie in der Liste. Ein „Rückgängig“ nimmt die ganze Liste zurück. Eine nicht gespeicherte Liste bleibt sieben Tage auf dem Gerät. Der Laden-Scan der Einkaufsliste ist unverändert.
 
 ### Korrekturen
 - **Lücken-Hinweis zählt wie der Filter:** Der gelbe Hinweis über den Bänden nennt die fehlenden Bände („15 Lücken entdeckt“) und danach Schuber und Sonderausgaben („dazu Sonderausgabe/Schuber: …“), statt beides zusammenzuzählen (`GapNotices.jsx`).
+- **`POST /api/shelves` ohne Namen** antwortet mit 400 „Name fehlt“ statt mit 500 (die App schickt immer einen).
+- **Barcodes mit der Kamera auf Android** (`useCameraScan.js`): Fehlte auf dem Handy der Baustein der Google-Play-Dienste fürs Lesen von Barcodes, lief das Kamerabild, aber es wurde nie etwas erkannt, und es kam keine Meldung. Findet der Leser des Handys 2,5 Sekunden lang nichts, liest jetzt der eigene Leser der App mit.
+
+### Apps
+- **Android-App: Cover von einem Server ohne https** (`app/androidHttp.js`): Eigene Cover und Fotos eines Servers mit einer `http://`-Adresse im Heimnetz blieben leer, und andere Cover kamen von ihrem Anbieter statt aus dem Cover-Speicher des Servers, weil die Seite der App https ist und Android http-Bilder darin blockiert (Mixed Content). `assetImgProps` lädt sie jetzt über die native Anfrage der App, wie die Daten schon vorher; der Ersatzweg für Cover kennt diese Adresse (#274).
+- **Android-App: kein falsches „Server nicht erreichbar“ mehr:** Beim Zurückgehen zur Sammlung oder zu einer Reihe erschien die Meldung, obwohl der Server antwortete. Die App fragte mit `If-None-Match`, und die WebView von Android kann die Antwort 304 nicht weitergeben, egal ob der Server http oder https nutzt. Die Android-App fragt jetzt ohne (`revalidateHeaders`).
+- **Android-App: Die Tastatur verdeckt keine Felder mehr** (`MainActivity.keepWebViewAboveKeyboard`): Ab Android 15 lag die Tastatur über dem unteren Teil der Seite, zum Beispiel über dem Passwort beim Anmelden. Die Seite endet jetzt über der Tastatur und rollt das Feld ins Bild.
 
 ## 4.6.0-beta.3 – 2026-12-25
 

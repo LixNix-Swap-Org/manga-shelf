@@ -1,5 +1,7 @@
 // The page camera of the barcode scanners (LiveScanner, "Mehrere Bände scannen"): starts the rear camera, reads barcodes
 // with BarcodeDetector at about 8 frames per second, else with ZXing and EAN hints on the same stream, and stops it again.
+// Android loads its detector from Google Play services; while that part is missing it finds nothing and reports no error,
+// so ZXing joins in when it has not read anything after NATIVE_GRACE_MS.
 import { useEffect, useRef, useState } from 'react';
 import { isIsbnBarcode, pickIsbnBarcode } from '../utils/scanHelpers';
 import { haptic } from '../utils/haptics';
@@ -7,6 +9,7 @@ import { t as tr } from '../i18n/index.js';
 
 export const SCAN_INTERVAL_MS = 125;
 export const SAME_ISBN_PAUSE_MS = 2000;
+export const NATIVE_GRACE_MS = 2500;
 const NATIVE_FORMATS = ['ean_13', 'ean_8', 'upc_a'];
 const HIT_FLASH_MS = 400;
 
@@ -88,6 +91,7 @@ export default function useCameraScan({ onDetected, onClose, continuous = false,
     let stream = null;
     let timer = null;
     let flashTimer = null;
+    let graceTimer = null;
     let controls = null;
     const accept = createScanDebounce(SAME_ISBN_PAUSE_MS, undefined, { hold });
 
@@ -115,6 +119,11 @@ export default function useCameraScan({ onDetected, onClose, continuous = false,
       }
     };
 
+    const readWithZxing = async () => {
+      controls = await startZxing(stream, videoEl, onCode, qr);
+      if (cancelled) controls.stop();
+    };
+
     const start = async () => {
       try {
         const granted = await mediaDevices.getUserMedia({
@@ -138,10 +147,18 @@ export default function useCameraScan({ onDetected, onClose, continuous = false,
         if (typeof Detector === 'function') {
           const detector = new Detector({ formats: qr ? ['qr_code'] : NATIVE_FORMATS });
           const pick = qr ? firstBarcodeValue : pickIsbnBarcode;
+          let proven = false;
+          graceTimer = setTimeout(() => {
+            if (!cancelled && !proven) readWithZxing().catch(() => { /* the detector goes on alone */ });
+          }, NATIVE_GRACE_MS);
           const tick = async () => {
             if (cancelled) return;
             try {
-              if (video.readyState >= 2) onCode(pick(await detector.detect(video)));
+              if (video.readyState >= 2) {
+                const code = pick(await detector.detect(video));
+                if (code) proven = true;
+                onCode(code);
+              }
             } catch (_) {
               // a frame the detector cannot read; the next one follows
             }
@@ -149,8 +166,7 @@ export default function useCameraScan({ onDetected, onClose, continuous = false,
           };
           tick();
         } else {
-          controls = await startZxing(stream, video, onCode, qr);
-          if (cancelled) controls.stop();
+          await readWithZxing();
         }
       } catch (err) {
         if (cancelled) return;
@@ -164,6 +180,7 @@ export default function useCameraScan({ onDetected, onClose, continuous = false,
       cancelled = true;
       clearTimeout(timer);
       clearTimeout(flashTimer);
+      clearTimeout(graceTimer);
       controls?.stop();
       stopTracks(stream);
       if (videoEl) videoEl.srcObject = null;

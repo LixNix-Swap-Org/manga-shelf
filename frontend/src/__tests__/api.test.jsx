@@ -6,6 +6,8 @@ import api, {
   getApiBase, setServer, apiUrl, assetUrl, assetImgProps, rememberToken, readJson, errorFromResponse, isAbortError, isAppMode,
   sessionEndAnnounced, uploadTimeout, downloadFile, downloadName, failureText, statusMessage
 } from '../utils/api';
+import { originalCoverUrl } from '../utils/coverFallback';
+import { revalidateHeaders } from '../utils/dataCache';
 import useDownload from '../app/useDownload';
 import { APP_CSP, appCspPlugin } from '../app/csp.js';
 import { getActiveBase, getToken, setToken, setActiveBase, resetConnection, renewToken, sessionKey, tokenClaims } from '../app/connection';
@@ -577,6 +579,45 @@ describe('server images in the app build', () => {
     expect(assetImgProps('http://cdn.example/c.jpg')).toEqual({ src: 'http://cdn.example/c.jpg' });
     expect(assetImgProps('blob:https://app/1')).toEqual({ src: 'blob:https://app/1' });
     expect(assetImgProps(null)).toEqual({ src: null });
+  });
+
+  describe('Android app (page https://localhost, GETs answered natively)', () => {
+    const native = (url) => `/_capacitor_http_interceptor_?u=${encodeURIComponent(url)}`;
+    beforeEach(() => { vi.stubEnv('VITE_APP_MODE', 'app'); });
+    afterEach(() => { delete window.mangashelfNative; });
+
+    it('images of an http server take the native request (mixed content)', () => {
+      window.mangashelfNative = { platform: 'android' };
+      setServer({ base: 'http://192.168.1.20:3000' });
+      expect(assetImgProps('/uploads/a.jpg')).toEqual({ src: native('http://192.168.1.20:3000/uploads/a.jpg'), crossOrigin: 'anonymous' });
+      const cover = assetImgProps('https://cdn.example/b.jpg?x=1&y=2').src;
+      expect(cover).toBe(native('http://192.168.1.20:3000/api/covers?url=https%3A%2F%2Fcdn.example%2Fb.jpg%3Fx%3D1%26y%3D2'));
+      expect(originalCoverUrl(cover)).toBe('https://cdn.example/b.jpg?x=1&y=2');
+      expect(originalCoverUrl(native('http://192.168.1.20:3000/uploads/a.jpg'))).toBeNull();
+      expect(originalCoverUrl('/_capacitor_http_interceptor_')).toBeNull();
+      // links keep the real address
+      expect(assetUrl('/uploads/a.jpg')).toBe('http://192.168.1.20:3000/uploads/a.jpg');
+    });
+
+    it('an https server and the iPhone app load images directly', () => {
+      window.mangashelfNative = { platform: 'android' };
+      setServer({ base: 'https://shelf.example.org' });
+      expect(assetImgProps('/uploads/a.jpg').src).toBe('https://shelf.example.org/uploads/a.jpg');
+      window.mangashelfNative = { platform: 'ios' };
+      setServer({ base: 'http://192.168.1.20:3000' });
+      expect(assetImgProps('/uploads/a.jpg').src).toBe('http://192.168.1.20:3000/uploads/a.jpg');
+    });
+
+    it('asks without If-None-Match, because a 304 fails there', () => {
+      const entry = { etag: 'W/"v1"' };
+      expect(revalidateHeaders(entry)).toEqual({ 'If-None-Match': 'W/"v1"' });
+      window.mangashelfNative = { platform: 'ios' };
+      expect(revalidateHeaders(entry)).toEqual({ 'If-None-Match': 'W/"v1"' });
+      window.mangashelfNative = { platform: 'android' };
+      expect(revalidateHeaders(entry)).toBeUndefined();
+      vi.stubEnv('VITE_APP_MODE', '');
+      expect(revalidateHeaders(entry)).toEqual({ 'If-None-Match': 'W/"v1"' });
+    });
   });
 
   it('foreign covers go through the server, except in the local app mode (no server)', () => {
