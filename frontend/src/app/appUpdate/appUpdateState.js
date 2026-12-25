@@ -5,7 +5,7 @@
 // appUpdateCheck.js, the sheet AppUpdateHost.jsx, the settings part AppUpdateSettings.jsx.
 import { compareVersions, isVersion } from '../../utils/whatsNew.js';
 
-export const APP_UPDATE_KEY = 'app-update-test';
+export const APP_UPDATE_KEY = 'app-update';
 // the one gate of every lazy import: Rollup drops the chunks when the build folds it to false
 export const APP_UPDATE_BUILD = import.meta.env.VITE_APP_MODE === 'app';
 export const CHECK_EVERY_MS = 24 * 60 * 60 * 1000;

@@ -77,14 +77,7 @@ export function checksumFor(sumsText, name) {
  */
 export async function fetchLatest({ installed, language = 'de', fetchImpl = (...a) => globalThis.fetch(...a) }) {
   const data = JSON.parse(await getText(fetchImpl, LATEST_URL, { accept: 'application/vnd.github+json' }));
-  let release = releaseFromApi(data);
-  // update test: until 4.6.0 is out, offer 4.6.0-beta.7 (its APK carries versionName 4.6.0)
-  if (!release || compareVersions(release.version, installed) <= 0) {
-    const beta = JSON.parse(await getText(fetchImpl, `https://api.github.com/repos/${REPOSITORY}/releases/tags/v4.6.0-beta.7`, { accept: 'application/vnd.github+json' }));
-    const apk = beta.assets.find((a) => a.name === 'manga-shelf-4.6.0-beta.7-android.apk');
-    const sums = beta.assets.find((a) => a.name === SUMS_NAME);
-    release = { version: '4.6.0', tag: beta.tag_name, apkUrl: apk.browser_download_url, sumsUrl: sums.browser_download_url, page: beta.html_url, size: apk.size };
-  }
+  const release = releaseFromApi(data);
   if (!release) return { latest: null };
   let items = [];
   if (!isVersion(installed) || compareVersions(release.version, installed) > 0) {
@@ -100,7 +93,7 @@ export async function fetchLatest({ installed, language = 'de', fetchImpl = (...
 
 /** The checksum of the release's APK from its SHA256SUMS.txt; throws `code: 'checksum'` when it is not listed. */
 export async function fetchChecksum(latest, { fetchImpl = (...a) => globalThis.fetch(...a) } = {}) {
-  const sha = checksumFor(await getText(fetchImpl, latest.sumsUrl), latest.apkUrl.split('/').pop());
+  const sha = checksumFor(await getText(fetchImpl, latest.sumsUrl), apkName(latest.version));
   if (!sha) throw Object.assign(new Error('checksum missing'), { code: 'checksum' }); // i18n-ignore: internal code
   return sha;
 }
