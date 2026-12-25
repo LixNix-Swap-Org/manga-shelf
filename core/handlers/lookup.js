@@ -213,7 +213,7 @@ async function uploadRemote(ctx, { body }) {
 /** Adds who owns the matched volume, so the store scan can tell "mine" from "a household member's". */
 function withOwnership(ctx, volume, userId) {
     if (!volume) return volume;
-    const extra = ctx.db.prepare('SELECT type, notes FROM volumes WHERE id = ?').get(volume.id) || {};
+    const extra = ctx.db.prepare('SELECT type, notes, cover_image FROM volumes WHERE id = ?').get(volume.id) || {};
     const owners = ctx.db.prepare(`
         SELECT vo.user_id, u.username FROM volume_owners vo JOIN users u ON u.id = vo.user_id
         WHERE vo.volume_id = ? ORDER BY vo.created_at, vo.rowid
@@ -224,6 +224,7 @@ function withOwnership(ctx, volume, userId) {
         ...volume,
         type: extra.type ?? null,
         notes: extra.notes ?? null,
+        cover_image: extra.cover_image ?? null,
         owned_by_me: owners.some(o => o.user_id === userId),
         owners: owners.map(o => o.username),
         ...(elsewhere ? { owned_elsewhere: elsewhere } : {})

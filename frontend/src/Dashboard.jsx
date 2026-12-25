@@ -17,12 +17,14 @@ import useWhatsNew from './hooks/useWhatsNew';
 import AnimeSearchHits, { animeSearchHits, ANIME_SEARCH_MIN_CHARS } from './components/dashboard/AnimeSearchHits';
 import DashboardFooter from './components/dashboard/DashboardFooter';
 import ScanCandidatesDialog from './components/dashboard/ScanCandidatesDialog';
+import StackScan from './components/scan/StackScan';
 import { MAIN_ID, SkipLink, useDocumentTitle, usePageHeading } from './components/common/PageChrome';
 import { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback, lazy, Suspense } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { RefreshCw } from 'lucide-react';
 import { normalizePubName, peopleOnEveryShelf } from './utils/volumeHelpers';
 import { buildScanPrefill, SCAN_VOLUME_STATE } from './utils/scanHelpers';
+import { rememberScanMode } from './utils/scanMode';
 import { getStatusBadge } from './utils/collectionHelpers';
 import { monthNames } from './utils/format';
 import api, { isLocalMode } from './utils/api';
@@ -134,6 +136,7 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showAddModal, setShowAddModal] = useState(false);
   const [scanPrefill, setScanPrefill] = useState(null); // ISBN scan without a matching series: opens the add dialog prefilled
+  const [stackMode, setStackMode] = useState(null); // "Mehrere Bände scannen": 'multi', 'one' (switched back in it) or null
   const [scanChoice, setScanChoice] = useState(null); // { candidates, book, isbn }: several series match a scan
 
   // Modal visibility states
@@ -548,6 +551,19 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
   const shopScanRef = useRef(null);
   const handleBarcodeDetected = (code) => (shownView === 'shopping' && shopScanRef.current ? shopScanRef.current(code) : scanSeries(code));
 
+  const openStackScan = useCallback(() => {
+    rememberScanMode('multi');
+    setStackMode('multi');
+  }, []);
+  // after saving (or undoing) a scan list; the lists it may have changed
+  const refreshStackRef = useRef(null);
+  refreshStackRef.current = () => {
+    fetchMangas();
+    fetchShoppingList();
+    fetchReleaseRadar();
+  };
+  const refreshAfterStack = useCallback(() => refreshStackRef.current(), []);
+
   const handleOpenStats = useCallback(() => {
     if (isOfflineMode) return;
     navigate(STATS_PATH);
@@ -631,6 +647,7 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
         activeMainView={statsTab ? 'stats' : activeMainView}
         canEdit={canEdit}
         handleBarcodeDetected={handleBarcodeDetected}
+        onMultiScan={canEdit && !isOfflineMode ? openStackScan : null}
         handleInstallClick={handleInstallClick}
         handleOpenCsvModal={handleOpenCsvModal}
         handleOpenModal={handleOpenModal}
@@ -1144,6 +1161,19 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
           onShelfMissing={onShelfMissing}
         />
       </Suspense>
+
+      <StackScan
+        mode={canEdit ? stackMode : null}
+        setMode={setStackMode}
+        onDetected={handleBarcodeDetected}
+        user={user}
+        people={householdPeople}
+        shelves={shelves}
+        shelfId={scopedShelfId}
+        mangas={mangas}
+        readOnlySeries={readOnlySeries}
+        onSaved={refreshAfterStack}
+      />
 
       {scanChoice && (
         <ScanCandidatesDialog

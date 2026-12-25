@@ -206,6 +206,7 @@
   "Als vorbestellt eintragen": "예약 구매로 등록",
   "Als vorhanden (mir)": "보유 (나)",
   "Als vorhanden markieren…": "보유로 표시…",
+  "Als weiteres Exemplar eintragen": "한 권 더 등록",
   "Alter Status „Gelesen“": "이전 상태 “읽음”",
   "Alternative Fassung": "대체 버전",
   "Alternativer Titel": "다른 제목",
@@ -338,6 +339,7 @@
   "Auch dein Konto „{name}“ hat darin kein Passwort: ein neues setzt danach nur ein anderer Admin in der Benutzerverwaltung oder der Konsolenbefehl „{command}“ auf dem Server.": "“{name}” 계정에도 비밀번호가 없어요. 이후에 새 비밀번호는 다른 관리자가 사용자 관리에서 설정하거나, 서버에서 콘솔 명령 “{command}”로만 설정할 수 있어요.",
   "Auch die Ausleihe an {names} geht verloren.": "{names}에게 빌려준 기록도 사라집니다.",
   "Auch für automatische Aktualisierungen verwenden": "자동 업데이트에도 사용",
+  "Auch für mich eintragen": "내 것으로도 등록",
   "Auch gelöscht werden: {list}.": "함께 삭제됩니다: {list}.",
   "Auch {n} Sonderausgabe/Schuber|Auch {n} Sonderausgaben/Schuber": {
     "other": "특별판/박스 세트도 {n}개"
@@ -381,6 +383,7 @@
   "Aus der App": "앱에서",
   "Aus der Franchise genommen": "프랜차이즈에서 제거했습니다",
   "Aus der Franchise nehmen": "프랜차이즈에서 제거",
+  "Aus der Liste nehmen": "목록에서 빼기",
   "Aus der Sammlung entfernen": "컬렉션에서 제거",
   "Aus der Sammlung entfernt": "컬렉션에서 제거됨",
   "Aus {n} Reihe, von der du Bände hast.|Aus {n} Reihen, von denen du Bände hast.": {
@@ -523,6 +526,7 @@
   "Band-Nummer, ISBN oder URL erforderlich": "권 번호, ISBN 또는 URL이 필요해요",
   "Bandcover werden geladen…": "권 표지를 불러오는 중…",
   "Bandnummer": "권 번호",
+  "Bandnummer fehlt": "권 번호가 없어요",
   "Bandnummer in einer Reihen-Zeile wird ignoriert": "시리즈 행의 권 번호는 무시돼요",
   "Bandnummer unbekannt – bitte eintragen und hinzufügen.": "권 번호를 알 수 없어요 – 입력한 뒤 추가해 주세요.",
   "Bandnummer von 0 bis 5000, z. B. 12": "0~5000 사이의 권 번호, 예: 12",
@@ -587,6 +591,11 @@
   "Bereiche für mich": "나에게 보일 영역",
   "Bereit zum Zurücksetzen auf v{version}": "v{version} 버전으로 되돌릴 준비가 됐어요",
   "Bereit zur Installation": "설치할 준비가 됐어요",
+  "Bereit, eigenes Exemplar": "준비됨, 내 책",
+  "Bereit, fehlte dir noch": "준비됨, 없던 권",
+  "Bereit, neu in der Reihe": "준비됨, 시리즈에 새로 추가",
+  "Bereit, war „{status}“": "준비됨, 이전 상태 “{status}”",
+  "Bereit, weiteres Exemplar": "준비됨, 한 권 더",
   "Bereits im Handel": "이미 발매됨",
   "Beschreibung": "설명",
   "Beschreibung ausgeblendet, bis du die erste Folge gesehen hast.": "첫 화를 볼 때까지 줄거리를 숨깁니다.",
@@ -618,6 +627,7 @@
   "Bewertungen anderer sind ausgeblendet, bis du den Anime abgeschlossen oder selbst bewertet hast.": "이 애니를 완료하거나 직접 평가할 때까지 다른 사람의 평가를 숨깁니다.",
   "Bewertungen von IMDb, Rotten Tomatoes und Metacritic in „Filme & Serien“ (Beta). Der kostenlose Schlüssel reicht für 1.000 Abfragen am Tag; jede Bewertung bleibt 7 Tage gespeichert.": "\"영화 및 드라마\"(베타)에서 IMDb, Rotten Tomatoes, Metacritic 평점을 보여 줍니다. 무료 키는 하루 1,000회까지이며 각 평점은 7일 동안 저장됩니다.",
   "Bezahlter Preis": "지불한 가격",
+  "Bezahlter Preis ({currency})": "지불한 가격 ({currency})",
   "Bezeichnung": "이름",
   "Bild": "이미지",
   "Bild ist größer als 15 MB": "이미지가 15MB보다 커요",
@@ -843,6 +853,7 @@
   "Datum speichern": "날짜 저장",
   "Datum ändern": "날짜 변경",
   "Dauert länger als üblich": "평소보다 오래 걸리고 있어요",
+  "Davon wird nichts gespeichert. Deine Sammlung bleibt, wie sie ist.": "아무것도 저장되지 않아요. 컬렉션은 그대로 유지돼요.",
   "Dazu Bände aus anderen Regalen. Ausgeschaltet verschwindet die Liste nur für dich; die Hinweise an den Reihen bleiben.": "다른 책장의 권도 포함합니다. 끄면 목록은 나에게만 사라지고, 시리즈의 안내는 남습니다.",
   "Dazu gehört": "관련 작품",
   "Dazu gehört: {kinds}": "관련 작품: {kinds}",
@@ -988,12 +999,14 @@
   "Die Folgenzahl kommt von der Quelle und lässt sich nur bei manuellen Einträgen ändern": "에피소드 수는 출처에서 가져오므로 직접 입력한 항목에서만 바꿀 수 있어요",
   "Die Folgenzahl muss eine ganze Zahl ab 0 sein.": "에피소드 수는 0 이상의 정수여야 해요.",
   "Die Google Cloud Console öffnen und ein Projekt anlegen oder auswählen.": "Google Cloud Console을 열어 프로젝트를 만들거나 선택해요.",
+  "Die ISBN wird mitgespeichert, damit der Band beim nächsten Scan gefunden wird.": "다음 스캔에서 이 권을 찾을 수 있도록 ISBN도 저장돼요.",
   "Die ISBN-Suche braucht eine Verbindung zum Server.": "ISBN 검색에는 서버 연결이 필요해요.",
   "Die Kamera ließ sich nicht starten.": "카메라를 시작하지 못했어요.",
   "Die Kamera wird gerade von einer anderen App benutzt.": "다른 앱에서 카메라를 사용 중이에요.",
   "Die Kopie an den zweiten Ort ist fehlgeschlagen": "두 번째 위치로의 복사에 실패했습니다",
   "Die Kopie an den zweiten Ort ist fehlgeschlagen.": "두 번째 위치로의 복사에 실패했습니다.",
   "Die Kopie an den zweiten Ort ist fehlgeschlagen: {reason}": "두 번째 위치로의 복사에 실패했습니다: {reason}",
+  "Die Liste ist voll ({max} Bände). Speichere sie erst, dann geht es weiter.": "목록이 가득 찼어요 ({max}권). 먼저 저장하면 계속할 수 있어요.",
   "Die Liste wird aus dem lokalen Speicher dieses Geräts bereitgestellt (Stand: {stand}).": "이 기기의 로컬 저장소에서 목록을 불러왔어요 (기준: {stand}).",
   "Die Liste wird aus dem lokalen Speicher dieses Geräts bereitgestellt.": "이 기기의 로컬 저장소에서 목록을 불러왔어요.",
   "Die Liste wird noch geladen…": "목록을 아직 불러오는 중이에요…",
@@ -1071,6 +1084,7 @@
   "Diese ISBN gehört zu „{title}“.": "이 ISBN은 “{title}”의 것이에요.",
   "Diese ISBN passt zu einer anderen Reihe der Sammlung.": "이 ISBN은 컬렉션의 다른 시리즈와 일치해요.",
   "Diese Prüfung gilt bis {expires} Uhr.": "이 검사는 {expires}까지 유효해요.",
+  "Diese Reihe hast du noch nicht. Sie wird beim Speichern mit angelegt.": "아직 없는 시리즈예요. 저장할 때 함께 만들어져요.",
   "Diese Reihe hat {n} Kapitel – mehr geht nicht.|Diese Reihe hat {n} Kapitel – mehr geht nicht.": {
     "other": "이 시리즈는 {n}화까지 있습니다. 더 입력할 수 없습니다."
   },
@@ -1191,6 +1205,7 @@
   "Eigenes Monatslimit, Vorschau auf die nächsten drei Monate und der wirklich bezahlte Preis in Radar, Einkaufsliste und Statistik. Jede Person sieht nur ihr eigenes.": "나만의 월 한도, 앞으로 석 달의 전망, 실제로 지불한 가격을 레이더, 쇼핑 목록, 통계에서 보여 줍니다. 각자 자기 것만 볼 수 있습니다.",
   "Eigenes Regal": "내 책장",
   "Ein Administrator wurde bereits angelegt – bitte melde dich an.": "관리자가 이미 만들어져 있어요 – 로그인해 주세요.",
+  "Ein Band ließ sich nicht speichern. Es wurde nichts gespeichert, der Band ist markiert.": "저장하지 못한 권이 있어요. 아무것도 저장되지 않았고, 해당 권을 표시했어요.",
   "Ein Band zählt als gelesen, sobald ein Mitglied des Regals ihn gelesen hat.": "책장 구성원 중 누군가 읽은 권은 읽은 것으로 셉니다.",
   "Ein Bearbeiter kann Anime hinzufügen.": "편집자는 애니메이션을 추가할 수 있어요.",
   "Ein Bearbeiter kann Titel hinzufügen.": "편집자가 작품을 추가할 수 있습니다.",
@@ -1218,6 +1233,7 @@
   "Eine Zelle ist zu lang (maximal {max} Zeichen)": "셀 하나가 너무 길어요 (최대 {max}자)",
   "Eine frühere Wiederherstellung wurde nicht sauber abgeschlossen. Die vorherige Datenbank liegt als {path}. Von Hand: Server stoppen, manga.db.bak nach manga.db kopieren (oder löschen, wenn die aktuelle Datenbank stimmt) und neu starten. Oder auf dem Server \"node scripts/admin.js rollback-aufraeumen\" ausführen (Docker: \"docker exec -it -u node manga-shelf node scripts/admin.js rollback-aufraeumen\", in der Server-Konsole \"rollback-aufraeumen\"): es prüft die aktuelle Datenbank und löscht die Kopie erst nach Bestätigung.": "이전 복원이 제대로 완료되지 않았어요. 이전 데이터베이스는 {path}에 있어요. 수동 복구: 서버를 중지하고 manga.db.bak을 manga.db로 복사한 뒤(현재 데이터베이스가 정상이면 삭제) 다시 시작해요. 또는 서버에서 \"node scripts/admin.js rollback-aufraeumen\"을 실행해요 (Docker: \"docker exec -it -u node manga-shelf node scripts/admin.js rollback-aufraeumen\", 서버 콘솔에서는 \"rollback-aufraeumen\"): 현재 데이터베이스를 검사하고 확인 후에야 사본을 삭제해요.",
   "Eingeladen als {role}, wartet auf Antwort": "{role}(으)로 초대됨, 응답 대기 중",
+  "Eingescannt ({n})": "스캔함 ({n})",
   "Eingeschränkt": "제한됨",
   "Einkauf": "쇼핑",
   "Einkauf – Einkaufsliste": "쇼핑 – 쇼핑 목록",
@@ -1261,6 +1277,7 @@
   },
   "Einträge": "항목",
   "Einzelband": "단행본",
+  "Einzeln": "한 권씩",
   "Einzeln ausblenden": "개별 항목 숨기기",
   "Einzeln zeigen": "개별 항목 보기",
   "Einzelne Folgen": "개별 에피소드",
@@ -1331,6 +1348,7 @@
   "Es gibt Hinweise vor dem Update, siehe „Für Admins“.": "업데이트 전 안내가 있습니다. \"관리자용\"을 확인하세요.",
   "Es gibt bereits einen Administrator – bitte anmelden": "이미 관리자가 있어요 – 로그인해 주세요",
   "Es gibt noch kein tägliches Backup.": "아직 일일 백업이 없습니다.",
+  "Es ist ein anderer Band": "다른 권이에요",
   "Es können nur neuere Versionen installiert werden.": "더 새로운 버전만 설치할 수 있어요.",
   "Es wird gerade schon ein Update vorbereitet.": "이미 업데이트를 준비하는 중이에요.",
   "Etwas ist schiefgegangen. Versuch es noch einmal.": "문제가 발생했습니다. 다시 시도하세요.",
@@ -1533,6 +1551,7 @@
   "Gegenseitig mit dir teilen": "나와 서로 공유",
   "Gegenseitig teilen lässt sich nur mit deinem eigenen Konto": "서로 공유는 내 계정과만 할 수 있어요",
   "Geh zurück zur App. Das Update geht dann von selbst weiter.": "앱으로 돌아가세요. 업데이트가 알아서 계속됩니다.",
+  "Geht auch mit einem Handscanner am USB-Anschluss.": "USB 핸드 스캐너로도 돼요.",
   "Geht nur, wenn Manga Shelf über HTTPS aufgerufen wird.": "Manga Shelf를 HTTPS로 열 때만 작동합니다.",
   "Gekauft": "구매함",
   "Gekauft bei": "구매처",
@@ -1638,6 +1657,7 @@
   "Gilt für dein Konto und zählt nur deine Käufe. Andere im Regal sehen es nicht.": "내 계정에만 적용되고 내 구매만 셉니다. 책장의 다른 사람에게는 보이지 않습니다.",
   "Gilt für deinen eigenen Lesestatus ({name}).": "내 읽음 상태에 적용돼요 ({name}).",
   "Gilt für deinen eigenen Lesestatus.": "내 읽음 상태에 적용돼요.",
+  "Gilt für die ganze Liste": "목록 전체에 적용돼요",
   "Gilt für neue Bewertungen. Bei jedem Anime lässt sich das einzeln ändern.": "새 평가에 적용됩니다. 애니메이션마다 따로 바꿀 수 있습니다.",
   "Girls Love": "걸즈 러브",
   "GitHub ist nicht erreichbar.": "GitHub에 연결할 수 없어요.",
@@ -1657,10 +1677,14 @@
   "Guidebook": "가이드북",
   "Gut": "좋음",
   "Gut (Normal gelesen)": "좋음 (보통으로 읽음)",
+  "Gültige Bandnummer erforderlich": "올바른 권 번호가 필요해요",
   "Gültige manga_id und Bandnummer erforderlich": "올바른 manga_id와 권 번호가 필요해요",
   "HTTPS": "HTTPS",
+  "Halte die Barcodes nacheinander in den Rahmen. Hier siehst du dann, was du eingescannt hast. Gespeichert wird erst am Ende.": "바코드를 차례로 틀 안에 맞춰 주세요. 스캔한 책이 여기에 보여요. 저장은 마지막에 해요.",
   "Halte die Kamera auf den Barcode der Rückseite. Der Scanner bleibt offen, jeder Band erscheint sofort unter „Gescannt“.": "카메라를 뒷면의 바코드에 비춰 주세요. 스캐너는 계속 열려 있고, 스캔한 권은 바로 “스캔됨”에 표시돼요.",
+  "Hast du schon, wird übersprungen": "이미 있어서 건너뛰어요",
   "Hat ein anderes deiner Regale Bände dieser Ausgabe, die hier fehlen, kannst du sie hier übernehmen.": "다른 책장에 이 판본의 권이 있고 여기에 없으면 여기에서 가져올 수 있습니다.",
+  "Hat schon {owners}, wird übersprungen": "{owners} 님이 이미 가지고 있어 건너뛰어요",
   "Hauptansicht": "메인 보기",
   "Hauptgeschichte": "본편",
   "Hauptnavigation": "메인 내비게이션",
@@ -1708,9 +1732,11 @@
   "Höchstens {max} Exemplare pro Person": "1인당 최대 {max}권",
   "Höchster Wert (€)": "최고 가치 (€)",
   "ISBN / EAN-Barcode per Kamera scannen (funktioniert auch ohne HTTPS)": "카메라로 ISBN / EAN 바코드 스캔 (HTTPS 없이도 작동해요)",
+  "ISBN eintippen": "ISBN 입력",
   "ISBN entfernt": "ISBN을 제거했어요",
   "ISBN erforderlich": "ISBN이 필요합니다",
   "ISBN {details} werden mit übernommen.": "ISBN {details}도 함께 가져와요.",
+  "ISBN {isbn}": "ISBN {isbn}",
   "ISBN {isbn} wird gesucht...": "ISBN {isbn} 검색 중...",
   "ISBN „{isbn}“ ist keine gültige ISBN (wird trotzdem übernommen)": "ISBN “{isbn}”은(는) 올바른 ISBN이 아니에요 (그대로 가져와요)",
   "ISBN „{isbn}“ wurde von Excel als Zahl gespeichert (Spalte als Text formatieren)": "ISBN “{isbn}”이(가) Excel에서 숫자로 저장되었어요 (열을 텍스트 형식으로 지정해 주세요)",
@@ -1761,6 +1787,7 @@
   "In die Einkaufsliste": "쇼핑 목록에 추가",
   "In diesem Jahr ist noch keine Folge deiner Anime bekannt. Termine kennt AniList nur für die nächsten Wochen.": "올해는 아직 알려진 에피소드가 없습니다. AniList는 앞으로 몇 주의 일정만 알고 있습니다.",
   "In diesem Monat erscheint keine Folge deiner Anime. Sobald ein Termin bekannt ist, steht er hier.": "이번 달에는 내 애니의 새 에피소드가 없습니다. 일정이 알려지면 여기에 표시됩니다.",
+  "In diesem Regal darfst du nur lesen": "이 책장은 읽기만 할 수 있어요",
   "In diesem Zeitraum wurde nichts mit Datum als gelesen markiert.": "이 기간에는 날짜와 함께 읽음으로 표시된 항목이 없어요.",
   "In dieser Version hat sich für dich sichtbar nichts geändert.": "이 버전에서 눈에 보이는 변경은 없습니다.",
   "In dieser Woche erscheint keine Folge deiner Anime. Sobald ein Termin bekannt ist, steht er hier.": "이번 주에는 내 애니의 새 에피소드가 없습니다. 일정이 알려지면 여기에 표시됩니다.",
@@ -1796,6 +1823,7 @@
   "Ja, beenden": "네, 종료",
   "Ja, gesehen": "네, 봤어요",
   "Ja, löschen": "네, 삭제",
+  "Ja, verwerfen": "네, 버릴게요",
   "Ja, zuordnen": "네, 연결",
   "Jahr": "연도",
   "Jahr ({year})": "연도 ({year})",
@@ -1910,6 +1938,7 @@
   "Keine Treffer. Ein Eintrag lässt sich auch unter „Manuell“ anlegen.": "검색 결과가 없어요. “직접 입력”에서 항목을 만들 수도 있어요.",
   "Keine Verbindung zum Server.": "서버에 연결되어 있지 않아요.",
   "Keine Verbindung zum Server. Bei großen Backups kann auch das Upload-Limit eines Proxys die Ursache sein.": "서버에 연결되어 있지 않아요. 큰 백업이라면 프록시의 업로드 제한이 원인일 수도 있어요.",
+  "Keine Verbindung zum Server. Die Liste bleibt hier, versuch es gleich noch einmal.": "서버에 연결할 수 없어요. 목록은 그대로 남으니 잠시 후 다시 시도해 주세요.",
   "Keine Verbindung – bitte später erneut versuchen.": "연결되어 있지 않아요 – 나중에 다시 시도해 주세요.",
   "Keine Verbindung – die Änderung ist vorgemerkt und wird automatisch übertragen.": "연결되어 있지 않아요 – 변경 사항이 대기열에 올라가 자동으로 전송돼요.",
   "Keine Verbindung, und die Änderung ließ sich auf diesem Gerät nicht speichern (Speicher voll oder gesperrt).": "연결되어 있지 않고, 변경 사항을 이 기기에 저장하지 못했어요 (저장 공간이 가득 찼거나 잠겨 있어요).",
@@ -2049,8 +2078,12 @@
   "Liste als Text kopieren": "목록을 텍스트로 복사",
   "Liste der Filme und Serien durchsuchen": "영화 및 드라마 목록 검색",
   "Liste drucken": "목록 인쇄",
+  "Liste mit {n} Band verwerfen?|Liste mit {n} Bänden verwerfen?": {
+    "other": "{n}권이 담긴 목록을 버릴까요?"
+  },
   "Liste teilen": "목록 공유",
   "Liste teilen (z. B. per Messenger)": "목록 공유 (예: 메신저로)",
+  "Liste verwerfen": "목록 버리기",
   "Liste weitergeben": "목록 전달",
   "Liste wird abgeglichen": "목록 동기화 중",
   "Listenansicht": "목록 보기",
@@ -2147,10 +2180,12 @@
   "Mehr unter „Infos“": "더 보기: ‘정보’",
   "Mehr – Menü schließen": "더보기 – 메뉴 닫기",
   "Mehr – Menü öffnen": "더보기 – 메뉴 열기",
+  "Mehrere": "여러 권",
   "Mehrere Bände anlegen": "여러 권 만들기",
   "Mehrere Bände auf einmal als gelesen oder ungelesen markieren": "여러 권을 한 번에 읽음 또는 안 읽음으로 표시",
   "Mehrere Bände auf einmal hinzufügen": "여러 권을 한 번에 추가",
   "Mehrere Bände auswählen und gemeinsam ändern": "여러 권을 선택해 한꺼번에 변경",
+  "Mehrere Bände scannen": "여러 권 스캔",
   "Mehrere Reihen passen – bitte auswählen": "여러 시리즈가 일치해요 – 선택해 주세요",
   "Mehrere erfassen": "여러 권 등록",
   "Mein Anime-Jahr {year}": "나의 애니 {year}",
@@ -2257,6 +2292,7 @@
   "Name (optional)": "이름(선택)",
   "Name der Franchise": "프랜차이즈 이름",
   "Name der Person": "사람 이름",
+  "Name der neuen Reihe": "새 시리즈 이름",
   "Name des Regals": "책장 이름",
   "Name fehlt": "이름이 없습니다",
   "Name oder Konto fehlt": "이름이나 계정이 없어요",
@@ -2293,6 +2329,7 @@
   "Neu angefangen ({count}. Mal)": "처음부터 다시({count}번째)",
   "Neu angekündigt": "새로 발표됨",
   "Neu angekündigte Bände": "새로 발표된 권",
+  "Neu angelegt werden: {series}": "새로 만들 시리즈: {series}",
   "Neu dazugekommen": "새로 추가됨",
   "Neu erzeugen": "새로 만들기",
   "Neu in der Liste: {title}": "목록에 추가됨: {title}",
@@ -2321,6 +2358,7 @@
   "Neue Notiz": "새 메모",
   "Neue Reihe anlegen": "새 시리즈 만들기",
   "Neue Reihe „{q}“ anlegen": "새 시리즈 “{q}” 만들기",
+  "Neue Reihe, wird mit angelegt": "새 시리즈, 함께 만들어져요",
   "Neue Reihen starten in dieser Sprache.": "새 시리즈는 이 언어로 시작합니다.",
   "Neue Serien aus dem Verlauf automatisch in die gemeinsame Liste aufnehmen": "기록에 있는 새 작품을 공용 목록에 자동으로 추가",
   "Neue Staffel": "새 시즌",
@@ -2397,6 +2435,7 @@
   "Nichts zu importieren": "가져올 항목이 없어요",
   "Niedrig": "낮음",
   "Noch für niemanden (Haushalt)": "아직 아무도 아님 (가정)",
+  "Noch ist nichts gespeichert.": "아직 아무것도 저장되지 않았어요.",
   "Noch kein Anime, den mehrere Accounts schauen oder planen. Sobald zwei Personen denselben Eintrag haben, siehst du hier, wer wo steht.": "여러 계정이 시청하거나 예정한 애니가 아직 없습니다. 두 사람이 같은 항목을 가지면 여기에 각자의 진행 상황이 표시됩니다.",
   "Noch kein Exemplar.": "아직 소장품이 없습니다.",
   "Noch kein Limit, nur für dich sichtbar": "아직 한도 없음, 나에게만 보임",
@@ -2419,9 +2458,12 @@
   "Noch nicht angesehen.": "아직 조회되지 않았습니다.",
   "Noch nicht bestellt": "아직 주문하지 않음",
   "Noch nicht erlaubt. Schalte den Schalter für Manga Shelf ein und komm zurück.": "아직 허용되지 않았습니다. Manga Shelf 스위치를 켜고 돌아오세요.",
+  "Noch nicht geprüft": "아직 확인하지 않음",
   "Noch nicht in der Liste": "아직 목록에 없음",
+  "Noch nichts bereit": "아직 준비된 권이 없어요",
   "Noch nichts in der Sammlung": "컬렉션이 아직 비어 있습니다",
   "Noch nie geprüft": "확인한 적 없음",
+  "Noch offen, wird nicht gespeichert": "미확인, 저장되지 않아요",
   "Noch ungelesen": "아직 안 읽음",
   "Noch ungelesen (SuB): {count}": "아직 안 읽음 (쌓아둔 책): {count}",
   "Notiz": "메모",
@@ -2512,6 +2554,8 @@
   "Oft eine zweite Ausgabe – sonst ein Doppel, das zusammengehört.": "대개 두 번째 판이거나 같은 작품의 중복이에요.",
   "Ohne Auswahl werden keine Bände angelegt.": "선택하지 않으면 권이 만들어지지 않습니다.",
   "Ohne Autor": "작가 없음",
+  "Ohne Datum": "날짜 없음",
+  "Ohne HTTPS gibt es kein Live-Bild. Fotografiere die Barcodes einzeln oder tippe die ISBN ein.": "HTTPS가 없으면 실시간 화면을 쓸 수 없어요. 바코드를 하나씩 촬영하거나 ISBN을 입력해 주세요.",
   "Ohne Server nutzen": "서버 없이 사용",
   "Ohne Server weiterarbeiten": "서버 없이 계속 사용",
   "Ohne Server – die Sammlung liegt nur hier": "서버 없음 – 컬렉션은 여기에만 있어요",
@@ -2544,6 +2588,7 @@
   "Papierkorb leeren": "휴지통 비우기",
   "Papierkorb wird geladen…": "휴지통을 불러오는 중…",
   "Papierkorb-Eintrag nicht gefunden": "휴지통 항목을 찾을 수 없어요",
+  "Passt zu mehreren Reihen": "여러 시리즈와 일치해요",
   "Passt zu „{title}“ im Regal": "책장의 “{title}”와 일치",
   "Passwort": "비밀번호",
   "Passwort darf höchstens {max} Bytes lang sein": "비밀번호는 최대 {max}바이트까지 가능해요",
@@ -2629,6 +2674,7 @@
   "Regal angelegt": "책장을 만들었습니다",
   "Regal eines Benutzers mitnutzen": "다른 사용자의 책장 공유",
   "Regal filtern": "책장으로 필터",
+  "Regal für neue Reihen": "새 시리즈를 넣을 책장",
   "Regal gelöscht": "책장을 삭제했습니다",
   "Regal gespeichert": "책장이 저장되었습니다",
   "Regal löschen": "책장 삭제",
@@ -2742,7 +2788,10 @@
   "Sammlungswert geteilt durch {count}": "컬렉션 가치 ÷ {count}",
   "Sammlungswert je Monat": "월평균 컬렉션 가치",
   "Scan entfernen: {label}": "스캔 삭제: {label}",
+  "Scan-Art": "스캔 방식",
   "Scan-Hinweis schließen": "스캔 안내 닫기",
+  "Scan-Liste zurückgenommen": "스캔 목록 저장을 취소했어요",
+  "Scanne weiter oder trage die offenen Bände ein.": "계속 스캔하거나 미확인 권을 입력해 주세요.",
   "Scanne...": "스캔 중...",
   "Scannen": "스캔",
   "Scanner ist geöffnet…": "스캐너가 열려 있어요…",
@@ -2770,9 +2819,12 @@
   "Schnellzugriff": "빠른 이동",
   "Schon angekommen?": "벌써 도착했나요?",
   "Schon bestellt in: {places}": "이미 주문함: {places}",
+  "Schon gescannt": "이미 스캔함",
   "Schon gesehen: {names}": "이미 봄: {names}",
+  "Schon im Haushalt, wird übersprungen": "가정에 이미 있어서 건너뛰어요",
   "Schon in einem anderen Regal, hier würden sie doppelt angelegt: {titles} ({count})": "이미 다른 책장에 있어서 여기에 중복으로 만들어져요: {titles} ({count})",
   "Schon vorhanden in: {places}": "이미 보유 중: {places}",
+  "Schon vorhanden, wird übersprungen": "이미 있어서 건너뛰어요",
   "Schreibweise „{alias}“ entfernen": "표기 “{alias}” 제거",
   "Schreibweisen unten auswählen, dann den gemeinsamen Namen festlegen": "아래에서 표기를 선택한 뒤 공통 이름을 정해 주세요",
   "Schreibweisen vereinheitlichen": "표기 통일",
@@ -2985,6 +3037,7 @@
   "Steelbook": "Steelbook",
   "Steht in der Server-Konsole bzw. im Log beim Start („Einrichtungscode für das erste Admin-Konto“) oder ist der Wert von SETUP_TOKEN.": "서버 시작 시 콘솔 또는 로그(“Einrichtungscode”가 있는 줄)에 표시되거나 SETUP_TOKEN의 값이에요.",
   "Steht nicht auf der Einkaufsliste": "쇼핑 목록에 없음",
+  "Steht schon in der Liste, zählt nur einmal": "이미 목록에 있어서 한 번만 계산돼요",
   "Stimmen: {count}": "투표 수: {count}",
   "Streaming & digital": "스트리밍 및 디지털",
   "Strg K": "Ctrl K",
@@ -3094,6 +3147,7 @@
   "Trotzdem als komplett markieren": "그래도 전편 시청 완료로 표시",
   "Trotzdem anzeigen": "그래도 보기",
   "Trotzdem einspielen (nicht empfohlen)": "그래도 복원 (권장하지 않음)",
+  "Trotzdem eintragen": "그래도 등록",
   "Trotzdem speichern": "그래도 저장",
   "Typ": "종류",
   "Typ (Einzelband, Special Edition, Schuber oder Special), Nummer, Status und optional Preis oder Coverfoto eingeben": "종류(단행본, Special Edition, 박스 세트 또는 스페셜), 번호, 상태를 입력하고 가격이나 표지 사진은 선택 사항이에요",
@@ -3164,10 +3218,12 @@
   "Ungültige Farbe": "잘못된 색상입니다",
   "Ungültige Filter": "잘못된 필터",
   "Ungültige ID": "올바르지 않은 ID예요",
+  "Ungültige ISBN": "잘못된 ISBN",
   "Ungültige ISBNs": "올바르지 않은 ISBN",
   "Ungültige Kaufentscheidung (erlaubt: skip, buy oder leer)": "잘못된 구매 선택이에요 (허용: skip, buy 또는 빈 값)",
   "Ungültige Lese-Änderung": "올바르지 않은 읽음 변경이에요",
   "Ungültige Liste der Titel": "작품 목록이 잘못되었습니다",
+  "Ungültige Liste neuer Reihen": "새 시리즈 목록이 올바르지 않아요",
   "Ungültige MAL-ID": "올바르지 않은 MAL ID예요",
   "Ungültige MP-Band-ID „{value}“": "올바르지 않은 MP 권 ID “{value}”",
   "Ungültige Papierkorb-ID": "올바르지 않은 휴지통 ID예요",
@@ -3184,6 +3240,7 @@
   "Ungültige Rolle (owner, editor oder viewer)": "잘못된 역할입니다 (owner, editor 또는 viewer)",
   "Ungültige Rückgängig-Daten": "잘못된 실행 취소 데이터",
   "Ungültige Rückgängig-Daten (erwartet: undo_token der Sammelbearbeitung)": "올바르지 않은 되돌리기 데이터예요 (필요: 일괄 편집의 undo_token)",
+  "Ungültige Scan-Liste (1 bis {max} Bände)": "스캔 목록이 올바르지 않아요 (1~{max}권)",
   "Ungültige Season": "잘못된 시즌입니다",
   "Ungültige Seitenzahl": "올바르지 않은 쪽수예요",
   "Ungültige Seitenzahl „{value}“": "올바르지 않은 페이지 수 “{value}”",
@@ -3210,6 +3267,7 @@
   "Ungültiger Browser": "잘못된 브라우저",
   "Ungültiger Dateiname: {text}": "올바르지 않은 파일 이름이에요: {text}",
   "Ungültiger Eintrag Nr. {number}": "올바르지 않은 항목 {number}번이에요",
+  "Ungültiger Eintrag in der Scan-Liste": "스캔 목록에 잘못된 항목이 있어요",
   "Ungültiger Eintrag in volume_numbers (Text oder Zahl, 1 bis {max_length} Zeichen)": "volume_numbers에 올바르지 않은 항목이 있어요 (텍스트 또는 숫자, 1~{max_length}자)",
   "Ungültiger Lauf": "잘못된 실행입니다",
   "Ungültiger Lesezeitpunkt (erwartet: JJJJ-MM-TT HH:MM:SS, UTC)": "올바르지 않은 읽은 시각이에요 (형식: YYYY-MM-DD HH:MM:SS, UTC)",
@@ -3435,6 +3493,7 @@
   "Weiter mit Band {volume}": "{volume}권부터 계속",
   "Weiter mit Band {volume} · {unread} ungelesen": "{volume}권부터 계속 · 안 읽음 {unread}권",
   "Weiter mit {volume}": "{volume}부터 계속",
+  "Weiter scannen": "계속 스캔",
   "Weiter sind: {names} – bei Spoilern aufpassen.": "앞서 있는 사람: {names} – 스포일러에 주의하세요.",
   "Weiter zur Sammlung": "컬렉션으로 계속",
   "Weitere Exemplare zählen im Wert mit, nicht bei den Bänden.": "추가 사본은 금액에는 포함되고 권수에는 포함되지 않습니다.",
@@ -3452,7 +3511,9 @@
   "Weiterlesen": "이어 읽기",
   "Welche Folge hast du gesehen?": "몇 화까지 봤나요?",
   "Welche Geräte Mitteilungen bekommen, siehst du unter Konto → Geräte.": "알림을 받는 기기는 계정 → 기기에서 볼 수 있습니다.",
+  "Welche Reihe ist es?": "어떤 시리즈인가요?",
   "Welche Termine": "어떤 일정",
+  "Welcher Band ist das?": "이 책은 몇 권인가요?",
   "Welcher Eintrag ist „{series}“?": "“{series}”은(는) 어느 항목인가요?",
   "Welcher Eintrag?": "어느 항목인가요?",
   "Wem die Bände gehören. „Noch für niemanden“: Wer den Band zuerst als „Im Besitz“ abhakt, bekommt ihn.": "권의 소유자입니다. “아직 아무도 아님”: 처음으로 “소장”에 체크한 사람이 갖게 됩니다.",
@@ -3506,6 +3567,7 @@
   "Wird importiert...": "가져오는 중...",
   "Wird zu „Vorhanden“ plus Lesestand.": "“보유” 및 읽음 상태로 바뀌어요.",
   "Wird übernommen…": "가져오는 중…",
+  "Wird übersprungen": "건너뛸 권",
   "Wird übertragen...": "전송하는 중...",
   "Wirklich alles endgültig löschen?": "정말 모두 영구 삭제할까요?",
   "Wirklich löschen?": "정말 삭제할까요?",
@@ -3689,6 +3751,7 @@
   "freier Speicher unbekannt": "여유 공간을 알 수 없음",
   "from muss die ID einer Reihe sein": "from은 시리즈 ID여야 해요",
   "gehört zu einem anderen Manga-Shelf-Server": "다른 Manga Shelf 서버에 속해 있어요",
+  "gekauft heute": "오늘 구매",
   "gelesen": "읽음",
   "gelesen am {date}": "{date}에 읽음",
   "gelöscht": "삭제됨",
@@ -3780,6 +3843,7 @@
   "oder": "또는",
   "offline": "오프라인",
   "offline geprüft": "오프라인 확인됨",
+  "ohne Kaufdatum": "구매일 없음",
   "ohne Kaufdatum gespeichert": "구매일 없이 저장됨",
   "ohne Konto": "계정 없음",
   "ohne Preis gespeichert": "가격 없이 저장됨",
@@ -4040,17 +4104,26 @@
   "{n} Band aus „{shelf}“ fehlt hier.|{n} Bände aus „{shelf}“ fehlen hier.": {
     "other": "“{shelf}”의 {n}권이 여기에는 없어요."
   },
+  "{n} Band bereit|{n} Bände bereit": {
+    "other": "{n}권 준비됨"
+  },
   "{n} Band erscheint heute|{n} Bände erscheinen heute": {
     "other": "오늘 {n}권 발매"
   },
   "{n} Band gehört dir nicht oder ist schon verliehen und wird übersprungen.|{n} Bände gehören dir nicht oder sind schon verliehen und werden übersprungen.": {
     "other": "{n}권은 내 것이 아니거나 이미 빌려줘서 건너뛰어요."
   },
+  "{n} Band gespeichert|{n} Bände gespeichert": {
+    "other": "{n}권 저장됨"
+  },
   "{n} Band ist erschienen und steht jetzt auf der Einkaufsliste: {titles}|{n} Bände sind erschienen und stehen jetzt auf der Einkaufsliste: {titles}": {
     "other": "{n}권이 나와서 이제 쇼핑 목록에 있습니다: {titles}"
   },
   "{n} Band ohne Preis|{n} Bände ohne Preis": {
     "other": "가격 없는 권 {n}권"
+  },
+  "{n} Band speichern|{n} Bände speichern": {
+    "other": "{n}권 저장"
   },
   "{n} Band vorhanden|{n} Bände vorhanden": {
     "other": "{n}권 보유"
@@ -4194,6 +4267,9 @@
   "{n} ausgewählter Band ist im Besitz: Sein Exemplar wird entfernt, mit Besitzer, Kaufpreis, Kaufdatum, Zustand und Ausleihe. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.|{n} ausgewählte Bände sind im Besitz: Ihre Exemplare werden entfernt, mit Besitzern, Kaufpreisen, Kaufdaten, Zustand und Ausleihen. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": {
     "other": "선택한 {n}권은 소장 중입니다: 소유자, 구매 가격, 구매일, 상태, 대여 정보와 함께 소장본이 삭제됩니다. 직후 30초 동안 되돌릴 수 있습니다."
   },
+  "{n} bereit|{n} bereit": {
+    "other": "{n}권 준비됨"
+  },
   "{n} eigene Staffel|{n} eigene Staffeln": {
     "other": "사용자 시즌 {n}개"
   },
@@ -4202,6 +4278,9 @@
   },
   "{n} fehlt|{n} fehlen": {
     "other": "{n}권 없음"
+  },
+  "{n} gescannter Band ist noch nicht gespeichert.|{n} gescannte Bände sind noch nicht gespeichert.": {
+    "other": "스캔한 {n}권이 아직 저장되지 않았어요."
   },
   "{n} gesendet|{n} gesendet": {
     "other": "{n}개 전송"
@@ -4223,6 +4302,12 @@
   },
   "{n} neuer Band ist von selbst dazugekommen|{n} neue Bände sind von selbst dazugekommen": {
     "other": "새 권 {n}권이 자동으로 추가되었습니다"
+  },
+  "{n} noch offen|{n} noch offen": {
+    "other": "{n}권 아직 미확인"
+  },
+  "{n} offen|{n} offen": {
+    "other": "{n}권 미확인"
   },
   "{n} online gefunden|{n} online gefunden": {
     "other": "온라인에서 {n}건 찾았어요"
@@ -4386,6 +4471,7 @@
   "Ähnlicher Titel: {title}": "비슷한 제목: {title}",
   "Ältere Versionen lassen sich nicht per Klick installieren – nur die Version vor dem letzten Update („Zurück zu v{version}“).": "이전 버전은 클릭만으로 설치할 수 없어요 – 마지막 업데이트 전 버전만 가능해요 (“v{version} 버전으로 돌아가기”).",
   "Ältere Versionen lassen sich nicht per Klick installieren: Die Datenbank wird nur vorwärts migriert.": "이전 버전은 클릭만으로 설치할 수 없어요. 데이터베이스는 앞으로만 마이그레이션되거든요.",
+  "Ändern": "변경",
   "Änderung konnte nicht gespeichert werden": "변경 사항을 저장하지 못했어요",
   "Änderungen seit dem Update gehen verloren": "업데이트 이후의 변경 사항이 사라져요",
   "Änderung|Änderungen": {
@@ -4409,6 +4495,7 @@
   "Übernimmt gesehene Folgen aus deinem Crunchyroll-Verlauf in deine Anime-Liste. Die höhere Folgenzahl gewinnt, nie rückwärts.": "Crunchyroll 시청 기록의 시청 에피소드를 애니메이션 목록에 반영해요. 에피소드 수가 더 큰 쪽이 우선하며 뒤로 가지 않아요.",
   "Übernommen: {counts} (Profil „{username}“), Besitz und Lesestatus nur von dir.": "가져옴: {counts} (프로필 “{username}”), 보유 및 읽음 상태는 나만 해당돼요.",
   "Übernommen: {counts} (Profil „{username}“).": "가져옴: {counts} (프로필 “{username}”).",
+  "Übersicht": "개요",
   "Übersicht aller Leser und deren Lesestatus über die gesamte Manga-Sammlung.": "전체 만화 컬렉션에 대한 모든 독자와 읽음 상태 개요예요.",
   "Überspringen": "건너뛰기",
   "Übersprungen: {version}": "건너뜀: {version}",
@@ -4435,6 +4522,7 @@
   "„Doch kaufen“ holt eine einzelne Sonderausgabe zurück auf die Liste, auch wenn der Haken in den Einstellungen aus bleibt.": "“그래도 구매”를 누르면 설정의 체크를 끈 채로도 그 특별판 하나만 목록으로 돌아옵니다.",
   "„Erscheint bald“": "“발매 예정”",
   "„Gerätesprache“ folgt dem Gerät, auf dem du gerade bist.": "‘기기 언어’는 지금 사용 중인 기기를 따릅니다.",
+  "„Ohne Datum“ passt, wenn du Bände einscannst, die schon länger bei dir stehen. Sonst zählen alle als heute gekauft, auch im Budget und im Jahresrückblick.": "오래전부터 가지고 있던 권을 스캔할 때는 “날짜 없음”이 알맞아요. 그렇지 않으면 예산과 연간 결산에서도 모두 오늘 구매한 것으로 계산돼요.",
   "„Test an alle Browser“ schickt jedem angemeldeten Browser die Mitteilung „Erinnerungen sind eingeschaltet“ und zeigt, ob sie beim Push-Dienst ankam. „Heutige Erinnerung an mich“ schickt nur an deine eigenen Browser, was heute in deiner Erinnerung stünde, auch wenn sie heute schon kam. Am Ablauf der echten Erinnerungen ändert beides nichts.": "“모든 브라우저에 테스트”는 등록된 모든 브라우저에 “알림이 켜져 있습니다” 알림을 보내고 푸시 서비스가 받았는지 보여 줍니다. “오늘의 알림을 나에게”는 오늘 알림에 들어갈 내용을 내 브라우저에만 보냅니다(오늘 이미 받았더라도). 둘 다 실제 알림에는 영향을 주지 않습니다.",
   "„Von Band“ darf nicht größer als „Bis Band“ sein.": "“시작 권”은 “마지막 권”보다 클 수 없어요.",
   "„Zu erledigen“ in der Sammlung zeigen": "컬렉션에 ‘할 일’ 표시",

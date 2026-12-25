@@ -1,187 +1,27 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Camera, Flashlight, FlashlightOff, LoaderCircle, ScanBarcode, ScanQrCode, X } from 'lucide-react';
+import { Camera, LoaderCircle, ScanBarcode, ScanQrCode, X } from 'lucide-react';
 import { isIsbnBarcode, pickIsbnBarcode } from '../../utils/scanHelpers';
 import { haptic } from '../../utils/haptics';
 import useDialogA11y from '../../hooks/useDialogA11y';
+import useCameraScan, { createScanDebounce, firstBarcodeValue } from '../../hooks/useCameraScan';
+import CameraView, { pageDetector, pageMediaDevices, ROUND_BUTTON, ScanError, TorchButton } from './CameraView';
 import { t as tr } from '../../i18n/index.js';
 
-export const SCAN_INTERVAL_MS = 125;
-export const SAME_ISBN_PAUSE_MS = 2000;
-const NATIVE_FORMATS = ['ean_13', 'ean_8', 'upc_a'];
-const HIT_FLASH_MS = 400;
+export { cameraErrorText, createScanDebounce, SAME_ISBN_PAUSE_MS, SCAN_INTERVAL_MS } from '../../hooks/useCameraScan';
 
-/** German text for a failed camera start. */
-export function cameraErrorText(err, qr = false) {
-  switch (err?.name) {
-    case 'NotAllowedError':
-    case 'SecurityError':
-      return qr
-        ? tr('Kein Zugriff auf die Kamera. Erlaube sie in den Browser-Einstellungen.')
-        : tr('Kein Zugriff auf die Kamera. Erlaube sie in den Browser-Einstellungen oder fotografiere den Barcode.');
-    case 'NotFoundError':
-    case 'OverconstrainedError':
-      return tr('Keine passende Kamera gefunden.');
-    case 'NotReadableError':
-      return tr('Die Kamera wird gerade von einer anderen App benutzt.');
-    default:
-      return tr('Die Kamera ließ sich nicht starten.');
-  }
-}
-
-/** Ignores the same ISBN within `pauseMs` (a barcode stays in view for several frames). */
-export function createScanDebounce(pauseMs = SAME_ISBN_PAUSE_MS, now = () => Date.now()) {
-  let last = null;
-  let lastAt = 0;
-  return (isbn) => {
-    const t = now();
-    if (isbn === last && t - lastAt < pauseMs) return false;
-    last = isbn;
-    lastAt = t;
-    return true;
-  };
-}
-
-const stopTracks = (stream) => {
-  for (const track of stream?.getTracks?.() || []) track.stop();
-};
-
-const firstValue = (barcodes) => (Array.isArray(barcodes) ? barcodes : []).find((b) => b?.rawValue)?.rawValue ?? '';
-
-async function startZxing(stream, video, onCode, qr) {
-  const [{ BrowserMultiFormatReader }, { DecodeHintType, BarcodeFormat }] = await Promise.all([
-    import('@zxing/browser'),
-    import('@zxing/library')
-  ]);
-  const formats = qr ? [BarcodeFormat.QR_CODE] : [BarcodeFormat.EAN_13, BarcodeFormat.EAN_8, BarcodeFormat.UPC_A];
-  const hints = new Map([[DecodeHintType.POSSIBLE_FORMATS, formats]]);
-  const reader = new BrowserMultiFormatReader(hints, { delayBetweenScanAttempts: SCAN_INTERVAL_MS });
-  return reader.decodeFromStream(stream, video, (result) => {
-    if (result) onCode(result.getText());
-  });
-}
-
-/** Rear camera in the page: BarcodeDetector at about 8 frames per second, else ZXing with EAN hints on the same stream. */
+/** Rear camera in the page (hooks/useCameraScan.js). */
 function CameraScanner({
-  onDetected, onClose, onPhotoFallback, continuous = false, formats = 'isbn', children = null,
+  onDetected, onClose, onPhotoFallback, continuous = false, formats = 'isbn', children = null, modeSwitch = null,
   title = formats === 'qr' ? tr('QR-Code scannen') : tr('Barcode scannen'),
-  mediaDevices = typeof navigator === 'undefined' ? undefined : navigator.mediaDevices,
-  Detector = typeof window === 'undefined' ? undefined : window.BarcodeDetector
+  mediaDevices = pageMediaDevices(), Detector = pageDetector()
 }) {
   const qr = formats === 'qr';
-  const videoRef = useRef(null);
-  const trackRef = useRef(null);
-  const [phase, setPhase] = useState('starting');
-  const [error, setError] = useState('');
-  const [torch, setTorch] = useState({ supported: false, on: false });
-  const [flash, setFlash] = useState(false);
-  const [lastIsbn, setLastIsbn] = useState('');
-  const handlersRef = useRef({ onDetected, onClose, continuous });
-  handlersRef.current = { onDetected, onClose, continuous };
+  const camera = useCameraScan({ onDetected, onClose, continuous, qr, mediaDevices, Detector });
+  const { phase, lastIsbn } = camera;
   const dialogRef = useDialogA11y(true, { onClose });
 
-  const close = useCallback(() => handlersRef.current.onClose?.(), []);
-
-  useEffect(() => {
-    const videoEl = videoRef.current;
-    let cancelled = false;
-    let stream = null;
-    let timer = null;
-    let flashTimer = null;
-    let controls = null;
-    const accept = createScanDebounce();
-
-    const onCode = (raw) => {
-      if (qr) {
-        if (cancelled || !raw) return;
-        cancelled = true;
-        const { onDetected: report, onClose: done } = handlersRef.current;
-        report?.(String(raw));
-        done?.();
-        return;
-      }
-      const isbn = String(raw || '').replace(/[^0-9X]/gi, '');
-      if (cancelled || !isIsbnBarcode(isbn) || !accept(isbn)) return;
-      haptic('success', { sound: true });
-      setLastIsbn(isbn);
-      setFlash(true);
-      clearTimeout(flashTimer);
-      flashTimer = setTimeout(() => setFlash(false), HIT_FLASH_MS);
-      const { onDetected: report, continuous: keepOpen, onClose: done } = handlersRef.current;
-      report?.(isbn);
-      if (!keepOpen) {
-        cancelled = true;
-        done?.();
-      }
-    };
-
-    const start = async () => {
-      try {
-        const granted = await mediaDevices.getUserMedia({
-          audio: false,
-          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }
-        });
-        // closed while the permission prompt was open: the cleanup already ran, so these tracks would keep the camera on
-        if (cancelled) {
-          stopTracks(granted);
-          return;
-        }
-        stream = granted;
-        const video = videoEl;
-        const [track] = stream.getVideoTracks();
-        trackRef.current = track || null;
-        setTorch({ supported: Boolean(track?.getCapabilities?.()?.torch), on: false });
-        video.srcObject = stream;
-        await video.play?.();
-        if (cancelled) return;
-        setPhase('scanning');
-        if (typeof Detector === 'function') {
-          const detector = new Detector({ formats: qr ? ['qr_code'] : NATIVE_FORMATS });
-          const pick = qr ? firstValue : pickIsbnBarcode;
-          const tick = async () => {
-            if (cancelled) return;
-            try {
-              if (video.readyState >= 2) onCode(pick(await detector.detect(video)));
-            } catch (_) {
-              // a frame the detector cannot read; the next one follows
-            }
-            if (!cancelled) timer = setTimeout(tick, SCAN_INTERVAL_MS);
-          };
-          tick();
-        } else {
-          controls = await startZxing(stream, video, onCode, qr);
-          if (cancelled) controls.stop();
-        }
-      } catch (err) {
-        if (cancelled) return;
-        setError(cameraErrorText(err, qr));
-        setPhase('error');
-      }
-    };
-    start();
-
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-      clearTimeout(flashTimer);
-      controls?.stop();
-      stopTracks(stream);
-      if (videoEl) videoEl.srcObject = null;
-      trackRef.current = null;
-    };
-  }, [mediaDevices, Detector, qr]);
-
-  const toggleTorch = async () => {
-    const next = !torch.on;
-    try {
-      await trackRef.current?.applyConstraints({ advanced: [{ torch: next }] });
-      setTorch((t) => ({ ...t, on: next }));
-    } catch (_) {
-      setTorch({ supported: false, on: false });
-    }
-  };
-
   const switchToPhoto = () => {
-    close();
+    onClose?.();
     onPhotoFallback?.();
   };
 
@@ -190,21 +30,12 @@ function CameraScanner({
       dialogRef={dialogRef}
       title={title}
       icon={qr ? ScanQrCode : ScanBarcode}
-      onClose={close}
+      onClose={onClose}
+      modeSwitch={modeSwitch}
       status={lastIsbn ? tr('Erkannt: {isbn}', { isbn: lastIsbn }) : (phase === 'scanning' ? (qr ? tr('QR-Code in den Rahmen halten') : tr('Barcode der Buchrückseite in den Rahmen halten')) : '')}
       actions={(
         <>
-          {torch.supported && (
-            <button
-              type="button"
-              onClick={toggleTorch}
-              aria-pressed={torch.on}
-              className="min-h-[44px] px-4 rounded-full bg-white/10 hover:bg-white/20 flex items-center gap-2 text-sm"
-            >
-              {torch.on ? <FlashlightOff className="w-4 h-4" aria-hidden="true" /> : <Flashlight className="w-4 h-4" aria-hidden="true" />}
-              {tr('Licht')}
-            </button>
-          )}
+          <TorchButton camera={camera} />
           {onPhotoFallback && phase !== 'error' && (
             <button type="button" onClick={switchToPhoto} className={ROUND_BUTTON}>
               <Camera className="w-4 h-4" aria-hidden="true" /> {tr('Foto statt Live-Bild')}
@@ -212,44 +43,14 @@ function CameraScanner({
           )}
         </>
       )}
-      view={(
-        <>
-          <video ref={videoRef} muted playsInline autoPlay className="absolute inset-0 w-full h-full object-cover" aria-hidden="true" />
-          {phase !== 'error' && (
-            <div aria-hidden="true" className="absolute inset-0 flex items-center justify-center pointer-events-none [container-type:size]">
-              <div data-scan-guide className={`${qr ? 'w-[64%] max-w-xs supports-[width:1cqw]:w-[min(64cqw,20rem,75cqh)] aspect-square' : 'w-[78%] max-w-md supports-[width:1cqw]:w-[min(78cqw,28rem,150cqh)] aspect-[2/1]'} rounded-2xl border-4 transition-colors shadow-[0_0_0_9999px_rgba(0,0,0,0.45)] ${flash ? 'border-emerald-400' : 'border-white/80'}`} />
-            </div>
-          )}
-          {phase === 'starting' && (
-            <p role="status" className="absolute inset-x-0 bottom-6 flex items-center justify-center gap-2 text-sm text-slate-200">
-              <LoaderCircle className="w-4 h-4 animate-spin" aria-hidden="true" /> {tr('Kamera wird gestartet…')}
-            </p>
-          )}
-          {phase === 'error' && <ScanError text={error} onPhoto={onPhotoFallback && switchToPhoto} />}
-        </>
-      )}
+      view={<CameraView camera={camera} qr={qr} onPhoto={onPhotoFallback && switchToPhoto} />}
     >
       {children}
     </ScannerFrame>
   );
 }
 
-const ROUND_BUTTON = 'min-h-[44px] px-4 rounded-full bg-white/10 hover:bg-white/20 flex items-center gap-2 text-sm';
-
-function ScanError({ text, onPhoto }) {
-  return (
-    <div role="alert" className="absolute inset-0 flex flex-col items-center justify-center gap-4 p-6 text-center bg-slate-950/90">
-      <p className="text-sm text-slate-200 max-w-sm">{text}</p>
-      {onPhoto && (
-        <button type="button" onClick={onPhoto} className="btn-primary flex items-center gap-2 px-5 py-3">
-          <Camera className="w-4 h-4" aria-hidden="true" /> {tr('Foto aufnehmen')}
-        </button>
-      )}
-    </div>
-  );
-}
-
-function ScannerFrame({ dialogRef, title, icon: Icon = ScanBarcode, onClose, status, view, actions, children }) {
+function ScannerFrame({ dialogRef, title, icon: Icon = ScanBarcode, onClose, status, view, actions, modeSwitch = null, children }) {
   return (
     <div
       ref={dialogRef}
@@ -284,6 +85,8 @@ function ScannerFrame({ dialogRef, title, icon: Icon = ScanBarcode, onClose, sta
           <X className="w-5 h-5" aria-hidden="true" />
         </button>
       </div>
+
+      {modeSwitch && <div className="px-4 pb-3">{modeSwitch}</div>}
 
       <div className="relative flex-1 min-h-0 overflow-hidden">{view}</div>
 
@@ -350,7 +153,7 @@ export async function scanNative(bridge, formats = 'isbn') {
  * and starts the next scan; without `continuous` it closes after the first ISBN or when the user cancels.
  */
 function NativeScanner({
-  bridge, onDetected, onClose, onPhotoFallback, continuous = false, formats = 'isbn', children = null,
+  bridge, onDetected, onClose, onPhotoFallback, continuous = false, formats = 'isbn', children = null, modeSwitch = null,
   title = formats === 'qr' ? tr('QR-Code scannen') : tr('Barcode scannen')
 }) {
   const qr = formats === 'qr';
@@ -380,7 +183,7 @@ function NativeScanner({
       }
       if (formats === 'qr') {
         setPhase('idle');
-        report?.(firstValue(barcodes));
+        report?.(firstBarcodeValue(barcodes));
         done?.();
         return;
       }
@@ -421,6 +224,7 @@ function NativeScanner({
       title={title}
       icon={Icon}
       onClose={close}
+      modeSwitch={modeSwitch}
       status={message || (lastIsbn ? tr('Erkannt: {isbn}', { isbn: lastIsbn }) : (phase === 'scanning' ? tr('Scanner ist geöffnet…') : ''))}
       actions={(
         <>
