@@ -5,7 +5,7 @@ const swap = require('./swap');
 
 const EXIT_RECOVERY_PENDING = 74;
 const UNTOUCHED_PHASES = new Set(['staged', 'ready-to-swap', 'started', 'confirmed']);
-const VERSION = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
+const VERSION = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-beta\.([1-9]\d*))?$/;
 
 function newerThan(a, b) {
     const pa = VERSION.exec(String(a));
@@ -14,7 +14,8 @@ function newerThan(a, b) {
     for (let i = 1; i <= 3; i++) {
         if (Number(pa[i]) !== Number(pb[i])) return Number(pa[i]) > Number(pb[i]);
     }
-    return false;
+    // a release comes after its betas
+    return (pa[4] ? Number(pa[4]) : Infinity) > (pb[4] ? Number(pb[4]) : Infinity);
 }
 
 const stamp = () => new Date().toISOString().replace(/[:.]/g, '-');

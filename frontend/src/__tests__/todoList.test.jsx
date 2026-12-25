@@ -130,6 +130,30 @@ describe('TodoList', () => {
     expect(await screen.findByRole('button', { name: 'Zurückbekommen: „Naruto“ von Mia' })).toBeTruthy();
   });
 
+  it('a lent disc of a module: no volumes in the text, its own PUT path and link', async () => {
+    const disc = {
+      kind: 'lent', module: 'films', anime_id: 9, title: 'Dune', count: 1, volumes: [], lent_to: 'Lea', days: 142, link: '/?view=films&tab=sammlung',
+      copies: [{ copy_id: 31, path: '/api/films/copies/31', lent: { name: 'Lea', at: '2026-08-01' } }]
+    };
+    expect(todoText(disc)).toBe('Dune: seit 4 Monaten an Lea verliehen');
+    expect(todoText({ ...disc, days: 20 })).toBe('Dune: seit 2 Wochen an Lea verliehen');
+    let open = true;
+    const fetchMock = vi.fn(async (url, init) => {
+      if (init?.method === 'PUT') { open = false; return fakeResponse(200, { copy: {} }); }
+      return fakeResponse(200, open ? { total: 1, items: [disc] } : { total: 0, items: [] });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const toasts = recordToasts();
+    cleanupToasts = toasts.stop;
+    render(<MemoryRouter><TodoList canEdit /></MemoryRouter>);
+    expect((await screen.findByRole('link', { name: '„Dune“ öffnen' })).getAttribute('href')).toBe('/?view=films&tab=sammlung');
+    fireEvent.click(screen.getByRole('button', { name: 'Zurückbekommen: „Dune“ von Lea' }));
+    await waitFor(() => expect(toasts.messages('success')).toEqual(['Dune: von Lea zurückbekommen']));
+    const put = fetchMock.mock.calls.find(([, init]) => init?.method === 'PUT');
+    expect(put[0]).toBe('/api/films/copies/31');
+    expect(JSON.parse(put[1].body)).toEqual({ lent: null });
+  });
+
   it('offers no giving back without edit rights or without copies', async () => {
     const lent = { kind: 'lent', manga_id: 7, title: 'Naruto', count: 1, volumes: ['4'], lent_to: 'Mia', days: 120 };
     vi.stubGlobal('fetch', vi.fn(async () => fakeResponse(200, { total: 1, items: [lent, { ...lent, manga_id: 8, title: 'Bleach', copies: [{ volume_id: 1, copy_id: 2, lent: { name: 'Mia', at: '2026-01-01' } }] }] })));

@@ -33,8 +33,21 @@ const wantedSql = (ctx) => (shopsSpecialEditions(ctx)
 const skippedEntry = (v, reason) => ({
     id: v.id, manga_id: v.manga_id, volume_number: v.volume_number, type: v.type, notes: v.notes, price: v.price,
     currency: v.currency, language: v.language, manga_title: v.manga_title, vol_cover: v.vol_cover, manga_cover: v.manga_cover,
-    effective_publisher: v.effective_publisher, reason
+    effective_publisher: v.effective_publisher, can_edit: v.can_edit, reason
 });
+
+/**
+ * `can_edit` on every row: whether the caller may write in the row's shelf ("Gekauft", ⊘, "Doch kaufen", the household
+ * wish, "Ich habe ihn auch"). A shelf the caller only views keeps its rows on the list without those buttons.
+ */
+function markEditable(ctx, rows) {
+    const editable = new Set(access.accessibleShelfIds(ctx, 'editor'));
+    for (const r of rows) {
+        r.can_edit = editable.has(r.shelf_id);
+        delete r.shelf_id;
+    }
+    return rows;
+}
 
 function shoppingList(ctx, { query }) {
     const specialEditions = shopsSpecialEditions(ctx);
@@ -47,7 +60,7 @@ function shoppingList(ctx, { query }) {
             v.notes, v.status, v.type, v.priority, v.target_price, v.buy_choice,
             NULLIF(TRIM(v.cover_image), '') as vol_cover,
             m.title as manga_title,
-            m.cover_image as manga_cover,
+            m.cover_image as manga_cover, m.shelf_id,
             COALESCE(v.language, m.language) as language, m.currency as currency,
             COALESCE(NULLIF(TRIM(v.publisher), ''), NULLIF(TRIM(m.publisher), ''), 'Unbekannt') as effective_publisher
         FROM volumes v
@@ -60,6 +73,7 @@ function shoppingList(ctx, { query }) {
     `).all(...scope.params);
     const missingVols = [];
     const skipped = [];
+    markEditable(ctx, missingRows);
     for (const { buy_choice: choice, ...v } of missingRows) {
         if (choice === 'skip') skipped.push(skippedEntry(v, 'manual'));
         else if (!specialEditions && v.type === 'special_edition' && choice !== 'buy') skipped.push(skippedEntry(v, 'setting'));
@@ -77,7 +91,7 @@ function shoppingList(ctx, { query }) {
                 v.release_year, v.condition, v.publisher as vol_publisher,
                 v.notes, v.status, v.type,
                 m.title as manga_title,
-                m.cover_image as manga_cover,
+                m.cover_image as manga_cover, m.shelf_id,
                 COALESCE(v.language, m.language) as language, m.currency as currency,
                 COALESCE(NULLIF(TRIM(v.publisher), ''), NULLIF(TRIM(m.publisher), ''), 'Unbekannt') as effective_publisher,
                 (SELECT GROUP_CONCAT(username, ', ') FROM (SELECT u.username FROM volume_owners vo JOIN users u ON u.id = vo.user_id WHERE vo.volume_id = v.id ORDER BY vo.created_at, vo.rowid)) as owned_by_others
@@ -92,11 +106,12 @@ function shoppingList(ctx, { query }) {
               )
             ORDER BY m.title ASC, COALESCE(v.number_sort, 0) ASC, v.volume_number ASC
         `).all(...scope.params, ctx.user.id, ctx.user.id);
-        const result = buildShoppingList(missingVols, wishedSeries(ctx, shelfIds));
+        markEditable(ctx, others);
+        const result = buildShoppingList(missingVols, markEditable(ctx, wishedSeries(ctx, shelfIds)));
         return { body: { ...result, skipped, special_editions: specialEditions, others: others.map(o => ({ ...o, owned_by_others: o.owned_by_others || '' })) } };
     }
 
-    return { body: { ...buildShoppingList(missingVols, wishedSeries(ctx, shelfIds)), skipped, special_editions: specialEditions } };
+    return { body: { ...buildShoppingList(missingVols, markEditable(ctx, wishedSeries(ctx, shelfIds))), skipped, special_editions: specialEditions } };
 }
 
 module.exports = { shoppingList, SHOPPING_SERIES, NOT_SKIPPED, shopsSpecialEditions, wantedSql };

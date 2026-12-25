@@ -12,7 +12,7 @@ test('buildVolumeForm: inputs become strings, the cover leads the image list wit
         type: 'volume', volume_number: '3', status: 'Vorbestellt', price: 7.5, pages: 192, release_year: 2024,
         cover_image: '/uploads/a.jpg', images: ['/uploads/b.jpg', '/uploads/a.jpg']
     });
-    assert.equal(form.price, '7.5');
+    assert.equal(form.price, '7,50');
     assert.equal(form.pages, '192');
     assert.equal(form.release_year, '2024');
     assert.equal(form.status, 'Vorbestellt');

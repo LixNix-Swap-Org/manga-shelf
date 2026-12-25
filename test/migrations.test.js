@@ -887,7 +887,7 @@ test('migration 39 adds data_versions with triggers that count writes per area a
     assert.equal(version('anime'), anime + 1);
     conn.prepare('DELETE FROM schema_migrations WHERE version = 39').run();
     assert.deepEqual(schema.runSequentialMigrations(conn).map(r => r.version), [39], 'a second run is harmless');
-    assert.equal(conn.prepare('SELECT count(*) AS n FROM data_versions').get().n, 2);
+    assert.deepEqual(conn.prepare('SELECT scope FROM data_versions ORDER BY scope').all().map(r => r.scope), ['anime', 'cards', 'collection'], 'cards: migration 74');
 });
 
 test('migration 40 sets missing volume types, keeps one household shelf and refuses unknown values', () => {

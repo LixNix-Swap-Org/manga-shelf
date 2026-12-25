@@ -110,7 +110,7 @@ describe('package.js', () => {
   test('without a valid version in package.json no ZIP is written', async () => {
     write(root, 'frontend/dist/index.html', '<html></html>');
     const files = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).files;
-    for (const version of [undefined, '1.2', 'v1.2.3', '1.2.3-beta']) {
+    for (const version of [undefined, '1.2', 'v1.2.3', '1.2.3-beta', '1.2.3-beta.0', '1.2.3-rc.1']) {
       write(root, 'package.json', JSON.stringify({ name: 'fixture', version, files }));
       await assert.rejects(buildPackage({ root }), /keine gültige Version/, String(version));
     }

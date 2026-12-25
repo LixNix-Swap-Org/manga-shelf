@@ -55,7 +55,7 @@ describe('UserManagementModal: shelf of a new account', () => {
 
     fill('anna');
     create();
-    await screen.findByText(/Benutzer "anna" erfolgreich angelegt/);
+    await screen.findByText(/Benutzer „anna“ erfolgreich angelegt/);
     expect(posts).toEqual([{ username: 'anna', password: 'langes-passwort', role: 'editor', shelf_mode: 'household' }]);
   });
 
@@ -67,7 +67,7 @@ describe('UserManagementModal: shelf of a new account', () => {
     expect(within(assignment()).getByRole('radio', { name: /Eigenes Regal/ }).checked).toBe(true);
     fill('ben');
     create();
-    await screen.findByText(/Benutzer "ben" erfolgreich angelegt/);
+    await screen.findByText(/Benutzer „ben“ erfolgreich angelegt/);
     expect(posts[0].shelf_mode).toBe('personal');
   });
 
@@ -86,7 +86,7 @@ describe('UserManagementModal: shelf of a new account', () => {
     expect([...pick.options].map((o) => o.textContent)).toEqual(['Benutzer auswählen...', 'admin (du)', 'erika (Editor)']);
     fireEvent.change(pick, { target: { value: '2' } });
     create();
-    await screen.findByText(/Benutzer "carla" erfolgreich angelegt/);
+    await screen.findByText(/Benutzer „carla“ erfolgreich angelegt/);
     expect(posts[0]).toEqual({
       username: 'carla', password: 'langes-passwort', role: 'editor', shelf_mode: 'share_same', share_with_user_id: '2', share_role: 'editor'
     });
@@ -97,7 +97,7 @@ describe('UserManagementModal: shelf of a new account', () => {
     fireEvent.change(screen.getByLabelText('Benutzer zum Teilen'), { target: { value: '1' } });
     expect(screen.getByLabelText('Rechte im geteilten Regal').disabled).toBe(true);
     create();
-    await screen.findByText(/Benutzer "gast" erfolgreich angelegt/);
+    await screen.findByText(/Benutzer „gast“ erfolgreich angelegt/);
     expect(posts[1]).toMatchObject({ role: 'visitor', shelf_mode: 'share_same', share_with_user_id: '1', share_role: 'viewer' });
   });
 
@@ -111,7 +111,7 @@ describe('UserManagementModal: shelf of a new account', () => {
     expect(within(assignment()).getByRole('radio', { name: /Haushaltsregal/ }).checked).toBe(true);
     fill('gerda');
     create();
-    await screen.findByText(/Benutzer "gerda" erfolgreich angelegt/);
+    await screen.findByText(/Benutzer „gerda“ erfolgreich angelegt/);
     expect(posts[0]).toEqual({ username: 'gerda', password: 'langes-passwort', role: 'visitor', shelf_mode: 'household' });
 
     fireEvent.change(screen.getByRole('combobox', { name: 'Rolle' }), { target: { value: 'editor' } });
@@ -139,7 +139,7 @@ describe('UserManagementModal: shelf of a new account', () => {
     fireEvent.change(screen.getByLabelText('Rechte im geteilten Regal'), { target: { value: 'viewer' } });
     fill('dora');
     create();
-    await screen.findByText(/Benutzer "dora" erfolgreich angelegt/);
+    await screen.findByText(/Benutzer „dora“ erfolgreich angelegt/);
     expect(posts[0]).toEqual({
       username: 'dora', password: 'langes-passwort', role: 'editor', shelf_mode: 'share_mutual', share_with_user_id: 1, share_role: 'viewer'
     });
@@ -153,7 +153,7 @@ describe('UserManagementModal: shelf of a new account', () => {
     expect(screen.getByText(/gemeinsamen Sammlung „Sammlung“/)).toBeTruthy();
     fill('emil');
     create();
-    await screen.findByText(/Benutzer "emil" erfolgreich angelegt/);
+    await screen.findByText(/Benutzer „emil“ erfolgreich angelegt/);
     expect(posts[0].shelf_mode).toBe('household');
   });
 });

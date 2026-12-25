@@ -44,9 +44,9 @@ export const PHASE_TEXT = {
   ready: 'Bereit zur Installation'
 };
 
-const VERSION = /^v?(\d+)\.(\d+)\.(\d+)$/;
+const VERSION = /^v?(\d+)\.(\d+)\.(\d+)(?:-beta\.(\d+))?$/;
 
-/** > 0 when a is newer than b, < 0 when older, 0 when equal or unreadable. */
+/** > 0 when a is newer than b, < 0 when older, 0 when equal or unreadable; a beta (`X.Y.Z-beta.N`) comes before its release. */
 export function compareVersions(a, b) {
   const pa = VERSION.exec(String(a ?? ''));
   const pb = VERSION.exec(String(b ?? ''));
@@ -55,6 +55,7 @@ export function compareVersions(a, b) {
     const diff = Number(pa[i]) - Number(pb[i]);
     if (diff) return diff;
   }
+  if (pa[4] !== pb[4]) return !pa[4] ? 1 : !pb[4] ? -1 : Number(pa[4]) - Number(pb[4]);
   return 0;
 }
 

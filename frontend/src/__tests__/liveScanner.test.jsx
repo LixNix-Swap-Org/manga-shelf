@@ -4,6 +4,7 @@ import { render, screen, fireEvent, waitFor, act } from '@testing-library/react'
 import { BarcodeFormat } from '@zxing/library';
 import LiveScanner, { cameraErrorText, createScanDebounce, NATIVE_TEXTS, SAME_ISBN_PAUSE_MS } from '../components/common/LiveScanner';
 import BarcodeScannerButton from '../components/common/BarcodeScannerButton';
+import { NATIVE_GRACE_MS } from '../hooks/useCameraScan';
 import { buildScanPrefill, liveScanSupported } from '../utils/scanHelpers';
 
 const zxing = vi.hoisted(() => ({ calls: [], stop: null }));
@@ -138,6 +139,25 @@ describe('LiveScanner', () => {
     expect(stream).toBe(camera.stream);
     unmount();
     expect(zxing.stop).toHaveBeenCalled();
+  });
+
+  it('a BarcodeDetector that never finds anything (Android without the Google Play part) gets help from ZXing', async () => {
+    const camera = fakeCamera();
+    const onDetected = vi.fn();
+    const { unmount } = render(<LiveScanner continuous onDetected={onDetected} onClose={vi.fn()} mediaDevices={camera.mediaDevices} Detector={fakeDetector([])} />);
+    await waitFor(() => expect(onDetected).toHaveBeenCalledWith(ISBN), { timeout: NATIVE_GRACE_MS + 1500 });
+    expect(zxing.calls[1].stream).toBe(camera.stream);
+    unmount();
+    expect(zxing.stop).toHaveBeenCalled();
+  });
+
+  it('a BarcodeDetector that reads barcodes stays alone', async () => {
+    const camera = fakeCamera();
+    const onDetected = vi.fn();
+    render(<LiveScanner continuous onDetected={onDetected} onClose={vi.fn()} mediaDevices={camera.mediaDevices} Detector={fakeDetector([[{ rawValue: ISBN, format: 'ean_13' }]])} />);
+    await waitFor(() => expect(onDetected).toHaveBeenCalledWith(ISBN));
+    await act(() => new Promise((r) => { setTimeout(r, NATIVE_GRACE_MS + 200); }));
+    expect(zxing.calls).toHaveLength(0);
   });
 
   it('a refused camera shows the reason and offers the photo instead', async () => {

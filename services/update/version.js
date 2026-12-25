@@ -1,4 +1,6 @@
 const VERSION = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
+// a version this server can run: a release, or a beta of one (never offered by the updater, tags stay strict)
+const RUNNING = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-beta\.([1-9]\d{0,3}))?$/;
 const TAG = /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 
 /** [major, minor, patch] of a strict 'X.Y.Z', else null. */
@@ -15,12 +17,22 @@ function versionFromTag(tag) {
 
 const cmp = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
 
-/** Sign of a − b for two strict versions; null when either is unreadable. */
+/** [major, minor, patch, beta] of 'X.Y.Z' (beta = Infinity: the release comes after its betas) or 'X.Y.Z-beta.N', else null. */
+function parseRunning(value) {
+    const m = typeof value === 'string' ? RUNNING.exec(value) : null;
+    return m ? [Number(m[1]), Number(m[2]), Number(m[3]), m[4] ? Number(m[4]) : Infinity] : null;
+}
+
+const isRunningVersion = (value) => parseRunning(value) !== null;
+
+/** Sign of a − b for two versions ('X.Y.Z' or 'X.Y.Z-beta.N'); null when either is unreadable. */
 function compareVersions(a, b) {
-    const pa = parseVersion(a);
-    const pb = parseVersion(b);
+    const pa = parseRunning(a);
+    const pb = parseRunning(b);
     if (!pa || !pb) return null;
-    return Math.sign(cmp(pa, pb));
+    const order = cmp(pa, pb);
+    if (order) return Math.sign(order);
+    return pa[3] === pb[3] ? 0 : pa[3] < pb[3] ? -1 : 1;
 }
 
 const PARTIAL = /^(0|[1-9]\d*)(?:\.(0|[1-9]\d*|[xX*]))?(?:\.(0|[1-9]\d*|[xX*]))?$/;
@@ -91,4 +103,4 @@ function satisfiesRange(range, nodeVersion) {
     return any;
 }
 
-module.exports = { parseVersion, versionFromTag, compareVersions, satisfiesRange };
+module.exports = { parseVersion, isRunningVersion, versionFromTag, compareVersions, satisfiesRange };

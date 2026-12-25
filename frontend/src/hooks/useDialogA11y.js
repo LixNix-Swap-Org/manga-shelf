@@ -150,6 +150,20 @@ function pressEscape(node) {
  * Modal basics: focus in on open, Tab stays inside, focus returns to the opener. Attach the returned ref to the dialog
  * root. The dialog owns a history entry (Back closes it; `history: false` opts out); a viewport resize keeps the field visible.
  */
+// the roots of the open dialogs, the newest last. A button that disables itself while it has the focus (Speichern) leaves
+// the focus on <body>: a key pressed then belongs to the top dialog, or Escape would do nothing and Tab leave the dialog.
+const dialogNodes = [];
+function onOrphanKey(e) {
+  if ((e.key !== 'Escape' && e.key !== 'Tab') || e.defaultPrevented || (e.target !== document.body && e.target !== document.documentElement)) return;
+  const node = dialogNodes[dialogNodes.length - 1];
+  if (!node?.isConnected) return;
+  node.focus({ preventScroll: true });
+  if (e.key !== 'Escape') return;
+  e.preventDefault();
+  e.stopPropagation();
+  pressEscape(node);
+}
+
 // every mounted dialog of this hook (with or without a history entry), for watchers like "back to Verwaltung"
 let mountedDialogs = 0;
 const dialogListeners = new Set();
@@ -217,9 +231,13 @@ export default function useDialogA11y(open, { returnFocusRef, onClose, history =
       });
     };
     viewport?.addEventListener('resize', keepFieldVisible);
+    if (!dialogNodes.length) document.addEventListener('keydown', onOrphanKey);
+    dialogNodes.push(node);
     mountedDialogs++;
     announceDialogs();
     return () => {
+      dialogNodes.splice(dialogNodes.indexOf(node), 1);
+      if (!dialogNodes.length) document.removeEventListener('keydown', onOrphanKey);
       mountedDialogs--;
       announceDialogs();
       node.removeEventListener('keydown', onKeyDown);

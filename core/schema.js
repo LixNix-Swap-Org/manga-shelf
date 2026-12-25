@@ -5,7 +5,11 @@ const { normalizePublisher, resolvePublisher, publisherKey, loadPublisherAliases
 const { normalizeIsbn } = require('./lib/isbn');
 const { migrateLegacyReadStatus } = require('./lib/owners');
 const { parseLanguage, DEFAULT_LANGUAGE } = require('./lib/language');
-const { backfillCatalog, CATALOG_TRIGGERS_SQL, ANIME_LINK_TRIGGERS_SQL, CATALOG_TRIGGERS_V3_SQL, MARK_SERIES_LOCAL, MARK_VOLUMES_LOCAL, ADOPT_SERIES_SQL, ADOPT_VOLUME_SQL } = require('./lib/catalog');
+const {
+    backfillCatalog, CATALOG_TRIGGERS_SQL, ANIME_LINK_TRIGGERS_SQL, CATALOG_TRIGGERS_V3_SQL, CATALOG_TRIGGERS_V4_SQL, MARK_SERIES_LOCAL, MARK_VOLUMES_LOCAL,
+    ADOPT_SERIES_SQL, ADOPT_VOLUME_SQL, SERIES_OVERLAY_FIELDS, VOLUME_OVERLAY_FIELDS
+} = require('./lib/catalog');
+const { YEAR_LOG_TABLE_SQL, YEAR_LOG_TRIGGERS, YEAR_LOG_TRIGGERS_SQL } = require('./lib/yearLog');
 const { MARK_VIEWS_SQL, MARK_VIEWS, MARK_FOLLOW_TRIGGERS_SQL, MARK_FOLLOW_TRIGGERS, marksOnCatalog, chaptersOnCatalog } = require('./lib/marks');
 const { SERIES_WISHES_SQL, WISH_TRIGGERS_SQL } = require('./lib/wishes');
 const { COPIES_TABLE_SQL, OWNERS_VIEW_SQL, OWNERS_VIEW_LENT_SQL, OWNERS_VIEW_FIRST_SQL, COPY_TRIGGERS, COPY_TRIGGERS_SQL, copiesInPlace } = require('./lib/copies');
@@ -1794,6 +1798,355 @@ function migrationList(log = silentLog) {
                 // 'buy' ("Doch kaufen"). 1 = on, as before (each person decides, like show_todo)
                 const cols = new Set(d.prepare('PRAGMA table_info(users)').all().map(c => c.name));
                 if (!cols.has('shop_special_editions')) d.exec('ALTER TABLE users ADD COLUMN shop_special_editions INTEGER NOT NULL DEFAULT 1;');
+            }
+        },
+        {
+            version: 73,
+            name: 'catalog_take_source_values',
+            up: (d) => {
+                // a series or volume that linked to an entry with an empty field (a cover, a date) kept that field local,
+                // because it differed from the entry: a series in a second shelf then never got the volume covers the first
+                // one had, neither from the cover fill nor from the daily check. The link triggers now take the entry's
+                // source values (Manga Passion, never the text of another shelf: source_fields) into empty fields first
+                // (core/lib/catalog.js CATALOG_TRIGGERS_V4_SQL); rows linked before get the same here.
+                for (const name of ['trg_mangas_catalog_insert', 'trg_mangas_catalog_identity', 'trg_mangas_catalog_shared', 'trg_mangas_catalog_relink',
+                    'trg_volumes_catalog_insert', 'trg_volumes_catalog_identity',
+                    'trg_catalog_series_overlay', 'trg_catalog_volumes_overlay']) d.exec(`DROP TRIGGER IF EXISTS ${name};`);
+                d.exec(CATALOG_TRIGGERS_V4_SQL);
+                const list = (text) => {
+                    try {
+                        const parsed = JSON.parse(text || '[]');
+                        return Array.isArray(parsed) ? parsed.filter(f => typeof f === 'string') : [];
+                    } catch {
+                        return [];
+                    }
+                };
+                const empty = (v) => v === null || v === undefined || v === '';
+                let taken = 0;
+                for (const [table, fields, catalog, link] of [
+                    ['mangas', SERIES_OVERLAY_FIELDS, 'catalog_series', 'catalog_series_id'],
+                    ['volumes', VOLUME_OVERLAY_FIELDS, 'catalog_volumes', 'catalog_volume_id']
+                ]) {
+                    const rows = d.prepare(`SELECT r.id, r.local_fields, ${Object.keys(fields).map(f => `r.${f} AS "r_${f}"`).join(', ')},
+                        ${Object.entries(fields).map(([f, cc]) => `c.${cc} AS "c_${f}"`).join(', ')}, c.source_fields
+                        FROM ${table} r JOIN ${catalog} c ON c.id = r.${link}
+                        WHERE r.local_fields IS NOT NULL AND c.source_fields IS NOT NULL`).all();
+                    for (const row of rows) {
+                        const local = new Set(list(row.local_fields));
+                        const sourced = new Set(list(row.source_fields));
+                        const take = [...local].filter(f => f in fields && sourced.has(f) && empty(row[`r_${f}`]) && !empty(row[`c_${f}`]));
+                        if (!take.length) continue;
+                        for (const f of take) local.delete(f);
+                        d.prepare(`UPDATE ${table} SET ${take.map(f => `${f} = ?`).join(', ')}, local_fields = ? WHERE id = ?`)
+                            .run(...take.map(f => row[`c_${f}`]), local.size ? JSON.stringify([...local].sort()) : null, row.id);
+                        taken++;
+                    }
+                }
+                if (taken) log.info(`[Database Migration] v73: ${taken} series and volumes took empty fields from the catalog`);
+            }
+        },
+        {
+            version: 74,
+            name: 'add_year_log',
+            up: (d) => {
+                // the year log for the year recap (core/lib/yearLog.js): chapters, episodes, finished anime, lendings and the
+                // purchases of copies that go, which the other tables forget by December. Lendings and removed copies come
+                // from triggers on volume_copies and volumes; the lendings there are now start the log, dated as lent
+                d.exec(YEAR_LOG_TABLE_SQL);
+                for (const name of YEAR_LOG_TRIGGERS) d.exec(`DROP TRIGGER IF EXISTS ${name};`);
+                d.exec(YEAR_LOG_TRIGGERS_SQL);
+                d.exec(`
+                    INSERT INTO year_log (user_id, kind, day, copy_id, volume_id, catalog_volume_id, title, volume_number, person_user_id, person_name)
+                    SELECT c.owner_user_id, 'lent', c.lent_at, c.id, v.id, v.catalog_volume_id, COALESCE(m.title, cs.title), v.volume_number,
+                           c.lent_to_user_id, c.lent_to_name
+                    FROM volume_copies c
+                    JOIN volumes v ON v.id = c.volume_id
+                    LEFT JOIN mangas m ON m.id = v.manga_id
+                    LEFT JOIN catalog_volumes cv ON cv.id = v.catalog_volume_id
+                    LEFT JOIN catalog_series cs ON cs.id = cv.series_id
+                    WHERE c.owner_user_id IS NOT NULL AND c.lent_at IS NOT NULL
+                      AND NOT EXISTS (SELECT 1 FROM year_log y WHERE y.kind = 'lent' AND y.copy_id = c.id AND y.ended_day IS NULL);
+                `);
+            }
+        },
+        {
+            version: 75,
+            name: 'add_films_module',
+            up: (d) => {
+                // the module "Filme & Serien" (core/modules/films, beta). Its tables exist whether the module is on or off
+                // (app_settings 'modules'), so switching it off keeps the data.
+                // media_copies (shelf): one film or TV show (an animes row of kind movie/tv) in a shelf, per format; owner
+                // per person, lending like volume_copies; a digital copy only uses store and price.
+                // franchises + franchise_items (shared, like animes): an ordered list of entries, by release or story.
+                // recap_notes (person): own notes per season of an entry.
+                // anime_progress: rewatch_count ("Neu anfangen"), dropped_season/dropped_episode ("Abgebrochen bei").
+                // users.hidden_modules: modules this account hides for itself (JSON list of ids, NULL = none).
+                d.exec(`
+                    CREATE TABLE IF NOT EXISTS media_copies (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        shelf_id INTEGER NOT NULL REFERENCES shelves(id) ON DELETE CASCADE,
+                        anime_id INTEGER NOT NULL REFERENCES animes(id) ON DELETE CASCADE,
+                        owner_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+                        format TEXT NOT NULL CHECK (format IN ('digital', 'uhd', 'bluray', 'dvd', 'other')),
+                        edition TEXT,
+                        steelbook INTEGER NOT NULL DEFAULT 0 CHECK (steelbook IN (0, 1)),
+                        mediabook INTEGER NOT NULL DEFAULT 0 CHECK (mediabook IN (0, 1)),
+                        boxset INTEGER NOT NULL DEFAULT 0 CHECK (boxset IN (0, 1)),
+                        discs INTEGER CHECK (discs IS NULL OR (discs BETWEEN 1 AND 99)),
+                        ean TEXT,
+                        condition TEXT,
+                        store TEXT,
+                        price REAL,
+                        purchase_date TEXT,
+                        location TEXT,
+                        notes TEXT,
+                        lent_to_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+                        lent_to_name TEXT,
+                        lent_at TEXT,
+                        created_at TEXT NOT NULL,
+                        updated_at TEXT NOT NULL
+                    );
+                    CREATE INDEX IF NOT EXISTS idx_media_copies_shelf ON media_copies (shelf_id, anime_id);
+                    CREATE INDEX IF NOT EXISTS idx_media_copies_anime ON media_copies (anime_id);
+                    CREATE TABLE IF NOT EXISTS franchises (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        name TEXT NOT NULL,
+                        description TEXT,
+                        default_order TEXT NOT NULL DEFAULT 'release' CHECK (default_order IN ('release', 'chronological')),
+                        created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+                        created_at TEXT NOT NULL,
+                        updated_at TEXT NOT NULL
+                    );
+                    CREATE TABLE IF NOT EXISTS franchise_items (
+                        franchise_id INTEGER NOT NULL REFERENCES franchises(id) ON DELETE CASCADE,
+                        anime_id INTEGER NOT NULL REFERENCES animes(id) ON DELETE CASCADE,
+                        release_order INTEGER NOT NULL,
+                        chronological_order INTEGER NOT NULL,
+                        entry_kind TEXT NOT NULL DEFAULT 'main' CHECK (entry_kind IN ('main', 'movie', 'special', 'spinoff')),
+                        PRIMARY KEY (franchise_id, anime_id)
+                    );
+                    CREATE INDEX IF NOT EXISTS idx_franchise_items_anime ON franchise_items (anime_id);
+                    CREATE TABLE IF NOT EXISTS recap_notes (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                        anime_id INTEGER NOT NULL REFERENCES animes(id) ON DELETE CASCADE,
+                        season_number INTEGER CHECK (season_number IS NULL OR season_number BETWEEN 1 AND 999),
+                        body TEXT NOT NULL,
+                        spoiler_free INTEGER NOT NULL DEFAULT 1 CHECK (spoiler_free IN (0, 1)),
+                        created_at TEXT NOT NULL,
+                        updated_at TEXT NOT NULL
+                    );
+                    CREATE INDEX IF NOT EXISTS idx_recap_notes_user ON recap_notes (user_id, anime_id);
+                `);
+                const progress = new Set(d.prepare('PRAGMA table_info(anime_progress)').all().map(c => c.name));
+                if (!progress.has('rewatch_count')) d.exec('ALTER TABLE anime_progress ADD COLUMN rewatch_count INTEGER NOT NULL DEFAULT 0;');
+                if (!progress.has('dropped_season')) d.exec('ALTER TABLE anime_progress ADD COLUMN dropped_season INTEGER DEFAULT NULL;');
+                if (!progress.has('dropped_episode')) d.exec('ALTER TABLE anime_progress ADD COLUMN dropped_episode INTEGER DEFAULT NULL;');
+                const users = new Set(d.prepare('PRAGMA table_info(users)').all().map(c => c.name));
+                if (!users.has('hidden_modules')) d.exec('ALTER TABLE users ADD COLUMN hidden_modules TEXT DEFAULT NULL;');
+                // the instance key "omdb" (ratings of IMDb, Rotten Tomatoes and Metacritic): the provider check of
+                // user_api_credentials gets 'omdb', the table is rebuilt like in migration 28
+                const table = d.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'user_api_credentials'").get();
+                if (!table || table.sql.includes("'omdb'")) return;
+                const check = /(CHECK\s*\(\s*provider\s+IN\s*\()([^)]*)(\))/i;
+                const head = /^CREATE TABLE\s+(?:IF NOT EXISTS\s+)?["`]?user_api_credentials["`]?/i;
+                if (!check.test(table.sql) || !head.test(table.sql)) throw new Error('user_api_credentials: unexpected table definition, provider check not found');
+                const ddl = table.sql.replace(check, (_, open, list, close) => `${open}${list},'omdb'${close}`).replace(head, 'CREATE TABLE user_api_credentials_new');
+                const columns = d.prepare('PRAGMA table_info(user_api_credentials)').all().map(c => `"${c.name}"`).join(', ');
+                d.exec(ddl);
+                d.exec(`INSERT INTO user_api_credentials_new (${columns}) SELECT ${columns} FROM user_api_credentials;`);
+                d.exec('DROP TABLE user_api_credentials;');
+                d.exec('ALTER TABLE user_api_credentials_new RENAME TO user_api_credentials;');
+                d.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_user_api_credentials_owner ON user_api_credentials (COALESCE(user_id, 0), provider);');
+            }
+        },
+        {
+            version: 76,
+            name: 'add_user_budgets',
+            up: (d) => {
+                // the module "Mein Budget" (core/modules/budget, beta): one row per account with its own monthly limit in
+                // euro (NULL = none) and what counts as expected (orders, coming volumes, missing volumes with a date)
+                d.exec(`
+                    CREATE TABLE IF NOT EXISTS user_budgets (
+                        user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+                        monthly_limit REAL CHECK (monthly_limit IS NULL OR monthly_limit > 0),
+                        count_orders INTEGER NOT NULL DEFAULT 1 CHECK (count_orders IN (0, 1)),
+                        count_upcoming INTEGER NOT NULL DEFAULT 1 CHECK (count_upcoming IN (0, 1)),
+                        count_missing INTEGER NOT NULL DEFAULT 1 CHECK (count_missing IN (0, 1))
+                    );
+                `);
+            }
+        },
+        {
+            version: 77,
+            name: 'add_cards_module',
+            up: (d) => {
+                // the module "Karten" (core/modules/cards, beta): trading cards by set. The tables exist whether the module is
+                // on or off, so switching it off keeps the data.
+                // card_sets + cards (shared): what a set holds, loaded once from TCGdex, with the last known price in euro.
+                //   A row with a shelf_id is an own set or an own card of that shelf (any game) and seen only there.
+                // card_shelf_sets (shelf): the sets a shelf collects. card_copies (shelf): the copies, equal ones as a count,
+                //   per owner like volume_copies; a graded copy (grader, grade, cert) is only worth its own_value.
+                d.exec(`
+                    CREATE TABLE IF NOT EXISTS card_sets (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        source TEXT NOT NULL CHECK (source IN ('tcgdex', 'own')),
+                        shelf_id INTEGER REFERENCES shelves(id) ON DELETE CASCADE,
+                        game TEXT NOT NULL,
+                        lang TEXT,
+                        source_id TEXT,
+                        name TEXT NOT NULL,
+                        series TEXT,
+                        release_date TEXT,
+                        official INTEGER,
+                        logo TEXT,
+                        created_at TEXT NOT NULL,
+                        CHECK ((source = 'own') = (shelf_id IS NOT NULL))
+                    );
+                    CREATE UNIQUE INDEX IF NOT EXISTS idx_card_sets_source ON card_sets (source, lang, source_id) WHERE source = 'tcgdex';
+                    CREATE INDEX IF NOT EXISTS idx_card_sets_shelf ON card_sets (shelf_id) WHERE shelf_id IS NOT NULL;
+                    CREATE TABLE IF NOT EXISTS cards (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        set_id INTEGER NOT NULL REFERENCES card_sets(id) ON DELETE CASCADE,
+                        shelf_id INTEGER REFERENCES shelves(id) ON DELETE CASCADE,
+                        source_id TEXT,
+                        number TEXT,
+                        position INTEGER NOT NULL DEFAULT 0,
+                        extra INTEGER NOT NULL DEFAULT 0 CHECK (extra IN (0, 1)),
+                        name TEXT NOT NULL,
+                        name_de TEXT,
+                        rarity TEXT,
+                        illustrator TEXT,
+                        dex_id INTEGER,
+                        variants TEXT,
+                        image TEXT,
+                        image_large TEXT,
+                        image_lang TEXT,
+                        price REAL,
+                        price_low REAL,
+                        price_reverse REAL,
+                        price_date TEXT,
+                        checked_at TEXT,
+                        created_at TEXT NOT NULL
+                    );
+                    CREATE UNIQUE INDEX IF NOT EXISTS idx_cards_source ON cards (set_id, source_id) WHERE source_id IS NOT NULL;
+                    CREATE INDEX IF NOT EXISTS idx_cards_set ON cards (set_id, position);
+                    CREATE INDEX IF NOT EXISTS idx_cards_image ON cards (image) WHERE image IS NOT NULL;
+                    CREATE INDEX IF NOT EXISTS idx_cards_image_large ON cards (image_large) WHERE image_large IS NOT NULL;
+                    CREATE TABLE IF NOT EXISTS card_shelf_sets (
+                        shelf_id INTEGER NOT NULL REFERENCES shelves(id) ON DELETE CASCADE,
+                        set_id INTEGER NOT NULL REFERENCES card_sets(id) ON DELETE CASCADE,
+                        created_at TEXT NOT NULL,
+                        PRIMARY KEY (shelf_id, set_id)
+                    );
+                    CREATE INDEX IF NOT EXISTS idx_card_shelf_sets_set ON card_shelf_sets (set_id);
+                    CREATE TABLE IF NOT EXISTS card_copies (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        shelf_id INTEGER NOT NULL REFERENCES shelves(id) ON DELETE CASCADE,
+                        card_id INTEGER NOT NULL REFERENCES cards(id) ON DELETE CASCADE,
+                        owner_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+                        count INTEGER NOT NULL DEFAULT 1 CHECK (count BETWEEN 1 AND 999),
+                        variant TEXT NOT NULL DEFAULT 'normal' CHECK (variant IN ('normal', 'holo', 'reverse', 'first', 'other')),
+                        language TEXT,
+                        condition TEXT,
+                        price REAL,
+                        purchase_date TEXT,
+                        own_value REAL,
+                        value_estimated INTEGER NOT NULL DEFAULT 0 CHECK (value_estimated IN (0, 1)),
+                        grader TEXT,
+                        grade TEXT,
+                        cert TEXT,
+                        photo TEXT,
+                        notes TEXT,
+                        created_at TEXT NOT NULL,
+                        updated_at TEXT NOT NULL
+                    );
+                    CREATE INDEX IF NOT EXISTS idx_card_copies_shelf ON card_copies (shelf_id, card_id);
+                    CREATE INDEX IF NOT EXISTS idx_card_copies_card ON card_copies (card_id);
+                    INSERT OR IGNORE INTO data_versions (scope, version) VALUES ('cards', 0);
+                `);
+                // the server's cover cache (services/coverCache.js) only fetches images a row names and follows this counter:
+                // raised by a new or removed card and a changed image or logo, not by the daily prices
+                const raise = "UPDATE data_versions SET version = version + 1 WHERE scope = 'cards';";
+                d.exec(`
+                    CREATE TRIGGER IF NOT EXISTS trg_dv_card_sets_ins AFTER INSERT ON card_sets WHEN NEW.logo IS NOT NULL BEGIN ${raise} END;
+                    CREATE TRIGGER IF NOT EXISTS trg_dv_card_sets_upd AFTER UPDATE OF logo ON card_sets WHEN NEW.logo IS NOT OLD.logo BEGIN ${raise} END;
+                    CREATE TRIGGER IF NOT EXISTS trg_dv_cards_ins AFTER INSERT ON cards WHEN NEW.image IS NOT NULL BEGIN ${raise} END;
+                    CREATE TRIGGER IF NOT EXISTS trg_dv_cards_del AFTER DELETE ON cards WHEN OLD.image IS NOT NULL BEGIN ${raise} END;
+                    CREATE TRIGGER IF NOT EXISTS trg_dv_cards_upd AFTER UPDATE OF image, image_large ON cards
+                        WHEN NEW.image IS NOT OLD.image OR NEW.image_large IS NOT OLD.image_large BEGIN ${raise} END;
+                `);
+            }
+        },
+        {
+            version: 78,
+            name: 'add_boardgames_module',
+            up: (d) => {
+                // the module "Brettspiele" (core/modules/boardgames, beta), all of it in the shelf layer. An expansion is a game
+                // with a base_id. bgg_id, bgdb_slug and ean wait for a later online search. A player is an account of the shelf
+                // or only a name; the name stays when the account goes.
+                d.exec(`
+                    CREATE TABLE IF NOT EXISTS board_games (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        shelf_id INTEGER NOT NULL REFERENCES shelves(id) ON DELETE CASCADE,
+                        base_id INTEGER REFERENCES board_games(id) ON DELETE CASCADE,
+                        name TEXT NOT NULL,
+                        image TEXT,
+                        min_players INTEGER,
+                        max_players INTEGER,
+                        min_minutes INTEGER,
+                        max_minutes INTEGER,
+                        min_age INTEGER,
+                        coop INTEGER NOT NULL DEFAULT 0 CHECK (coop IN (0, 1)),
+                        wished INTEGER NOT NULL DEFAULT 0 CHECK (wished IN (0, 1)),
+                        owner_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+                        lent_to_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+                        lent_to_name TEXT,
+                        lent_at TEXT,
+                        notes TEXT,
+                        bgg_id INTEGER,
+                        bgdb_slug TEXT,
+                        ean TEXT,
+                        created_at TEXT NOT NULL,
+                        updated_at TEXT NOT NULL
+                    );
+                    CREATE INDEX IF NOT EXISTS idx_board_games_shelf ON board_games (shelf_id);
+                    CREATE INDEX IF NOT EXISTS idx_board_games_base ON board_games (base_id) WHERE base_id IS NOT NULL;
+                    CREATE TABLE IF NOT EXISTS board_game_plays (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        shelf_id INTEGER NOT NULL REFERENCES shelves(id) ON DELETE CASCADE,
+                        game_id INTEGER NOT NULL REFERENCES board_games(id) ON DELETE CASCADE,
+                        played_on TEXT NOT NULL,
+                        minutes INTEGER,
+                        mode TEXT NOT NULL DEFAULT 'versus' CHECK (mode IN ('versus', 'together')),
+                        won INTEGER CHECK (won IN (0, 1)),
+                        notes TEXT,
+                        created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+                        created_at TEXT NOT NULL,
+                        updated_at TEXT NOT NULL
+                    );
+                    CREATE INDEX IF NOT EXISTS idx_board_game_plays_game ON board_game_plays (game_id, played_on);
+                    CREATE INDEX IF NOT EXISTS idx_board_game_plays_shelf ON board_game_plays (shelf_id);
+                    CREATE TABLE IF NOT EXISTS board_game_players (
+                        play_id INTEGER NOT NULL REFERENCES board_game_plays(id) ON DELETE CASCADE,
+                        position INTEGER NOT NULL,
+                        user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+                        name TEXT NOT NULL,
+                        score REAL,
+                        winner INTEGER NOT NULL DEFAULT 0 CHECK (winner IN (0, 1)),
+                        PRIMARY KEY (play_id, position)
+                    );
+                `);
+            }
+        },
+        {
+            version: 79,
+            name: 'year_log_lent_takeover',
+            up: (d) => {
+                // the lending triggers of the year log also follow the owner: a lent copy of the household that somebody takes
+                // over was missing in the log (databases of the 4.6.0 betas have the triggers of migration 74 as they were)
+                for (const name of YEAR_LOG_TRIGGERS) d.exec(`DROP TRIGGER IF EXISTS ${name};`);
+                d.exec(YEAR_LOG_TRIGGERS_SQL);
             }
         }
     ];

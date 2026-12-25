@@ -17,15 +17,17 @@ import useWhatsNew from './hooks/useWhatsNew';
 import AnimeSearchHits, { animeSearchHits, ANIME_SEARCH_MIN_CHARS } from './components/dashboard/AnimeSearchHits';
 import DashboardFooter from './components/dashboard/DashboardFooter';
 import ScanCandidatesDialog from './components/dashboard/ScanCandidatesDialog';
+import StackScan from './components/scan/StackScan';
 import { MAIN_ID, SkipLink, useDocumentTitle, usePageHeading } from './components/common/PageChrome';
 import { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback, lazy, Suspense } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { RefreshCw } from 'lucide-react';
 import { normalizePubName, peopleOnEveryShelf } from './utils/volumeHelpers';
 import { buildScanPrefill, SCAN_VOLUME_STATE } from './utils/scanHelpers';
+import { rememberScanMode } from './utils/scanMode';
 import { getStatusBadge } from './utils/collectionHelpers';
 import { monthNames } from './utils/format';
-import { isLocalMode } from './utils/api';
+import api, { isLocalMode } from './utils/api';
 import { mpMatchesSelection } from './utils/radarHelpers';
 import {
   parseInitialView, viewSearch
@@ -46,10 +48,15 @@ import { dialogEntryOnTop } from './hooks/useDialogA11y';
 import usePullToRefresh, { useForegroundRefresh, PULL_THRESHOLD_PX } from './hooks/usePullToRefresh';
 import { invalidateShelves } from './utils/shelfScope';
 import { notify } from './utils/notify';
+import { withoutPendingBuys } from './utils/shoppingPending';
 import useDashboardScan from './hooks/useDashboardScan';
 import useAccountDialogRequests from './hooks/useAccountDialogRequests';
 import useAccountDefaults from './hooks/useAccountDefaults';
-import { t } from './i18n/index.js';
+import useModules from './hooks/useModules';
+import { rewatchUndo } from './components/films/rewatchUndo';
+import { moduleById, moduleOfView } from './modules/index.js';
+import { kindOf } from './utils/animeHelpers';
+import { t, tc } from './i18n/index.js';
 
 // dialogs are loaded on first use and mounted only while open
 const UserManagementModal = lazy(() => import('./components/modals/UserManagementModal'));
@@ -62,12 +69,20 @@ const StatsPage = lazy(() => import('./components/modals/StatsPage'));
 const AddMangaModal = lazy(() => import('./components/modals/AddMangaModal'));
 const CsvExchangeModal = lazy(() => import('./components/dashboard/CsvExchangeModal'));
 const AnimeRadarView = lazy(() => import('./components/dashboard/AnimeRadarView'));
+// the module "Filme & Serien" (beta): loaded only when someone opens it
+const FilmsView = lazy(() => import('./components/films/FilmsView'));
+const FilmReleasesView = lazy(() => import('./components/films/FilmReleasesView'));
+// the module "Karten" (beta), the same way
+const CardsView = lazy(() => import('./components/cards/CardsView'));
+// the module "Brettspiele" (beta)
+const BoardgamesView = lazy(() => import('./components/boardgames/BoardgamesView'));
 const OnlineResults = lazy(() => import('./components/dashboard/OnlineResults'));
 const QuickOnlineHits = lazy(() => import('./components/dashboard/OnlineResults').then((m) => ({ default: m.QuickOnlineHits })));
-const ConfirmDialog = lazy(() => import('./components/modals/ConfirmDialog'));
 
 // i18n
-const VIEW_TITLES = { shelf: 'Sammlung', shopping: 'Einkaufsliste', radar: 'Release-Radar', anime: 'Anime', episodes: 'Anime-Radar' };
+const VIEW_TITLES = { shelf: 'Sammlung', shopping: 'Einkaufsliste', radar: 'Release-Radar', anime: 'Anime', episodes: 'Anime-Radar', films: 'Filme & Serien', filmdates: 'Film-Termine', boardgames: 'Brettspiele' };
+// "Karten" has two meanings in other languages, so the trading cards bring their context
+const viewTitle = (view) => (view === 'cards' ? tc('trading', 'Karten') : t(VIEW_TITLES[view] || VIEW_TITLES.shelf));
 const ANIME_VIEW = 'anime';
 // The Anime tab's count comes from the device cache until /api/anime ran once; load it in the
 // background a little after the page is up, so the count is current without opening the tab.
@@ -90,6 +105,13 @@ const addTargetOf = (search) => {
     return null;
   }
 };
+/** ?entry=<id> next to ?view=anime or films: the entry whose dialog opens ("Dazu gehört" on a series page). */
+const entryTargetOf = (search) => {
+  const params = new URLSearchParams(search || '');
+  const id = params.get('entry');
+  const view = params.get('view');
+  return (view === ANIME_VIEW || view === 'films') && /^\d+$/.test(id || '') ? { id: Number(id), view } : null;
+};
 export { SHARED_NO_ISBN_MESSAGE, SHARED_MP_LINK_MESSAGE } from './hooks/useDashboardScan';
 
 export default function Dashboard({ user, onLogout, onLocalReplaced }) {
@@ -108,12 +130,13 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
   const [initialView] = useState(() => parseInitialView(location.search));
   const activeMainView = parseInitialView(location.search).mainView;
   const statsRoute = statsTabFromPath(location.pathname);
-  useDocumentTitle(t(statsRoute ? 'Statistiken' : (VIEW_TITLES[activeMainView] || VIEW_TITLES.shelf)));
+  useDocumentTitle(statsRoute ? t('Statistiken') : viewTitle(activeMainView));
   const headingRef = usePageHeading();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showAddModal, setShowAddModal] = useState(false);
   const [scanPrefill, setScanPrefill] = useState(null); // ISBN scan without a matching series: opens the add dialog prefilled
+  const [stackMode, setStackMode] = useState(null); // "Mehrere Bände scannen": 'multi', 'one' (switched back in it) or null
   const [scanChoice, setScanChoice] = useState(null); // { candidates, book, isbn }: several series match a scan
 
   // Modal visibility states
@@ -146,12 +169,7 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
   const showTodo = accountDefaults.showTodo !== false;
   const showNewVolumes = accountDefaults.showNewVolumes !== false;
 
-  // the badges of the other views follow a delete and a restore from the trash toast
-  const afterDeleteRef = useRef(null);
-  const onSeriesRestored = useCallback(() => afterDeleteRef.current?.(), []);
-  const { mangas, loading, refreshing, dataAt, error: mangasError, fetchMangas, handleDeleteManga } = useMangaList({
-    user, canEdit, onRestored: onSeriesRestored
-  });
+  const { mangas, loading, refreshing, dataAt, error: mangasError, fetchMangas } = useMangaList({ user });
 
   // the shelf filters are mirrored into the query string (replacing the entry), next to ?view=
   const filterUrl = {
@@ -168,7 +186,7 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
     loading: loading || refreshing, userId: user?.id, url: filterUrl, shelvesEnabled: !isOfflineMode, loadShelfRoles: canEdit && !isOfflineMode
   });
   const handleAuthorClick = useCallback((name) => setAuthorFilter(String(name || '').trim()), [setAuthorFilter]);
-  // shelves where the user is a viewer: their series cards offer no delete
+  // shelves where the user is a viewer
   const readOnlyShelves = useMemo(() => new Set((shelves || []).filter((s) => s.role === 'viewer').map((s) => s.id)), [shelves]);
   // their series: a scanned volume of one is not bookable in the shop basket
   const readOnlySeries = useMemo(() => new Set(readOnlyShelves.size ? (mangas || []).filter((m) => readOnlyShelves.has(m.shelf_id)).map((m) => m.id) : []), [mangas, readOnlyShelves]);
@@ -193,10 +211,16 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
   const statsTab = isOfflineMode ? null : statsRoute;
   const shownView = statsTab ? null : activeMainView;
   const leaveStats = useCallback(() => {
-    // back where the page was opened from; a page opened from outside (a link, the app shortcut) leads to the shelf
-    if ((window.history.state?.idx ?? 0) > 0) navigate(-1);
+    // back where the page was opened from, past the tabs looked at since (statsDepth); a page opened from outside (a link,
+    // the app shortcut) leads to the shelf
+    const depth = Number(location.state?.statsDepth) || 0;
+    if ((window.history.state?.idx ?? 0) > depth) navigate(-(depth + 1));
     else navigate('/', { replace: true });
-  }, [navigate]);
+  }, [navigate, location.state]);
+  // every tab is its own step, so the browser's Back leads to the tab before
+  const openStatsTab = (tab) => {
+    if (tab !== statsTab) navigate(statsPath(tab), { state: { statsDepth: (Number(location.state?.statsDepth) || 0) + 1 } });
+  };
   useEffect(() => {
     if (statsRoute && isOfflineMode) navigate('/', { replace: true });
   }, [statsRoute, isOfflineMode, navigate]);
@@ -217,6 +241,9 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
     shoppingSearch, setShoppingSearch, buyingIds, shoppingError, offlineLastUpdated, cacheWriteFailed, pendingPurchases, failedPurchases,
     fetchShoppingList, handleQuickBuy, handleAddBought, syncPendingPurchases
   } = useShoppingList({ user, setNetworkOffline, fetchMangas, shelfFilter, onShelfMissing });
+  // volumes just marked "Gekauft" (still in their undo time) leave the tab and bottom bar counts at once
+  const [pendingBuys, setPendingBuys] = useState(() => new Set());
+  const badgeShopping = useMemo(() => withoutPendingBuys(shoppingData, pendingBuys), [shoppingData, pendingBuys]);
 
   const {
     radarData, loadingRadar, radarError, radarPublisherFilter, setRadarPublisherFilter, radarStatusFilter, setRadarStatusFilter,
@@ -252,6 +279,24 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
   }, [shopSpecials]);
 
   const anime = useAnimeList({ user });
+  // built-in modules (GET /api/modules): with "Filme & Serien" on, films and shows leave the anime tab for their own
+  const modules = useModules({ enabled: Boolean(user), watch: true });
+  const animeShown = modules.shown('anime');
+  const filmsShown = modules.shown('films');
+  const cardsShown = modules.shown('cards');
+  const boardgamesShown = modules.shown('boardgames');
+  const [cardsRefresh, setCardsRefresh] = useState(0);
+  const [boardgamesRefresh, setBoardgamesRefresh] = useState(0);
+  const animeOnly = useMemo(() => (filmsShown ? anime.list.filter((a) => kindOf(a) === 'anime') : anime.list), [anime.list, filmsShown]);
+  const filmList = useMemo(() => anime.list.filter((a) => kindOf(a) !== 'anime'), [anime.list]);
+  const [filmsTab, setFilmsTab] = useState('liste');
+  const [filmCopyFor, setFilmCopyFor] = useState(null); // title id whose empty copy form the collection opens
+  const filmCopyDone = useCallback(() => setFilmCopyFor(null), []);
+  // ?view=films&tab=sammlung (the "Öffnen" of a lent disc in "Zu erledigen") opens that part of the films tab
+  const filmsTabParam = activeMainView === 'films' ? new URLSearchParams(location.search).get('tab') : null;
+  useEffect(() => {
+    if (filmsTabParam && moduleById('films')?.tabs.includes(filmsTabParam)) setFilmsTab(filmsTabParam);
+  }, [filmsTabParam]);
   const episodeAlerts = useEpisodeAlerts(anime.list);
   const animeTagNames = useMemo(() => tagCounts(anime.list).map((x) => x.name), [anime.list]);
   const activeViewRef = useRef(activeMainView);
@@ -284,7 +329,9 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
   // the installed app comes back from the background: reload the shelf (the shopping list refreshes itself)
   useForegroundRefresh(() => { if (!isOfflineMode) fetchMangas(); });
   const { pullDistance, refreshing: pulling } = usePullToRefresh(async () => {
-    await Promise.all([fetchMangas(), activeMainView === 'shopping' ? fetchShoppingList() : null, (activeMainView === ANIME_VIEW || activeMainView === 'episodes') ? anime.fetchAnime() : null]);
+    if (activeMainView === 'cards') setCardsRefresh((n) => n + 1);
+    if (activeMainView === 'boardgames') setBoardgamesRefresh((n) => n + 1);
+    await Promise.all([fetchMangas(), activeMainView === 'shopping' ? fetchShoppingList() : null, (activeMainView === ANIME_VIEW || activeMainView === 'episodes' || activeMainView === 'films') ? anime.fetchAnime() : null]);
   }, { enabled: !isOfflineMode });
 
   useEffect(() => {
@@ -300,6 +347,10 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
       anime.fetchAnime();
       anime.syncList();
     }
+    if (activeMainView === 'films') {
+      anime.fetchAnime();
+      anime.fetchSources();
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only on mount and on an offline change
   }, [user?.offline]);
 
@@ -309,6 +360,15 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
     if (target === null) return;
     if (canEdit && !user?.offline) setAnimeAdd({ mangaId: target });
     navigate({ search: viewSearch(location.search, ANIME_VIEW) }, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reacts only to the URL
+  }, [location.search]);
+
+  // ?view=anime&entry=<id> (or films) opens that entry
+  useEffect(() => {
+    const target = entryTargetOf(location.search);
+    if (target === null) return;
+    if (!user?.offline) setAnimeDetailId(target.id);
+    navigate({ search: viewSearch(location.search, target.view) }, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reacts only to the URL
   }, [location.search]);
 
@@ -329,6 +389,10 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
     if (view === 'episodes') {
       anime.fetchAnime();
       anime.syncList();
+    }
+    if (view === 'films') {
+      anime.fetchAnime();
+      anime.fetchSources();
     }
     if (view === 'radar') {
       fetchReleaseRadar();
@@ -373,6 +437,14 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
     navigate({ search: nextSearch });
   };
   setViewRef.current = setView;
+
+  // a view of a module that is switched off or hidden (an old link, a switch meanwhile) leads to the shelf
+  const viewModule = moduleOfView(activeMainView);
+  const viewHidden = modules.loaded && viewModule !== null && !modules.shown(viewModule);
+  useEffect(() => {
+    if (viewHidden) navigate({ search: viewSearch(location.search, 'shelf') }, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reacts to the switch only
+  }, [viewHidden]);
 
   const closeAddModal = useCallback(() => {
     setShowAddModal(false);
@@ -479,6 +551,19 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
   const shopScanRef = useRef(null);
   const handleBarcodeDetected = (code) => (shownView === 'shopping' && shopScanRef.current ? shopScanRef.current(code) : scanSeries(code));
 
+  const openStackScan = useCallback(() => {
+    rememberScanMode('multi');
+    setStackMode('multi');
+  }, []);
+  // after saving (or undoing) a scan list; the lists it may have changed
+  const refreshStackRef = useRef(null);
+  refreshStackRef.current = () => {
+    fetchMangas();
+    fetchShoppingList();
+    fetchReleaseRadar();
+  };
+  const refreshAfterStack = useCallback(() => refreshStackRef.current(), []);
+
   const handleOpenStats = useCallback(() => {
     if (isOfflineMode) return;
     navigate(STATS_PATH);
@@ -489,20 +574,6 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
     setScanPrefill(null);
     setShowAddModal(true);
   }, [canEdit]);
-
-  const [deleteTarget, setDeleteTarget] = useState(null);
-
-  // stable for the memoised grid
-  afterDeleteRef.current = () => {
-    fetchShoppingList();
-    if (!user?.offline) fetchReleaseRadar();
-  };
-  const onDeleteManga = useCallback((e, id, title) => {
-    e?.stopPropagation?.();
-    e?.preventDefault?.();
-    setDeleteTarget({ id, title });
-  }, []);
-
 
   // a restore from the header's local backup dialog: App reloads the profile, the shelf reloads its data
   const handleLocalReplaced = async () => {
@@ -527,6 +598,18 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
     try { await anime.update(id, { manga_id: mangaId }); } catch (err) { notify.error(err); }
   }, [anime.update]); // eslint-disable-line react-hooks/exhaustive-deps -- the action is stable
   const handleOpenAnime = useCallback((entry) => setAnimeDetailId(entry.id), []);
+  const handleWatchNow = useCallback(async (id, { again = false } = {}) => {
+    try {
+      let undo = {};
+      if (again) {
+        undo = rewatchUndo(id, await api.post(`/api/films/entries/${id}/rewatch`), () => anime.fetchAnime());
+        anime.fetchAnime();
+      } else await anime.updateProgress(id, { status: 'Schaue' });
+      notify.success(t('Viel Spaß! Steht jetzt auf „Schaue“.'), undo);
+    } catch (err) {
+      notify.error(err);
+    }
+  }, [anime.updateProgress]); // eslint-disable-line react-hooks/exhaustive-deps -- the action is stable
 
   const handleOpenUsersModal = () => {
     setShowUsersModal(true);
@@ -564,6 +647,7 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
         activeMainView={statsTab ? 'stats' : activeMainView}
         canEdit={canEdit}
         handleBarcodeDetected={handleBarcodeDetected}
+        onMultiScan={canEdit && !isOfflineMode ? openStackScan : null}
         handleInstallClick={handleInstallClick}
         handleOpenCsvModal={handleOpenCsvModal}
         handleOpenModal={handleOpenModal}
@@ -594,8 +678,12 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
         setMobileMenuOpen={setMobileMenuOpen}
         setSearch={setSearch}
         setView={setView}
-        shoppingData={shoppingData}
+        shoppingData={badgeShopping}
         user={user}
+        showAnime={animeShown}
+        showFilms={filmsShown}
+        showCards={cardsShown}
+        showBoardgames={boardgamesShown}
       />
 
       {(pullDistance > 0 || pulling) && (
@@ -616,7 +704,7 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
             <StatsPage
               user={user}
               tab={statsTab}
-              onTab={(tab) => navigate(statsPath(tab), { replace: true })}
+              onTab={openStatsTab}
               onBack={leaveStats}
               onDataChanged={() => {
                 loadPublisherNames({ force: true });
@@ -638,8 +726,13 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
           activeMainView={activeMainView}
           onSelectView={setView}
           mangaCount={mangas.length}
-          animeCount={anime.list.length}
-          shoppingData={shoppingData}
+          animeCount={animeOnly.length}
+          filmCount={filmList.length}
+          showAnime={animeShown}
+          showFilms={filmsShown}
+          showCards={cardsShown}
+          showBoardgames={boardgamesShown}
+          shoppingData={badgeShopping}
           radarData={radarData}
         />}
 
@@ -732,7 +825,6 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
           error={mangasError}
           filtered={filtered}
           getStatusBadge={getStatusBadge}
-          handleDeleteManga={onDeleteManga}
           handleOpenModal={handleOpenModal}
           isOffline={isOfflineMode}
           loading={loading}
@@ -759,7 +851,6 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
           setLanguageFilter={setLanguageFilter}
           shelfFilter={shelfFilter}
           setShelfFilter={setShelfFilter}
-          readOnlyShelves={readOnlyShelves}
           onAuthorClick={handleAuthorClick}
           searchExtras={searchExtras}
           showOwners={availablePersons.length > 1}
@@ -783,6 +874,7 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
         normalizePubName={normalizePubName}
         setActiveMainView={setView}
         scanRef={shopScanRef}
+        onPendingBuys={setPendingBuys}
         canEdit={canQuickBuy}
         handleQuickBuy={handleQuickBuy}
         handleAddBought={handleAddBought}
@@ -797,12 +889,13 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
         onClearShelf={clearShelfScope}
         readOnlySeries={readOnlySeries}
         people={householdPeople}
+        budgetOn={modules.shown('budget')}
       />
     )}
 
-    {shownView === ANIME_VIEW && (
+    {shownView === ANIME_VIEW && animeShown && (
       <AnimeView
-        list={anime.list}
+        list={animeOnly}
         loaded={anime.loaded}
         loading={anime.loading}
         error={anime.error}
@@ -827,7 +920,63 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
       />
     )}
 
-    {shownView === 'episodes' && (
+    {shownView === 'films' && filmsShown && (
+      <Suspense fallback={null}>
+        <FilmsView
+          tab={filmsTab}
+          onTab={setFilmsTab}
+          entries={anime.list}
+          user={user}
+          canEdit={canEdit && !user?.offline}
+          onOpenTitle={setAnimeDetailId}
+          onWatch={handleWatchNow}
+          addCopyFor={filmCopyFor}
+          onAddCopyDone={filmCopyDone}
+          listProps={{
+            list: filmList,
+            loaded: anime.loaded,
+            loading: anime.loading,
+            error: anime.error,
+            fromCache: anime.fromCache,
+            cacheAt: anime.cacheAt,
+            sources: anime.sources,
+            listSync: null,
+            canEdit,
+            user,
+            onAdd: () => setAnimeAdd({ mangaId: null, films: true }),
+            onOpen: handleOpenAnime,
+            onPlusOne: handleAnimePlusOne,
+            onStatusChange: handleAnimeStatus,
+            onRetry: anime.fetchAnime,
+            onOpenAccount: user?.offline ? null : openApiKeys,
+            onRefresh: anime.refreshList,
+            onSearchAnime: searchAnimeForMatch,
+            onAddEntry: anime.add,
+            onOpenId: setAnimeDetailId
+          }}
+        />
+      </Suspense>
+    )}
+
+    {shownView === 'cards' && cardsShown && (
+      <Suspense fallback={null}>
+        <CardsView user={user} canEdit={canEdit} offline={Boolean(isOfflineMode || user?.offline)} refreshKey={cardsRefresh} />
+      </Suspense>
+    )}
+
+    {shownView === 'boardgames' && boardgamesShown && (
+      <Suspense fallback={null}>
+        <BoardgamesView user={user} canEdit={canEdit} offline={Boolean(isOfflineMode || user?.offline)} refreshKey={boardgamesRefresh} />
+      </Suspense>
+    )}
+
+    {shownView === 'filmdates' && filmsShown && (
+      <Suspense fallback={null}>
+        <FilmReleasesView onOpenTitle={setAnimeDetailId} />
+      </Suspense>
+    )}
+
+    {shownView === 'episodes' && animeShown && (
       <Suspense fallback={null}>
         <AnimeRadarView
           list={anime.list}
@@ -896,6 +1045,8 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
         shelfFilter={shelfFilter}
         setShelfFilter={setShelfFilter}
         userId={user?.id}
+        user={user}
+        budgetOn={modules.shown('budget')}
       />
     )}
     </main>
@@ -962,6 +1113,8 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
           setAnimeDetailId={setAnimeDetailId}
           animeEntry={animeEntry}
           animeTagNames={animeTagNames}
+          filmsShown={filmsShown}
+          onOpenFilmCollection={(titleId) => { setAnimeDetailId(null); setFilmCopyFor(titleId || null); setFilmsTab('sammlung'); setView('films'); window.scrollTo(0, 0); }}
         />
 
         {showUsersModal && <UserManagementModal isOpen onClose={() => setShowUsersModal(false)} currentUser={user} />}
@@ -992,25 +1145,6 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
           />
         )}
 
-        {deleteTarget && (
-          <ConfirmDialog
-            isOpen
-            title={t('Manga löschen')}
-            message={t('Möchtest du "{title}" wirklich löschen? Die Reihe kommt mit allen Bänden in den Papierkorb (30 Tage wiederherstellbar).', { title: deleteTarget.title })}
-            confirmLabel={t('Löschen')}
-            cancelLabel={t('Abbrechen')}
-            isDanger={true}
-            onConfirm={async () => {
-              const target = deleteTarget;
-              setDeleteTarget(null);
-              if (target && (await handleDeleteManga(null, target.id, target.title, true))) {
-                afterDeleteRef.current();
-              }
-            }}
-            onCancel={() => setDeleteTarget(null)}
-          />
-        )}
-
         <DashboardToolDialogs
           tool={activeToolModal}
           setTool={setActiveToolModal}
@@ -1027,6 +1161,19 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
           onShelfMissing={onShelfMissing}
         />
       </Suspense>
+
+      <StackScan
+        mode={canEdit ? stackMode : null}
+        setMode={setStackMode}
+        onDetected={handleBarcodeDetected}
+        user={user}
+        people={householdPeople}
+        shelves={shelves}
+        shelfId={scopedShelfId}
+        mangas={mangas}
+        readOnlySeries={readOnlySeries}
+        onSaved={refreshAfterStack}
+      />
 
       {scanChoice && (
         <ScanCandidatesDialog

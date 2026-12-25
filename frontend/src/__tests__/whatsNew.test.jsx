@@ -153,6 +153,9 @@ describe('utils/whatsNew: the CHANGELOG per version', () => {
     expect(compareVersions('4.10.0', '4.9.9')).toBe(1);
     expect(compareVersions('4.2.0', '4.2.0')).toBe(0);
     expect(compareVersions('dev', '4.2.0')).toBe(-1);
+    expect(compareVersions('4.6.0-beta.1', '4.5.0')).toBe(1);
+    expect(compareVersions('4.6.0-beta.10', '4.6.0-beta.9')).toBe(1);
+    expect(compareVersions('4.6.0', '4.6.0-beta.2')).toBe(1);
     expect(versionsSince(versions, '4.1.0', '4.2.0').map((v) => v.version)).toEqual(['4.2.0']);
     expect(versionsSince(versions, '4.1.0', '4.3.0').map((v) => v.version)).toEqual(['4.3.0', '4.2.0']);
     expect(versionsUpTo(versions, '4.2.0').map((v) => v.version)).toEqual(['4.2.0', '4.1.0']);
@@ -220,6 +223,11 @@ describe('CHANGELOG.md as the app reads it', () => {
       expect(entry.before, entry.version).toEqual([]);
     });
     expect(unreleasedShape(REAL_DE)).toEqual(unreleasedShape(REAL));
+  });
+
+  it('German texts the app shows nest quotes as „…‚…‘…“, never as „„…“ or ““', () => {
+    const german = [changelogSince(REAL_DE), ...versions.map((v) => v.forAll.join('\n'))].join('\n');
+    expect(german.match(/.{0,40}(„„|““).{0,20}/g) ?? []).toEqual([]);
   });
 
   it('every version from 4.0.0 on with notes before updating has them in German too', () => {
@@ -367,6 +375,17 @@ describe('WhatsNewDialog', () => {
     // a version without a German block: its English list
     fireEvent.click(screen.getByRole('button', { name: /^4\.2\.0/ }));
     expect(await screen.findByText('Für diese Version gibt es die Liste nur auf Englisch.')).toBeTruthy();
+  });
+
+  it('takes the icon from the title first: the 4.5.0 cover card shows the image, not the cart', async () => {
+    const { loadChangelog } = await import('../components/whatsNew/changelog.js');
+    loadChangelog.mockResolvedValueOnce(parseChangelog(changelogSince(REAL)));
+    render(<WhatsNewDialog current="4.5.0" since="4.4.0" onClose={vi.fn()} onLink={vi.fn()} />);
+    const card = (await screen.findByText('Die richtigen Bandcover, gleich')).closest('li');
+    expect(card.querySelector('svg.lucide-image')).toBeTruthy();
+    expect(card.querySelector('svg.lucide-shopping-cart')).toBeNull();
+    const shop = screen.getByText('„Nicht kaufen“ auf der Einkaufsliste').closest('li');
+    expect(shop.querySelector('svg.lucide-shopping-cart')).toBeTruthy();
   });
 
   it('admins switch to the whole section with the notes before updating and the technical label', async () => {

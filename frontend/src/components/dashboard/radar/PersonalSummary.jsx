@@ -161,7 +161,7 @@ export default function PersonalSummary({
             <h2 className="text-lg font-bold text-white flex items-center gap-2">
               <span>{t('Meine Vorbestellungen & Lieferungen')}</span>
               {radarData && (
-                <span className="bg-sky-500/20 text-sky-300 text-xs px-2.5 py-0.5 rounded-full border border-sky-500/30 font-mono font-bold">
+                <span className="bg-sky-500/20 text-sky-300 text-xs px-2.5 py-0.5 rounded-full border border-sky-500/30 font-mono font-bold whitespace-nowrap shrink-0">
                   {formatCount(radarData.total_releases, 'Band', 'Bände')}
                 </span>
               )}
@@ -177,7 +177,7 @@ export default function PersonalSummary({
         <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full md:w-auto">
           <div className="bg-slate-950/70 border border-slate-800 px-3.5 py-2 rounded-xl text-right flex-1 sm:flex-initial">
             <p className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold flex items-center justify-end gap-1">
-              <Package className="w-3 h-3 text-sky-400" /> {t('Vorbestellt ({count})', { count: radarData ? radarData.preordered_count : '–' })}
+              <Package className="w-3 h-3 text-sky-400" /> {t('Bestellt ({count})', { count: radarData ? radarData.preordered_count : '–' })}
             </p>
             <p className="text-base sm:text-lg font-extrabold text-sky-400 font-mono">
               {radarData ? euro(radarData.preordered_budget) : '–'}

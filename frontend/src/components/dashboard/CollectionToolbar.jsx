@@ -81,7 +81,7 @@ export default function CollectionToolbar({
             type="button"
             aria-pressed={statusFilter === tab.id}
             onClick={() => setStatusFilter(tab.id)}
-            className={`px-2.5 sm:px-3 py-1.5 rounded-lg font-medium transition-all whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
+            className={`hit-44-row px-2.5 sm:px-3 py-1.5 rounded-lg font-medium transition-all whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
               statusFilter === tab.id 
                 ? 'bg-brand-700 text-white shadow-sm' 
                 : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
@@ -285,6 +285,7 @@ export default function CollectionToolbar({
               setLanguageFilter?.('ALL');
               setShelfFilter?.('ALL');
               setPersonFilter?.('ALL');
+              setGroupBy?.('none');
               setSearch('');
             }}
             className="btn-secondary py-1.5 px-2.5 text-xs text-sky-400 hover:text-sky-300 flex items-center gap-1 border-sky-500/30 shrink-0"

@@ -63,6 +63,16 @@ describe('VolumeFilterBar', () => {
     expect(screen.getByRole('button', { name: 'Vorbestellt (2)' })).toBeTruthy();
   });
 
+  it('box sets and special editions are no missing volumes: the chip leaves them out, the toggle names them apart', () => {
+    const { unmount } = render(<VolumeFilterBar {...props({ detectedGaps: ['4', '5', 'Schuber 1'], extraGapCount: 1, showGaps: true })} />);
+    expect(screen.getByRole('button', { name: 'Fehlt noch (1 + 2 Lücken)' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Lücken: 2 fehlend \+ 1 Extra\s*AN/ })).toBeTruthy();
+    unmount();
+    render(<VolumeFilterBar {...props({ detectedGaps: ['Schuber 1', 'Schuber 2'], extraGapCount: 2, showGaps: true })} />);
+    expect(screen.getByRole('button', { name: 'Fehlt noch (1)' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Lücken: 2 Extras\s*AN/ })).toBeTruthy();
+  });
+
   it('chips call their setters', () => {
     const p = props({ schuberCount: 1, specialEditionCount: 2, hasActiveFilters: true });
     render(<VolumeFilterBar {...p} />);

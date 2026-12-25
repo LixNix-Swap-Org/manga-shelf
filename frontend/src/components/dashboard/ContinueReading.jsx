@@ -79,7 +79,7 @@ export default function ContinueReading({ userId, enabled = true, canMark = fals
             <li key={item.manga_id} className="relative">
               <Link
                 to={`/manga/${item.manga_id}`}
-                className={`continue-reading-entry glass-panel flex items-center gap-3 p-2.5 ${canMark ? 'pr-24 sm:pr-2.5 sm:pb-[3.875rem] xl:pr-24 xl:pb-2.5' : ''} rounded-2xl border border-slate-800/80 hover:border-emerald-500/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400`}
+                className={`continue-reading-entry glass-panel flex items-center gap-3 p-2.5 ${canMark ? 'pr-[7.5rem] sm:pr-2.5 sm:pb-[3.875rem] xl:pr-[7.5rem] xl:pb-2.5' : ''} rounded-2xl border border-slate-800/80 hover:border-emerald-500/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400`}
               >
                 <CoverImage
                   src={[next.cover_image, item.cover_image]}

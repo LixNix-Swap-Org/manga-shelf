@@ -307,7 +307,7 @@ describe('edition links, shelf value tile and shelf filters', () => {
   it('a language or genre filter with no hits is "Keine Treffer", and the reset clears both', () => {
     const setters = { setSearch: vi.fn(), setStatusFilter: vi.fn(), setPublisherFilter: vi.fn(), setTagFilter: vi.fn(), setLanguageFilter: vi.fn() };
     const base = {
-      canEdit: true, error: null, filtered: [], getStatusBadge: () => null, handleDeleteManga: vi.fn(), handleOpenModal: vi.fn(),
+      canEdit: true, error: null, filtered: [], getStatusBadge: () => null, handleOpenModal: vi.fn(),
       isOffline: false, loading: false, onRetry: vi.fn(), publisherFilter: 'ALL', search: '', statusFilter: 'ALL', viewMode: 'grid', ...setters
     };
     const { rerender } = render(<MemoryRouter><MangaCollectionGrid {...base} languageFilter="ja" /></MemoryRouter>);

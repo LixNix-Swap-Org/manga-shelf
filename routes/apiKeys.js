@@ -19,8 +19,8 @@ const { SourceError } = require('../core/anime/request');
 const MIN_SECRET = 10;
 const MAX_SECRET = 4096;
 const USED_WRITE_GAP_MS = 60 * 1000;
-// MAL_CLIENT_ID, GOOGLE_BOOKS_KEY and TMDB_API_KEY (utils/config.js)
-const ENV_KEYS = { mal: 'malClientId', google_books: 'googleBooksKey', tmdb: 'tmdbApiKey' };
+// MAL_CLIENT_ID, GOOGLE_BOOKS_KEY, TMDB_API_KEY and OMDB_API_KEY (utils/config.js)
+const ENV_KEYS = { mal: 'malClientId', google_books: 'googleBooksKey', tmdb: 'tmdbApiKey', omdb: 'omdbApiKey' };
 
 const envSecret = (provider) => {
     const key = ENV_KEYS[provider];
@@ -130,7 +130,9 @@ function registerServerSources() {
 function cleanSecret(provider, raw) {
     if (typeof raw !== 'string') throw badRequest('Bitte den Schlüssel eingeben');
     const secret = raw.trim();
-    if (secret.length < MIN_SECRET || secret.length > MAX_SECRET) throw badRequest(msg('Der Schlüssel muss {min} bis {max} Zeichen lang sein', { min: MIN_SECRET, max: MAX_SECRET }));
+    // OMDb keys have 8 characters; every other provider's keys are longer than MIN_SECRET
+    const min = Math.min(MIN_SECRET, guideFor(provider)?.minLength || MIN_SECRET);
+    if (secret.length < min || secret.length > MAX_SECRET) throw badRequest(msg('Der Schlüssel muss {min} bis {max} Zeichen lang sein', { min, max: MAX_SECRET }));
     const wrong = formatError(provider, secret);
     if (wrong) throw badRequest(wrong, 'KEY_FORMAT');
     return secret;

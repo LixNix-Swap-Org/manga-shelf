@@ -221,9 +221,10 @@ export default function useShoppingList({ user, setNetworkOffline, fetchMangas, 
   /**
    * Records the purchase as the user's ownership: 'ok', 'queued' (sent later) or 'failed' (user told why). With
    * { batch: true } nothing is alerted or refetched and the result is batchResult(); a 404 drops the volume.
+   * `price`: what was really paid (own copy), else the volume's list price counts.
    * `mangaId` names the series of a volume that is not on the list (a scanned volume), so the stored copies follow too.
    */
-  const handleQuickBuy = async (volumeId, { batch = false, mangaId = null, targetUserId } = {}) => {
+  const handleQuickBuy = async (volumeId, { batch = false, mangaId = null, targetUserId, price } = {}) => {
     const done = (status, error = '', httpStatus = null, code = null) => {
       if (!batch) {
         if (status === 'failed' && error) notify.error(error);
@@ -241,7 +242,8 @@ export default function useShoppingList({ user, setNetworkOffline, fetchMangas, 
         volumeId,
         value: true,
         purchase_date: localToday(),
-        ...(targetUserId !== undefined ? { targetUserId } : {})
+        ...(targetUserId !== undefined ? { targetUserId } : {}),
+        ...(price !== undefined ? { price } : {})
       };
       let result;
       try {

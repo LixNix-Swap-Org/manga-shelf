@@ -1,10 +1,13 @@
 import { lazy, Suspense, useState, useEffect, useCallback, useId, useRef } from 'react';
-import { TrendingUp, Coins, BuildingComplex, BookCheck, ArrowLeft, Calendar, ChartColumn, Trash2, BrushCleaning, GitMerge, Library, LayoutGrid, Users, HandHelping, Tv, History } from 'lucide-react';
+import { TrendingUp, Coins, BuildingComplex, BookCheck, ArrowLeft, Calendar, ChartColumn, Trash2, BrushCleaning, GitMerge, Library, LayoutGrid, Users, HandHelping, Tv, History, Clapperboard } from 'lucide-react';
 import SpendingCard from './SpendingCard';
 import OwnerStatsCard from './OwnerStatsCard';
 import KpiCards from './stats/KpiCards';
 import TopSeriesCard from './stats/TopSeriesCard';
 import AnimeStatsCard from './stats/AnimeStatsCard';
+import FilmStatsCard from './stats/FilmStatsCard';
+import BudgetStatsCard from '../budget/BudgetStatsCard';
+import useBudget from '../../hooks/useBudget';
 import AnimeInsightsCard from './stats/AnimeInsightsCard';
 import EditionsCard from './stats/EditionsCard';
 import LentCard from './stats/LentCard';
@@ -15,9 +18,11 @@ import { readApiError } from '../../hooks/useVolumeActions';
 import useLatestRequest from '../../hooks/useLatestRequest';
 import { apiFetch, isLocalMode, MESSAGES, readJson } from '../../utils/api';
 import { shelfQuery } from '../../utils/shelfScope';
+import ScrollTabRow from '../common/ScrollTabRow';
 import ShelfPersonChip from '../dashboard/ShelfPersonChip';
 import { localISODate } from '../../utils/radarHelpers';
 import { STATS_TAB_IDS } from '../../utils/statsRoute';
+import useModules from '../../hooks/useModules';
 import { t } from '../../i18n/index.js';
 
 const ReadingOverTime = lazy(() => import('./stats/ReadingOverTime'));
@@ -37,8 +42,11 @@ const STATS_TABS = [
   { id: 'verlage', label: 'Verlage', Icon: BuildingComplex },
   { id: 'verliehen', label: 'Verliehen', Icon: HandHelping },
   { id: 'aktivitaet', label: 'Aktivität', Icon: History },
-  { id: 'anime', label: 'Anime', Icon: Tv }
+  { id: 'anime', label: 'Anime', Icon: Tv },
+  { id: 'filme', label: 'Filme & Serien', Icon: Clapperboard }
 ];
+// the tabs that belong to a module (modules/index.js)
+const TAB_MODULE = { anime: 'anime', filme: 'films' };
 // a tab whose card has nothing to show yet says so instead of staying blank
 const EmptyTab = ({ children }) => (
   <p className="py-12 text-center text-sm text-slate-400">{children}</p>
@@ -70,7 +78,12 @@ export default function StatsPage({
   const [newStartDate, setNewStartDate] = useState('');
   const [savingStartDate, setSavingStartDate] = useState(false);
   const [startDateError, setStartDateError] = useState(null);
-  const statsTab = STATS_TAB_IDS.includes(tab) ? tab : 'ueberblick';
+  // a tab of a module goes with it (switched off, or hidden by this account)
+  const modules = useModules();
+  const tabs = STATS_TABS.filter((x) => !TAB_MODULE[x.id] || modules.shown(TAB_MODULE[x.id]));
+  const knownTab = STATS_TAB_IDS.includes(tab) && (!modules.loaded || tabs.some((x) => x.id === tab));
+  const statsTab = knownTab ? tab : 'ueberblick';
+  const { budget } = useBudget({ user, enabled: statsTab === 'finanzen' && modules.shown('budget'), refreshKey: statsData });
   const setStatsTab = (id) => onTab?.(id);
   const [tool, setTool] = useState(null); // null | 'trash' | 'cleanup' | 'publishers' | 'shelves'
   const [toolChanged, setToolChanged] = useState(false);
@@ -239,9 +252,9 @@ export default function StatsPage({
           {!shelfPicker && shelfName && <span className="text-xs text-slate-400">{t('Regal: {name}', { name: shelfName })}</span>}
         </div>
 
-        {/* phones scroll the tabs sideways; from 640 px they wrap, so every tab is in view on tablets */}
-        <div role="group" aria-label={t('Bereiche')} className="flex flex-nowrap sm:flex-wrap items-center gap-2 pt-4 pb-2 border-b border-slate-800/80 overflow-x-auto sm:overflow-visible no-scrollbar">
-          {STATS_TABS.map(({ id, label, Icon }) => (
+        {/* phones scroll the tabs sideways (an arrow shows that more follow); from 640 px they wrap, so every tab is in view */}
+        <ScrollTabRow active={statsTab} aria-label={t('Bereiche')} className="pt-4 pb-2 border-b border-slate-800/80">
+          {tabs.map(({ id, label, Icon }) => (
             <button
               key={id}
               id={`btn-stats-tab-${id}`}
@@ -257,7 +270,7 @@ export default function StatsPage({
               <Icon className="w-3.5 h-3.5" aria-hidden="true" /> {t(label)}
             </button>
           ))}
-        </div>
+        </ScrollTabRow>
 
         {/* one live region that stays mounted, so the loading text is announced */}
         <p role="status" className="sr-only">{loadingStats ? t(LOADING_TEXT) : ''}</p>
@@ -344,6 +357,7 @@ export default function StatsPage({
                     </div>
                   )}
 
+                  {statsTab === 'finanzen' && <BudgetStatsCard budget={budget} onFixDates={() => setTool('cleanup')} />}
                   {statsTab === 'finanzen' && (statsData.spending
                     ? <SpendingCard spending={statsData.spending} />
                     : <EmptyTab>{t('Noch keine Käufe mit Kaufdatum erfasst.')}</EmptyTab>)}
@@ -361,6 +375,14 @@ export default function StatsPage({
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <AnimeStatsCard anime={statsData.anime} />
                       <AnimeInsightsCard insights={statsData.anime?.insights} />
+                    </div>
+                  )}
+                  {statsTab === 'filme' && !statsData.modules?.films && <EmptyTab>{t('Noch keine Filme oder Serien in der Liste')}</EmptyTab>}
+                  {statsTab === 'filme' && statsData.modules?.films && (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <AnimeStatsCard anime={statsData.modules.films.list} films />
+                      <AnimeInsightsCard insights={statsData.modules.films.list?.insights} films />
+                      <div className="md:col-span-2"><FilmStatsCard films={statsData.modules.films} /></div>
                     </div>
                   )}
 

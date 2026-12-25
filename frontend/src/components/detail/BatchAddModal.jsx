@@ -2,7 +2,7 @@ import { useEffect, useId, useState } from 'react';
 import { Layers, X, Bookmark, Check, Coins, Plus } from 'lucide-react';
 import useDialogA11y from '../../hooks/useDialogA11y';
 import { readApiError } from '../../hooks/useVolumeActions';
-import { isValidPriceInput } from './volumeEdit/editorUtils';
+import { isValidPriceInput, priceError } from './volumeEdit/editorUtils';
 import { apiFetch, readJson, TIMEOUTS } from '../../utils/api';
 import { t as tr, tn } from '../../i18n/index.js';
 import { currencySymbol, formatNumber } from '../../utils/format';
@@ -87,7 +87,7 @@ export default function BatchAddModal({ isOpen, onClose, manga, mangaId, onSucce
     if (loading) return;
     const rangeError = validateBatchRange(batchFrom, batchTo);
     if (rangeError || priceInvalid) {
-      setFormError(rangeError || tr('Ungültiger Preis'));
+      setFormError(rangeError || priceError());
       return;
     }
     setFormError('');

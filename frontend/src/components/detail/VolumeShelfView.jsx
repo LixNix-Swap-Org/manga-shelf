@@ -180,7 +180,7 @@ export default function VolumeShelfView({
             <div ref={shelfMeasureRef} className="space-y-5 pt-2 pb-2 px-1">
               <div className="text-[10px] text-slate-400 mb-1 flex items-center gap-1.5">
                 <Layers className="w-3 h-3 text-slate-400" />
-                {tn('Auto-Fit: {n} Reihen für {items}', 'Auto-Fit: {n} Reihen für {items}', shelfRows.length, { items: tn('{n} Einträge', '{n} Einträge', spineShelfItems.length) })}
+                {tn('Auto-Fit: {n} Reihe für {items}', 'Auto-Fit: {n} Reihen für {items}', shelfRows.length, { items: tn('{n} Eintrag', '{n} Einträge', spineShelfItems.length) })}
               </div>
               {shelfRows.map((row, rIdx) => (
                 <div key={rIdx} className="relative">

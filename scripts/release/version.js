@@ -4,12 +4,17 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const PACKAGE_DIRS = ['.', 'frontend', 'desktop', 'mobile'];
-const USAGE = 'Aufruf: <patch|minor|major|none|X.Y.Z|vX.Y.Z>';
+const USAGE = 'Aufruf: <patch|minor|major|none|X.Y.Z|vX.Y.Z|X.Y.Z-beta.N>';
+const VERSION = /^(\d+)\.(\d+)\.(\d+)(?:-beta\.([1-9]\d*))?$/;
 
+/** [major, minor, patch] of 'X.Y.Z', with the beta number as a fourth entry for 'X.Y.Z-beta.N', else null. */
 function parseVersion(value) {
-    const m = /^(\d+)\.(\d+)\.(\d+)$/.exec(String(value));
-    return m ? m.slice(1).map(Number) : null;
+    const m = VERSION.exec(String(value));
+    return m ? m.slice(1).filter(part => part !== undefined).map(Number) : null;
 }
+
+/** A beta (`X.Y.Z-beta.N`) is only published as a pre-release (release.yml, action beta). */
+const isBeta = (version) => parseVersion(version)?.length === 4;
 
 function compareVersions(a, b) {
     const pa = parseVersion(a);
@@ -17,7 +22,9 @@ function compareVersions(a, b) {
     for (let i = 0; i < 3; i++) {
         if (pa[i] !== pb[i]) return pa[i] - pb[i];
     }
-    return 0;
+    // the release comes after its betas
+    if (pa.length !== pb.length) return pb.length - pa.length;
+    return pa.length === 4 ? pa[3] - pb[3] : 0;
 }
 
 /** Target version for a bump argument; `none` (only with allowNone) keeps the current one. German errors. */
@@ -31,7 +38,7 @@ function resolveTargetVersion(arg, current, { allowNone = false } = {}) {
         return current;
     }
     let target;
-    if (raw === 'patch') target = `${cur[0]}.${cur[1]}.${cur[2] + 1}`;
+    if (raw === 'patch') target = isBeta(current) ? cur.slice(0, 3).join('.') : `${cur[0]}.${cur[1]}.${cur[2] + 1}`;
     else if (raw === 'minor') target = `${cur[0]}.${cur[1] + 1}.0`;
     else if (raw === 'major') target = `${cur[0] + 1}.0.0`;
     else {
@@ -96,4 +103,4 @@ function syncMobileVersion(root) {
     return true;
 }
 
-module.exports = { parseVersion, compareVersions, resolveTargetVersion, readVersion, versionFiles, writeVersion, setVersionInJson, syncMobileVersion, tagFor, PACKAGE_DIRS, USAGE, MOBILE_SYNC };
+module.exports = { parseVersion, isBeta, compareVersions, resolveTargetVersion, readVersion, versionFiles, writeVersion, setVersionInJson, syncMobileVersion, tagFor, PACKAGE_DIRS, USAGE, MOBILE_SYNC };

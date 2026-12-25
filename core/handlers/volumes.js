@@ -13,7 +13,7 @@ const catalogWrite = require('../lib/catalogWrite');
 const { resolveTargetUser } = access;
 const { HttpError, msg, msgList, badRequest, forbidden, notFound, conflict } = require('../errors');
 const { MAX_NOTES_LENGTH } = require('../csvExchange');
-const { moveVolumeToTrash, forgetTrashedVolume } = require('../lib/trash');
+const { moveVolumeToTrash, moveMangaToTrash, forgetTrashedVolume } = require('../lib/trash');
 const { addRead, removeRead } = require('../lib/marks');
 const { hasOwner, removeCopy, followVolumeValue, setOwners, extraCopies, restoreExtraCopies, householdCopies, restoreHouseholdCopies } = require('../lib/copies');
 const { parseLanguage } = require('../lib/language');
@@ -594,6 +594,8 @@ const ownerRows = (ctx, volumeId) => ctx.db.prepare(
 
 // buy_choice is no bulk field, but marking owned ends it (migration 71): the undo brings it back with the status
 const BULK_UNDO_FIELDS = [...BULK_SET_FIELDS, 'buy_choice'];
+// a scan list may also have stored an ISBN (undoSnapshot); the snapshot of a bulk edit does not carry it
+const REVERT_FIELDS = [...BULK_UNDO_FIELDS, 'isbn'];
 const BULK_SNAPSHOT_COLUMNS = ['manga_id', ...BULK_UNDO_FIELDS];
 
 /**
@@ -609,6 +611,14 @@ function bulkSnapshot(ctx, vol, { readUser, readOnly = false }) {
         entry.read_user = readUser;
         entry.reads = ctx.db.prepare('SELECT user_id, read_at FROM shelf_volume_reads WHERE volume_id = ? AND user_id = ?').all(vol.id, readUser);
     }
+    return entry;
+}
+
+/** The undo entry of one volume for another writer (core/handlers/scans.js); `extra` names further columns it may change. */
+function undoSnapshot(ctx, volumeId, extra = []) {
+    const vol = ctx.db.prepare('SELECT * FROM volumes WHERE id = ?').get(volumeId);
+    const entry = bulkSnapshot(ctx, vol, {});
+    for (const column of extra) entry.volume[column] = vol[column] ?? null;
     return entry;
 }
 
@@ -883,7 +893,18 @@ function revertBulk(ctx, token) {
         // a deleted volume only comes back with an id the table really handed out
         const sequence = Number(ctx.db.prepare("SELECT seq FROM sqlite_sequence WHERE name = 'volumes'").get()?.seq ?? 0);
         for (const snap of previous) {
+            // a scan list created it: it goes to the trash, with everything that was added to it meanwhile
+            if (snap.created_series) {
+                if (allowedShelf(snap.created_series) && moveMangaToTrash(ctx, snap.created_series)) restored.push(...snap.ids);
+                else missing.push(...snap.ids);
+                continue;
+            }
             const stored = current.get(snap.id);
+            if (snap.created) {
+                if (stored && allowedShelf(stored.manga_id) && moveVolumeToTrash(ctx, snap.id)) restored.push(snap.id);
+                else missing.push(snap.id);
+                continue;
+            }
             if (stored) {
                 const shelfId = allowedShelf(stored.manga_id);
                 if (!shelfId) {
@@ -905,12 +926,16 @@ function revertBulk(ctx, token) {
                 // a deleted volume that is back already (trash restore) stays as it is
                 if (!snap.deleted) {
                     if (!snap.read_only) {
-                        const keys = BULK_UNDO_FIELDS.filter((k) => k in snap.volume && (snap.volume[k] ?? null) !== (stored[k] ?? null));
+                        const keys = REVERT_FIELDS.filter((k) => k in snap.volume && (snap.volume[k] ?? null) !== (stored[k] ?? null));
                         if (keys.length) {
                             ctx.db.prepare(`UPDATE volumes SET ${keys.map((k) => `${k} = ?`).join(', ')} WHERE id = ?`).run(...keys.map((k) => snap.volume[k] ?? null), snap.id);
                             catalogWrite.commit(ctx, 'volume', stored);
                         }
                         putOwners(snap.id, snap.owners, shelfId, snap.extra_copies, snap.household);
+                        // further copies a scan list added (setOwners leaves a person's further copies alone)
+                        for (const copyId of snap.added_copies || []) {
+                            ctx.db.prepare('DELETE FROM volume_copies WHERE id = ? AND volume_id = ?').run(copyId, snap.id);
+                        }
                         touchVolumes(ctx, snap.id);
                     }
                     if (snap.read_user) {
@@ -939,7 +964,7 @@ function revertBulk(ctx, token) {
             // "Zuletzt geändert von" may name an account deleted meanwhile
             const value = (k) => (k === 'updated_by' && row[k] && !userExists.get(row[k]) ? null : row[k]);
             ctx.db.prepare(`INSERT INTO volumes (${columns.join(', ')}) VALUES (${columns.map(() => '?').join(', ')})`).run(...columns.map(value));
-            putOwners(snap.id, trashed.owners, shelfId, trashed.extra_copies);
+            putOwners(snap.id, trashed.owners, shelfId, trashed.extra_copies, trashed.household);
             restoreReads(ctx, snap.id, members(trashed.reads, shelfId));
             forgetTrashedVolume(ctx, snap.id);
             restored.push(snap.id);
@@ -953,6 +978,6 @@ function revertBulk(ctx, token) {
 }
 
 module.exports = {
-    create, createBatch, update, setBuyChoice, catalogReset, remove, bulk, rememberUndo, parseStatus, findDuplicate, duplicateError, FIELD_ERRORS, DATE_ERROR, MAX_BULK_IDS, UNDO_TTL_MS, UNDO_PER_USER,
+    create, createBatch, update, setBuyChoice, catalogReset, remove, bulk, rememberUndo, undoSnapshot, parseStatus, findDuplicate, duplicateError, FIELD_ERRORS, DATE_ERROR, MAX_BULK_IDS, UNDO_TTL_MS, UNDO_PER_USER,
     UNDO_BYTES_PER_USER, UNDO_BYTES_TOTAL
 };

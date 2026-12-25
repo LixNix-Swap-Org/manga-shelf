@@ -63,6 +63,12 @@ export function todoText(item) {
     // the server lists lendings older than the account's period (two weeks to a year): weeks below a month, else months
     const days = Number(item.days) || 0;
     const vars = { title, volume, volumes, name: item.lent_to || '' };
+    // a lent item of a module (a disc of "Filme & Serien") names no volumes
+    if (!item.volumes?.length) {
+      return days < 30
+        ? tn('{title}: seit {n} Woche an {name} verliehen', '{title}: seit {n} Wochen an {name} verliehen', Math.max(1, Math.floor(days / 7)), vars)
+        : tn('{title}: seit {n} Monat an {name} verliehen', '{title}: seit {n} Monaten an {name} verliehen', Math.floor(days / 30), vars);
+    }
     if (days < 30) {
       const weeks = Math.max(1, Math.floor(days / 7));
       return one
@@ -141,7 +147,9 @@ export default function TodoList({ enabled = true, shelfId = null, reloadKey, on
     const done = [];
     try {
       for (const copy of copies) {
-        const res = await apiFetch(`/api/volumes/${copy.volume_id}/copies/${copy.copy_id}`, { method: 'PUT', body: { lent: lent(copy) } });
+        // a module's copy names its own PUT (`path`); a manga copy is PUT under its volume
+        const url = copy.path || `/api/volumes/${copy.volume_id}/copies/${copy.copy_id}`;
+        const res = await apiFetch(url, { method: 'PUT', body: { lent: lent(copy) } });
         if (!res.ok) { await notifyResponseError(res, t('Fehler beim Speichern')); break; }
         done.push(copy);
       }
@@ -159,7 +167,9 @@ export default function TodoList({ enabled = true, shelfId = null, reloadKey, on
     changed();
     const title = item.title || t('Ohne Titel');
     const name = item.lent_to || '';
-    const text = done.length === 1 && item.count === 1
+    const text = !item.volumes?.length
+      ? t('{title}: von {name} zurückbekommen', { title, name })
+      : done.length === 1 && item.count === 1
       ? t('{title}: Band {volume} von {name} zurückbekommen', { title, volume: item.volumes?.[0] ?? '', name })
       : tn('{title}: {n} Band von {name} zurückbekommen', '{title}: {n} Bände von {name} zurückbekommen', done.length, { title, name });
     notify.success(text, {
@@ -187,7 +197,7 @@ export default function TodoList({ enabled = true, shelfId = null, reloadKey, on
       </h3>
       <ul className="space-y-1.5">
         {shown.map((item) => {
-          const key = `${item.kind}-${item.manga_id}-${item.lent_to ?? ''}`;
+          const key = `${item.kind}-${item.module || 'manga'}-${item.manga_id ?? item.anime_id ?? item.boardgame_id}-${item.lent_to ?? ''}`;
           const title = item.title || t('Ohne Titel');
           const canGiveBack = canEdit && item.kind === 'lent' && Array.isArray(item.copies) && item.copies.length > 0;
           return (
@@ -206,7 +216,7 @@ export default function TodoList({ enabled = true, shelfId = null, reloadKey, on
                   {t('Zurückbekommen')}
                 </button>
               )}
-              <Link to={`/manga/${item.manga_id}`} aria-label={t('„{title}“ öffnen', { title })} className={`${ACTION} text-sky-400 hover:text-sky-300 hover:bg-slate-800/60`}>
+              <Link to={item.link || `/manga/${item.manga_id}`} aria-label={t('„{title}“ öffnen', { title })} className={`${ACTION} text-sky-400 hover:text-sky-300 hover:bg-slate-800/60`}>
                 {t('Öffnen')}
               </Link>
               </span>
@@ -228,7 +238,7 @@ export default function TodoList({ enabled = true, shelfId = null, reloadKey, on
         )}
       </ul>
       {(expanded || data.items.length > shown.length) && (
-        <button type="button" onClick={() => setExpanded((v) => !v)} aria-expanded={expanded} className="mt-2 text-xs font-semibold text-amber-300 hover:text-amber-200">
+        <button type="button" onClick={() => setExpanded((v) => !v)} aria-expanded={expanded} className="hit-44 mt-2 text-xs font-semibold text-amber-300 hover:text-amber-200">
           {expanded ? t('Weniger zeigen') : t('Alle {count} zeigen', { count: data.items.length })}
         </button>
       )}

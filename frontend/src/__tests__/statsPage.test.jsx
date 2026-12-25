@@ -104,7 +104,7 @@ describe('StatsPage', () => {
     expect(await screen.findByText('1.234,50 €')).toBeTruthy();
     expect(screen.getByText('5,5 Jahre')).toBeTruthy();
     expect(screen.getByText('2.000 Tage aktiv')).toBeTruthy();
-    expect(screen.getByText('Durchschnitt pro Monat über 66 Monate')).toBeTruthy();
+    expect(screen.getByText('Sammlungswert geteilt durch 66 Monate')).toBeTruthy();
     expect(screen.getByText(/20 Bände im Besitz \(Ø 7,50 €\/Band, 2 ohne Preis\)/)).toBeTruthy();
     expect(screen.getByText(/Gesamtwert aller 25 erfassten Bände/)).toBeTruthy();
     expect(screen.getByText(/\(23,1%\)/)).toBeTruthy();
@@ -151,7 +151,7 @@ describe('StatsPage', () => {
   it('uses singular forms for one month, one year and one day', async () => {
     fetchMock.mockResolvedValue(response(statsBody({ summary: { collection_months: 1, collection_years: 1, collection_days: 1 } })));
     render(ui());
-    expect(await screen.findByText('Durchschnitt pro Monat über 1 Monat')).toBeTruthy();
+    expect(await screen.findByText('Sammlungswert geteilt durch 1 Monat')).toBeTruthy();
     expect(screen.getByText('1 Jahr')).toBeTruthy();
     expect(screen.getByText('1 Tag aktiv')).toBeTruthy();
   });

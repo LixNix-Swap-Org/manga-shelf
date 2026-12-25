@@ -57,7 +57,7 @@ const itemClass = (active) => `relative flex-1 min-w-0 min-h-[56px] flex flex-co
 // Portalled into <body>: the sticky header's backdrop filter would anchor a fixed element. With `narrow` false it stays
 // mounted but hidden and id-less, so an open scanner survives rotating the phone.
 export default function BottomNav({
-  activeMainView, setView, missingCount = 0, releaseCount = 0, onScan, mobileMenuOpen = false, setMobileMenuOpen, menuToggleRef,
+  activeMainView, setView, missingCount = 0, releaseCount = 0, onScan, onMultiScan = null, mobileMenuOpen = false, setMobileMenuOpen, menuToggleRef,
   narrow = true, menuDot = false
 }) {
   const navRef = useRef(null);
@@ -65,8 +65,8 @@ export default function BottomNav({
   const keyboardOpen = useKeyboardOpen(navRef);
   if (typeof document === 'undefined') return null;
   const id = (name) => (narrow ? name : undefined);
-  // the Radar tab holds the manga releases and the anime episodes
-  const radarActive = activeMainView === 'radar' || activeMainView === 'episodes';
+  // the Radar tab holds the manga releases, the anime episodes and the film dates
+  const radarActive = activeMainView === 'radar' || activeMainView === 'episodes' || activeMainView === 'filmdates';
   const go = (view) => {
     setMobileMenuOpen?.(false);
     setView(view);
@@ -111,6 +111,7 @@ export default function BottomNav({
             buttonText={t('Scannen')}
             scannerTitle={activeMainView === 'shopping' ? t('Laden-Scan') : t('Barcode scannen')}
             onDetected={onScan}
+            onMulti={onMultiScan}
             className="-mt-5 w-14 h-14 rounded-full bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white shadow-lg shadow-indigo-950/60 border-4 border-slate-950 flex items-center justify-center active:scale-95 transition disabled:opacity-60"
           >
             <ScanBarcode className="w-6 h-6" aria-hidden="true" />
@@ -122,7 +123,7 @@ export default function BottomNav({
             type="button"
             id={id('btn-mobile-radar')}
             aria-current={radarActive ? 'page' : undefined}
-            aria-label={releaseCount > 0 ? tn('Radar – Release-Radar, {n} Termine', 'Radar – Release-Radar, {n} Termine', releaseCount) : t('Radar – Release-Radar')}
+            aria-label={releaseCount > 0 ? tn('Radar – Release-Radar, {n} Termin', 'Radar – Release-Radar, {n} Termine', releaseCount) : t('Radar – Release-Radar')}
             onClick={() => go('radar')}
             className={itemClass(radarActive)}
           >

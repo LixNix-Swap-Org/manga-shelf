@@ -11,7 +11,7 @@ const { ZIP_ASSET: ZIP_NAME, RELEASE_MANIFEST } = require('./services/update/con
 const PACKAGE_FILES = ['package.json', 'package-lock.json', '.env.example'];
 const FRONTEND_DIST = 'frontend/dist';
 const FRONTEND_INDEX = `${FRONTEND_DIST}/index.html`;
-const VERSION_RE = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
+const VERSION_RE = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-beta\.[1-9]\d*)?$/;
 
 function listFiles(root, rel) {
   return fs.readdirSync(path.join(root, rel), { withFileTypes: true }).flatMap(e => {

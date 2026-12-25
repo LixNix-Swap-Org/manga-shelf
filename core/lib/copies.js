@@ -143,6 +143,17 @@ function claimHouseholdCopy(db, volumeId, userId) {
     return claimed;
 }
 
+/**
+ * The undo of a claim: the only copy of the volume, held by `userId`, is the household's again with its own values and
+ * lending. False (nothing changed) when there is any other copy.
+ */
+function returnToHousehold(db, volumeId, userId) {
+    const copies = cached(db, 'SELECT owner_user_id FROM volume_copies WHERE volume_id = ?').all(volumeId);
+    if (copies.length !== 1 || copies[0].owner_user_id !== userId) return false;
+    cached(db, 'UPDATE volume_copies SET owner_user_id = NULL WHERE volume_id = ?').run(volumeId);
+    return true;
+}
+
 /** Drops the household copies of the volume (the volume becomes 'Fehlt' when no personal copy is left). */
 const dropHouseholdCopies = (db, volumeId) => cached(db, 'DELETE FROM volume_copies WHERE volume_id = ? AND owner_user_id IS NULL').run(volumeId).changes;
 
@@ -335,6 +346,7 @@ module.exports = {
     hasAnyCopy,
     hasOwner,
     claimHouseholdCopy,
+    returnToHousehold,
     dropHouseholdCopies,
     updateCopy,
     followVolumeValue,

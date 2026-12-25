@@ -92,7 +92,8 @@ function useTopBelowField(narrow, anchorRef) {
  * The panel of the quick access below the header search: a listbox the search field controls (combobox). On phones
  * it covers the screen below the header and has a "Schließen" button. Entries are chosen with a click or, from the
  * search field, with the arrow keys and Enter; a pointer press does not move the focus out of the search field.
- * `showAll` ({ count }) adds a button on phones that closes the panel and shows the filtered collection below it.
+ * `showAll` ({ count, onShow? }) adds a button on phones that closes the panel and shows the filtered collection below it
+ * (`onShow` also switches to the collection when the panel was opened on another view).
  * `anchorRef` is the search field; on short screens the phone panel starts below it. `online` ({ section, query,
  * onSearchOnline }) adds the online hits below the listbox (`section`, already rendered), or with the globe off a button
  * that searches online once for `query`.
@@ -118,7 +119,7 @@ export default function QuickAccessPanel({ sections, activeIndex, onChoose, onHo
           <button
             type="button"
             id="btn-quick-access-show-all"
-            onClick={onClose}
+            onClick={showAll.onShow || onClose}
             className="w-full min-h-[48px] rounded-xl border border-sky-700/60 bg-sky-950/60 text-sky-300 text-sm font-semibold hover:bg-sky-900/60"
           >
             {tn('Den Treffer in der Sammlung zeigen', 'Alle {n} Treffer in der Sammlung zeigen', showAll.count)}

@@ -657,3 +657,22 @@ test('no daily snapshot and no scheduler jobs while an update is applied', async
     }
     assert.equal(await scheduler.runDailyBackupIfDue(new Date(), ANY_TIME), true);
 });
+
+test('card prices: once a day from two hours after the backup hour, again within the hour when TCGdex was not reachable', async (t) => {
+    const store = require('../core/modules/cards/store');
+    const report = { checked: 2, priced: 1, failed: 0, stopped: false };
+    const answers = [{ ...report, checked: 1, failed: 1, stopped: true }, report, report];
+    const limits = [];
+    t.mock.method(store, 'refreshPrices', async (_ctx, { limit }) => {
+        limits.push(limit);
+        return answers.shift();
+    });
+    const schedule = { hour: 3, timeZone: 'UTC' };
+    const at = (time) => scheduler.runCardPricesIfDue(new Date(time), schedule);
+    assert.equal(await at('2026-12-04T04:30:00Z'), null, 'not before 5:00');
+    assert.equal((await at('2026-12-04T05:10:00Z')).stopped, true);
+    assert.equal((await at('2026-12-04T06:10:00Z')).stopped, false, 'the unreachable source is asked again');
+    assert.equal(await at('2026-12-04T09:00:00Z'), null, 'once a day');
+    assert.equal((await at('2026-12-05T05:00:00Z')).checked, 2);
+    assert.deepEqual(limits, [1800, 1800, 1800]);
+});

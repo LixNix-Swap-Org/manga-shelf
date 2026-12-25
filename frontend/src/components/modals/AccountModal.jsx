@@ -10,6 +10,7 @@ import ApiKeyCard from './ApiKeyCard';
 import TmdbAttribution from '../TmdbAttribution';
 import { WATCH_BUILD, watchAvailable } from '../../app/watch/watchState';
 import { REMINDER_BUILD, canRemind, remindersAvailable } from '../../app/reminders/reminderState';
+import { APP_UPDATE_BUILD, appUpdateAvailable } from '../../app/appUpdate/appUpdateState';
 import { canWebPush } from '../../utils/webPush';
 import LanguageSelect from '../common/LanguageSelect';
 import { t, tn } from '../../i18n/index.js';
@@ -19,6 +20,7 @@ import { useDefaultLanguage } from '../common/LanguagePill';
 import { EDITION_LANGUAGES, languageName, setDefaultLanguage, withCurrent } from '../../utils/editions';
 import { CalendarFeeds, DevicesSection, ResetViewField, SettingsHelp, SettingsSection, SettingsSubheading, SignedInAs, WhoSeesWhat } from './SettingsExtras';
 import { OPEN_SYSTEM_EVENT } from '../../utils/adminNotices';
+import { ModulesForMe } from '../system/ModulesSection';
 
 // apps only (feature-detected): the Crunchyroll history card and its sync code load on demand; other builds drop them
 const CrunchyrollCard = WATCH_BUILD ? lazy(() => import('../../app/watch/CrunchyrollCard')) : null;
@@ -26,6 +28,8 @@ const CrunchyrollCard = WATCH_BUILD ? lazy(() => import('../../app/watch/Crunchy
 const ReminderSwitch = REMINDER_BUILD ? lazy(() => import('../../app/reminders/ReminderSwitch')) : null;
 // browsers: the same reminders by Web Push from the server (utils/webPush.js)
 const WebPushSwitch = REMINDER_BUILD ? null : lazy(() => import('./WebPushSwitch'));
+// the Android app: "App-Updates" (the app updates itself from a GitHub release)
+const AppUpdateSettings = APP_UPDATE_BUILD ? lazy(() => import('../../app/appUpdate/AppUpdateSettings')) : null;
 
 /** Own password change (PUT /api/auth/password): current password, new password twice. Other devices are logged out. */
 function PasswordForm({ onClose }) {
@@ -463,7 +467,7 @@ function ProfileSwitch({ offline, field, storedKey, label, hint, more = '' }) {
   return (
     <div className="space-y-1">
       <label htmlFor={`${id}-${field}`} className="flex items-center gap-2 text-xs font-semibold text-slate-300">
-        <input id={`${id}-${field}`} type="checkbox" className="h-4 w-4 accent-brand-500" checked={checked} disabled={saving || offline || !stored.loaded} onChange={(e) => save(e.target.checked)} />
+        <input id={`${id}-${field}`} type="checkbox" className="h-4 w-4 shrink-0 accent-brand-500" checked={checked} disabled={saving || offline || !stored.loaded} onChange={(e) => save(e.target.checked)} />
         {label}
       </label>
       <SettingsHelp text={hint} more={more} />
@@ -601,6 +605,9 @@ function GeneralTab({ user = null, offline = false, onShowDevices = null }) {
       <SettingsSection title={t('Einkaufsliste')} scope="account">
         <ShopSpecialEditionsField offline={offline} />
       </SettingsSection>
+      <SettingsSection title={t('Bereiche für mich')} scope="account">
+        <ModulesForMe offline={offline} />
+      </SettingsSection>
       {(reminders || webPush || feeds) && (
         <SettingsSection title={t('Benachrichtigungen')} Icon={BellRing}>
           {reminders && (
@@ -627,6 +634,11 @@ function GeneralTab({ user = null, offline = false, onShowDevices = null }) {
             </div>
           )}
         </SettingsSection>
+      )}
+      {AppUpdateSettings && appUpdateAvailable() && (
+        <Suspense fallback={null}>
+          <AppUpdateSettings />
+        </Suspense>
       )}
       <ResetViewField />
     </div>

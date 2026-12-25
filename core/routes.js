@@ -6,6 +6,7 @@ const snapshot = require('./handlers/snapshot');
 const volumes = require('./handlers/volumes');
 const owners = require('./handlers/owners');
 const copies = require('./handlers/copies');
+const scans = require('./handlers/scans');
 const reads = require('./handlers/reads');
 const chapters = require('./handlers/chapters');
 const wishlist = require('./handlers/wishlist');
@@ -30,6 +31,7 @@ const sharedShelf = require('./handlers/sharedShelf');
 const newVolumesNotice = require('./handlers/newVolumesNotice');
 const newSeasons = require('./anime/newSeasons');
 const copy = require('./handlers/copy');
+const modules = require('./modules');
 const { guidesHandler } = require('./sources/guides');
 const { listVolumeSearch } = require('./snapshot');
 const { HttpError, AUTH_TEXTS, notFound } = require('./errors');
@@ -88,6 +90,7 @@ const routes = [
     { method: 'POST', path: '/volumes', role: 'editor', handler: volumes.create },
     { method: 'POST', path: '/volumes/batch', role: 'editor', handler: volumes.createBatch },
     { method: 'POST', path: '/volumes/bulk', role: 'editor', handler: volumes.bulk },
+    { method: 'POST', path: '/scans/commit', role: 'editor', handler: scans.commit },
     { method: 'PUT', path: '/volumes/:id', role: 'editor', handler: volumes.update },
     // "Nicht kaufen" / "Doch kaufen" on the shopping list (volumes.buy_choice, migration 71)
     { method: 'PUT', path: '/volumes/:id/buy-choice', role: 'editor', handler: volumes.setBuyChoice },
@@ -178,7 +181,11 @@ const routes = [
     { method: 'GET', path: '/anime/:id/season-chain', role: 'auth', limit: 'lookup', handler: anime.seasonChainLive },
     { method: 'GET', path: '/mangas/:id/adaptations', role: 'auth', limit: 'lookup', handler: anime.adaptations },
     { method: 'GET', path: '/export/anime.csv', role: 'auth', handler: anime.exportCsv },
-    { method: 'GET', path: '/sources/guides', role: 'auth', handler: guidesHandler }
+    { method: 'GET', path: '/sources/guides', role: 'auth', handler: guidesHandler },
+
+    // built-in modules ("Bereiche", core/modules): their switches, then the routes of every module (404 while it is off)
+    ...modules.routes,
+    ...modules.moduleRoutes()
 ];
 
 // Shelf access in front of the handlers: a series or volume of a shelf the caller does not belong to answers 404, a

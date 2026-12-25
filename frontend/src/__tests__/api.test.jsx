@@ -6,9 +6,11 @@ import api, {
   getApiBase, setServer, apiUrl, assetUrl, assetImgProps, rememberToken, readJson, errorFromResponse, isAbortError, isAppMode,
   sessionEndAnnounced, uploadTimeout, downloadFile, downloadName, failureText, statusMessage
 } from '../utils/api';
+import { originalCoverUrl } from '../utils/coverFallback';
+import { revalidateHeaders } from '../utils/dataCache';
 import useDownload from '../app/useDownload';
 import { APP_CSP, appCspPlugin } from '../app/csp.js';
-import { getActiveBase, getToken, setToken, setActiveBase, resetConnection } from '../app/connection';
+import { getActiveBase, getToken, setToken, setActiveBase, resetConnection, renewToken, sessionKey, tokenClaims } from '../app/connection';
 import { resetServers, saveServer, setStorageAdapter } from '../app/serverStore';
 import { postLogout } from '../appShell';
 import useLatestRequest from '../hooks/useLatestRequest';
@@ -25,6 +27,10 @@ const html = (status, text = '<html><body>Bad Gateway</body></html>') => new Res
 const hangingFetch = () => vi.fn((url, init) => new Promise((_, reject) => {
   init?.signal?.addEventListener('abort', () => reject(new DOMException('The operation was aborted.', 'AbortError')));
 }));
+
+/** A session token as the server signs it (the signature is not checked by the client). */
+const b64url = (value) => btoa(JSON.stringify(value)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
+const sessionToken = (claims) => `${b64url({ alg: 'HS256', typ: 'JWT' })}.${b64url({ id: 1, ...claims })}.c2ln`;
 
 const appMode = (base = 'https://shelf.example.org', token = 'tok-123') => {
   vi.stubEnv('VITE_APP_MODE', 'app');
@@ -182,6 +188,86 @@ describe('utils/api', () => {
       vi.stubGlobal('fetch', vi.fn(async () => html(502)));
       expect(await postLogout()).toBe(false);
       expect(getToken()).toBe('tok-123');
+    });
+  });
+
+  describe('sliding sign-in (X-Session-Token)', () => {
+    const now = 1_800_000_000;
+    const old = sessionToken({ jti: 'sign-in-1', iat: now - 2 * 86400, exp: now + 5 * 86400 });
+    const renewed = sessionToken({ jti: 'sign-in-1', iat: now, exp: now + 30 * 86400 });
+
+    it('reads the claims of a token and names its sign-in by the jti', () => {
+      expect(tokenClaims(old)).toMatchObject({ jti: 'sign-in-1', exp: now + 5 * 86400 });
+      expect(tokenClaims('not-a-token')).toBeNull();
+      expect(tokenClaims('a.%%%.c')).toBeNull();
+      expect(tokenClaims(null)).toBeNull();
+      expect(sessionKey(old)).toBe('sign-in-1');
+      expect(sessionKey(renewed)).toBe('sign-in-1');
+      expect(sessionKey('tok-123')).toBe('tok-123');
+      expect(sessionKey(undefined)).toBe('');
+    });
+
+    it('the app keeps the renewed token of the same sign-in and sends it from then on', async () => {
+      appMode('https://shelf.example.org', old);
+      vi.stubGlobal('fetch', vi.fn(async () => json(200, { user: { id: 1 } }, { 'X-Session-Token': renewed })));
+      await get('/api/auth/me');
+      expect(getToken()).toBe(renewed);
+      const next = vi.fn(async () => json(200, {}));
+      vi.stubGlobal('fetch', next);
+      await get('/api/stats');
+      expect(next.mock.calls[0][1].headers.Authorization).toBe(`Bearer ${renewed}`);
+    });
+
+    it('also on an error answer of a route, but never on a 401', async () => {
+      appMode('https://shelf.example.org', old);
+      vi.stubGlobal('fetch', vi.fn(async () => json(400, { error: 'Ungültig' }, { 'X-Session-Token': renewed })));
+      await expect(post('/api/volumes', {})).rejects.toBeInstanceOf(ApiError);
+      expect(getToken()).toBe(renewed);
+
+      appMode('https://shelf.example.org', old);
+      vi.stubGlobal('fetch', vi.fn(async () => json(401, { error: 'x', code: 'SESSION_INVALID' }, { 'X-Session-Token': renewed })));
+      await expect(get('/api/stats')).rejects.toBeInstanceOf(ApiError);
+      expect(getToken()).not.toBe(renewed);
+    });
+
+    it('ignores a header of another sign-in, an older expiry or no token', async () => {
+      for (const header of [
+        sessionToken({ jti: 'someone-else', iat: now, exp: now + 30 * 86400 }),
+        sessionToken({ jti: 'sign-in-1', iat: now - 3 * 86400, exp: now + 4 * 86400 }),
+        sessionToken({ iat: now, exp: now + 30 * 86400 }),
+        'garbage'
+      ]) {
+        appMode('https://shelf.example.org', old);
+        vi.stubGlobal('fetch', vi.fn(async () => json(200, {}, { 'X-Session-Token': header })));
+        await get('/api/stats');
+        expect(getToken()).toBe(old);
+      }
+    });
+
+    it('never undoes a logout or a new sign-in that happened while the request ran', async () => {
+      appMode('https://shelf.example.org', old);
+      let answer;
+      vi.stubGlobal('fetch', vi.fn(() => new Promise((resolve) => { answer = resolve; })));
+      const pending = get('/api/stats');
+      await vi.waitFor(() => expect(answer).toBeTypeOf('function'));
+      setToken(null);
+      answer(json(200, {}, { 'X-Session-Token': renewed }));
+      await pending;
+      expect(getToken()).toBe('');
+      expect(renewToken(old, renewed)).toBe(false);
+    });
+
+    it('an explicit Authorization (the pending logout of an old session) never stores what comes back', async () => {
+      appMode('https://shelf.example.org', 'tok-123');
+      vi.stubGlobal('fetch', vi.fn(async () => json(200, {}, { 'X-Session-Token': renewed })));
+      await apiFetch('/api/auth/logout', { method: 'POST', headers: { Authorization: `Bearer ${old}` } });
+      expect(getToken()).toBe('tok-123');
+    });
+
+    it('the browser build never reads the header (the cookie is the session)', async () => {
+      vi.stubGlobal('fetch', vi.fn(async () => json(200, {}, { 'X-Session-Token': renewed })));
+      await get('/api/stats');
+      expect(getToken()).toBe('');
     });
   });
 
@@ -493,6 +579,45 @@ describe('server images in the app build', () => {
     expect(assetImgProps('http://cdn.example/c.jpg')).toEqual({ src: 'http://cdn.example/c.jpg' });
     expect(assetImgProps('blob:https://app/1')).toEqual({ src: 'blob:https://app/1' });
     expect(assetImgProps(null)).toEqual({ src: null });
+  });
+
+  describe('Android app (page https://localhost, GETs answered natively)', () => {
+    const native = (url) => `/_capacitor_http_interceptor_?u=${encodeURIComponent(url)}`;
+    beforeEach(() => { vi.stubEnv('VITE_APP_MODE', 'app'); });
+    afterEach(() => { delete window.mangashelfNative; });
+
+    it('images of an http server take the native request (mixed content)', () => {
+      window.mangashelfNative = { platform: 'android' };
+      setServer({ base: 'http://192.168.1.20:3000' });
+      expect(assetImgProps('/uploads/a.jpg')).toEqual({ src: native('http://192.168.1.20:3000/uploads/a.jpg'), crossOrigin: 'anonymous' });
+      const cover = assetImgProps('https://cdn.example/b.jpg?x=1&y=2').src;
+      expect(cover).toBe(native('http://192.168.1.20:3000/api/covers?url=https%3A%2F%2Fcdn.example%2Fb.jpg%3Fx%3D1%26y%3D2'));
+      expect(originalCoverUrl(cover)).toBe('https://cdn.example/b.jpg?x=1&y=2');
+      expect(originalCoverUrl(native('http://192.168.1.20:3000/uploads/a.jpg'))).toBeNull();
+      expect(originalCoverUrl('/_capacitor_http_interceptor_')).toBeNull();
+      // links keep the real address
+      expect(assetUrl('/uploads/a.jpg')).toBe('http://192.168.1.20:3000/uploads/a.jpg');
+    });
+
+    it('an https server and the iPhone app load images directly', () => {
+      window.mangashelfNative = { platform: 'android' };
+      setServer({ base: 'https://shelf.example.org' });
+      expect(assetImgProps('/uploads/a.jpg').src).toBe('https://shelf.example.org/uploads/a.jpg');
+      window.mangashelfNative = { platform: 'ios' };
+      setServer({ base: 'http://192.168.1.20:3000' });
+      expect(assetImgProps('/uploads/a.jpg').src).toBe('http://192.168.1.20:3000/uploads/a.jpg');
+    });
+
+    it('asks without If-None-Match, because a 304 fails there', () => {
+      const entry = { etag: 'W/"v1"' };
+      expect(revalidateHeaders(entry)).toEqual({ 'If-None-Match': 'W/"v1"' });
+      window.mangashelfNative = { platform: 'ios' };
+      expect(revalidateHeaders(entry)).toEqual({ 'If-None-Match': 'W/"v1"' });
+      window.mangashelfNative = { platform: 'android' };
+      expect(revalidateHeaders(entry)).toBeUndefined();
+      vi.stubEnv('VITE_APP_MODE', '');
+      expect(revalidateHeaders(entry)).toEqual({ 'If-None-Match': 'W/"v1"' });
+    });
   });
 
   it('foreign covers go through the server, except in the local app mode (no server)', () => {

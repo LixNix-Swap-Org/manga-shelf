@@ -56,7 +56,7 @@ test('Formelschutz deckt führendes Tab und CR ab, negative Zahlen bleiben unver
     assert.ok(csv.includes('"\'\r=1+1"'));
     const line = csv.split('\r\n')[1].split(';');
     assert.equal(line[5], '-1');
-    assert.equal(line[15], '-5');
+    assert.equal(line[16], '-5');
 });
 
 test('ISBN wird Excel-sicher exportiert, Exponentialschreibweise abgelehnt', () => {
@@ -278,7 +278,7 @@ test('Verworfene Zeilen tragen ihre Reihenfelder in series_source', () => {
     assert.deepEqual(records.map(r => [r.series, r.volume_number]), [['A', '2']]);
     assert.deepEqual(errors.map(e => e.line), [2, 4, 5]);
     assert.deepEqual(errors[0].series_source, {
-        line: 2, series: 'A', series_publisher: 'Carlsen', series_meta: { status: 'Abgeschlossen', total_volumes: 7, manga_passion_id: 42 }
+        line: 2, series: 'A', series_publisher: 'Carlsen', shelf: null, series_meta: { status: 'Abgeschlossen', total_volumes: 7, manga_passion_id: 42 }
     });
     assert.equal(errors[0].record.volume_number, '1');
     assert.deepEqual([errors[1].series_source.series_meta, errors[1].record], [{ status: 'Pausiert' }, undefined]);
@@ -974,4 +974,21 @@ test('Band-Cover, Bilder, Reihen-Cover und -Banner: Adressen ohne Bild (javascri
     assert.equal(records[0].series_meta.banner_image, 'https://img.example.org/banner.jpg');
     const labels = warnings.map(w => (w.message.match(/in „([^“]+)“/) || [])[1]).sort();
     assert.deepEqual(labels, ['Band-Cover', 'Bilder', 'Reihen-Cover']);
+});
+
+test('Spalte „Einkauf“: „Nicht kaufen“ und „Doch kaufen“ hin und zurück, nur für Bände, die noch zu kaufen sind', () => {
+    const csv = toCsv([
+        { series: 'E', volume_number: '1', status: 'Fehlt', buy_choice: 'skip' },
+        { series: 'E', volume_number: '2', status: 'Erscheint bald', buy_choice: 'buy' },
+        { series: 'E', volume_number: '3', status: 'Fehlt', buy_choice: null }
+    ]);
+    const header = csv.split('\r\n')[0].replace(/^\uFEFF/, '').split(';');
+    assert.equal(header[header.indexOf('Priorität') + 1], 'Einkauf');
+    assert.match(csv, /;Nicht kaufen;/);
+    assert.match(csv, /;Doch kaufen;/);
+    assert.deepEqual(mapCsvRows(parseCsv(csv)).records.map(r => r.buy_choice), ['skip', 'buy', null]);
+    const { records, warnings } = mapCsvRows(parseCsv('Reihe;Bandnummer;Status;Einkauf\nE;1;Vorhanden;Nicht kaufen\nE;2;Fehlt;skip\nE;3;Fehlt;vielleicht\nE;4;Fehlt;'));
+    assert.deepEqual(records.map(r => r.buy_choice), [null, 'skip', null, null], 'an owned volume has no choice to keep');
+    assert.equal(warnings.length, 1);
+    assert.match(warnings[0].message, /„vielleicht“ in „Einkauf“/);
 });

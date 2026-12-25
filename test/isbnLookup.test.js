@@ -626,3 +626,23 @@ test('Google Books end to end: the real fetchTextHttps hands the error body of a
     const next = await run('e2e-blocked', 200, answer);
     assert.ok(next.urls[0].includes('key='), 'a refusal that is neither invalid nor quota does not skip the key');
 });
+
+test('matchCollection: the German edition is no volume of the Japanese one', () => {
+    const add = (title, language, isbn) => {
+        const id = Number(db.prepare('INSERT INTO mangas (title, language) VALUES (?, ?)').run(title, language).lastInsertRowid);
+        db.prepare("INSERT INTO volumes (manga_id, volume_number, status, isbn) VALUES (?, '1', 'Vorhanden', ?)").run(id, isbn);
+        return id;
+    };
+    const match = (title, isbn) => matchCollection(db, { title, volume_number: '2', volume_number_known: true }, isbn).manga?.id ?? null;
+    const [DE, JA, EN, FR] = ['9783551762528', '9784088728407', '9781569319017', '9782889210015'];
+    const ja = add('Sprachreihe', 'ja', '9784088728414');
+    assert.deepEqual([match('Sprachreihe', DE), match('Sprachreihe', JA)], [null, ja]);
+    assert.equal(match('Sprachreihe', FR), ja, 'this group does not tell the language');
+    const de = add('Sprachreihe', 'de', '9783551762511');
+    assert.deepEqual([match('Sprachreihe', DE), match('Sprachreihe', JA), match('Sprachreihe', EN)], [de, ja, null]);
+    // a series whose language was never set: its volumes decide
+    const loose = add('Ohne Sprache', 'de', null);
+    assert.equal(match('Ohne Sprache', EN), loose);
+    const english = add('Eigentlich englisch', 'de', '9781569319000');
+    assert.equal(match('Eigentlich englisch', EN), english);
+});

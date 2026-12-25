@@ -29,7 +29,7 @@ export function patchVolume(vol, change, { detail, me } = {}) {
     const householdPurchase = change.kind === 'purchase' && change.targetUserId === null;
     if (wantOwned && !householdPurchase) {
       const purchaseDate = change.purchase_date || vol.purchase_date || null;
-      owners.push({ user_id: target, username: usernameOf(detail, target, me), price: vol.price ?? null, purchase_date: purchaseDate });
+      owners.push({ user_id: target, username: usernameOf(detail, target, me), price: change.price ?? vol.price ?? null, purchase_date: purchaseDate });
     }
     let status = vol.status;
     if (householdPurchase || (owners.length && status !== OWNED)) status = OWNED;
@@ -117,7 +117,7 @@ export function applyVolumeChange(detail, change, me) {
 export function applyDetailToListRow(row, detail, me) {
   if (!row || !detail || !same(row.id, detail.id)) return row;
   const volumes = detail.volumes || [];
-  const counts = getVolumeProgressCounts(volumes);
+  const counts = getVolumeProgressCounts(volumes, detail.total_volumes ?? row.total_volumes);
   const meId = me?.id;
   const readOwned = meId === undefined
     ? row.read_volume_count

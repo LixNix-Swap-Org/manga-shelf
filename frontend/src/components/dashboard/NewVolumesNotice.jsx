@@ -70,19 +70,19 @@ export default function NewVolumesNotice({ enabled = true, onShowShopping }) {
       <div role="tablist" aria-label={t('Neu dazugekommen')} className="flex flex-wrap gap-2 mb-3">
         {released.length > 0 && (
           <button type="button" role="tab" aria-selected={tab === 'released'} onClick={() => setTab('released')}
-            className={`min-h-[40px] px-3 rounded-full border text-sm font-semibold ${tab === 'released' ? 'bg-white text-slate-950 border-white' : 'border-slate-700 text-slate-200 hover:bg-slate-800'}`}>
+            className={`min-h-[40px] px-3 rounded-full border text-sm font-semibold ${tab === 'released' ? 'bg-brand-700 text-white border-brand-700 shadow-sm' : 'border-slate-700 text-slate-200 hover:bg-slate-800'}`}>
             {t('Erschienen ({n})', { n: released.length })}
           </button>
         )}
         {announced.length > 0 && (
           <button type="button" role="tab" aria-selected={tab === 'announced'} onClick={() => setTab('announced')}
-            className={`min-h-[40px] px-3 rounded-full border text-sm font-semibold ${tab === 'announced' ? 'bg-white text-slate-950 border-white' : 'border-slate-700 text-slate-200 hover:bg-slate-800'}`}>
+            className={`min-h-[40px] px-3 rounded-full border text-sm font-semibold ${tab === 'announced' ? 'bg-brand-700 text-white border-brand-700 shadow-sm' : 'border-slate-700 text-slate-200 hover:bg-slate-800'}`}>
             {t('Angekündigt ({n})', { n: announced.length })}
           </button>
         )}
         {moved.length > 0 && (
           <button type="button" role="tab" aria-selected={tab === 'moved'} onClick={() => setTab('moved')}
-            className={`min-h-[40px] px-3 rounded-full border text-sm font-semibold ${tab === 'moved' ? 'bg-white text-slate-950 border-white' : 'border-slate-700 text-slate-200 hover:bg-slate-800'}`}>
+            className={`min-h-[40px] px-3 rounded-full border text-sm font-semibold ${tab === 'moved' ? 'bg-brand-700 text-white border-brand-700 shadow-sm' : 'border-slate-700 text-slate-200 hover:bg-slate-800'}`}>
             {t('Verschoben ({n})', { n: moved.length })}
           </button>
         )}

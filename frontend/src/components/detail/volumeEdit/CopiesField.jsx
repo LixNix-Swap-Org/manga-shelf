@@ -4,7 +4,8 @@ import { ApiError, apiFetch, readJson } from '../../../utils/api';
 import { formatDate, formatMoney, currencySymbol } from '../../../utils/format';
 import { conditionLabel } from '../../../utils/enumLabels';
 import { VOLUME_CONDITIONS } from '../../../utils/volumeHelpers';
-import { isValidPriceInput } from './editorUtils';
+import { isValidPriceInput, priceError } from './editorUtils';
+import { priceInputText } from '../../../utils/volumeFormHelpers';
 import { t } from '../../../i18n/index.js';
 import { serverText } from '../../../i18n/serverText.js';
 
@@ -24,7 +25,7 @@ export const canChangeCopy = (copy, user, canEdit) => Boolean(canEdit && user)
   && (copy.owner_user_id === null || copy.owner_user_id === user.id || user.role === 'admin');
 
 const formOf = (copy) => ({
-  price: copy.price === null || copy.price === undefined ? '' : String(copy.price).replace('.', ','),
+  price: priceInputText(copy.price),
   purchase_date: copy.purchase_date || '',
   condition: copy.condition || '',
   lend: copy.lent_to ? (copy.lent_to_user_id ? String(copy.lent_to_user_id) : OTHER_PERSON) : NOT_LENT,
@@ -141,7 +142,7 @@ export default function CopiesField({ volumeId, mangaId, copies: initialCopies, 
 
   /** Stores the open form; true when it was stored, false when it shows an error. */
   const save = async (copy) => {
-    if (!isValidPriceInput(form.price)) { setError(t('Ungültiger Preis')); return false; }
+    if (!isValidPriceInput(form.price)) { setError(priceError()); return false; }
     if (form.lend === OTHER_PERSON && !form.lend_name.trim()) { setError(t('Bitte einen Namen eingeben')); return false; }
     setBusy(true);
     setError('');
@@ -263,7 +264,7 @@ export default function CopiesField({ volumeId, mangaId, copies: initialCopies, 
 
               {editing === copy.id && form && (
                 <div
-                  className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2"
+                  className="mt-3 grid grid-cols-1 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)_minmax(0,1.2fr)] gap-2"
                   data-busy={busy ? 'true' : undefined}
                   onKeyDown={(e) => {
                     // Enter in a field saves this copy, not the volume form around it; Escape closes only this form
@@ -284,7 +285,7 @@ export default function CopiesField({ volumeId, mangaId, copies: initialCopies, 
                     </div>
                     <div>
                       <label htmlFor={`${id}-condition`} className="block text-[11px] text-slate-400 mb-1">{t('Zustand')}</label>
-                      <select id={`${id}-condition`} className="input-field bg-slate-950" value={form.condition} onChange={setField('condition')}>
+                      <select id={`${id}-condition`} className="input-field bg-slate-950 !px-2.5" value={form.condition} onChange={setField('condition')}>
                         <option value="">{t('Keine Angabe')}</option>
                         {[...VOLUME_CONDITIONS, ...(form.condition && !VOLUME_CONDITIONS.includes(form.condition) ? [form.condition] : [])].map(c => (
                           <option key={c} value={c}>{conditionLabel(c)}</option>

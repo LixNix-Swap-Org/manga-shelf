@@ -11,7 +11,7 @@ const version = require('../scripts/release/version');
 const bump = require('../scripts/release/bump-version');
 const { writeChecksums, verifyChecksums, SUMS_FILE, BUNDLE_FILE } = require('../scripts/release/checksums');
 const { detectSigning, notes } = require('../scripts/release/signing');
-const { releaseNotes, beforeUpdating, beforeUpdatingBlocks, verifyCommand, PTERODACTYL_UPDATE, SYSTEM_PAGE_UPDATE } = require('../scripts/release/notes');
+const { releaseNotes, betaNotes, beforeUpdating, beforeUpdatingBlocks, verifyCommand, PTERODACTYL_UPDATE, SYSTEM_PAGE_UPDATE } = require('../scripts/release/notes');
 const { writeMarker, markerName, MARKER_PATTERN } = require('../scripts/release/marker');
 const C = require('../services/update/constants');
 
@@ -39,6 +39,15 @@ describe('resolveTargetVersion', () => {
     for (const bad of ['Patch', '2.20', 'vfoo', 'v2.20.0-beta', '2.20.0; rm -rf /']) {
       assert.throws(() => resolveTargetVersion(bad, '2.19.1'), /Ungültige Version/, bad);
     }
+  });
+
+  test('a beta sorts between the previous release and its own', () => {
+    assert.equal(resolveTargetVersion('4.6.0-beta.1', '4.5.0'), '4.6.0-beta.1');
+    assert.equal(resolveTargetVersion('4.6.0-beta.10', '4.6.0-beta.9'), '4.6.0-beta.10');
+    assert.equal(resolveTargetVersion('4.6.0', '4.6.0-beta.2'), '4.6.0');
+    assert.equal(resolveTargetVersion('patch', '4.6.0-beta.2'), '4.6.0');
+    assert.throws(() => resolveTargetVersion('4.6.0-beta.1', '4.6.0'), /nicht größer/);
+    assert.throws(() => resolveTargetVersion('4.6.0-beta.1', '4.6.0-beta.1'), /nicht größer/);
   });
 
   test('the same or a lower version is rejected', () => {
@@ -359,6 +368,16 @@ describe('signing detection and release text', () => {
   test('tags have the vX.Y.Z form the update check reads (routes/system.js)', () => {
     assert.equal(version.tagFor('2.20.0'), 'v2.20.0');
     assert.match(fs.readFileSync(path.join(__dirname, '..', 'routes', 'system.js'), 'utf8'), /tag_name \|\| ''\)\.replace\(\/\^v\/, ''\)/);
+  });
+
+  test('the text of a beta warns first, carries the "Für alle" list and never promises a signature or latest', () => {
+    const changelog = ['## 4.6.0-beta.1 – 2026-12-23', '', '### Für alle', '- **Karten:** neu.', '', '### Before updating (de)', '- Kopie nehmen.', '', '## 4.5.0', '- alt'].join('\n');
+    const text = betaNotes('v4.6.0-beta.1', 'LixNix-Swap-Org/manga-shelf', changelog);
+    assert.match(text, /^\*\*Beta zum Ausprobieren, nicht für deinen echten Server\.\*\*/);
+    assert.match(text, /### Für alle\n- \*\*Karten:\*\* neu\./);
+    assert.match(text, /### Before updating \(de\)\n- Kopie nehmen\./);
+    assert.match(text, /ghcr\.io\/lixnix-swap-org\/manga-shelf:4\.6\.0-beta\.1/);
+    assert.doesNotMatch(text, /cosign|alt/);
   });
 });
 

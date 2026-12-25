@@ -1,7 +1,8 @@
 // ISBN lookup: book metadata from DNB / K10plus / Google Books (ctx.http.fetchText) and the match against the user's
 // collection.
 const { normalizePublisher } = require('./lib/publishers');
-const { normalizeIsbn } = require('./lib/isbn');
+const { normalizeIsbn, isbnLanguage } = require('./lib/isbn');
+const { normalizeLanguage, DEFAULT_LANGUAGE } = require('./lib/language');
 const { titleKey } = require('./mangaPassion/classify');
 const { credentialsOf } = require('./sources/credentials');
 const { inShelves } = require('./lib/access');
@@ -412,8 +413,21 @@ const MIN_LEAD = 15;
 const VOLUME_COLUMNS = 'id, manga_id, volume_number, status, isbn, price, publisher, pages, release_year';
 const VOLUME_COLUMNS_V = VOLUME_COLUMNS.split(', ').map(c => `v.${c}`).join(', ');
 
+/**
+ * Whether a series is an edition in another language than the book (`language` of its ISBN, null: unknown). The ISBNs of
+ * its volumes say more than its own language: one like the book's makes it the same edition, and a series that stands at
+ * the default language, which may only never have been changed, needs a volume that proves it.
+ */
+function inOtherLanguage(db, { manga, language: seriesLanguage }, language) {
+    const own = normalizeLanguage(seriesLanguage);
+    if (!language || own === language) return false;
+    const printed = new Set(db.prepare("SELECT isbn FROM volumes WHERE manga_id = ? AND isbn LIKE '978%'").all(manga.id).map(v => isbnLanguage(v.isbn)));
+    return !printed.has(language) && (own !== DEFAULT_LANGUAGE || printed.has(own));
+}
+
 // Finds the series / volume of the collection a book belongs to: the same ISBN on a stored volume (certain), else the
-// best clearly standing-out title match (exact hits ranked own title, alt title, publisher; a tie gives candidates),
+// best clearly standing-out title match (exact hits ranked own title, alt title, publisher; a tie gives candidates) among
+// the series in the language of the ISBN (inOtherLanguage: the German Naruto is no volume of the Japanese one),
 // then the volume by number, only when the catalogue really knew it. Returns { manga, volume, reason, candidates,
 // number_in_title }; number_in_title = the number is part of the series name ("Eyeshield 21"), so the volume is unknown.
 function matchCollection(db, book, isbn13, shelfIds = null) {
@@ -426,15 +440,17 @@ function matchCollection(db, book, isbn13, shelfIds = null) {
     }
 
     const bookPublisher = normalizePublisher(book.publisher);
-    const allScored = db.prepare(`SELECT m.id, m.title, m.alt_title, m.publisher, m.cover_image, m.currency, m.catalog_series_id FROM mangas m WHERE ${scope.sql} ORDER BY m.id`).all(...scope.params)
-        .map(({ catalog_series_id: catalogId, ...m }) => ({
+    const bookLanguage = isbnLanguage(isbn13);
+    const allScored = db.prepare(`SELECT m.id, m.title, m.alt_title, m.publisher, m.cover_image, m.currency, m.catalog_series_id, m.language FROM mangas m WHERE ${scope.sql} ORDER BY m.id`).all(...scope.params)
+        .map(({ catalog_series_id: catalogId, language, ...m }) => ({
             manga: m,
+            language,
             catalogId: catalogId ?? null,
             score: titleMatchScore([book.series, book.title], m),
             rank: exactMatchRank(book, m),
             samePublisher: bookPublisher && normalizePublisher(m.publisher) === bookPublisher ? 1 : 0
         }))
-        .filter(s => s.score > 0)
+        .filter(s => s.score > 0 && !inOtherLanguage(db, s, bookLanguage))
         .sort((a, b) => b.score - a.score || b.rank - a.rank || b.samePublisher - a.samePublisher);
     const seenEditions = new Set();
     const scored = allScored.filter(s => {

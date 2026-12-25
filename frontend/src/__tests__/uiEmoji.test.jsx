@@ -46,7 +46,7 @@ describe('no emoji in the UI', () => {
     for (const { label } of [...SORT_OPTIONS, ...RADAR_STATUS_CHIPS]) expect(emojiIn(label), label).toEqual([]);
     expect(SORT_OPTIONS.find((o) => o.value === 'title_asc').label).toBe('Titel (A → Z)');
     expect(RADAR_STATUS_CHIPS.map((c) => c.id)).toEqual(['ALL', 'Vorbestellt', 'Erscheint bald', 'Geplant']);
-    expect(RADAR_STATUS_CHIPS.map((c) => c.label)).toEqual(['Alle Status', 'Vorbestellt', 'Erscheint bald', 'Noch nicht bestellt']);
+    expect(RADAR_STATUS_CHIPS.map((c) => c.label)).toEqual(['Alle Status', 'Bestellt', 'Erscheint bald', 'Noch nicht bestellt']);
     const hit = { source: 'anilist', also_on: ['mal'] };
     expect(lookupSourceLabels(hit)).toEqual(['AniList', 'MyAnimeList']);
     expect(lookupBadgeLabels(hit)).toEqual(['AniList', 'MyAnimeList']);
@@ -75,7 +75,7 @@ describe('icons that replaced emoji', () => {
     const group = screen.getByRole('group', { name: 'Status-Filter' });
     const chip = (name) => within(group).getByRole('button', { name });
     expect(chip('Alle Status').querySelector('svg')).toBeNull();
-    for (const [name, icon] of [['Vorbestellt', 'package'], ['Erscheint bald', 'clock'], ['Noch nicht bestellt', 'shopping-cart']]) {
+    for (const [name, icon] of [['Bestellt', 'package'], ['Erscheint bald', 'clock'], ['Noch nicht bestellt', 'shopping-cart']]) {
       const svg = chip(name).querySelector('svg');
       expect(svg.classList.contains(`lucide-${icon}`), name).toBe(true);
       expect(svg.getAttribute('aria-hidden')).toBe('true');

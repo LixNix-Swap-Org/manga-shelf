@@ -9,6 +9,7 @@ import { getVolumeDisplayTitle } from '../../utils/volumeHelpers';
 import { shelfQuery } from '../../utils/shelfScope';
 import ShelfScopeBadge from '../common/ShelfScopeBadge';
 import { t, tn } from '../../i18n/index.js';
+import { canEditAccount, canEditEntry } from '../../utils/shelfRights';
 
 const sqlTime = (value) => new Date(String(value || '').replace(' ', 'T') + 'Z');
 
@@ -24,7 +25,7 @@ export function trashEntryLabel(item) {
  * shelf chosen in the collection toolbar narrows the list (badge with `onClearShelf`); `onShelfMissing` on its 404.
  */
 export default function TrashModal({ onClose, user, onChanged, shelfId = null, shelfName = null, onClearShelf, onShelfMissing }) {
-  const canEdit = Boolean(user) && (user.role === 'admin' || user.role === 'editor');
+  const canEdit = canEditAccount(user);
   const isAdmin = user?.role === 'admin';
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
@@ -133,7 +134,7 @@ export default function TrashModal({ onClose, user, onChanged, shelfId = null, s
                   </p>
                 )}
               </div>
-              {canEdit && (
+              {canEditEntry(canEdit, item) && (
                 <div className="flex flex-col sm:flex-row gap-1.5 shrink-0">
                   <button
                     type="button"

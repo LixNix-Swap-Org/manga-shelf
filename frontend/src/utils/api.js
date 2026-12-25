@@ -1,4 +1,5 @@
-import { getActiveBase, setActiveBase, getToken, setToken } from '../app/connection.js';
+import { getActiveBase, setActiveBase, getToken, setToken, renewToken } from '../app/connection.js';
+import { nativeImageUrl } from '../app/androidHttp.js';
 import { storedModeIsLocal } from '../local/profile.js';
 import { localTransport, localUploadUrl } from '../local/localTransport.js';
 import { serverText } from '../i18n/serverText.js';
@@ -60,6 +61,9 @@ export const MESSAGES = {
   429: 'Zu viele Anfragen – bitte kurz warten.',
   server: 'Der Server hat gerade ein Problem – bitte später erneut versuchen.'
 };
+
+/** Fired on window when the server refused a request because its module is switched off (hooks/useModules.js reloads). */
+export const MODULE_OFF_EVENT = 'mangashelf:module-off';
 
 export class ApiError extends Error {
   constructor(message, { status = 0, code = null, data = null, ref = null, cause } = {}) {
@@ -136,11 +140,12 @@ export function coverCachePath(url) {
  * src (and crossOrigin) for an <img> of a possibly server-side path. Foreign https covers load through the server's
  * cover cache (not in the local app mode, which has no server). The app build loads server images in CORS mode:
  * /uploads answers with Cross-Origin-Resource-Policy same-origin, which only a CORS request from an app origin passes.
+ * In the Android app the images of an http server go through the native request (app/androidHttp.js).
  */
 export function assetImgProps(path) {
-  if (isForeignCover(path) && !isLocalMode()) return { src: apiUrl(coverCachePath(path)) };
+  if (isForeignCover(path) && !isLocalMode()) return { src: nativeImageUrl(apiUrl(coverCachePath(path))) };
   const src = assetUrl(path);
-  return isAppMode() && !storedModeIsLocal() && isServerPath(path) ? { src, crossOrigin: 'anonymous' } : { src };
+  return isAppMode() && !storedModeIsLocal() && isServerPath(path) ? { src: nativeImageUrl(src), crossOrigin: 'anonymous' } : { src };
 }
 
 /** JSON body of a response, or null for a missing, non-JSON (captive portal, proxy page) or unreadable one. */
@@ -185,6 +190,7 @@ export async function errorFromResponse(res, fallback) {
     const parsed = JSON.parse(text);
     if (parsed && typeof parsed === 'object') data = parsed;
   } catch (_) { /* not JSON */ }
+  if (data?.code === 'MODULE_OFF' && typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(MODULE_OFF_EVENT));
   const text = serverText(data);
   const message = text || (fallback ? failureText(fallback, res.status) : statusMessage(res.status));
   return new ApiError(message, {
@@ -254,6 +260,8 @@ function linkSignal(signal, timeout) {
   };
 }
 
+const RENEWED_TOKEN_HEADER = 'X-Session-Token';
+
 const originOf = (url, base) => {
   try { return new URL(url, base).origin; } catch (_) { return null; }
 };
@@ -292,11 +300,15 @@ async function send(path, { body, headers, timeout, signal, ...init } = {}) {
   const merged = { ...(jsonBody ? { 'Content-Type': 'application/json' } : {}), ...headers };
   const app = isAppMode();
   const url = apiUrl(path);
+  let sentToken = '';
   if (app) {
     const token = tokenFor(url);
     merged['X-Client'] = 'app';
     // an explicit Authorization (the pending logout of another session) is kept as given
-    if (token && !merged.Authorization) merged.Authorization = `Bearer ${token}`;
+    if (token && !merged.Authorization) {
+      merged.Authorization = `Bearer ${token}`;
+      sentToken = token;
+    }
   }
   const options = { ...init };
   if (Object.keys(merged).length) options.headers = merged;
@@ -312,6 +324,8 @@ async function send(path, { body, headers, timeout, signal, ...init } = {}) {
     link.clear();
     throw failure(e, link, signal);
   }
+  // the server renewed the sign-in (30 days from the last use): the app keeps the new token
+  if (sentToken && res.status !== 401) renewToken(sentToken, res.headers?.get?.(RENEWED_TOKEN_HEADER));
   if (res.status === 401) await reportUnauthorized(path, res);
   return { res, link };
 }

@@ -12,6 +12,35 @@ import { askConfirm } from '../modals/askConfirm.jsx';
 export const BULK_STATUSES = ['Vorhanden', 'Fehlt', 'Vorbestellt', 'Erscheint bald', 'Bestellt'];
 const READ_ONLY_ROLES = ['visitor', 'guest']; // i18n-ignore: role ids
 
+/**
+ * Phones and short screens scroll the actions sideways: `data-more` names the side(s) with hidden buttons ("start",
+ * "end" or "both"), and index.css fades that edge, so the row shows that it goes on.
+ */
+function useScrollEdges(ref) {
+  const [more, setMore] = useState('');
+  useEffect(() => {
+    const row = ref.current;
+    if (!row) return undefined;
+    const update = () => {
+      const scrollable = row.scrollWidth > row.clientWidth + 1;
+      const start = scrollable && row.scrollLeft > 1;
+      const end = scrollable && row.scrollLeft + row.clientWidth < row.scrollWidth - 1;
+      setMore(start && end ? 'both' : start ? 'start' : end ? 'end' : '');
+    };
+    update();
+    row.addEventListener('scroll', update, { passive: true });
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(update) : null;
+    observer?.observe(row);
+    window.addEventListener('resize', update);
+    return () => {
+      row.removeEventListener('scroll', update);
+      observer?.disconnect();
+      window.removeEventListener('resize', update);
+    };
+  }, [ref]);
+  return more;
+}
+
 /** Keyboard focus and anchor jumps stop above the sticky bar (and the phone's detail bar below it) while it is shown. */
 function useScrollPaddingAbove(ref) {
   useEffect(() => {
@@ -61,6 +90,8 @@ export default function BulkActionBar({
   confirmStatus = (text) => askConfirm(text, { title: t('Status ändern'), confirmLabel: t('Trotzdem speichern') })
 }) {
   const barRef = useRef(null);
+  const actionsRef = useRef(null);
+  const moreActions = useScrollEdges(actionsRef);
   useScrollPaddingAbove(barRef);
   const [panel, setPanel] = useState(null);
   const [status, setStatus] = useState('Vorhanden'); // i18n-ignore: stored status value
@@ -177,7 +208,7 @@ export default function BulkActionBar({
         </div>
       </div>
 
-      <div data-bulk-actions className="flex flex-wrap items-center gap-2 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:-mx-3 max-sm:px-3 short:flex-nowrap short:overflow-x-auto short:-mx-3 short:px-3 custom-scrollbar">
+      <div ref={actionsRef} data-bulk-actions data-more={moreActions || undefined} className="flex flex-wrap items-center gap-2 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:-mx-3 max-sm:px-3 short:flex-nowrap short:overflow-x-auto short:-mx-3 short:px-3 custom-scrollbar">
         <button
           type="button"
           id="btn-bulk-owned"

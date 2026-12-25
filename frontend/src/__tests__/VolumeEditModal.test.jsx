@@ -271,7 +271,7 @@ describe('VolumeEditModal: validation', () => {
     const fetchMock = routeFetch({});
     setup(volume());
     fireEvent.change(screen.getByLabelText('Kaufpreis (€)'), { target: { value: 'sieben' } });
-    expect(screen.getByText('Ungültiger Preis, z. B. 7,50')).toBeTruthy();
+    expect(screen.getByText('Ungültiger Preis, z. B. 7,50 (höchstens 99.999)')).toBeTruthy();
     save();
     expect(await screen.findByText('Bitte prüfen: Kaufpreis')).toBeTruthy();
     expect(fetchMock).not.toHaveBeenCalled();
@@ -506,7 +506,7 @@ describe('OwnersField: undo of an owner toggle', () => {
     expect(toast.action.label).toBe('Rückgängig');
 
     await act(async () => { await toast.action.onClick(); });
-    expect(bodiesTo(fetchMock)[1]).toEqual({ owned: true, price: 6.5, purchase_date: '2026-03-10', previous_purchase_date: '2026-03-14' });
+    expect(bodiesTo(fetchMock)[1]).toEqual({ owned: true, price: 6.5, purchase_date: '2026-03-10', condition: null, previous_purchase_date: '2026-03-14' });
     await screen.findByRole('button', { name: 'ed', pressed: true });
     expect(screen.getByRole('button', { name: 'Im Besitz', pressed: true })).toBeTruthy();
     expect(screen.getByLabelText('Kaufdatum').value).toBe('2026-03-14');
@@ -559,7 +559,16 @@ describe('OwnersField: undo of an owner toggle', () => {
     expect(ownersUndoBody({ removed_owner: { price: 7 }, removed_extra_copies: extra }, true)).toEqual({ owned: true, price: 7, extra_copies: extra });
     expect(ownersUndoBody({ owners: [] }, false)).toEqual({ owned: false });
     expect(ownersUndoBody({ removed_owner: { price: null, purchase_date: null }, previous_purchase_date: null }, true, { user_id: 3 }))
-      .toEqual({ owned: true, user_id: 3, previous_purchase_date: null });
+      .toEqual({ owned: true, user_id: 3, price: null, purchase_date: null, previous_purchase_date: null });
+  });
+
+  it('ownersUndoBody: taking ownership back restores the order, "Nicht kaufen" and the household copy', () => {
+    expect(ownersUndoBody({ previous_status: 'Vorbestellt', previous_buy_choice: null, claimed_household: false, previous_purchase_date: null }, false))
+      .toEqual({ owned: false, previous_status: 'Vorbestellt', previous_purchase_date: null });
+    expect(ownersUndoBody({ previous_status: 'Fehlt', previous_buy_choice: 'skip', previous_purchase_date: null }, false, { user_id: 3 }))
+      .toEqual({ owned: false, user_id: 3, previous_status: 'Fehlt', previous_buy_choice: 'skip', previous_purchase_date: null });
+    expect(ownersUndoBody({ previous_status: 'Vorhanden', claimed_household: true, previous_purchase_date: '2026-01-02' }, false))
+      .toEqual({ owned: false, previous_status: 'Vorhanden', to_household: true, previous_purchase_date: '2026-01-02' });
   });
 });
 

@@ -1,6 +1,7 @@
 // ShoppingListView: list, purchases, ISBN scan flow, offline outbox and session expiry.
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, act, within, cleanup } from '@testing-library/react';
+import { getOutbox } from '../utils/outbox';
 import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom';
 import ShoppingListView, { keepNumberWithWord } from '../components/dashboard/ShoppingListView';
 import { SCAN_LIST_KEY } from '../utils/scanHelpers';
@@ -418,6 +419,21 @@ describe('ShoppingListView app shortcut and foreground', () => {
     expect(screen.getByTestId('search').textContent).toBe('?view=shopping');
   });
 
+  it('a page left during the undo time books the purchases and hands them to the outbox', () => {
+    vi.useFakeTimers();
+    const p = props();
+    renderView(p);
+    const leave = vi.spyOn(getOutbox(), 'leave');
+    const [first] = screen.getAllByRole('button', { name: /^Gekauft: / });
+    fireEvent.click(first);
+    expect(p.handleQuickBuy).not.toHaveBeenCalled();
+    act(() => { window.dispatchEvent(new Event('pagehide')); });
+    expect(p.handleQuickBuy).toHaveBeenCalledTimes(1);
+    expect(leave).toHaveBeenCalledTimes(1);
+    expect(p.handleQuickBuy.mock.invocationCallOrder[0]).toBeLessThan(leave.mock.invocationCallOrder[0]);
+    leave.mockRestore();
+  });
+
   it('reloads the list when the app returns after more than a minute in the background', () => {
     vi.useFakeTimers();
     const p = props();
@@ -705,6 +721,8 @@ describe('ShoppingListView wished series', () => {
     expect(within(cards[0]).getByText('Noch keine Bände bekannt')).toBeTruthy();
     expect(section.compareDocumentPosition(screen.getAllByRole('button', { name: /^Gekauft/ })[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(within(section).getByRole('link', { name: 'Zur Reihe Vinland Saga' }).getAttribute('href')).toBe('/manga/40');
+    // the pill in the head names both, so it adds up to the count of "Alle Verlage"
+    expect(document.getElementById('shop-total-pill').textContent).toMatch(/^\d+ (Band|Bände) · 2 Wunschreihen$/);
   });
 
   it('"Wichtigste zuerst" sorts the section, publisher chips and search filter it, chips count wished series', () => {
@@ -848,6 +866,28 @@ describe('ShoppingListView covers', () => {
     const slim = slimShoppingList(list([row({ vol_cover: '/uploads/band-1.jpg', manga_cover: '/uploads/reihe.jpg' })]));
     expect(slim.items[0].vol_cover).toBe('/uploads/band-1.jpg');
     expect(slim.items[0].manga_cover).toBe('/uploads/reihe.jpg');
+  });
+
+  it('the offline copy keeps what stops a wrong purchase: read-only shelf, copy in another shelf, currency and language', async () => {
+    const { slimShoppingList } = await import('../utils/offlineStore');
+    const kept = { can_edit: false, owned_elsewhere: [{ shelf: 'Büro', status: 'Vorhanden' }], currency: 'JPY', language: 'ja' };
+    expect(slimShoppingList(list([row(kept)])).items[0]).toMatchObject(kept);
+  });
+
+  it('the shop scan does not offer a volume of a shelf the caller only reads', async () => {
+    const { classifyShopScan } = await import('../utils/scanHelpers');
+    const items = [row({ id: 5, isbn: '9783551762511', can_edit: false })];
+    expect(classifyShopScan('9783551762511', null, items).kind).toBe('check');
+    expect(classifyShopScan('9783551762511', null, [{ ...items[0], can_edit: true }]).kind).toBe('buy');
+  });
+
+  it('a double tap on "Gekauft" does not buy the volume that moves into its place', () => {
+    renderView(props({ shoppingData: list([row({ id: 1, volume_number: '1' }), row({ id: 2, volume_number: '2' })]) }));
+    const tap = () => fireEvent.click(screen.getAllByRole('button', { name: /^Gekauft: / })[0], { detail: 1, clientX: 100, clientY: 300 });
+    tap();
+    expect(screen.getAllByRole('button', { name: /^Gekauft: / })).toHaveLength(1);
+    tap();
+    expect(screen.getAllByRole('button', { name: /^Gekauft: / })).toHaveLength(1);
   });
 });
 
@@ -1284,5 +1324,36 @@ describe('ShoppingListView "Nicht kaufen"', () => {
     await flush();
     expect(sent(fetchMock)).toEqual([['/api/volumes/3/buy-choice', 'PUT', { choice: 'skip' }], ['/api/volumes/3/buy-choice', 'PUT', { choice: 'buy' }]]);
     expect(document.querySelector('[data-setting-note]')).toBeNull();
+  });
+});
+
+describe('ShoppingListView on a shelf the user only views', () => {
+  it('shows no "Gekauft" or "Nicht kaufen" on entries the server marks can_edit false; the others keep them', () => {
+    const p = props({ shoppingData: list([row(), row({ id: 2, volume_number: '2', isbn: '9783551000028', can_edit: false })]) });
+    renderView(p);
+    expect(screen.getAllByRole('button', { name: /^Gekauft/ })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: /Nicht kaufen/ })).toHaveLength(1);
+    expect(screen.getByText(/Band 2/)).toBeTruthy();
+  });
+});
+
+describe('ShoppingListView totals while a buy can be undone', () => {
+  it('the header counts and sums without the pending buy at once, undo adds it back; onPendingBuys follows', async () => {
+    vi.useFakeTimers();
+    const onPendingBuys = vi.fn();
+    const p = props({ onPendingBuys });
+    renderView(p);
+    expect(screen.getByText('2 Bände')).toBeTruthy();
+    const allChip = () => screen.getByRole('button', { name: /^Alle Verlage/ }).textContent;
+    const before = allChip();
+    fireEvent.click(screen.getAllByRole('button', { name: /^Gekauft/ })[0]);
+    expect(screen.getByText('1 Band')).toBeTruthy();
+    // the publisher chips count without it too
+    expect(Number(allChip().match(/\((\d+)\)/)[1])).toBe(Number(before.match(/\((\d+)\)/)[1]) - 1);
+    expect(screen.getAllByText(/7,00\s€/).length).toBeGreaterThan(0);
+    expect([...onPendingBuys.mock.calls.at(-1)[0]]).toEqual([1]);
+    fireEvent.click(screen.getByRole('button', { name: 'Rückgängig' }));
+    expect(screen.getByText('2 Bände')).toBeTruthy();
+    expect([...onPendingBuys.mock.calls.at(-1)[0]]).toEqual([]);
   });
 });

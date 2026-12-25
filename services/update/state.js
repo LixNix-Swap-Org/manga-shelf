@@ -1,24 +1,23 @@
 const fs = require('fs');
 const path = require('path');
 const { STATE_FORMAT, STATE_FILE } = require('./constants');
-const { compareVersions } = require('./version');
+const { compareVersions, isRunningVersion } = require('./version');
 
 const PHASES = new Set(['staged', 'ready-to-swap', 'swapping', 'swapped', 'started', 'rolling_back', 'confirmed', 'rolled_back', 'failed']);
 const MODES = new Set(['pterodactyl', 'sea-user']);
 const HOLD_PHASES = new Set(['staged', 'ready-to-swap', 'swapping', 'swapped', 'started', 'rolling_back']);
-const VERSION = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const BACKUP_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,200}\.zip$/;
 const SHA256 = /^[0-9a-f]{64}$/;
 const ROLLBACK_FROM = '3.1.0';
 const ANCHOR_PHASES = new Set(['started', 'confirmed']);
-const PRE_UPDATE_NAME = /^vor-update-v(\d+(?:\.\d+\.\d+)?)-auf-v(\d+(?:\.\d+\.\d+)?)-/;
+const PRE_UPDATE_NAME = /^vor-update-v(\d+(?:\.\d+\.\d+(?:-beta\.\d+)?)?)-auf-v(\d+(?:\.\d+\.\d+(?:-beta\.\d+)?)?)-/;
 
 const statePath = (dataDir) => path.join(dataDir, STATE_FILE);
 
 function validState(data) {
     if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
     if (data.format !== STATE_FORMAT || !PHASES.has(data.phase) || !MODES.has(data.mode)) return null;
-    if (!VERSION.test(String(data.from)) || !VERSION.test(String(data.to))) return null;
+    if (!isRunningVersion(data.from) || !isRunningVersion(data.to)) return null;
     if (!Number.isInteger(data.attempts) || data.attempts < 0) return null;
     if (data.backup !== null && data.backup !== undefined) {
         if (typeof data.backup !== 'object' || !BACKUP_NAME.test(String(data.backup.file)) || !SHA256.test(String(data.backup.sha256))) return null;
@@ -114,7 +113,7 @@ function versionRecord(read) {
     const parse = (key) => {
         try {
             const value = JSON.parse(read(key));
-            return value && typeof value === 'object' && VERSION.test(String(value.version)) ? value : null;
+            return value && typeof value === 'object' && isRunningVersion(value.version) ? value : null;
         } catch (e) {
             return null;
         }

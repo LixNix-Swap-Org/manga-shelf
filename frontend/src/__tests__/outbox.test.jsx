@@ -198,6 +198,66 @@ describe('outbox storage', () => {
     expect([...idb.rows.keys()]).toEqual([entry.key]);
     expect(localStorage.getItem(FALLBACK_KEY)).toBeNull();
   });
+
+  it('a copy kept for a page being left never outlives a newer change of the same volume', async () => {
+    const older = normalizeOutboxEntry({ kind: 'owned', volumeId: 2, userId: 1, serverId: 'web', value: true, ts: 1 });
+    const newer = normalizeOutboxEntry({ kind: 'owned', volumeId: 2, userId: 1, serverId: 'web', value: false, ts: 2 });
+    idb.rows = new Map([[newer.key, newer]]);
+    const storage = defaultOutboxStorage();
+    storage.keep([older]);
+    expect(await storage.load()).toEqual([newer]);
+    expect(localStorage.getItem(FALLBACK_KEY)).toBeNull();
+
+    storage.keep([older]);
+    await storage.put([newer]);
+    expect(localStorage.getItem(FALLBACK_KEY)).toBeNull();
+    storage.keep([newer]);
+    await storage.remove([newer]);
+    expect(localStorage.getItem(FALLBACK_KEY)).toBeNull();
+    expect(idb.rows.size).toBe(0);
+  });
+});
+
+describe('leaving the page', () => {
+  it('sends every change at once with keepalive and keeps what is not stored yet; the next start replays it', async () => {
+    idb.rows = new Map();
+    // the answers never arrive: the page is gone
+    const fetchMock = vi.fn(() => new Promise(() => {}));
+    vi.stubGlobal('fetch', fetchMock);
+    try {
+      const outbox = getOutbox();
+      await outbox.load();
+      for (const volumeId of [10, 11, 12]) submitChange({ kind: 'purchase', volumeId, value: true }, { userId: 1 });
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      outbox.leave();
+      outbox.leave();
+      expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([10, 11, 12].map((id) => `/api/volumes/${id}/owners`));
+      expect(fetchMock.mock.calls.every(([, init]) => init.keepalive === true)).toBe(true);
+      expect(JSON.parse(localStorage.getItem(FALLBACK_KEY)).map((e) => e.volumeId)).toEqual([10, 11, 12]);
+
+      idb.rows = new Map(); // the page died before IndexedDB finished
+      resetOutbox();
+      await getOutbox().load();
+      expect(getOutbox().list(outboxScope(1)).map((e) => e.volumeId)).toEqual([10, 11, 12]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('a change noted offline is stored but not sent', async () => {
+    idb.rows = new Map();
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    try {
+      await getOutbox().load();
+      submitChange({ kind: 'purchase', volumeId: 10, value: true }, { userId: 1, offline: true });
+      getOutbox().leave();
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(JSON.parse(localStorage.getItem(FALLBACK_KEY))).toHaveLength(1);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });
 
 describe('useOutboxPending', () => {

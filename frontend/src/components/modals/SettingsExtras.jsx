@@ -108,7 +108,7 @@ export function HelpTextsField() {
   return (
     <div className="space-y-1 pt-1">
       <label htmlFor={`${id}-help`} className="flex items-center gap-2 text-xs font-semibold text-slate-300">
-        <input id={`${id}-help`} type="checkbox" className="h-4 w-4 accent-brand-500" checked={on} onChange={(e) => setHelpTexts(e.target.checked)} />
+        <input id={`${id}-help`} type="checkbox" className="h-4 w-4 shrink-0 accent-brand-500" checked={on} onChange={(e) => setHelpTexts(e.target.checked)} />
         {t('Erklärtexte anzeigen')}
       </label>
       <SettingsHelp

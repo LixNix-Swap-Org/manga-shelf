@@ -161,7 +161,7 @@ describe('CopiesField', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Bearbeiten/ }));
     fireEvent.change(screen.getByLabelText(/Kaufpreis/), { target: { value: 'viel' } });
     fireEvent.click(screen.getByRole('button', { name: 'Exemplar speichern' }));
-    expect((await screen.findByRole('alert')).textContent).toBe('Ungültiger Preis');
+    expect((await screen.findByRole('alert')).textContent).toBe('Ungültiger Preis, z. B. 7,50 (höchstens 99.999)');
     fireEvent.change(screen.getByLabelText(/Kaufpreis/), { target: { value: '7' } });
     fireEvent.change(screen.getByLabelText('Ausgeliehen an'), { target: { value: 'name' } });
     fireEvent.click(screen.getByRole('button', { name: 'Exemplar speichern' }));

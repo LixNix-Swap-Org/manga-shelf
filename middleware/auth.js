@@ -129,7 +129,12 @@ function endAllSessions() {
     revoked = null;
 }
 
-const TOKEN_LIFETIME = '7d';
+// A sign-in lasts 30 days from its last use: requireAuth renews a token that is older than a day (same jti, same
+// session row), so someone who opens the app regularly stays signed in, and a device unused for 30 days is signed out.
+const SESSION_LIFETIME_SECONDS = 30 * 24 * 60 * 60;
+const RENEW_AFTER_SECONDS = 24 * 60 * 60;
+// the renewed token of a bearer request (apps); the browser gets a new cookie instead, never the token in a header
+const RENEWED_TOKEN_HEADER = 'X-Session-Token';
 
 /** The jti of the token this request came with when it belongs to `userId` (the sign-in a new token follows), else null. */
 function previousJti(req, userId) {
@@ -153,7 +158,7 @@ function previousJti(req, userId) {
 function signSessionToken(user, req = null) {
     // jwtid: two logins in the same second must not produce the same token (a logout would end both)
     const jti = crypto.randomUUID();
-    const token = jwt.sign({ id: user.id, username: user.username, role: user.role, pv: sessionVersion(user) }, JWT_SECRET, { expiresIn: TOKEN_LIFETIME, jwtid: jti });
+    const token = jwt.sign({ id: user.id, username: user.username, role: user.role, pv: sessionVersion(user) }, JWT_SECRET, { expiresIn: SESSION_LIFETIME_SECONDS, jwtid: jti });
     try {
         sessions.record(db, { jti, userId: user.id, pv: sessionVersion(user), exp: jwt.decode(token).exp, req, replaces: previousJti(req, user.id) });
     } catch (e) {
@@ -219,6 +224,7 @@ function endSession(token) {
     const user = userForToken(decoded);
     if (!tokenMatchesUser(decoded, user)) return;
     try {
+        // every copy of this sign-in's token goes with it, older renewals included
         sessions.forget(db, decoded.jti);
     } catch (e) {
         log.warn('[Auth] Anmeldung nicht aus der Geräteliste entfernt:', e);
@@ -236,23 +242,60 @@ function endSession(token) {
     db.prepare('INSERT OR REPLACE INTO app_settings (key, value) VALUES (?, ?)').run(REVOKED_SESSIONS_KEY, JSON.stringify(Object.fromEntries(list)));
 }
 
-// Helper for cookie options (supports direct HTTPS & reverse proxy / Cloudflare / Nginx)
-const setAuthCookie = (req, res, token) => {
+function writeAuthCookie(req, res, token) {
     const isHttps = req.secure || req.headers['x-forwarded-proto'] === 'https' || config.cookieSecure;
     res.cookie('token', token, {
         httpOnly: true,
         secure: isHttps,
         sameSite: 'lax',
-        maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
+        maxAge: SESSION_LIFETIME_SECONDS * 1000
     });
+}
+
+/** A route that signs a new token or ends the session drops the renewal requireAuth put on the answer. */
+function dropRenewal(res) {
+    if (!res.locals?.sessionRenewed) return;
+    res.locals.sessionRenewed = false;
+    res.removeHeader(RENEWED_TOKEN_HEADER);
+    const cookies = [].concat(res.getHeader('Set-Cookie') || []).filter((c) => !String(c).startsWith('token='));
+    if (cookies.length) res.setHeader('Set-Cookie', cookies);
+    else res.removeHeader('Set-Cookie');
+}
+
+// Helper for cookie options (supports direct HTTPS & reverse proxy / Cloudflare / Nginx)
+const setAuthCookie = (req, res, token) => {
+    dropRenewal(res);
+    writeAuthCookie(req, res, token);
 };
 
 const clearAuthCookie = (res) => {
+    dropRenewal(res);
     res.clearCookie('token', {
         httpOnly: true,
         sameSite: 'lax'
     });
 };
+
+/**
+ * Sliding sign-in: a valid token older than RENEW_AFTER_SECONDS is signed again with the same jti and session version
+ * for another SESSION_LIFETIME_SECONDS; its row in user_sessions gets the new expiry. The browser gets it as the cookie,
+ * an app (bearer) in the X-Session-Token header. Tokens without jti (signed before 4.0) are not renewed.
+ */
+function renewSession(req, res, { decoded, user, scheme }) {
+    if (typeof decoded.jti !== 'string' || !scheme || res.headersSent || res.locals?.sessionRenewed) return;
+    if (Math.floor(Date.now() / 1000) - decoded.iat < RENEW_AFTER_SECONDS) return;
+    const token = jwt.sign({ id: user.id, username: user.username, role: user.role, pv: decoded.pv }, JWT_SECRET, { expiresIn: SESSION_LIFETIME_SECONDS, jwtid: decoded.jti });
+    try {
+        if (!sessions.renew(db, { jti: decoded.jti, userId: user.id, exp: jwt.decode(token).exp })) return;
+    } catch (e) {
+        // the old token keeps working until it expires; the next request tries again
+        log.warn('[Auth] Anmeldung nicht verlängert:', e);
+        return;
+    }
+    if (scheme === 'cookie') writeAuthCookie(req, res, token);
+    else res.setHeader(RENEWED_TOKEN_HEADER, token);
+    if (res.locals) res.locals.sessionRenewed = true;
+}
 
 const AUTH_ERRORS = {
     ...AUTH_TEXTS,
@@ -315,6 +358,7 @@ const requireAuth = (req, res, next) => {
         log.warn('[Auth] Geräteliste nicht lesbar:', e);
     }
     if (!live) return authError(res, 401, 'SESSION_INVALID');
+    renewSession(req, res, { decoded, user, scheme });
     req.user = { id: user.id, username: user.username, role: user.role };
     req.sessionJti = typeof decoded.jti === 'string' ? decoded.jti : null;
     next();
@@ -339,6 +383,9 @@ module.exports = {
     JWT_SECRET,
     SECRET_FILE,
     AUTH_ERRORS,
+    SESSION_LIFETIME_SECONDS,
+    RENEW_AFTER_SECONDS,
+    RENEWED_TOKEN_HEADER,
     persistJwtSecret,
     signSessionToken,
     bumpSessionVersion,

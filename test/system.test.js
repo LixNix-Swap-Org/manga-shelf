@@ -226,6 +226,8 @@ test('update check: a newer GitHub release is reported after the background chec
     assert.ok(system.compareVersions('2.20.0', '2.19.1') > 0);
     assert.equal(system.compareVersions('v2.19.1', '2.19.1'), 0);
     assert.ok(system.compareVersions('2.9.0', '2.10.0') < 0);
+    assert.ok(system.compareVersions('4.6.0', '4.6.0-beta.2') > 0, 'the release is offered to a server on its beta');
+    assert.ok(system.compareVersions('4.5.0', '4.6.0-beta.2') < 0);
 });
 
 test('update check: UPDATE_CHECK=false sends nothing and hides the update endpoints', async () => {

@@ -5,7 +5,7 @@ import Toaster, { trimToasts } from '../components/common/Toaster';
 import BarcodeScannerButton from '../components/common/BarcodeScannerButton';
 import GapFillModal from '../components/detail/GapFillModal';
 import BatchReadModal, { batchReadUndo } from '../components/detail/BatchReadModal';
-import useVolumeActions from '../hooks/useVolumeActions';
+import useVolumeActions, { QUEUED_ERROR_TEXT } from '../hooks/useVolumeActions';
 import useMpGaps from '../hooks/useMpGaps';
 import { notify, notifyResponseError, NOTIFY_EVENT, UNEXPECTED_ERROR, UNDO_MS, toastText } from '../utils/notify';
 import { ApiError } from '../utils/api';
@@ -291,7 +291,8 @@ describe('undo for quick actions', () => {
     const { result } = renderHook(() => useVolumeActions({ id: '7', user: { id: 2, role: 'editor' }, canEdit: true, selectedReaderId: 2, fetchManga: vi.fn() }));
     await act(() => result.current.handleToggleVolumeRead({ id: 4, volume_number: '4', read_users: [] }));
     expect(toasts.messages('success')).toEqual([]);
-    expect(toasts.messages('error')).toEqual(['Datenbank gesperrt']);
+    expect(toasts.messages('error')).toEqual([]);
+    expect(toasts.messages('info')).toEqual([QUEUED_ERROR_TEXT]);
   });
 
   it('gap fill: Rückgängig deletes the volume that was just created', async () => {

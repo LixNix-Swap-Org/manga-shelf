@@ -37,7 +37,8 @@ export default function SnapshotList({ snapshots, disabled, onRestore, onDelete 
             key={b.filename}
             className="glass-card rounded-2xl p-3 border border-slate-800 bg-slate-900/60 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 hover:border-slate-700 transition-all"
           >
-            <div className="flex items-center gap-3 min-w-0">
+            {/* max-w-full: in the phone column (items-start) the row would take the width of a long file name */}
+            <div className="flex items-center gap-3 min-w-0 max-w-full">
               <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
                 b.category === 'daily' ? 'bg-sky-500/15 text-sky-400 border border-sky-500/30' : 'bg-purple-500/15 text-purple-400 border border-purple-500/30'
               }`}>
@@ -45,7 +46,7 @@ export default function SnapshotList({ snapshots, disabled, onRestore, onDelete 
               </div>
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-xs font-bold text-white truncate max-w-xs font-mono" title={b.filename}>
+                  <span className="text-xs font-bold text-white truncate min-w-0 max-w-full sm:max-w-xs font-mono" title={b.filename}>
                     {b.filename}
                   </span>
                   {label && (

@@ -7,12 +7,13 @@ import { isAppMode, isLocalMode } from '../../utils/api';
 import useConnection from '../../app/useConnection';
 import { LOCAL_SERVER_NAME } from '../../app/connection';
 import { getCoverOrigin } from '../../utils/coverOrigin';
-import { BookOpen, Calendar, ChartColumn, ChevronDown, Download, Globe, LogOut, Menu, Plus, Search, Settings, ShieldCheck, Sparkles, Tv, X } from 'lucide-react';
+import { BookOpen, Calendar, ChartColumn, ChevronDown, Clapperboard, Download, GalleryHorizontalEnd, Dices, Globe, LogOut, Menu, Plus, ScanBarcode, Search, Settings, ShieldCheck, Sparkles, Tv, X } from 'lucide-react';
+import { BetaPill } from '../films/filmLabels';
 import { APP_VERSION, roleBadgeClass, roleLabel } from './dashboardShell';
 import { adminSections } from './adminSections';
 import QuickAccessPanel, { quickAccessEntries, quickOptionId, QUICK_LISTBOX_ID } from './QuickAccess';
 import { getRecentSeries } from '../../utils/recentSeries';
-import { t } from '../../i18n/index.js';
+import { t, tc } from '../../i18n/index.js';
 import useReturnAfterDialogs from '../../hooks/useReturnAfterDialogs';
 import { OPEN_SYSTEM_EVENT } from '../../utils/adminNotices';
 
@@ -164,6 +165,7 @@ export default function DashboardHeader({
   activeMainView,
   canEdit,
   handleBarcodeDetected,
+  onMultiScan = null,
   handleInstallClick,
   handleOpenCsvModal,
   handleOpenModal,
@@ -195,7 +197,11 @@ export default function DashboardHeader({
   setSearch,
   setView,
   shoppingData,
-  user
+  user,
+  showAnime = true,
+  showFilms = false,
+  showCards = false,
+  showBoardgames = false
 }) {
   const menuToggleRef = useRef(null);
   const headerRef = useRef(null);
@@ -291,8 +297,15 @@ export default function DashboardHeader({
     onTrash: () => handleOpenTool?.('trash'),
     onPublishers: () => handleOpenTool?.('publishers'),
     onSystem: () => setSystemOpen(true),
+    onModules: () => {
+      setSystemSection('modules');
+      setSystemOpen(true);
+    },
     onInstall: isInstallable && !isInstalledApp ? handleInstallClick : null
   });
+
+  // on the shopping list the scan buttons are the store scan, which collects volumes on its own
+  const scanButtonMulti = activeMainView === 'shopping' ? null : onMultiScan;
 
   // quick access: the search field opens a list of series and actions (Ctrl+K / Cmd+K focuses it)
   const [quickOpen, setQuickOpen] = useState(false);
@@ -300,11 +313,15 @@ export default function DashboardHeader({
   const quickActions = useMemo(() => {
     const list = [];
     if (canEdit) list.push({ id: 'add', label: t('Neuer Manga'), hint: t('Aktion'), run: handleOpenModal });
-    list.push({ id: 'scan', label: t('Band scannen'), hint: t('Aktion'), run: () => document.getElementById('btn-header-scan')?.click() });
+    list.push({ id: 'scan', label: t('Band scannen'), hint: t('Aktion'), run: () => (document.getElementById('btn-bottom-scan') || document.getElementById('btn-header-scan'))?.click() });
+    if (onMultiScan) list.push({ id: 'scan-multi', label: t('Mehrere Bände scannen'), hint: t('Aktion'), run: onMultiScan });
     list.push({ id: 'stats', label: t('Statistiken'), hint: t('Seite'), run: handleOpenStats });
     list.push({ id: 'view-shelf', label: t('Sammlung'), hint: t('Ansicht'), run: () => setView('shelf') });
     list.push({ id: 'view-shopping', label: t('Einkaufsliste'), hint: t('Ansicht'), run: () => setView('shopping') });
-    list.push({ id: 'view-anime', label: t('Anime'), hint: t('Ansicht'), run: () => setView('anime') });
+    if (showAnime) list.push({ id: 'view-anime', label: t('Anime'), hint: t('Ansicht'), run: () => setView('anime') });
+    if (showFilms) list.push({ id: 'view-films', label: t('Filme & Serien'), hint: t('Ansicht'), run: () => setView('films') });
+    if (showCards) list.push({ id: 'view-cards', label: tc('trading', 'Karten'), hint: t('Ansicht'), run: () => setView('cards') });
+    if (showBoardgames) list.push({ id: 'view-boardgames', label: t('Brettspiele'), hint: t('Ansicht'), run: () => setView('boardgames') });
     list.push({ id: 'view-radar', label: t('Radar'), hint: t('Ansicht'), run: () => setView('radar') });
     // typed on another view: the shelf with this search is one choice of the list (or Enter), not a forced switch
     const typed = search.trim();
@@ -336,7 +353,7 @@ export default function DashboardHeader({
       for (const entry of section.entries) list.push({ id: entry.id, label: entry.label, hint: section.title, run: entry.run });
     }
     return list;
-  }, [canEdit, handleOpenModal, handleOpenStats, setView, adminEntries, todoCount, search, activeMainView, setSearch]);
+  }, [canEdit, handleOpenModal, handleOpenStats, setView, adminEntries, todoCount, search, activeMainView, setSearch, showAnime, showFilms, showCards, showBoardgames, onMultiScan]);
   // in the Verwaltung every entry that opens a dialog of its own returns there; "App installieren" opens none
   const hubEntries = adminEntries.map((section) => ({
     ...section,
@@ -430,7 +447,7 @@ export default function DashboardHeader({
           </div>
 
           {/* phones: Anime is not in the bottom navigation and the view tabs are hidden, so it gets one tap here */}
-          {narrow && (
+          {narrow && showAnime && (
             <button
               id="btn-header-anime"
               type="button"
@@ -541,6 +558,15 @@ export default function DashboardHeader({
                 chooseQuick(quick.items[activeQuick]);
                 return;
               }
+              // "Enter öffnen" without a chosen entry: exactly one matching series opens at once
+              if (e.key === 'Enter' && quickOpen && !searchOnline && search.trim()) {
+                const series = quick.items.filter((item) => item.kind === 'series');
+                if (series.length === 1) {
+                  e.preventDefault();
+                  chooseQuick(series[0]);
+                  return;
+                }
+              }
               if (e.key === 'Enter' && activeMainView !== 'shelf' && !searchOnline && search.trim()) {
                 e.preventDefault();
                 setQuickOpen(false);
@@ -557,7 +583,10 @@ export default function DashboardHeader({
             {!search && !quickOpen && (
               <kbd aria-hidden="true" className="hidden xl:inline-flex items-center px-1.5 py-0.5 rounded border border-slate-700 text-[10px] font-semibold text-slate-400 whitespace-nowrap">{t('Strg K')}</kbd>
             )}
-            <BarcodeScannerButton compact id="btn-header-scan" onDetected={handleBarcodeDetected} className={HEADER_SCAN_CLASS} />
+            {/* phones scan with the big button of the bottom bar; hidden, not unmounted, so an open scanner survives rotating */}
+            <div className="max-sm:hidden inline-flex items-center">
+              <BarcodeScannerButton compact id="btn-header-scan" onDetected={handleBarcodeDetected} onMulti={scanButtonMulti} className={HEADER_SCAN_CLASS} />
+            </div>
             {showScope && (
               <button
                 id="btn-search-scope"
@@ -598,7 +627,17 @@ export default function DashboardHeader({
                 onClose={() => searchInputRef.current?.blur()}
                 narrow={narrow}
                 anchorRef={searchInputRef}
-                showAll={String(search || '').trim() ? { count: matchCount } : null}
+                showAll={String(search || '').trim() ? {
+                  count: matchCount,
+                  // from the shopping list, anime or radar the hits are in the collection: go there
+                  onShow: () => {
+                    searchInputRef.current?.blur();
+                    if (activeMainView !== 'shelf') {
+                      setQuickOpen(false);
+                      setView('shelf');
+                    }
+                  }
+                } : null}
                 online={quickOnline ? {
                   section: quickOnline.render ? quickOnline.render({ close: () => { setQuickOpen(false); searchInputRef.current?.blur(); } }) : null,
                   query: String(search || '').trim(),
@@ -719,17 +758,62 @@ export default function DashboardHeader({
             </span>
           </div>
 
-          <button
-            id="btn-mobile-menu-anime"
-            type="button"
-            onClick={() => {
-              setMobileMenuOpen(false);
-              setView('anime');
-            }}
-            className="w-full btn-secondary text-sm py-3 px-3 flex items-center justify-center gap-2 text-fuchsia-100 border-fuchsia-500/40 bg-fuchsia-500/10"
-          >
-            <Tv className="w-5 h-5 text-fuchsia-400" aria-hidden="true" /> {t('Anime')}
-          </button>
+          {(showAnime || showFilms || showCards || showBoardgames) && (
+            <div className={[showAnime, showFilms, showCards, showBoardgames].filter(Boolean).length > 1 ? 'grid grid-cols-2 gap-2' : ''}>
+              {showAnime && (
+                <button
+                  id="btn-mobile-menu-anime"
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    setView('anime');
+                  }}
+                  className="w-full btn-secondary text-sm py-3 px-3 flex items-center justify-center gap-2 text-fuchsia-100 border-fuchsia-500/40 bg-fuchsia-500/10"
+                >
+                  <Tv className="w-5 h-5 text-fuchsia-400" aria-hidden="true" /> {t('Anime')}
+                </button>
+              )}
+              {showFilms && (
+                <button
+                  id="btn-mobile-menu-films"
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    setView('films');
+                  }}
+                  className="w-full btn-secondary text-sm py-3 px-3 flex items-center justify-center gap-2 text-rose-100 border-rose-500/40 bg-rose-500/10"
+                >
+                  <Clapperboard className="w-5 h-5 text-rose-300" aria-hidden="true" /> {t('Filme & Serien')} <BetaPill />
+                </button>
+              )}
+              {showCards && (
+                <button
+                  id="btn-mobile-menu-cards"
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    setView('cards');
+                  }}
+                  className="w-full btn-secondary text-sm py-3 px-3 flex items-center justify-center gap-2 text-sky-100 border-sky-500/40 bg-sky-500/10"
+                >
+                  <GalleryHorizontalEnd className="w-5 h-5 text-sky-300" aria-hidden="true" /> {tc('trading', 'Karten')} <BetaPill />
+                </button>
+              )}
+              {showBoardgames && (
+                <button
+                  id="btn-mobile-menu-boardgames"
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    setView('boardgames');
+                  }}
+                  className="w-full btn-secondary text-sm py-3 px-3 flex items-center justify-center gap-2 text-teal-100 border-teal-500/40 bg-teal-500/10"
+                >
+                  <Dices className="w-5 h-5 text-teal-300" aria-hidden="true" /> {t('Brettspiele')} <BetaPill />
+                </button>
+              )}
+            </div>
+          )}
 
           <div className="grid grid-cols-2 gap-2">
             <button
@@ -765,6 +849,17 @@ export default function DashboardHeader({
               </button>
             )}
           </div>
+
+          {onMultiScan && (
+            <button
+              id="btn-mobile-menu-scan-multi"
+              type="button"
+              onClick={() => runFromMenu(onMultiScan)}
+              className="w-full btn-secondary text-xs py-2 text-slate-200 flex items-center justify-center gap-2"
+            >
+              <ScanBarcode className="w-4 h-4 text-indigo-300" aria-hidden="true" /> {t('Mehrere Bände scannen')}
+            </button>
+          )}
 
           <button
             id="btn-mobile-menu-admin"
@@ -834,6 +929,7 @@ export default function DashboardHeader({
         missingCount={missingCount}
         releaseCount={releaseCount}
         onScan={handleBarcodeDetected}
+        onMultiScan={scanButtonMulti}
         mobileMenuOpen={mobileMenuOpen}
         setMobileMenuOpen={setMobileMenuOpen}
         menuToggleRef={menuToggleRef}

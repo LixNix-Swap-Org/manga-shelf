@@ -132,8 +132,9 @@ const update = { result: null, nextAt: 0, running: null, releases: null };
 const NO_RESULT = { latest: null, available: false, url: null, checked_at: null };
 
 function versionParts(value) {
-    const m = /^v?(\d+)\.(\d+)\.(\d+)/.exec(String(value || '').trim());
-    return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
+    const m = /^v?(\d+)\.(\d+)\.(\d+)(?:-beta\.(\d+))?/.exec(String(value || '').trim());
+    // a release comes after its betas
+    return m ? [Number(m[1]), Number(m[2]), Number(m[3]), m[4] ? Number(m[4]) : Infinity] : null;
 }
 
 /** >0 when `a` is newer than `b`, 0 when equal or unreadable. */
@@ -141,7 +142,7 @@ function compareVersions(a, b) {
     const pa = versionParts(a);
     const pb = versionParts(b);
     if (!pa || !pb) return 0;
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 4; i++) {
         if (pa[i] !== pb[i]) return pa[i] - pb[i];
     }
     return 0;

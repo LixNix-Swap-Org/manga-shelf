@@ -1,7 +1,7 @@
 // Lookups for new series and scanned books: Manga Passion, AniList and MyAnimeList (GET /lookup/manga), ISBN catalogues and the
 // collection (GET /lookup/isbn), and a cover taken from a URL into the uploads (POST /upload-remote).
 const { qstr } = require('../lib/query');
-const { normalizeIsbn, isValidIsbn } = require('../lib/isbn');
+const { normalizeIsbn, isValidIsbn, isbnLanguage } = require('../lib/isbn');
 const { HttpError, badRequest, msg, payloadMsg } = require('../errors');
 const client = require('../mangaPassion/client');
 const gateway = require('../anime/gateway');
@@ -47,6 +47,17 @@ function idNumber(id, prefix) {
     return m ? Number(m[1]) : null;
 }
 
+// name parts of an author line ("Kiriko Nananan", "Nananan, Kiriko"): accents folded, words of 3+ letters
+const authorWords = (author) => new Set(String(author || '').normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u).filter((word) => word.length >= 3));
+/** Both hits name an author and share a name part. */
+function sameAuthor(a, b) {
+    const words = authorWords(a.author);
+    if (words.size === 0) return false;
+    for (const word of authorWords(b.author)) if (words.has(word)) return true;
+    return false;
+}
+
 function foldPairs(mpHits, gatewayHits) {
     const matches = (mp, hit) => Boolean(mp.title) && titleScore(mp.title, titlesOf(hit)) >= FOLD_SCORE;
     const pairs = new Map();
@@ -54,10 +65,18 @@ function foldPairs(mpHits, gatewayHits) {
         if (hit.source !== 'anilist' && hit.source !== 'mal') return;
         // a manhwa or manhua stands for the webtoon, the Manga Passion hit for the German print edition: both stay pickable
         if (hit.series_format === 'webtoon') return;
-        const targets = mpHits.map((mp, j) => j).filter((j) => matches(mpHits[j], hit));
+        let targets = mpHits.map((mp, j) => j).filter((j) => matches(mpHits[j], hit));
+        // several editions with the title: the one with the same author, when exactly one has it
+        if (targets.length > 1) {
+            const byAuthor = targets.filter((j) => sameAuthor(mpHits[j], hit));
+            if (byAuthor.length === 1) targets = byAuthor;
+        }
         if (targets.length !== 1) return;
-        const rival = gatewayHits.some((other, k) => k !== i && other.source === hit.source && matches(mpHits[targets[0]], other));
-        if (!rival) pairs.set(i, targets[0]);
+        const mp = mpHits[targets[0]];
+        const rivals = gatewayHits.filter((other, k) => k !== i && other.source === hit.source && matches(mp, other));
+        // several works of one source share the title ("Blue"): the author decides, and only for exactly this one
+        if (rivals.length && (!sameAuthor(mp, hit) || rivals.some((other) => sameAuthor(mp, other)))) return;
+        pairs.set(i, targets[0]);
     });
     for (const [i, j] of [...pairs]) {
         if (gatewayHits[i].source !== 'mal') continue;
@@ -194,7 +213,7 @@ async function uploadRemote(ctx, { body }) {
 /** Adds who owns the matched volume, so the store scan can tell "mine" from "a household member's". */
 function withOwnership(ctx, volume, userId) {
     if (!volume) return volume;
-    const extra = ctx.db.prepare('SELECT type, notes FROM volumes WHERE id = ?').get(volume.id) || {};
+    const extra = ctx.db.prepare('SELECT type, notes, cover_image FROM volumes WHERE id = ?').get(volume.id) || {};
     const owners = ctx.db.prepare(`
         SELECT vo.user_id, u.username FROM volume_owners vo JOIN users u ON u.id = vo.user_id
         WHERE vo.volume_id = ? ORDER BY vo.created_at, vo.rowid
@@ -205,6 +224,7 @@ function withOwnership(ctx, volume, userId) {
         ...volume,
         type: extra.type ?? null,
         notes: extra.notes ?? null,
+        cover_image: extra.cover_image ?? null,
         owned_by_me: owners.some(o => o.user_id === userId),
         owners: owners.map(o => o.username),
         ...(elsewhere ? { owned_elsewhere: elsewhere } : {})
@@ -281,11 +301,12 @@ async function lookupIsbn(ctx, { query }) {
         bookData.volume_number_known = true;
     }
 
+    const language = isbnLanguage(isbn13);
     return {
         body: {
             isbn: cleanIsbn,
             found: true,
-            book: bookData,
+            book: language ? { ...bookData, language } : bookData,
             matched_manga: match.manga,
             matched_volume: withOwnership(ctx, match.volume, ctx.user.id),
             match_reason: match.reason,

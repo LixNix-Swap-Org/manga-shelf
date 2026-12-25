@@ -28,7 +28,10 @@ const URL_COLUMNS = {
     volumes: ['cover_image'],
     catalog_series: ['cover_image', 'banner_image'],
     catalog_volumes: ['cover_image'],
-    animes: ['cover_image', 'banner_image']
+    animes: ['cover_image', 'banner_image'],
+    // trading cards (core/modules/cards)
+    card_sets: ['logo'],
+    cards: ['image', 'image_large']
 };
 
 const cacheDir = () => path.join(dataDir, 'cache', 'covers');
@@ -117,7 +120,7 @@ function referencedKeys() {
 let keysCache = null;
 function knownKeys() {
     const { dataVersionKey } = require('../utils/dataVersion');
-    const version = dataVersionKey(['collection', 'anime']);
+    const version = dataVersionKey(['collection', 'anime', 'cards']);
     if (keysCache && keysCache.version === version) return keysCache.keys;
     const keys = referencedKeys();
     keysCache = { version, keys };

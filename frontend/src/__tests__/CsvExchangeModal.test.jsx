@@ -60,6 +60,14 @@ describe('CsvExchangeModal', () => {
     expect(real).toEqual({ csv: dry.csv, dry_run: false });
   });
 
+  it('the preview names the shelves the new rows go to', async () => {
+    const shelves = [{ id: 1, name: 'Max', created_series: 1, created_volumes: 2 }, { id: 2, name: 'Wohnzimmer', created_series: 0, created_volumes: 1 }];
+    vi.stubGlobal('fetch', vi.fn(async () => json(200, { ...preview(3), shelves })));
+    render(<CsvExchangeModal isOpen onClose={vi.fn()} canEdit />);
+    chooseFile(csvFile('Reihe;Bandnummer;Regal\nBerserk;1;Max'));
+    expect(await screen.findByText('Kommt ins Regal: „Max“ (2 neue Bände, 1 neue Reihe) · „Wohnzimmer“ (1 neuer Band, 0 neue Reihen)')).toBeTruthy();
+  });
+
   it('ignores the preview of an earlier file that answers late', async () => {
     let releaseFirst;
     const fetchMock = vi.fn((url, opts) => {

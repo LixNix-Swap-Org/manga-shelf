@@ -16,14 +16,16 @@ const COLLECTING_STATUSES = ['aktiv', 'pausiert', 'abgebrochen'];
 
 // "Reihenverlag" is the series publisher, "Verlag" a volume's differing publisher (empty = the series').
 // The series wish is on every row of the series, the other series fields only on its first row.
+// "Regal" is the shelf (every row), so a file of several shelves finds its way back.
 // "Gelesen von" and the owners stay the last columns. "Sprache" is a language code; region, currency and work key of the
 // edition follow it, "Bandsprache" (empty = the series') is a volume's own language, "Einsortiert nach" the regular
 // volume a special stands after (volumes.sort_after). "Format" (empty = print),
-// "Gesamtkapitel" and "Kapitel gelesen von" ("anna: 150, ben: 30") belong to webtoons.
+// "Gesamtkapitel" and "Kapitel gelesen von" ("anna: 150, ben: 30") belong to webtoons. "Einkauf" is the shopping
+// choice of a volume still to buy (volumes.buy_choice): "Nicht kaufen", "Doch kaufen" or empty.
 const COLUMNS = [
     ['series', 'Reihe'], ['series_publisher', 'Reihenverlag'], ['publisher', 'Verlag'], ['author', 'Autor'], ['type', 'Typ'],
     ['volume_number', 'Bandnummer'], ['status', 'Status'], ['isbn', 'ISBN'], ['price', 'Preis'],
-    ['target_price', 'Zielpreis'], ['priority', 'Priorität'], ['release_date', 'Erscheinungsdatum'],
+    ['target_price', 'Zielpreis'], ['priority', 'Priorität'], ['buy_choice', 'Einkauf'], ['release_date', 'Erscheinungsdatum'],
     ['release_year', 'Erscheinungsjahr'], ['purchase_date', 'Kaufdatum'], ['condition', 'Zustand'],
     ['pages', 'Seiten'], ['notes', 'Notizen'],
     ['series_wish', 'Reihen-Wunsch'], ['series_status', 'Reihenstatus'], ['series_collecting', 'Sammelstatus'], ['series_total', 'Gesamtbände'],
@@ -32,7 +34,7 @@ const COLUMNS = [
     ['series_mp_id', 'Manga-Passion-ID'], ['series_cover', 'Reihen-Cover'], ['series_banner', 'Reihen-Banner'],
     ['series_description', 'Beschreibung'], ['cover_image', 'Band-Cover'], ['images', 'Bilder'], ['mp_volume_id', 'MP-Band-ID'],
     ['volume_language', 'Bandsprache'], ['sort_after', 'Einsortiert nach'], ['series_format', 'Format'], ['series_chapters', 'Gesamtkapitel'],
-    ['series_chapter_readers', 'Kapitel gelesen von'], ['readers', 'Gelesen von'], ['owners', 'Besitzer']
+    ['series_chapter_readers', 'Kapitel gelesen von'], ['series_shelf', 'Regal'], ['readers', 'Gelesen von'], ['owners', 'Besitzer']
 ];
 // Series fields that the export writes only on the first row of a series
 const SERIES_DETAIL_KEYS = [
@@ -113,7 +115,16 @@ const formatImages = (v) => {
     }
 };
 
-const EXPORT_FORMATTERS = { price: formatAmount, target_price: formatAmount, sort_after: formatAmount, isbn: formatIsbn, images: formatImages };
+// volumes.buy_choice as the shopping list names it; the import reads these and the stored values
+const BUY_CHOICE_LABELS = { skip: 'Nicht kaufen', buy: 'Doch kaufen' };
+const formatBuyChoice = (v) => BUY_CHOICE_LABELS[v] || '';
+const BUY_CHOICE_CELLS = { nichtkaufen: 'skip', skip: 'skip', dochkaufen: 'buy', buy: 'buy' };
+// only a volume still to buy has a choice (core/handlers/volumes.js BUY_CHOICE_STATUSES)
+const BUY_CHOICE_STATUSES = ['Fehlt', 'Erscheint bald'];
+
+const EXPORT_FORMATTERS = {
+    price: formatAmount, target_price: formatAmount, sort_after: formatAmount, isbn: formatIsbn, images: formatImages, buy_choice: formatBuyChoice
+};
 
 /** rows: objects keyed by COLUMNS. With a BOM so that Excel detects UTF-8. */
 const csvHeader = () => COLUMNS.map(c => c[1]).join(DELIMITER);
@@ -213,6 +224,7 @@ const HEADER_ALIASES = {
     type: ['typ', 'type'], volume_number: ['bandnummer', 'volumenumber', 'nummer', 'band', 'volume'],
     status: ['status'], isbn: ['isbn'], price: ['preis', 'price'],
     target_price: ['zielpreis', 'targetprice', 'wunschpreis'], priority: ['priorität', 'prioritaet', 'prioritat', 'priority', 'prio'],
+    buy_choice: ['einkauf', 'kaufentscheidung', 'buychoice'],
     release_date: ['erscheinungsdatum', 'releasedate'], release_year: ['erscheinungsjahr', 'releaseyear'],
     purchase_date: ['kaufdatum', 'purchasedate'], condition: ['zustand', 'condition'], pages: ['seiten', 'pages'],
     notes: ['notizen', 'notes'], readers: ['gelesenvon', 'readby', 'readers'], owners: ['besitzer', 'owners', 'owner'],
@@ -226,14 +238,15 @@ const HEADER_ALIASES = {
     cover_image: ['bandcover', 'cover', 'volumecover'], images: ['bilder', 'images', 'fotos'],
     mp_volume_id: ['mpbandid', 'mpvolumeid'], volume_language: ['bandsprache', 'volumelanguage'], sort_after: ['einsortiertnach', 'sortafter'],
     series_format: ['format', 'reihenformat', 'seriesformat'], series_chapters: ['gesamtkapitel', 'totalchapters', 'chapters'],
-    series_chapter_readers: ['kapitelgelesenvon', 'chaptersreadby', 'chapterprogress']
+    series_chapter_readers: ['kapitelgelesenvon', 'chaptersreadby', 'chapterprogress'],
+    series_shelf: ['regal', 'shelf']
 };
 const SERIES_META_KEYS = [
     'series_wish', 'series_status', 'series_collecting', 'series_total', 'series_alt_title', 'series_language', 'series_region',
     'series_currency', 'series_work_key', 'series_tags', 'series_mp_id', 'series_cover', 'series_banner', 'series_description',
     'series_format', 'series_chapters', 'series_chapter_readers'
 ];
-const SERIES_KEYS = new Set(['series', 'series_publisher', 'publisher', 'author', ...SERIES_META_KEYS]);
+const SERIES_KEYS = new Set(['series', 'series_publisher', 'publisher', 'author', 'series_shelf', ...SERIES_META_KEYS]);
 const MAX_IMAGES = 50;
 const MAX_URL_LENGTH = 2048;
 
@@ -480,7 +493,8 @@ function mapCsvRows(rows) {
             series,
             series_publisher: get(row, 'series_publisher') || null,
             publisher: get(row, 'publisher') || null,
-            author: get(row, 'author') || null
+            author: get(row, 'author') || null,
+            shelf: get(row, 'series_shelf') || null
         };
         const rawType = get(row, 'type');
         const seriesRow = TYPE_ALIASES[norm(rawType)] === 'series';
@@ -495,7 +509,7 @@ function mapCsvRows(rows) {
             const err = rowNote(line, message);
             if (record) Object.defineProperty(err, 'record', { value: record, enumerable: false });
             if (series && series.length <= 300) {
-                const source = { line, series, series_publisher: seriesFields.series_publisher, series_meta: seriesMeta };
+                const source = { line, series, series_publisher: seriesFields.series_publisher, shelf: seriesFields.shelf, series_meta: seriesMeta };
                 Object.defineProperty(err, 'series_source', { value: source, enumerable: false });
             }
             errors.push(err);
@@ -531,6 +545,10 @@ function mapCsvRows(rows) {
         if (targetPrice.error) return fail(msg('Ungültiger Zielpreis „{value}“', { value: get(row, 'target_price') }));
         const priority = parseCount(get(row, 'priority'), 3);
         if (priority.error) return fail(msg('Ungültige Priorität „{value}“ (0 bis 3)', { value: get(row, 'priority') }));
+        const buyChoiceRaw = get(row, 'buy_choice');
+        let buyChoice = buyChoiceRaw ? BUY_CHOICE_CELLS[norm(buyChoiceRaw)] || null : null;
+        if (buyChoiceRaw && !buyChoice) warnings.push(ignoredValue(line, 'Einkauf', shorten(buyChoiceRaw)));
+        if (!BUY_CHOICE_STATUSES.includes(status)) buyChoice = null;
 
         const release = normalizeDate(get(row, 'release_date'));
         const purchase = normalizeDate(get(row, 'purchase_date'));
@@ -591,7 +609,7 @@ function mapCsvRows(rows) {
         records.push({
             line, ...seriesFields,
             type, type_inferred: typeInferred, volume_number: identity.volume_number, label: volumeNumber, status: status, mark_read: markRead, isbn,
-            price: price.value, target_price: targetPrice.value, priority: priority.value ?? 0,
+            price: price.value, target_price: targetPrice.value, priority: priority.value ?? 0, buy_choice: buyChoice,
             release_date: release.value, release_year: releaseYear.value, purchase_date: purchase.value,
             condition: get(row, 'condition') || null, pages: pages.value, notes,
             cover_image: coverImage, images: imageList.length ? JSON.stringify(imageList) : null, manga_passion_volume_id: mpVolumeId.value,

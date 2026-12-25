@@ -472,3 +472,41 @@ test('webtoon chapters: a shelf viewer sets their own, other shelves see 404; le
     assert.equal((await anna('PUT', `/mangas/${id}/shelf`, { shelf_id: shelf })).status, 200);
     assert.deepEqual(chaptersOf(id), [[anna.id, 200], [carl.id, 30], [dora.id, 12]], 'moved back, nothing was lost');
 });
+
+test('lists mark each entry can_edit by its shelf: a viewer sees shopping, trash and quality entries without the edit right', async () => {
+    const owner = await account('ce_owner');
+    const viewer = await account('ce_viewer');
+    const shared = (await ownShelf(owner)).id;
+    const own = (await ownShelf(viewer)).id;
+    assert.equal((await joinShelf(owner, viewer, shared, { user_id: viewer.id, role: 'viewer' })).status, 201);
+
+    const theirs = await series(owner, 'CE Fremd', { shelf_id: shared });
+    const mine = await series(viewer, 'CE Eigen', { shelf_id: own });
+    await volume(owner, theirs, '1');
+    await volume(viewer, mine, '1');
+    const goneTheirs = await volume(owner, theirs, '2');
+    const goneMine = await volume(viewer, mine, '2');
+    assert.equal((await owner('DELETE', `/volumes/${goneTheirs}`)).status, 200);
+    assert.equal((await viewer('DELETE', `/volumes/${goneMine}`)).status, 200);
+
+    const shopping = (await viewer('GET', '/shopping-list')).body;
+    const byTitle = (title) => shopping.items.filter(i => i.manga_title === title || i.title === title);
+    assert.ok(byTitle('CE Fremd').length > 0, JSON.stringify(shopping.items.map(i => Object.keys(i))));
+    assert.ok(byTitle('CE Fremd').every(i => i.can_edit === false));
+    assert.ok(byTitle('CE Eigen').length > 0 && byTitle('CE Eigen').every(i => i.can_edit === true));
+    assert.ok(shopping.items.every(i => !('shelf_id' in i)), 'the shelf id itself stays out of the answer');
+
+    const trash = (await viewer('GET', '/trash')).body;
+    const entries = trash.items || trash.entries || trash;
+    const entry = (title) => entries.find(e => String(e.title || '').includes(title) || e.manga_id === (title === 'fremd' ? theirs : mine));
+    assert.equal(entry('fremd').can_edit, false);
+    assert.equal(entry('eigen').can_edit, true);
+    const goneFor = entry('fremd');
+    assert.equal((await viewer('POST', `/trash/${goneFor.id}/restore`)).status, 403, 'the server refuses what the list hides');
+
+    const quality = (await viewer('GET', '/maintenance/quality')).body;
+    const checks = quality.checks || quality;
+    const noCover = checks.find(c => c.id === 'series_without_cover');
+    assert.equal(noCover.items.find(i => i.id === theirs).can_edit, false);
+    assert.equal(noCover.items.find(i => i.id === mine).can_edit, true);
+});

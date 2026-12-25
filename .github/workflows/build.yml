@@ -11,6 +11,10 @@ on:
         description: Build the desktop installers (three runners)
         type: boolean
         default: true
+      macos:
+        description: Include the macOS server binary and installer (a beta leaves them out)
+        type: boolean
+        default: true
   workflow_call:
     inputs:
       ref:
@@ -27,6 +31,10 @@ on:
         default: false
       installers:
         description: Build the desktop installers (three runners)
+        type: boolean
+        default: true
+      macos:
+        description: Include the macOS server binary and installer (a beta leaves them out)
         type: boolean
         default: true
     secrets:
@@ -123,19 +131,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: ubuntu-latest
-            artifact: server-linux
-            targets: linux-x64,linux-arm64
-            smoke: manga-shelf-server-linux-x64
-          - os: windows-latest
-            artifact: server-windows
-            targets: windows-x64
-            smoke: manga-shelf-server-windows-x64.exe
-          - os: macos-latest
-            artifact: server-macos
-            targets: macos-universal
-            smoke: manga-shelf-server-macos-universal
+        # without inputs.macos the list ends after Windows
+        include: >-
+          ${{ fromJSON(inputs.macos &&
+          '[{"os": "ubuntu-latest", "artifact": "server-linux", "targets": "linux-x64,linux-arm64", "smoke": "manga-shelf-server-linux-x64"},
+          {"os": "windows-latest", "artifact": "server-windows", "targets": "windows-x64", "smoke": "manga-shelf-server-windows-x64.exe"},
+          {"os": "macos-latest", "artifact": "server-macos", "targets": "macos-universal", "smoke": "manga-shelf-server-macos-universal"}]' ||
+          '[{"os": "ubuntu-latest", "artifact": "server-linux", "targets": "linux-x64,linux-arm64", "smoke": "manga-shelf-server-linux-x64"},
+          {"os": "windows-latest", "artifact": "server-windows", "targets": "windows-x64", "smoke": "manga-shelf-server-windows-x64.exe"}]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -347,7 +350,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: >-
+          ${{ fromJSON(inputs.macos && '["ubuntu-latest", "windows-latest", "macos-latest"]' || '["ubuntu-latest", "windows-latest"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

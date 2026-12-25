@@ -35,6 +35,11 @@
     @apply antialiased text-slate-100 bg-[#0b0f19] font-sans selection:bg-brand-500 selection:text-white;
   }
 
+  /* the browser default (min-content) lets one long name push the whole dialog wider than the phone */
+  fieldset {
+    min-width: 0;
+  }
+
   /* status-bar scrim (iOS, viewport-fit=cover): pages and scrolled dialogs would run under the clock; above the
      z-50/z-[60] dialogs, below the z-[70] toasts */
   body::before {
@@ -402,4 +407,19 @@ html:has(header[data-sticky-header]) { scroll-padding-top: calc(var(--sticky-hea
 /* "Hinweise (n)" folded: the notices stay mounted (they are counted and load on their own), only hidden */
 .notices-folded [data-notice] {
   display: none;
+}
+
+/* The bulk bar's actions scroll sideways on phones and short screens: fade the side that holds more buttons
+   (data-more of BulkActionBar), so the row shows that it goes on. */
+[data-bulk-actions][data-more='end'] {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+}
+[data-bulk-actions][data-more='start'] {
+  -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 2.5rem), transparent);
+  mask-image: linear-gradient(to left, #000 calc(100% - 2.5rem), transparent);
+}
+[data-bulk-actions][data-more='both'] {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);
 }

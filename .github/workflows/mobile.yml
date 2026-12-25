@@ -16,6 +16,10 @@ on:
       publish:
         type: boolean
         default: false
+      ios:
+        description: Build the iPhone app too (a beta leaves it out)
+        type: boolean
+        default: true
     secrets:
       ANDROID_KEYSTORE_BASE64:
         required: false
@@ -43,6 +47,10 @@ on:
         type: choice
         options: [smoke, build]
         default: build
+      ios:
+        description: Build the iPhone app too
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -138,6 +146,7 @@ jobs:
 
   ios:
     name: iPhone
+    if: inputs.ios
     runs-on: macos-latest
     timeout-minutes: 60
     permissions:

@@ -30,7 +30,7 @@ function Bars({ title, rows, unit }) {
 const countUnit = (row) => (row.average ? `${row.count} · Ø ${formatNumber(row.average, 1, { fixed: true })}` : String(row.count));
 
 /** Anime insights of the statistics: year recap, finished entries per month, score spread, genres and studios of my own list. */
-export default function AnimeInsightsCard({ insights }) {
+export default function AnimeInsightsCard({ insights, films = false }) {
   if (!insights) return null;
   const { recap, by_month: months, scores, genres, studios } = insights;
   const maxMonth = Math.max(0, ...months.map((m) => m.completed));
@@ -39,7 +39,7 @@ export default function AnimeInsightsCard({ insights }) {
   return (
     <div id="stats-anime-insights" className="p-5 rounded-2xl bg-slate-950/70 border border-slate-800 space-y-5">
       <h3 className="text-xs uppercase font-bold text-slate-400 tracking-wider flex items-center gap-2">
-        <BarChart3 className="w-4 h-4 text-fuchsia-400" aria-hidden="true" /> {t('Mein Anime-Jahr {year}', { year: recap.year })}
+        <BarChart3 className="w-4 h-4 text-fuchsia-400" aria-hidden="true" /> {films ? t('Mein Film- und Serienjahr {year}', { year: recap.year }) : t('Mein Anime-Jahr {year}', { year: recap.year })}
       </h3>
       <dl className="grid grid-cols-2 gap-2 text-center">
         {[[t('Abgeschlossen'), formatNumber(recap.completed)], [t('Folgen'), formatNumber(recap.episodes)], [t('Schauzeit'), watchTime(recap.minutes)],

@@ -20,7 +20,7 @@ export function changelogSince(text, since = CHANGELOG_SINCE_MAJOR) {
   return `${(cut < 0 ? lines : lines.slice(0, cut)).join('\n').trimEnd()}\n`;
 }
 
-const VERSION_HEADING = /^##\s+v?(\d+\.\d+\.\d+)(?:\s+[–-]\s+(\d{4}-\d{2}-\d{2}))?\s*$/;
+const VERSION_HEADING = /^##\s+v?(\d+\.\d+\.\d+(?:-beta\.\d+)?)(?:\s+[–-]\s+(\d{4}-\d{2}-\d{2}))?\s*$/;
 export const FOR_ALL = 'Für alle'; // i18n-ignore: CHANGELOG heading, not shown
 export const BEFORE_UPDATING = 'Before updating'; // i18n-ignore: CHANGELOG heading, not shown
 // `Before updating (de)`: the same notes in a UI language (the release text carries them too, for the updater)
@@ -33,24 +33,29 @@ const INTERNAL_ITEM = /^\*\*(Internal|Intern):\*\*/;
 /** The places a `[Label](app:…)` link of a "Für alle" item can lead to; anything else is not shown as a link. */
 export const APP_LINK_TARGETS = Object.freeze([
   'statistik', 'statistik/ueberblick', 'statistik/finanzen', 'statistik/personen', 'statistik/lesen', 'statistik/verlauf',
-  'statistik/verlage', 'statistik/verliehen', 'statistik/aktivitaet', 'statistik/anime',
+  'statistik/verlage', 'statistik/verliehen', 'statistik/aktivitaet', 'statistik/anime', 'statistik/filme',
   'einstellungen', 'einstellungen/privatsphaere', 'einstellungen/dienste', 'einstellungen/konto',
   'einkauf', 'radar', 'anime'
 ]);
 
-/** -1, 0 or 1 for two `X.Y.Z` versions; anything that is not such a version sorts below every version. */
+const VERSION = /^(\d+)\.(\d+)\.(\d+)(?:-beta\.(\d+))?$/;
+
+/** -1, 0 or 1 for two `X.Y.Z` or `X.Y.Z-beta.N` versions (a beta comes before its release); anything else sorts below every version. */
 export function compareVersions(a, b) {
-  const parse = (v) => (/^\d+\.\d+\.\d+$/.test(String(v || '')) ? String(v).split('.').map(Number) : null);
+  const parse = (v) => {
+    const m = VERSION.exec(String(v || ''));
+    return m ? [Number(m[1]), Number(m[2]), Number(m[3]), m[4] ? Number(m[4]) : Infinity] : null;
+  };
   const x = parse(a);
   const y = parse(b);
   if (!x || !y) return x ? 1 : y ? -1 : 0;
-  for (let i = 0; i < 3; i += 1) {
+  for (let i = 0; i < 4; i += 1) {
     if (x[i] !== y[i]) return x[i] > y[i] ? 1 : -1;
   }
   return 0;
 }
 
-export const isVersion = (value) => /^\d+\.\d+\.\d+$/.test(String(value || ''));
+export const isVersion = (value) => VERSION.test(String(value || ''));
 
 /** The bullet items (continuation lines joined) and loose paragraphs of a Markdown block (text or lines). */
 export function listItems(block) {

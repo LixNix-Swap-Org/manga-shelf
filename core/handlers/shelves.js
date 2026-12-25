@@ -121,7 +121,7 @@ function detail(ctx, { params }) {
 
 function create(ctx, { body }) {
     access.ensureMembership(ctx);
-    const name = cleanText(body.name, MAX_NAME, msg('Der Name ist zu lang'), { required: true });
+    const name = cleanText(body.name ?? '', MAX_NAME, msg('Der Name ist zu lang'), { required: true });
     const description = cleanText(body.description, MAX_DESCRIPTION, msg('Die Beschreibung ist zu lang')) ?? null;
     const color = cleanColor(body.color) || '#6366f1';
     const id = ctx.db.transaction(() => {
@@ -311,6 +311,8 @@ function forgetMarks(ctx, shelfId, userId) {
     settleVolumes(ctx, snapshot.volumes.map(v => v.id));
     // their wishes there stay but no longer count (migration 57); a return brings them back
     syncUserWishes(ctx.db, userId, shelfId);
+    // the modules' data of the member there goes too, switched on or not (core/modules memberLeft: film copies)
+    snapshot.modules = require('../modules').runHook(ctx, 'memberLeft', [shelfId, userId], { always: true });
     return snapshot;
 }
 
@@ -491,7 +493,13 @@ function undoMember(ctx, prev) {
             ctx.db.prepare('DELETE FROM shelves WHERE id = ?').run(prev.personal);
         }
         const inShelf = (copy) => ctx.db.prepare('SELECT 1 FROM volumes v JOIN mangas m ON m.id = v.manga_id WHERE v.id = ? AND m.shelf_id = ?').get(copy.volume_id, prev.shelfId);
-        return restoreCopies(ctx, prev, (copy) => Boolean(inShelf(copy)));
+        let count = restoreCopies(ctx, prev, (copy) => Boolean(inShelf(copy)));
+        // what the modules took (memberLeft) comes back through their memberBack hook
+        const saved = new Map((prev.modules || []).map((m) => [m.id, m.value]));
+        for (const { value } of require('../modules').runHook(ctx, 'memberBack', (id) => [prev.shelfId, saved.get(id)], { always: true })) {
+            count += Number(value) || 0;
+        }
+        return count;
     });
     access.ensureMembership(ctx);
     return { shelf_id: prev.shelfId, user_id: prev.userId, restored_copies: restored, members: prev.own ? undefined : membersOf(ctx, prev.shelfId) };

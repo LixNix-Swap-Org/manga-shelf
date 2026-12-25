@@ -25,7 +25,7 @@ export function localDateString(d = new Date()) {
 
 export function volumeDeleteConfirmText(vol) {
   if (!vol) return t('Diesen Band wirklich entfernen? Der Band kommt mit Besitz und Lesestatus aller Benutzer in den Papierkorb (30 Tage wiederherstellbar).');
-  return t('"{title}" wirklich entfernen? Der Band kommt mit Besitz und Lesestatus aller Benutzer in den Papierkorb (30 Tage wiederherstellbar).', { title: getVolumeDisplayTitle(vol) });
+  return t('„{title}“ wirklich entfernen? Der Band kommt mit Besitz und Lesestatus aller Benutzer in den Papierkorb (30 Tage wiederherstellbar).', { title: getVolumeDisplayTitle(vol) });
 }
 
 // i18n
@@ -34,6 +34,8 @@ export const READ_OTHERS_ADMIN_ONLY = 'Nur Admins können den Lesestatus anderer
 export const UNAUTHORIZED_TEXT = 'Die Anmeldung wurde nicht erkannt – bitte die Seite neu laden oder neu anmelden.';
 // i18n
 export const QUEUED_TEXT = 'Keine Verbindung – die Änderung ist vorgemerkt und wird automatisch übertragen.';
+// i18n
+export const QUEUED_ERROR_TEXT = 'Der Server hat gerade einen Fehler. Die Änderung ist vorgemerkt und wird automatisch übertragen.';
 // i18n
 export const UPLOAD_CANCELLED = 'Upload abgebrochen';
 // i18n
@@ -118,6 +120,10 @@ export function ownedToggleChange(vol, user, today = localDateString(), targetUs
   if (hasOtherTarget) return { kind: 'owned', value: true, targetUserId };
   return { kind: 'status', value: 'Fehlt' };
 }
+
+// what a second tick would not bring back: an order status, or the choice "Nicht kaufen"/"Doch kaufen"
+const losesOnSecondTick = (data) => Boolean(data?.previous_status) && data.previous_status !== 'Vorhanden'
+  && (data.previous_status !== 'Fehlt' || Boolean(data.previous_buy_choice));
 
 /**
  * Per-volume actions: add, toggle owned/read, open the editor, delete. Toggles go through the outbox: applied at once
@@ -204,10 +210,9 @@ export default function useVolumeActions({
       return data;
     }
     if (status === 'queued') {
-      // the app itself answered with an error (5xx): its text; no answer or a proxy page: queued for later
+      // the app itself answered with an error (5xx) or nobody did (no answer, a proxy page): queued for later either way
       const err = res ? await errorFromResponse(res) : null;
-      if (err?.data?.error) notify.error(err);
-      else notify.info(t(QUEUED_TEXT));
+      notify.info(t(err?.data?.error ? QUEUED_ERROR_TEXT : QUEUED_TEXT));
       // offline: the patched offline copy (once written); online without answer: patchManga already shows the change
       if (offline) {
         await cached;
@@ -350,6 +355,22 @@ export default function useVolumeActions({
     }
   });
 
+  // undo of a tick on an ordered volume: a second tick would leave it as "Fehlt", so the status from before comes back
+  const undoOwn = (vol, data, targetUserId) => withVolumeLock(vol.id, async () => {
+    const other = targetUserId !== undefined && targetUserId !== null && String(targetUserId) !== String(user?.id);
+    try {
+      const res = await apiFetch(`/api/volumes/${vol.id}/owners`, { method: 'POST', body: ownersUndoBody(data, false, other ? { user_id: targetUserId } : {}) });
+      if (res.ok) {
+        releaseRemindersChanged();
+        await fetchManga();
+      } else {
+        await reportFailure(res, t(STATUS_FAILED));
+      }
+    } catch (err) {
+      notify.error(err);
+    }
+  });
+
   const handleToggleVolume = (vol, targetUserId) => {
     if (!canToggleOwned) return undefined;
     if (targetUserId !== undefined && targetUserId !== null && !canToggleOthers && String(targetUserId) !== String(user?.id)) {
@@ -361,6 +382,10 @@ export default function useVolumeActions({
       if (data?.removed_owner && change.kind === 'owned' && change.value === false) {
         notify.success(t('„{title}“ nicht mehr im Besitz', { title: getVolumeDisplayTitle(vol) }), {
           action: { label: t('Rückgängig'), onClick: () => undoUnown(vol, data) }
+        });
+      } else if (change.kind === 'owned' && change.value === true && losesOnSecondTick(data)) {
+        notify.success(t('„{title}“ als vorhanden markiert', { title: getVolumeDisplayTitle(vol) }), {
+          action: { label: t('Rückgängig'), onClick: () => undoOwn(vol, data, targetUserId) }
         });
       }
     });

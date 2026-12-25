@@ -45,7 +45,7 @@ const renderAt = (entry, { user = { id: 1, username: 'anna', role: 'editor' }, o
 beforeEach(() => {
   state.local = false;
   vi.stubGlobal('fetch', vi.fn(async () => fakeResponse(404, { error: 'Nicht gefunden' })));
-  state.mangaList = { mangas: [], loading: false, refreshing: false, error: null, fetchMangas: vi.fn(), handleDeleteManga: vi.fn(async () => true) };
+  state.mangaList = { mangas: [], loading: false, refreshing: false, error: null, fetchMangas: vi.fn() };
   state.shopping = {
     shoppingData: null, loadingShopping: false, shoppingPublisherFilter: 'ALL', setShoppingPublisherFilter: vi.fn(),
     shoppingSearch: '', setShoppingSearch: vi.fn(), buyingId: null, offlineLastUpdated: null, cacheWriteFailed: false,

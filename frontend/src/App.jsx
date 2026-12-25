@@ -29,6 +29,7 @@ import { useRevealFocusedField } from './hooks/useKeyboardOpen';
 import useWatchSync from './app/watch/useWatchSync';
 import useReleaseReminders from './app/reminders/useReleaseReminders';
 import { clearReleaseReminders, releaseRemindersChanged } from './app/reminders/reminderState';
+import { APP_UPDATE_BUILD, appUpdateAvailable } from './app/appUpdate/appUpdateState';
 import { useLanguage } from './i18n/react.jsx';
 import { clearPendingLanguage, setLanguageTarget, syncUserLanguage } from './i18n/preference.js';
 import { t } from './i18n/index.js';
@@ -54,6 +55,8 @@ const Setup = lazy(() => import('./Setup'));
 const ServerScreen = lazy(() => import('./app/ServerScreen'));
 const LocalScreen = lazy(() => import('./app/LocalScreen'));
 const LocalSetup = lazy(() => import('./app/LocalSetup'));
+// the Android app asks about a newer release itself (no Play Store); nothing of it reaches the web build
+const AppUpdateHost = APP_UPDATE_BUILD ? lazy(() => import('./app/appUpdate/AppUpdateHost')) : null;
 // read-only accounts queue nothing offline (the banner says "Nur Ansicht" for them); offline the role is 'visitor', the
 // account's own role is `realRole` (offlineFallback)
 const READ_ONLY_APP_ROLES = ['visitor', 'guest']; // i18n-ignore: role ids
@@ -774,6 +777,11 @@ function App() {
       <Fragment key={language}>{content}</Fragment>
       <Toaster />
       <ConfirmHost />
+      {AppUpdateHost && appUpdateAvailable() && (
+        <Suspense fallback={null}>
+          <AppUpdateHost />
+        </Suspense>
+      )}
     </>
   );
 }

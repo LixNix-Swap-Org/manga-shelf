@@ -34,7 +34,8 @@ export default function PersonalTimeline({
   onResetFilters,
   canEdit,
   onMarkDelivered,
-  markingDeliveredIds = EMPTY_SET
+  markingDeliveredIds = EMPTY_SET,
+  budget = null
 }) {
   const view = radarViewState({
     loading: loadingRadar && !radarData,
@@ -125,7 +126,10 @@ export default function PersonalTimeline({
             const shownItems = capped ? visibleItems.slice(0, GROUP_PREVIEW) : visibleItems;
             // euro only: other edition currencies are not converted
             const groupTotalVisible = visibleItems.reduce((sum, it) => sum + (editionCurrency(it) === 'EUR' ? (it.price || 0) : 0), 0);
+            // the whole month of the own budget (every shelf, purchases included), whatever the filters show
+            const budgetMonth = budget && budget.limit !== null ? budget.months.find(m => m.month === group.key) : null;
             const groupPreorderedVisible = visibleItems.filter(it => isOrderedStatus(it.status)).length;
+            // pre-orders and orders, named "bestellt" like the filter chip and the summary
 
             return (
               <div key={group.key} className="space-y-3.5">
@@ -144,11 +148,16 @@ export default function PersonalTimeline({
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 text-xs">
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
                     {groupPreorderedVisible > 0 && (
                       <span className="inline-flex items-center gap-1 bg-sky-500/15 border border-sky-500/30 text-sky-300 font-semibold px-2.5 py-1 rounded-xl">
                         <Package className="w-3 h-3 text-sky-400" />
-                        <span>{t('{count} Vorbestellt', { count: groupPreorderedVisible })}</span>
+                        <span>{t('{count} bestellt', { count: groupPreorderedVisible })}</span>
+                      </span>
+                    )}
+                    {budgetMonth && (
+                      <span data-testid="group-budget" className={`font-mono ${budgetMonth.free < 0 ? 'text-amber-400' : 'text-slate-300'}`}>
+                        {t('Budget: {amount} von {limit}', { amount: formatEuro(budgetMonth.spent + budgetMonth.expected), limit: formatEuro(budget.limit) })}
                       </span>
                     )}
                     <span className="inline-flex items-center gap-1 bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-mono font-bold px-2.5 py-1 rounded-xl">

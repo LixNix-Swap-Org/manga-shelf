@@ -107,10 +107,10 @@ function downloadText(text, filename, doc) {
 export const canShareText = (nav = globalThis.navigator) => Boolean(nav && typeof nav.share === 'function');
 
 /**
- * Hands the text on: `share` tries the share sheet first; then the clipboard, then a download of einkaufsliste.txt.
+ * Hands the text on: `share` tries the share sheet first; then the clipboard, then a download of `file`.
  * Resolves to 'shared' | 'copied' | 'downloaded' | 'cancelled' (share sheet closed by the user).
  */
-export async function shareText(text, { title = t('Einkaufsliste'), share = true, nav = globalThis.navigator, doc = globalThis.document } = {}) {
+export async function shareText(text, { title = t('Einkaufsliste'), share = true, nav = globalThis.navigator, doc = globalThis.document, file = 'einkaufsliste.txt' } = {}) {
   if (share && canShareText(nav) && (typeof nav.canShare !== 'function' || nav.canShare({ title, text }))) {
     try {
       await nav.share({ title, text });
@@ -125,6 +125,6 @@ export async function shareText(text, { title = t('Einkaufsliste'), share = true
       return 'copied';
     } catch (_) { /* denied or no secure context: download instead */ }
   }
-  downloadText(text, 'einkaufsliste.txt', doc);
+  downloadText(text, file, doc);
   return 'downloaded';
 }

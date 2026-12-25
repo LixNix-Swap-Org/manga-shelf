@@ -144,4 +144,17 @@ function clearLink(ctx, row) {
     return true;
 }
 
-module.exports = { ensureWork, ownsWork, linkResolver, setLink, clearLink };
+/**
+ * The ids of the anime rows that belong to series `mangaId` in its own shelf: those of its work the shelf does not hide,
+ * and those the shelf pins to that work. The caller has checked access to the series.
+ */
+function animesOfSeries(ctx, mangaId) {
+    const manga = ctx.db.prepare('SELECT work_id, shelf_id FROM mangas WHERE id = ?').get(mangaId);
+    if (!manga || !manga.work_id) return [];
+    const pin = `SELECT 1 FROM anime_work_links WHERE anime_id = a.id AND ${SHELF_ROW} AND scope_shelf_id = ? AND anime_work_links.work_id = ?`;
+    return ctx.db.prepare(`SELECT a.id FROM animes a
+        WHERE (a.work_id = ? AND NOT EXISTS (${pin} AND hidden = 1)) OR EXISTS (${pin} AND hidden = 0)
+        ORDER BY a.id`).all(manga.work_id, manga.shelf_id, manga.work_id, manga.shelf_id, manga.work_id).map((r) => r.id);
+}
+
+module.exports = { animesOfSeries, ensureWork, ownsWork, linkResolver, setLink, clearLink };

@@ -18,7 +18,7 @@ import * as offlineStore from '../utils/offlineStore';
 import { clearDataCache, writeCache, readCache, LIST_KEY, detailKey } from '../utils/dataCache';
 import useDetailKeyboard, { resolveVolumeShortcut } from '../hooks/useDetailKeyboard';
 import useVolumeActions, {
-  readApiError, localDateString, volumeDeleteConfirmText, READ_OTHERS_ADMIN_ONLY, UNAUTHORIZED_TEXT, QUEUED_TEXT, UPLOAD_CANCELLED,
+  readApiError, localDateString, volumeDeleteConfirmText, READ_OTHERS_ADMIN_ONLY, UNAUTHORIZED_TEXT, QUEUED_TEXT, QUEUED_ERROR_TEXT, UPLOAD_CANCELLED,
   ownedToggleChange
 } from '../hooks/useVolumeActions';
 import useMangaData, { mergeEditLookup, normalizeLookupStatus, isFormDirty, buildFormData, changedFormFields } from '../hooks/useMangaData';
@@ -488,6 +488,15 @@ describe('useVolumeActions', () => {
     expect(getOutbox().list(outboxScope(editor.id))).toMatchObject([{ kind: 'read', volumeId: 4, value: true, attempts: 1 }]);
   });
 
+  it('a toggle the app answers with a 500 stays queued and says so instead of a bare server error', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => res(500, { error: 'Interner Serverfehler' })));
+    const { result } = renderActions();
+    await act(() => result.current.handleToggleVolumeRead({ id: 4, read_users: [] }));
+    expect(toasts.messages('error')).toEqual([]);
+    expect(toasts.messages('info')).toEqual([QUEUED_ERROR_TEXT]);
+    expect(getOutbox().list(outboxScope(editor.id))).toMatchObject([{ kind: 'read', volumeId: 4, attempts: 1 }]);
+  });
+
   it('a refused toggle (4xx) shows the server text, leaves the outbox and reloads the series', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => res(400, { error: 'Ungültiger Status' })));
     const { result, fetchManga } = renderActions();
@@ -576,6 +585,38 @@ describe('useVolumeActions', () => {
     expect(ownedToggleChange({ status: 'Vorhanden', owners: [{ user_id: 1 }], owned_by_me: false }, editor)).toEqual({ kind: 'owned', value: true });
     expect(ownedToggleChange({ status: 'Fehlt' }, editor, '2026-10-03')).toEqual({ kind: 'owned', value: true, purchase_date: '2026-10-03' });
     expect(ownedToggleChange({ status: 'Vorhanden', owners: [] }, editor)).toEqual({ kind: 'status', value: 'Fehlt' });
+  });
+
+  it('ticking an ordered volume offers "Rückgängig", which brings the order back; a plain missing one needs none', async () => {
+    const answer = { success: true, status: 'Vorhanden', previous_status: 'Vorbestellt', previous_buy_choice: null, previous_purchase_date: null, claimed_household: false };
+    const fetchMock = vi.fn(async () => res(200, answer));
+    vi.stubGlobal('fetch', fetchMock);
+    const { result, fetchManga } = renderActions();
+    const vol = { id: 9, volume_number: '4', type: 'volume', status: 'Vorbestellt', owners: [] };
+    await act(() => result.current.handleToggleVolume(vol));
+    const toast = toasts.last();
+    expect(toast).toMatchObject({ kind: 'success', message: '„Band 4“ als vorhanden markiert', action: { label: 'Rückgängig' } });
+    await act(async () => { await toast.action.onClick(); });
+    expect(fetchMock.mock.calls[1][0]).toBe('/api/volumes/9/owners');
+    expect(bodyOf(fetchMock.mock.calls[1])).toEqual({ owned: false, previous_status: 'Vorbestellt', previous_purchase_date: null });
+    expect(fetchManga).toHaveBeenCalledTimes(2);
+
+    const before = toasts.messages('success').length;
+    fetchMock.mockImplementation(async () => res(200, { ...answer, previous_status: 'Fehlt' }));
+    await act(() => result.current.handleToggleVolume({ ...vol, status: 'Fehlt' }));
+    expect(toasts.messages('success')).toHaveLength(before);
+    fetchMock.mockImplementation(async () => res(200, { ...answer, previous_status: 'Fehlt', previous_buy_choice: 'skip' }));
+    await act(() => result.current.handleToggleVolume({ ...vol, status: 'Fehlt' }));
+    expect(toasts.messages('success')).toHaveLength(before + 1);
+  });
+
+  it('an admin undoing a tick for somebody else names that person', async () => {
+    const fetchMock = vi.fn(async () => res(200, { previous_status: 'Bestellt', previous_purchase_date: null }));
+    vi.stubGlobal('fetch', fetchMock);
+    const { result } = renderActions({ user: admin });
+    await act(() => result.current.handleToggleVolume({ id: 9, volume_number: '4', type: 'volume', status: 'Bestellt', owners: [] }, 2));
+    await act(async () => { await toasts.last().action.onClick(); });
+    expect(bodyOf(fetchMock.mock.calls[1])).toEqual({ owned: false, user_id: 2, previous_status: 'Bestellt', previous_purchase_date: null });
   });
 
   it('delete names the volume in the dialog and alerts the server error', async () => {

@@ -11,6 +11,7 @@ import { BookOpen, BuildingComplex, Heart, Share2 } from 'lucide-react';
 import { isLocalMode } from '../../../utils/api';
 import WishlistSharePanel from './WishlistSharePanel';
 import { t } from '../../../i18n/index.js';
+import { canEditEntry } from '../../../utils/shelfRights';
 
 // MangaDetail's back link returns here instead of the shelf
 export const FROM_SHOPPING = { from: '/?view=shopping' };
@@ -160,7 +161,7 @@ export function WishedSeriesSection({ series: allSeries, canRemove, removing, on
                 >
                   {t('Zur Reihe')}
                 </Link>
-                {canRemove && droppableWish(s) && (
+                {canRemove && droppableWish(s) && (droppableWish(s) !== 'household' || canEditEntry(true, s)) && (
                   <button
                     type="button"
                     onClick={() => onRemove(s, { household: droppableWish(s) === 'household' })}

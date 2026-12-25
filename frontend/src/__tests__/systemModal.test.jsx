@@ -65,6 +65,19 @@ afterEach(() => {
 });
 
 describe('SystemModal', () => {
+  it('its head stays put and casts a shadow once the page is scrolled', () => {
+    serve();
+    render(<SystemModal isOpen onClose={vi.fn()} />);
+    const head = screen.getByTestId('system-head');
+    expect(head.className).toContain('dialog-sticky-head');
+    expect(within(head).getByRole('button', { name: 'Schließen' })).toBeTruthy();
+    expect(head.className).not.toContain('shadow-');
+    const overlay = screen.getByRole('dialog', { name: 'System' });
+    overlay.scrollTop = 300;
+    fireEvent.scroll(overlay);
+    expect(head.className).toContain('shadow-');
+  });
+
   it('shows version, update, health, storage, backups, orphans and the sources', async () => {
     serve();
     render(<SystemModal isOpen onClose={vi.fn()} />);
@@ -260,7 +273,8 @@ const headerProps = (overrides = {}) => ({
 
 describe('DashboardHeader: System entry', () => {
   it('is admin-only in Verwaltung and opens the system page', async () => {
-    serve();
+    const films = { id: 'films', name: 'Filme & Serien', beta: true, enabled: false, hidden: false, shown: false };
+    serve({ extra: (url) => (url === '/api/modules' ? fakeResponse(200, { modules: [films], can_manage: true }) : undefined) });
     const openAdmin = async () => {
       fireEvent.click(document.getElementById('btn-account-menu'));
       fireEvent.click(document.getElementById('btn-open-admin'));
@@ -280,8 +294,24 @@ describe('DashboardHeader: System entry', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'Schließen' }));
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'System' })).toBeNull());
 
+    // "Bereiche" leads to the switches in the same dialog
+    const scrolled = [];
+    Element.prototype.scrollIntoView = function scrollIntoView() { scrolled.push(this.id); };
+    try {
+      if (!screen.queryByRole('dialog', { name: 'Verwaltung' })) await openAdmin();
+      fireEvent.click(document.getElementById('btn-admin-modules'));
+      const again = await screen.findByRole('dialog', { name: 'System' });
+      await within(again).findByRole('checkbox', { name: /Filme & Serien/ });
+      await waitFor(() => expect(scrolled).toContain('system-modules-title'));
+      fireEvent.click(within(again).getByRole('button', { name: 'Schließen' }));
+      await waitFor(() => expect(screen.queryByRole('dialog', { name: 'System' })).toBeNull());
+    } finally {
+      delete Element.prototype.scrollIntoView;
+    }
+
     rerender(<DashboardHeader {...headerProps({ user: { id: 1, username: 'root', role: 'admin', offline: true } })} />);
     await openAdmin();
     expect(document.getElementById('btn-admin-system')).toBeNull();
+    expect(document.getElementById('btn-admin-modules')).toBeNull();
   });
 });

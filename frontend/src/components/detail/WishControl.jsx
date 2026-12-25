@@ -5,20 +5,11 @@ import { notify } from '../../utils/notify';
 import { DEFAULT_WISH_PRIORITY, isWishedSeries, priorityBadgeClass, wishLabel, wishersText } from '../../utils/priority';
 import { t } from '../../i18n/index.js';
 
-/**
- * The wish of a series on its detail page (migration 57: a wishlist per person, visible to the shelf): the pill names who
- * wishes it, and everyone who may keep a wishlist (online, not a guest) puts the series on their own list or takes it
- * off with one button. A series that has volumes already is no wish any more; the button is not offered there.
- * onSaved({ wish_priority, wishes, my_wish }) updates the page's copy.
- */
-export default function WishControl({ manga, canWish = false, onSaved }) {
+/** The own wish of a series: `{ offer, mine, saving, toggle }`, for the button below and the phone menu of the page. */
+export function useWishToggle({ manga, canWish = false, onSaved }) {
   const [saving, setSaving] = useState(false);
-  if (!manga) return null;
-  const wished = isWishedSeries(manga);
-  const mine = manga.my_wish !== null && manga.my_wish !== undefined;
-  const names = wishersText(manga.wishes);
-  const offer = Boolean(canWish && manga.id) && !(Number(manga.owned_volumes) > 0);
-
+  const mine = manga?.my_wish !== null && manga?.my_wish !== undefined;
+  const offer = Boolean(canWish && manga?.id) && !(Number(manga.owned_volumes) > 0);
   const toggle = async () => {
     if (saving) return;
     const priority = mine ? null : DEFAULT_WISH_PRIORITY;
@@ -33,6 +24,20 @@ export default function WishControl({ manga, canWish = false, onSaved }) {
       setSaving(false);
     }
   };
+  return { offer, mine, saving, toggle };
+}
+
+/**
+ * The wish of a series on its detail page (migration 57: a wishlist per person, visible to the shelf): the pill names who
+ * wishes it, and everyone who may keep a wishlist (online, not a guest) puts the series on their own list or takes it
+ * off with one button. A series that has volumes already is no wish any more; the button is not offered there.
+ * onSaved({ wish_priority, wishes, my_wish }) updates the page's copy.
+ */
+export default function WishControl({ manga, canWish = false, onSaved }) {
+  const { offer, mine, saving, toggle } = useWishToggle({ manga, canWish, onSaved });
+  if (!manga) return null;
+  const wished = isWishedSeries(manga);
+  const names = wishersText(manga.wishes);
 
   if (!wished && !offer) return null;
   return (

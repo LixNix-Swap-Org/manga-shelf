@@ -170,6 +170,7 @@ const ENTRIES = [
     { key: 'malClientId', name: 'MAL_CLIENT_ID', parse: text() },
     { key: 'googleBooksKey', name: 'GOOGLE_BOOKS_KEY', parse: text() },
     { key: 'tmdbApiKey', name: 'TMDB_API_KEY', parse: text() },
+    { key: 'omdbApiKey', name: 'OMDB_API_KEY', parse: text() },
     { key: 'restoreMaxDbBytes', name: 'RESTORE_MAX_DB_BYTES', parse: intIn(1, Number.MAX_SAFE_INTEGER, 2 * 1024 ** 3) },
     { key: 'restoreMaxUploadsBytes', name: 'RESTORE_MAX_UPLOADS_BYTES', parse: intIn(1, Number.MAX_SAFE_INTEGER, 4 * 1024 ** 3) },
     { key: 'restoreMaxEntries', name: 'RESTORE_MAX_ENTRIES', parse: intIn(1, 10000000, 100000) },

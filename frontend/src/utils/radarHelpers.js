@@ -45,11 +45,11 @@ export const isReleasedDate = (date, today = localISODate()) => {
   return false;
 };
 
-/** Status chips of the personal radar; every radar item belongs to exactly one non-ALL chip. */
+/** Status chips of the personal radar; every radar item belongs to exactly one non-ALL chip. "Bestellt" holds pre-orders and orders. */
 // i18n
 export const RADAR_STATUS_CHIPS = [
   { id: 'ALL', label: 'Alle Status' },
-  { id: 'Vorbestellt', label: 'Vorbestellt' },
+  { id: 'Vorbestellt', label: 'Bestellt' },
   { id: 'Erscheint bald', label: 'Erscheint bald' },
   { id: 'Geplant', label: 'Noch nicht bestellt' }
 ];

@@ -75,6 +75,8 @@ async function reconcileMangaGaps(ctx, mangaId, options = {}) {
     return {
       success: false,
       matched: false,
+      // the series page leaves this out (a series of its own, not on Manga Passion), the Manga Passion dialog says it
+      no_edition: true,
       ...payloadMsg('message', MP_PAYLOAD.noEdition),
       candidate_editions: candidateEditions
     };

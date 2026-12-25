@@ -1,15 +1,17 @@
 #!/usr/bin/env node
 // node scripts/release/notes.js vX.Y.Z  → release text (downloads, checksums, signing state from the secrets
-// in the environment); GitHub appends the generated change list.
+// in the environment); GitHub appends the generated change list. vX.Y.Z-beta.N → the text of a beta (pre-release).
 const fs = require('fs');
 const path = require('path');
 const { detectSigning, notes } = require('./signing');
+const { isBeta } = require('./version');
 const { SUMS_NAME, BUNDLE_NAME, markerName, OIDC_ISSUER, SIGNER_IDENTITY } = require('../../services/update/constants');
 
 const PTERODACTYL_UPDATE = 'upload the new `pterodactyl-manga-shelf.zip` in the File Manager, unpack it and overwrite the existing files (delete nothing beforehand; `data/`, `.env` and `ssl/` stay), then restart the server.';
 const SYSTEM_PAGE_UPDATE = '**Update from the system page:** servers from v3.1.0 on install this release under System → Updates (Pterodactyl and self-installed headless binaries; signature checked). Docker, packages, the desktop app and older servers update as below.';
 const BEFORE_UPDATING = '### Before updating';
 const LOCALIZED_HEADING = /^### Before updating \([a-z]{2,3}(?:-[A-Za-z0-9]{2,4})?\)$/;
+const FOR_ALL = '### Für alle';
 const CHANGELOG = path.join(__dirname, '..', '..', 'CHANGELOG.md');
 
 function readChangelog(file = CHANGELOG) {
@@ -84,13 +86,43 @@ function releaseNotes(tag, env = process.env, repository = env.GITHUB_REPOSITORY
     ].join('\n');
 }
 
-if (require.main === module) {
-    const tag = process.argv[2];
-    if (!/^v\d+\.\d+\.\d+$/.test(tag || '')) {
-        process.stderr.write('Aufruf: node scripts/release/notes.js vX.Y.Z\n');
-        process.exit(2);
-    }
-    process.stdout.write(releaseNotes(tag));
+/** The text of a beta: who it is for, what is new, how to install it next to the real server; nothing here is signed or offered by the updater. */
+function betaNotes(tag, repository = process.env.GITHUB_REPOSITORY || 'LixNix-Swap-Org/manga-shelf', changelog = readChangelog()) {
+    const version = tag.replace(/^v/, '');
+    const image = `ghcr.io/${repository.toLowerCase()}`;
+    // links into the app lead nowhere on GitHub
+    const forAll = blockOf(versionSection(changelog, version), FOR_ALL).replace(/ ?\[[^\]]+\]\(app:[^)]*\)/g, '');
+    const adminNotes = beforeUpdatingBlocks(changelog, version);
+    return [
+        '**Beta zum Ausprobieren, nicht für deinen echten Server.** Nimm eine Kopie deiner Daten: Nach dem Start mit der Beta lässt sich die Datenbank nicht mehr mit der vorigen Version öffnen. Kein Server bekommt diese Version von selbst angeboten.',
+        '',
+        '**Beta for testing, not for your real server.** Use a copy of your data: once the beta has started, the previous version can no longer open the database. No server offers this version by itself.',
+        '',
+        ...(forAll ? [FOR_ALL, forAll, ''] : []),
+        ...adminNotes.flatMap(block => [block.heading, block.text, '']),
+        '### Downloads',
+        `- **Docker:** image \`${image}:${version}\` (also \`beta\`; \`latest\` stays on the last release). Give it its own data folder and port.`,
+        '- **Pterodactyl:** `pterodactyl-manga-shelf.zip` on a second, separate server.',
+        '- **Headless server:** `manga-shelf-server-linux-x64`, `-linux-arm64`, `-windows-x64.exe`, `.deb` / `.rpm`.',
+        '- **Desktop app:** Windows installer (`*-setup*.exe`) or portable `.exe`, Linux AppImage, `.deb`, `.rpm`. It replaces an installed Manga Shelf and opens its data, so make a backup first.',
+        '- **Phone:** Android APK. It replaces the installed app; its data stays on the phone.',
+        '- No macOS and iPhone files in the beta.',
+        '',
+        `Checksums: \`${SUMS_NAME}\` (\`sha256sum -c ${SUMS_NAME} --ignore-missing\`). A beta carries no Sigstore signature.`,
+        ''
+    ].join('\n');
 }
 
-module.exports = { releaseNotes, beforeUpdating, beforeUpdatingBlocks, verifyCommand, PTERODACTYL_UPDATE, SYSTEM_PAGE_UPDATE, BEFORE_UPDATING };
+if (require.main === module) {
+    const tag = process.argv[2];
+    if (/^v/.test(tag || '') && isBeta(tag.slice(1))) {
+        process.stdout.write(betaNotes(tag));
+    } else if (!/^v\d+\.\d+\.\d+$/.test(tag || '')) {
+        process.stderr.write('Aufruf: node scripts/release/notes.js vX.Y.Z[-beta.N]\n');
+        process.exit(2);
+    } else {
+        process.stdout.write(releaseNotes(tag));
+    }
+}
+
+module.exports = { releaseNotes, betaNotes, beforeUpdating, beforeUpdatingBlocks, verifyCommand, PTERODACTYL_UPDATE, SYSTEM_PAGE_UPDATE, BEFORE_UPDATING };

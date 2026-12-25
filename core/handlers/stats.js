@@ -1,11 +1,12 @@
 // Collection statistics (GET /stats).
 const { wishedSummary } = require('./wishlist');
-const { regularNumberedSql } = require('../lib/volumeNumber');
-const { animeStats } = require('../anime/stats');
+const { regularNumberedSql, SOLE_VOLUME_TYPES } = require('../lib/volumeNumber');
+const { animeStats, ANIME_KINDS } = require('../anime/stats');
 const { badRequest, notFound } = require('../errors');
 const access = require('../lib/access');
 const { qstr } = require('../lib/query');
 const { zonedToday } = require('../radar');
+const yearLog = require('../lib/yearLog');
 
 /** Last `count` months (YYYY-MM) up to and including `now`, oldest first. */
 function lastMonthKeys(now, count) {
@@ -91,14 +92,18 @@ function derivedStartDate(ctx, now) {
  * Completely collected (not release status), like isSeriesComplete in the frontend: total_volumes > 0 and the number of
  * distinct regular owned numbers (regular_owned of the series list) reaches the target: total_volumes, or the
  * highest existing regular number when that is higher (a missing volume above the total keeps the series open).
+ * A one-volume series is also complete with its volume owned without a number (ownedSoleVolumeSql).
  */
 const COMPLETED_SERIES_SQL = `
     SELECT count(*) AS count FROM {mangas} m
     WHERE m.total_volumes > 0
-      AND (SELECT COUNT(DISTINCT v.number_sort) FROM {volumes} v
+      AND ((SELECT COUNT(DISTINCT v.number_sort) FROM {volumes} v
            WHERE v.manga_id = m.id AND v.status = 'Vorhanden' AND ${regularNumberedSql('v')})
           >= MAX(m.total_volumes, COALESCE((SELECT MAX(v.number_sort) FROM {volumes} v
            WHERE v.manga_id = m.id AND ${regularNumberedSql('v')}), 0))
+        OR (m.total_volumes = 1
+          AND EXISTS (SELECT 1 FROM {volumes} v WHERE v.manga_id = m.id AND v.status = 'Vorhanden' AND v.type IN ${SOLE_VOLUME_TYPES})
+          AND NOT EXISTS (SELECT 1 FROM {volumes} v WHERE v.manga_id = m.id AND ${regularNumberedSql('v')})))
 `;
 
 const EFF_PUB = "COALESCE(NULLIF(TRIM(v.publisher), ''), NULLIF(TRIM(m.publisher), ''), 'Unbekannt')";
@@ -427,7 +432,8 @@ function stats(realCtx, { query } = {}) {
             spending: buildSpending(ctx, now),
             languages: languageStats(seriesRows, volumeRows),
             currencies: currencyStats(seriesRows, volumeRows),
-            ...animeBlock(ctx)
+            ...animeBlock(ctx),
+            ...moduleBlocks(realCtx, shelfIds)
         }
     };
 }
@@ -615,19 +621,24 @@ const yearOf = (value) => {
 /**
  * GET /stats/year?user_id=&year=&shelf_id=: one person's manga year ("Mein Manga-Jahr"). Reads count once per catalog
  * volume as in GET /stats/reading; `started` are the series whose first dated read falls in the year; `bought` counts
- * that person's own copies with a purchase date in the year (the copy's, else the volume's) at list price, euro only
- * like every money figure (`other_currency` counts the priced copies left out). `years` lists every year with a dated
- * read or purchase, newest first, plus the current one.
+ * that person's own copies with a purchase date in the year (the copy's, else the volume's) at the price paid (else
+ * the list price), euro only (`other_currency` counts the priced copies left out). `years` lists every year with a dated
+ * read or purchase, newest first, plus the current one. Without `year` it is the current year, in January the year
+ * before when that person has something in it: the year that just ended, not an empty new one.
  */
 function yearReview(realCtx, { query } = {}) {
     const q = query || {};
     const ctx = access.scopedCtx(realCtx, access.requestedShelfIds(realCtx, qstr(q.shelf_id)));
     const user = readerFromQuery(realCtx, ctx, q);
     // the year of the app's time zone (APP_TIMEZONE), not of the host: on New Year's night they can differ
-    const current = zonedToday(ctx.now(), ctx.config.appTimeZone).getFullYear();
+    const today = zonedToday(ctx.now(), ctx.config.appTimeZone);
+    const current = today.getFullYear();
     const rawYear = qstr(q.year);
-    const year = rawYear === undefined || rawYear === '' ? current : Number(rawYear);
-    if (!Number.isSafeInteger(year) || year < 1900 || year > current + 1) throw badRequest('Ungültiges Jahr');
+    const asked = rawYear === undefined || rawYear === '' ? null : Number(rawYear);
+    if (asked !== null && (!Number.isSafeInteger(asked) || asked < 1900 || asked > current + 1)) throw badRequest('Ungültiges Jahr');
+
+    const own = user.id === realCtx.user.id;
+    const shareAnime = own || Boolean(realCtx.db.prepare('SELECT share_anime_activity AS s FROM users WHERE id = ?').get(user.id)?.s);
 
     const reads = ctx.db.prepare(`
         SELECT v.catalog_volume_id AS catalog_volume_id, MAX(vr.read_at) AS read_at, MAX(COALESCE(v.pages, 0)) AS pages,
@@ -637,7 +648,21 @@ function yearReview(realCtx, { query } = {}) {
         GROUP BY v.catalog_volume_id
     `).all(user.id);
 
-    const years = new Set([current]);
+    const PURCHASED = 'TRIM(COALESCE(c.purchase_date, v.purchase_date))';
+    const copies = ctx.db.prepare(`
+        SELECT ${PURCHASED} AS purchased, m.currency AS currency, COALESCE(c.purchase_price, v.price) AS price
+        FROM {volume_copies} c
+        JOIN {volumes} v ON v.id = c.volume_id AND v.status = 'Vorhanden'
+        JOIN {mangas} m ON m.id = v.manga_id
+        WHERE c.owner_user_id = ? AND ${PURCHASED} GLOB '[0-9][0-9][0-9][0-9]*'
+    `).all(user.id);
+    const years = new Set([current, ...yearLog.loggedYears(realCtx, user.id, { anime: shareAnime })]);
+    for (const value of [...reads.map((r) => r.read_at), ...copies.map((c) => c.purchased)]) {
+        const y = yearOf(value);
+        if (y !== null) years.add(y);
+    }
+    const year = asked ?? (today.getMonth() === 0 && years.has(current - 1) ? current - 1 : current);
+
     const firstRead = new Map();
     const bySeries = new Map();
     const byMonth = new Map();
@@ -647,7 +672,6 @@ function yearReview(realCtx, { query } = {}) {
     for (const r of reads) {
         const y = yearOf(r.read_at);
         if (y === null) continue;
-        years.add(y);
         const first = firstRead.get(r.series);
         if (first === undefined || r.read_at < first) firstRead.set(r.series, r.read_at);
         if (y === year - 1) previous++;
@@ -673,24 +697,22 @@ function yearReview(realCtx, { query } = {}) {
         if (m) topSeries = { manga_id: m.id, title: m.title, cover_image: m.cover_image || null, volumes: top.count };
     }
 
-    const PURCHASED = 'TRIM(COALESCE(c.purchase_date, v.purchase_date))';
-    const copies = ctx.db.prepare(`
-        SELECT ${PURCHASED} AS purchased, m.currency AS currency, v.price AS price
-        FROM {volume_copies} c
-        JOIN {volumes} v ON v.id = c.volume_id AND v.status = 'Vorhanden'
-        JOIN {mangas} m ON m.id = v.manga_id
-        WHERE c.owner_user_id = ? AND ${PURCHASED} GLOB '[0-9][0-9][0-9][0-9]*'
-    `).all(user.id);
     const bought = { volumes: 0, total: 0, other_currency: 0 };
     for (const c of copies) {
-        const y = yearOf(c.purchased);
-        if (y === null) continue;
-        years.add(y);
-        if (y !== year) continue;
+        if (yearOf(c.purchased) !== year) continue;
         bought.volumes++;
         if (c.price === null || c.price === undefined) continue;
         if (c.currency === 'EUR') bought.total += Number(c.price) || 0;
         else bought.other_currency++;
+    }
+    // what only the year log knows (core/lib/yearLog.js): chapters, episodes, finished anime, lendings, and the purchases
+    // of copies removed since. Those purchases have no shelf any more, so they count only without a shelf filter.
+    const logged = yearLog.yearFigures(realCtx, user.id, year, { anime: shareAnime, own });
+    const unfiltered = qstr(q.shelf_id) === undefined || qstr(q.shelf_id) === '';
+    if (unfiltered) {
+        bought.volumes += logged.gone_bought.volumes;
+        bought.total += logged.gone_bought.total;
+        bought.other_currency += logged.gone_bought.other_currency;
     }
     bought.total = round2(bought.total);
 
@@ -703,14 +725,25 @@ function yearReview(realCtx, { query } = {}) {
             read: { volumes, pages, previous_year: previous, started },
             best_month: bestMonth,
             top_series: topSeries,
-            bought
+            bought,
+            chapters: { read: logged.chapters },
+            ...(shareAnime ? { watched: { episodes: logged.episodes, minutes: logged.minutes, finished: logged.anime_finished, films: logged.films } } : {}),
+            lent: logged.lent
         }
     };
 }
 
+/** { modules: { <id>: block } } from the modules that are on (core/modules `stats` hook), only when one has something. */
+function moduleBlocks(ctx, shelfIds) {
+    const blocks = {};
+    for (const { id, value } of require('../modules').runHook(ctx, 'stats', [{ shelfIds }])) if (value) blocks[id] = value;
+    return Object.keys(blocks).length ? { modules: blocks } : {};
+}
+
 /** { anime } only when the anime list has entries (the parity tests compare /stats without it). */
 function animeBlock(ctx) {
-    const anime = animeStats(ctx);
+    const claimed = require('../modules').claimedKinds(ctx); // films and shows have their own block then
+    const anime = animeStats(ctx, ANIME_KINDS.filter((kind) => !claimed.includes(kind)));
     return anime ? { anime } : {};
 }
 

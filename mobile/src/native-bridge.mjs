@@ -15,10 +15,12 @@ import { StatusBar, Style } from '@capacitor/status-bar';
 import { KeychainAccess, SecureStorage } from '@aparajita/capacitor-secure-storage';
 import { BarcodeFormat, BarcodeScanner } from '@capacitor-mlkit/barcode-scanning';
 
-export const BRIDGE_VERSION = 4;
+export const BRIDGE_VERSION = 5;
 
 // app-module plugin of the Android project (ShareIntentPlugin.java); iOS has no native side for it
 const ShareIntent = registerPlugin('ShareIntent');
+// plugins/mangashelf-native, Android only: the app updates itself from a GitHub release (frontend/src/app/appUpdate)
+const AppUpdate = registerPlugin('AppUpdate');
 // plugins/mangashelf-native: WebLogin on both platforms, SharedInbox (share extension inbox) on iOS only
 const WebLogin = registerPlugin('WebLogin');
 const SharedInbox = registerPlugin('SharedInbox');
@@ -36,7 +38,7 @@ export function createBridge() {
       App, AppLauncher, Browser, Filesystem, Haptics, Network, Preferences, Share, StatusBar, SecureStorage, BarcodeScanner, CapacitorHttp,
       // release-day reminders (frontend/src/app/reminders); the web implementation of the plugin is never exposed
       ...(NATIVE.has(platform) ? { WebLogin, LocalNotifications } : {}),
-      ...(platform === 'android' ? { ShareIntent } : {}),
+      ...(platform === 'android' ? { ShareIntent, AppUpdate } : {}),
       ...(platform === 'ios' ? { SharedInbox } : {})
     }),
     constants: Object.freeze({

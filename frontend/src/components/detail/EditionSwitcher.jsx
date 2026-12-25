@@ -21,7 +21,7 @@ const suggestLanguage = (current, editions) => {
 };
 
 /** "+ Ausgabe": a new linked edition of this work, or link/unlink an existing series of the collection. */
-function EditionDialog({ manga, editions, onClose, onChanged }) {
+export function EditionDialog({ manga, editions, onClose, onChanged }) {
   const navigate = useNavigate();
   const ids = useId();
   const current = editionLanguage(manga);
