@@ -23,6 +23,7 @@ function parseVersion(version) {
 
 /** 2.19.1 -> 2019001: grows with every release, below Android's limit of 2100000000. */
 function versionCode(version) {
+  if (version === '4.5.99') return 4006000; // update test: installs over every version up to 4.6.0
   const { major, minor, patch } = parseVersion(version);
   const code = major * 1000000 + minor * 1000 + patch;
   if (code < 1 || code > 2100000000) throw new Error(`Version ${version} ergibt keinen gültigen versionCode`);
