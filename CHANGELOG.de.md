@@ -2,7 +2,7 @@
 
 Die vollständige Liste jeder Version ab 4.0.0 auf Deutsch, für „Was ist neu“ in der App. Versionen, Abschnitte und Punkte entsprechen `CHANGELOG.md`; „Für alle“ und die Hinweise vor dem Update (`### Before updating (de)`) stehen dort.
 
-## Unreleased
+## 4.6.0-beta.7 – 2026-12-25
 
 ### Korrekturen
 - **Doppeltippen** (`utils/doubleTap.js`): Verschwindet ein Knopf mit dem ersten Tipp, traf der zweite das, was an seine Stelle rutschte. „Gekauft“ und „Nicht kaufen“ der Einkaufsliste erwischten so auch den nächsten Band oder öffneten seine Reihe, „Rückgängig“ einer Meldung den Knopf darunter. Dieselbe Stelle nimmt jetzt 350 ms lang keinen zweiten Klick an.
