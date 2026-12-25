@@ -82,19 +82,28 @@ async function card(ctx, lang, id) {
     }
 }
 
-/** Cards of a language by a filter ("name=lavados", "dexId=eq:146"): [{ id, set, number, name, image }], without Pocket. */
+const cardsKey = (lang, filter) => `tcgdex:cards:${lang}:${filter}`;
+/** The answer of `cards` that is still fresh, or null. */
+const cachedCards = (ctx, lang, filter) => cache.read(ctx, cardsKey(lang, filter))?.value || null;
+
+/** Cards of a language by a filter ("name=lavados", "dexId=eq:146"): [{ id, set, number, name, image }], without Pocket; cached for an hour. */
 async function cards(ctx, lang, filter) {
+    const known = cachedCards(ctx, lang, filter);
+    if (known) return known;
     const json = await get(ctx, `${lang}/cards?${filter}`, LIST_TIMEOUT_MS);
-    return (Array.isArray(json) ? json : []).map((c) => {
+    const list = (Array.isArray(json) ? json : []).map((c) => {
         const id = String(c?.id || '');
         const number = String(c?.localId ?? '');
         const setId = number && id.endsWith(`-${number}`) ? id.slice(0, -number.length - 1) : id.slice(0, id.lastIndexOf('-'));
         return { id, set: setId, number, name: String(c?.name || ''), image: c?.image || null };
     }).filter((c) => c.id && c.set && c.name && usable(lang, c.set));
+    // the search asks while somebody types, so an answer serves an hour
+    cache.write(ctx, cardsKey(lang, filter), list, cache.TTL.search);
+    return list;
 }
 
 const IMAGE_BASE = /^https:\/\/assets\.tcgdex\.net\/[A-Za-z0-9./_-]+$/;
 /** The two sizes of an image TCGdex names without an ending; null for anything that is no TCGdex image. */
 const imageUrls = (base) => (typeof base === 'string' && IMAGE_BASE.test(base) ? { small: `${base}/low.webp`, large: `${base}/high.webp` } : null);
 
-module.exports = { LANGS, sets, set, englishImages, card, cards, imageUrls, nextTurn, pace };
+module.exports = { LANGS, sets, set, englishImages, card, cards, cachedCards, imageUrls, nextTurn, pace };

@@ -128,8 +128,17 @@ function addPieces(ctx, shelfId, cardId, set) {
     return same.id;
 }
 
-/** The sets of cards that got a copy are collected by the shelf from now on. */
-const followSetOf = (ctx, shelfId, card) => { if (card.shelf_id === null) sets.follow(ctx, shelfId, card.set_id); };
+/**
+ * A shelf that gets a card of a set the caller collects collects it from now on, too. A single card (singles.js) stays
+ * one: nobody collects its set, or this shelf has the card already and still does not.
+ */
+function followSetOf(ctx, shelfId, card) {
+    if (card.shelf_id !== null) return;
+    const scope = access.inShelves('shelf_id', access.accessibleShelfIds(ctx));
+    const collected = ctx.db.prepare(`SELECT 1 FROM card_shelf_sets WHERE set_id = ? AND ${scope.sql} LIMIT 1`).get(card.set_id, ...scope.params);
+    if (!collected || ctx.db.prepare('SELECT 1 FROM card_copies WHERE shelf_id = ? AND card_id = ? LIMIT 1').get(shelfId, card.id)) return;
+    sets.follow(ctx, shelfId, card.set_id);
+}
 
 function addMany(ctx, { body }) {
     const input = body || {};
@@ -147,8 +156,8 @@ function addMany(ctx, { body }) {
         for (const entry of entries) {
             const card = cardFor(ctx, entry && entry.card_id, shelfId);
             const count = readCount(entry.count);
-            items.push({ copy_id: addPieces(ctx, shelfId, card.id, { ...shared, variant: readVariant(entry.variant, card), count }), count });
             followSetOf(ctx, shelfId, card);
+            items.push({ copy_id: addPieces(ctx, shelfId, card.id, { ...shared, variant: readVariant(entry.variant, card), count }), count });
             added += count;
         }
         return { status: 201, body: { added, items } };
@@ -269,4 +278,4 @@ function memberBack(ctx, shelfId, rows) {
     return restored;
 }
 
-module.exports = { card, addMany, take, create, update, remove, memberLeft, memberBack, readFields, readPhoto, insert, oneCopy };
+module.exports = { card, readLanguage, readCondition, addPieces, addMany, take, create, update, remove, memberLeft, memberBack, readFields, readPhoto, insert, oneCopy };

@@ -193,6 +193,110 @@ describe('CardsView', () => {
   });
 });
 
+describe('the search and single cards', () => {
+  const hitOf = (id, set, over = {}) => ({ source_id: id, lang: 'de', number: '011', name: 'Lavados', name_de: null, image: null, related: false, card_id: null, have: 0, set: { source_id: set, name: set, official: 128, set_id: null, shelf_ids: [] }, ...over });
+  const EMPTY = { sets: [], singles: { sets: 0, cards: 0, copies: 0, value: 0, unpriced: 0 }, totals: { sets: 0, complete: 0, cards: 0, copies: 0, value: 0, unpriced: 0 }, people: SHELF.people };
+  const HITS = [
+    hitOf('a-011', '30 Jahre'), hitOf('b-146', '151', { number: '146', set: { source_id: 'b', name: '151', official: 165, set_id: 3, shelf_ids: [8] } }),
+    hitOf('j-1', 'JP', { lang: 'ja', name: 'ファイヤー', name_de: 'Lavados', related: true }), hitOf('own-1', 'Fatale Flammen', { have: 1, card_id: 77 })
+  ];
+  const online = (hits) => ({ total: hits.length, counts: { de: hits.filter((h) => h.lang === 'de').length, ja: hits.filter((h) => h.lang === 'ja').length }, hits });
+  const OWN = { ...cardOf('014', 'Lavados', { have: 1 }), id: 77, source_id: 'own-1', set: { id: 9, name: 'Fatale Flammen', official: 94, lang: 'de', loose: false, shelf_ids: [] } };
+  const type = async (text) => fireEvent.change(await screen.findByRole('searchbox', { name: 'Karte suchen' }), { target: { value: text } });
+  const region = (name) => screen.findByRole('region', { name }, { timeout: 3000 });
+
+  it('an empty collection can be searched at once, a hit is entered without its set and keeps its place', async () => {
+    answers['GET /api/shelves'] = { shelves: [SHELF, { ...SHELF, id: 8, name: 'Zweites' }] };
+    answers['GET /api/cards/sets'] = EMPTY;
+    answers['GET /api/cards/search'] = { cards: [OWN] };
+    answers['GET /api/cards/online'] = online(HITS);
+    answers['POST /api/cards/singles'] = { added: 1, items: [{ copy_id: 6, count: 1 }], card: {} };
+    show();
+    expect(await screen.findByText(/^Such oben nach einem Pokémon/)).toBeTruthy();
+    await type('Lavados');
+    const all = await region('Alle Pokémon-Karten');
+    await within(all).findByText('30 Jahre', { exact: false });
+    expect(within(all).getByRole('heading').textContent).toBe('Alle Pokémon-Karten 4');
+    expect(within(all).getAllByRole('listitem')).toHaveLength(3);
+    expect(within(all).getAllByText('fehlt in deinem Set')).toHaveLength(1);
+    const own = screen.getByRole('region', { name: 'In deinen Karten' });
+    expect(own.textContent).toContain('1× eingetragen');
+    // by language
+    fireEvent.click(within(all).getByRole('button', { name: 'Japanisch 1' }));
+    expect(within(all).getAllByRole('listitem')).toHaveLength(1);
+    fireEvent.click(within(all).getByRole('button', { name: 'Alle' }));
+    // enter one; the next answers know it
+    answers['GET /api/cards/online'] = online(HITS.map((h) => (h.source_id === 'a-011' ? { ...h, have: 1, card_id: 78 } : h)));
+    fireEvent.click(within(all).getByRole('button', { name: 'Lavados (30 Jahre) eintragen' }));
+    expect(await screen.findByText('Lavados (30 Jahre) eingetragen')).toBeTruthy();
+    expect(sent('POST', '/api/cards/singles')).toEqual([{ lang: 'de', set: '30 Jahre', card: 'a-011', shelf_id: 7, language: 'de', condition: 'Near Mint' }]);
+    await waitFor(() => expect(within(all).getAllByRole('listitem')[0].textContent).toContain('1× eingetragen'));
+    expect(within(own).getAllByRole('listitem')).toHaveLength(1);
+    // "Rückgängig" turns it back
+    answers['GET /api/cards/online'] = online(HITS);
+    fireEvent.click(screen.getByRole('button', { name: 'Rückgängig' }));
+    await waitFor(() => expect(sent('POST', '/api/cards/copies/take')).toEqual([{ items: [{ copy_id: 6, count: 1 }] }]));
+    await waitFor(() => expect(within(all).getByRole('button', { name: 'Lavados (30 Jahre) eintragen' })).toBeTruthy());
+    // a card of a collected set goes to the shelf that collects it
+    fireEvent.click(within(all).getByRole('button', { name: 'Lavados (151) eintragen' }));
+    await waitFor(() => expect(sent('POST', '/api/cards/singles')[1]?.shelf_id).toBe(8));
+  });
+
+  it('asks the whole database only for a name of three letters or a full number, and again after an error', async () => {
+    answers['GET /api/cards/search'] = { cards: [] };
+    show();
+    await type('25');
+    expect(await screen.findByText(/bitte beide Zahlen angeben/)).toBeTruthy();
+    await type('La');
+    expect(await screen.findByText(/^Ab drei Buchstaben/)).toBeTruthy();
+    await new Promise((done) => setTimeout(done, 700));
+    expect(calls.some((c) => c.path.startsWith('/api/cards/online'))).toBe(false);
+    await type('Lavados');
+    const all = await region('Alle Pokémon-Karten');
+    expect(await within(all).findByRole('alert', {}, { timeout: 3000 })).toBeTruthy();
+    answers['GET /api/cards/online'] = online([]);
+    fireEvent.click(within(all).getByRole('button', { name: 'Erneut versuchen' }));
+    expect(await within(all).findByText(/^Nichts gefunden/, {}, { timeout: 3000 })).toBeTruthy();
+  });
+
+  it('without a connection only the own cards are searched', async () => {
+    answers['GET /api/cards/search'] = { cards: [OWN] };
+    show('/?view=cards', { offline: true });
+    await type('Lavados');
+    expect(await region('In deinen Karten')).toBeTruthy();
+    expect(screen.getByText(/^Ohne Verbindung/)).toBeTruthy();
+    expect(screen.queryByRole('region', { name: 'Alle Pokémon-Karten' })).toBeNull();
+  });
+
+  it('single cards have a tile and a page, "Set sammeln" collects the set in the shelf that holds the card', async () => {
+    answers['GET /api/shelves'] = { shelves: [{ ...SHELF, id: 5, name: 'Erstes' }, SHELF] };
+    answers['GET /api/cards/sets'] = { ...EMPTY, singles: { sets: 2, cards: 3, copies: 3, value: 0, unpriced: 3 }, totals: { ...EMPTY.totals, cards: 3, copies: 3 } };
+    answers['GET /api/cards/singles'] = { cards: [{ ...OWN, set: { id: 9, name: 'Fatale Flammen', official: 94, lang: 'de', code: 'me02' }, shelf_ids: [7], conditions: ['Near Mint'] }], people: [] };
+    answers['POST /api/cards/sets'] = { set: setOf() };
+    show();
+    const tile = await screen.findByRole('button', { name: /^Einzelne Karten/ });
+    expect(tile.textContent).toBe('Einzelne Karten aus 2 Sets3 Karten');
+    expect(document.getElementById('card-totals').textContent).toMatch(/^3 verschiedene Karten/);
+    fireEvent.click(tile);
+    expect(await screen.findByRole('heading', { name: 'Einzelne Karten' })).toBeTruthy();
+    expect((await screen.findByRole('listitem')).textContent).toContain('014/94 · Fatale Flammen1× · Near Mint');
+    fireEvent.click(await screen.findByRole('button', { name: 'Set Fatale Flammen sammeln' }));
+    expect(await screen.findByRole('heading', { name: '151' })).toBeTruthy();
+    expect(sent('POST', '/api/cards/sets')).toEqual([{ lang: 'de', source_id: 'me02', shelf_id: 7 }]);
+  });
+
+  it('taking the last piece of a single card out closes its dialog', async () => {
+    answers['GET /api/cards/singles'] = { cards: [{ ...OWN, set: { id: 9, name: 'Fatale Flammen', official: 94, lang: 'de', code: 'me02' }, shelf_ids: [7], conditions: [] }], people: [] };
+    answers['GET /api/cards/77'] = { card: OWN, set: setOf({ id: 9, single: true }), copies: [{ ...COPY, id: 91, card_id: 77, grader: null, cert: null }], people: SHELF.people };
+    answers['DELETE /api/cards/copies/91'] = { copy: { ...COPY, id: 91, card_id: 77 } };
+    show('/?view=cards&set=einzeln');
+    fireEvent.click(await screen.findByRole('button', { name: /Lavados/ }));
+    fireEvent.click(await within(await screen.findByRole('dialog')).findByRole('button', { name: 'Eine Karte weniger' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(screen.getByText('Lavados ausgetragen')).toBeTruthy();
+  });
+});
+
 describe('card texts', () => {
   it('reads numbers with and without zeros, slashes and a trailing r', () => {
     const read = readNumbers('1, 001 2/3 2r x', CARDS);

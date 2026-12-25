@@ -83,6 +83,7 @@ Off by default: an admin switches it on under Verwaltung → System → Bereiche
 Off by default: an admin switches it on under Verwaltung → System → Bereiche, and each account can hide it for itself. On a PC it shares the tab "Mehr" with "Filme & Serien" and "Brettspiele" when more than one is on.
 
 * **Sets:** add German or Japanese Pokémon sets and see what you have, what is missing, what you own twice and roughly what it is worth. Names, pictures and prices come from TCGdex (Cardmarket trend, refreshed once a day, without condition or language).
+* **Search without a set:** type a Pokémon or a number and find every German and Japanese card at once; enter a single card without collecting its whole set. Such cards stand under "Einzelne Karten" and never count as missing.
 * **Fast entry:** type the numbers of a set in one line (`1 4 4 7r`; r = reverse holo), or tap the plus on a card. The missing list can be copied as text.
 * **Copies:** variant, language, condition, owner, price paid, own value and a photo. Graded cards (PSA, CGC, BGS and others) keep company, grade and certificate number and count only with the value you enter.
 * **Own cards:** any other game, new promos or stickers, with your own picture, in own sets or loose.
