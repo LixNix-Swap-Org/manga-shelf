@@ -11,6 +11,7 @@ Die vollständige Liste jeder Version ab 4.0.0 auf Deutsch, für „Was ist neu�
 ### Apps
 - **Android-App: Cover von einem Server ohne https** (`app/androidHttp.js`): Eigene Cover und Fotos eines Servers mit einer `http://`-Adresse im Heimnetz blieben leer, und andere Cover kamen von ihrem Anbieter statt aus dem Cover-Speicher des Servers, weil die Seite der App https ist und Android http-Bilder darin blockiert (Mixed Content). `assetImgProps` lädt sie jetzt über die native Anfrage der App, wie die Daten schon vorher; der Ersatzweg für Cover kennt diese Adresse (#274).
 - **Android-App: kein falsches „Server nicht erreichbar“ mehr:** Beim Zurückgehen zur Sammlung oder zu einer Reihe erschien die Meldung, obwohl der Server antwortete. Die App fragte mit `If-None-Match`, und die WebView von Android kann die Antwort 304 nicht weitergeben, egal ob der Server http oder https nutzt. Die Android-App fragt jetzt ohne (`revalidateHeaders`).
+- **Android-App: Die Tastatur verdeckt keine Felder mehr** (`MainActivity.keepWebViewAboveKeyboard`): Ab Android 15 lag die Tastatur über dem unteren Teil der Seite, zum Beispiel über dem Passwort beim Anmelden. Die Seite endet jetzt über der Tastatur und rollt das Feld ins Bild.
 
 ## 4.6.0-beta.3 – 2026-12-25
 

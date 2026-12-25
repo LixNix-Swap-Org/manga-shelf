@@ -9,6 +9,7 @@
 ### Apps
 - **Android app: covers from a server without https** (`app/androidHttp.js`): your own covers and photos of a server at an `http://` address in the home network stayed empty, and other covers came from their host instead of the server's cover cache, because the app's page is https and Android blocks http images in it (mixed content). `assetImgProps` now loads them through the app's native request, as the data already was; the cover fallback knows that address (#274).
 - **Android app: no false "Server nicht erreichbar":** going back to the collection or to a series showed the message although the server answered. The app asked with `If-None-Match`, and Android's WebView cannot pass on the answer 304, whether the server uses http or https. The Android app now asks without it (`revalidateHeaders`).
+- **Android app: the keyboard no longer covers fields** (`MainActivity.keepWebViewAboveKeyboard`): from Android 15 on the keyboard lay over the lower part of the page, for example over the password when signing in. The page now ends above the keyboard and scrolls the field into view.
 
 ## 4.6.0-beta.3 – 2026-12-25
 
