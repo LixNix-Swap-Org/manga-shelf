@@ -1,6 +1,6 @@
 # Manga Shelf
 
-Self-hosted manga collection for a household. Keep track of series and volumes, who owns and who has read what, find gaps and new releases, shop with a barcode scanner, and follow anime, films and TV shows together with the people you live with.
+Self-hosted manga collection for a household. Keep track of series and volumes, who owns and who has read what, find gaps and new releases, shop with a barcode scanner, and follow anime, films and TV shows together with the people you live with. Trading cards, board games and a monthly budget can be switched on when you want them.
 
 It runs as a server (Docker, Pterodactyl, a single binary or from source) that browsers and the apps connect to, or as a standalone app on a PC or phone without any server. It is built around the German market (Manga Passion, German National Library) and its interface speaks 13 languages.
 
@@ -11,12 +11,14 @@ It runs as a server (Docker, Pterodactyl, a single binary or from source) that b
 * **One collection, several people.** Ownership, reading state, copies and lending are tracked per person. Everybody shares the household shelf by default; separate shelves keep a collection to their members. Roles: Admin, Editor, Guest.
 * **Gaps and new releases** from Manga Passion: missing volumes, prices, a release radar per month and a calendar feed for your phone.
 * **Shopping list with shop mode.** Scan barcodes in the store to see what to buy, what you already own and who owns it.
+* **Scan a whole stack.** Hold one barcode after the other in front of the camera, check the list, and save everything as bought in one go.
 * **A wishlist per person**, visible to the shelf and shareable as a read-only link.
 * **Anime, films and TV shows** (AniList, MyAnimeList, TMDB): progress and ratings per person, an episode calendar and an optional Crunchyroll history.
+* **More areas, each switched on by the admin (beta):** films and series on disc or digital, Pokémon and other trading cards with rough prices, board games with "Was spielen wir heute?", and "Mein Budget" with a monthly limit only you see.
 * **Reminders** in the browser and in the phone apps for release days, new episodes and overdue lendings.
-* **Statistics** with spending, reading history, "Mein Manga-Jahr" and what happened in the shelf.
+* **Statistics** with spending, reading history, "Mein Manga-Jahr" and what happened in the shelf. Chapters, episodes, lendings and purchases of the year are kept for the look back.
 * **Works offline.** The web app and the phone apps keep a readable copy and send queued changes once the server is back.
-* **Safe updates and backups.** Signed one-click updates from the system page, a verified backup every day, an optional second backup location.
+* **Safe updates and backups.** Signed one-click updates from the system page, a verified backup every day, an optional second backup location. The Android app updates itself from the releases here, without the Play Store.
 
 Everything in detail: [Features](docs/features.md).
 
@@ -71,7 +73,7 @@ The desktop app (Windows, macOS, Linux) and the apps for Android and iPhone are 
 |---|---|
 | [Installation](docs/installation.md) | Docker, Pterodactyl, headless binary and services, from source, first start, console commands, upgrading from 2.19.1, HTTPS |
 | [Updating](docs/updating.md) | updates from the system page, what is checked, going back, a database from a newer version |
-| [Features](docs/features.md) | what the app does, users and shelves, API keys, languages |
+| [Features](docs/features.md) | what the app does, the areas an admin can switch on, users and shelves, API keys, languages |
 | [Desktop and phone apps](docs/apps.md) | desktop app, Android and iPhone, use without a server, away from home, Crunchyroll history |
 | [Configuration](docs/configuration.md) | environment variables, ports, data folder, backups, security model |
 | [Development](docs/development.md) | local setup, npm scripts, tests, release workflow, signing |
@@ -92,5 +94,7 @@ Before a pull request: `npm run lint`, `npm test` and `npm run test:frontend`. R
 * **Manga Passion** for German editions, prices and the release calendar.
 * **Deutsche Nationalbibliothek**, **K10plus** and **Google Books** for ISBN lookups, **Open Library** for covers.
 * **[AniList](https://anilist.co/)** and **[MyAnimeList](https://myanimelist.net/)** (directly or via Jikan) for anime and manga metadata. Their data and covers belong to them and may be used non-commercially only; Manga Shelf stores IDs and a slim excerpt and links back to both.
-* **[TMDB](https://www.themoviedb.org/)** for films and TV shows: titles, posters, seasons, ratings and the IMDb ID behind the "IMDb" link. This product uses the TMDB API but is not endorsed or certified by TMDB. The TMDB name and logo belong to TMDB; Manga Shelf shows the mark and this notice only to credit the source (sources panel, Einstellungen → Dienste, the system page and the first setup), at a small size. A free TMDB key is for non-commercial use only; posters stay on TMDB's image server (hotlinked, never copied). IMDb is not a data source: the button only links to the title's IMDb page.
+* **[TMDB](https://www.themoviedb.org/)** for films and TV shows: titles, posters, seasons, ratings and the IMDb ID behind the "IMDb" link. This product uses the TMDB API but is not endorsed or certified by TMDB. The TMDB name and logo belong to TMDB; Manga Shelf shows the mark and this notice only to credit the source (sources panel, Einstellungen → Dienste, the system page and the first setup), at a small size. A free TMDB key is for non-commercial use only; posters stay on TMDB's image server (hotlinked, never copied). The "IMDb" button only links to the title's IMDb page.
+* **[TCGdex](https://tcgdex.dev/)** for Pokémon cards: names, pictures and Cardmarket trend prices, asked only while the area "Karten" is on. Manga Shelf is not affiliated with Nintendo, The Pokémon Company or Cardmarket.
+* **[OMDb](https://www.omdbapi.com/)** for the IMDb, Rotten Tomatoes and Metacritic ratings of films and series, only with your own key.
 * Started by MoltresHD as manga-shelf; maintained by LixNix and MoltresHD at [LixNix-Swap-Org/manga-shelf](https://github.com/LixNix-Swap-Org/manga-shelf).
