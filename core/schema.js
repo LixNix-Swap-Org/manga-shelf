@@ -2138,6 +2138,16 @@ function migrationList(log = silentLog) {
                     );
                 `);
             }
+        },
+        {
+            version: 79,
+            name: 'year_log_lent_takeover',
+            up: (d) => {
+                // the lending triggers of the year log also follow the owner: a lent copy of the household that somebody takes
+                // over was missing in the log (databases of the 4.6.0 betas have the triggers of migration 74 as they were)
+                for (const name of YEAR_LOG_TRIGGERS) d.exec(`DROP TRIGGER IF EXISTS ${name};`);
+                d.exec(YEAR_LOG_TRIGGERS_SQL);
+            }
         }
     ];
 }

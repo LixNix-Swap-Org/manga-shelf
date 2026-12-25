@@ -179,6 +179,46 @@ test('a lent copy that goes to the trash and comes back keeps one lending row', 
     assert.equal(lent[0].ended_day, null, 'open again with its copy');
 });
 
+test('a lent copy of the household is the lending of whoever takes it over', async () => {
+    clearLog();
+    const { volumes: [v] } = await series('Haushalt', [1], { owned: false });
+    assert.equal((await editor('PUT', `/volumes/${v}`, { status: 'Vorhanden', owner_user_id: null })).status, 200);
+    assert.equal((await editor('PUT', `/volumes/${v}/copies/${firstCopy(v).id}`, { lent: { name: 'Mia' } })).status, 200);
+    assert.equal(rows('lent').length, 0, 'nobody is named');
+    const take = (body) => editor('POST', `/volumes/${v}/owners`, body);
+    assert.equal((await take({ owned: true })).status, 200);
+    assert.deepEqual(rows('lent').map((r) => [r.volume_id, r.person_name, r.ended_day]), [[v, 'Mia', null]]);
+    assert.equal((await take({ owned: false, to_household: true })).status, 200);
+    assert.equal(rows('lent').length, 0, 'the undo takes it back');
+    assert.equal((await take({ owned: true })).status, 200);
+    db.prepare("UPDATE year_log SET at = datetime('now', '-1 day')").run();
+    assert.equal((await editor('PUT', `/volumes/${v}/copies/${firstCopy(v).id}`, { lent: null })).status, 200);
+    assert.ok(rows('lent')[0].ended_day);
+});
+
+test('the sum bought is what was paid, before and after the copy goes', async () => {
+    clearLog();
+    const before = (await year()).bought.total;
+    const { volumes: [v] } = await series('Teurer', [1]);
+    assert.equal((await editor('PUT', `/volumes/${v}/copies/${firstCopy(v).id}`, { price: 15 })).status, 200);
+    assert.equal((await year()).bought.total, before + 15);
+    assert.equal((await editor('DELETE', `/volumes/${v}`)).status, 200);
+    assert.equal((await year()).bought.total, before + 15);
+});
+
+test('years with nothing but hidden anime do not show to others', async () => {
+    db.prepare("INSERT INTO year_log (user_id, kind, day, amount, title) VALUES (?, 'episodes', '2019-05-01', 3, 'x')").run(ids.ed);
+    const years = async (client) => (await client('GET', `/stats/year?user_id=${ids.ed}`)).body.years;
+    const share = (value) => db.prepare('UPDATE users SET share_anime_activity = ? WHERE id = ?').run(value, ids.ed);
+    const was = db.prepare('SELECT share_anime_activity AS s FROM users WHERE id = ?').get(ids.ed).s;
+    share(0);
+    assert.deepEqual([(await years(admin)).includes(2019), (await years(editor)).includes(2019)], [false, true]);
+    share(1);
+    assert.equal((await years(admin)).includes(2019), true);
+    share(was);
+    db.prepare("DELETE FROM year_log WHERE day = '2019-05-01'").run();
+});
+
 test('purchases of copies that went still count in their year, unless a copy is back', async () => {
     clearLog();
     const before = (await year()).bought.volumes;
@@ -267,4 +307,17 @@ test('migration 74 starts the log from the open lendings of personal copies', ()
     migration.up(conn);
     const logged = conn.prepare('SELECT kind, day, volume_id, title, person_name FROM year_log').all().map((r) => ({ ...r }));
     assert.deepEqual(logged, [{ kind: 'lent', day: '2026-10-01', volume_id: 1, title: 'Reihe', person_name: 'Tom' }]);
+});
+
+test('migration 79 renews the lending triggers of a beta database', () => {
+    const conn = new DatabaseSync(':memory:');
+    schema.applySchema(conn);
+    const trigger = () => conn.prepare("SELECT sql FROM sqlite_master WHERE name = 'trg_year_log_lent_upd'").get().sql;
+    const now = trigger();
+    assert.match(now, /lent_to_name, owner_user_id ON/);
+    conn.exec(`DROP TRIGGER trg_year_log_lent_upd; ${now.replace(', owner_user_id ON', ' ON')};`);
+    const migration = schema.migrationList().find((m) => m.version === 79);
+    migration.up(conn);
+    migration.up(conn);
+    assert.equal(trigger(), now);
 });

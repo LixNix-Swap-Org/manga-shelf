@@ -170,6 +170,15 @@ test('the same list sent again after a lost answer makes no second series or cop
     assert.deepEqual(counts(), after);
 });
 
+test('a new series joins the one of the same title only in the same language', async () => {
+    const ja = (await admin('POST', '/mangas', { title: 'Naruto Sprachtest', language: 'ja' })).body.id;
+    const save = (key, language, number) => commit(admin, [{ series_key: key, volume_number: number }], { series: [{ key, title: 'Naruto Sprachtest', ...(language ? { language } : {}) }] });
+    const de = (await save('a', null, '1')).body.series[0];
+    assert.deepEqual([de.created, de.id !== ja], [true, true], 'without a language it is the default one of the account');
+    assert.deepEqual([(await save('b', 'Deutsch', '2')).body.series[0].id, (await save('c', 'ja', '3')).body.series[0].id], [de.id, ja]);
+    assert.equal(db.prepare('SELECT count(*) AS n FROM volumes WHERE manga_id = ?').get(ja).n, 1);
+});
+
 test('the undo of a new series puts it into the trash with what was added meanwhile', async () => {
     const res = await commit(admin, [{ series_key: 'k', volume_number: '1' }], { series: [{ key: 'k', title: 'Später ergänzt' }] });
     const id = res.body.series[0].id;

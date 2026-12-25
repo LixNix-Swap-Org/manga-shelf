@@ -1,7 +1,7 @@
 // Lookups for new series and scanned books: Manga Passion, AniList and MyAnimeList (GET /lookup/manga), ISBN catalogues and the
 // collection (GET /lookup/isbn), and a cover taken from a URL into the uploads (POST /upload-remote).
 const { qstr } = require('../lib/query');
-const { normalizeIsbn, isValidIsbn } = require('../lib/isbn');
+const { normalizeIsbn, isValidIsbn, isbnLanguage } = require('../lib/isbn');
 const { HttpError, badRequest, msg, payloadMsg } = require('../errors');
 const client = require('../mangaPassion/client');
 const gateway = require('../anime/gateway');
@@ -301,11 +301,12 @@ async function lookupIsbn(ctx, { query }) {
         bookData.volume_number_known = true;
     }
 
+    const language = isbnLanguage(isbn13);
     return {
         body: {
             isbn: cleanIsbn,
             found: true,
-            book: bookData,
+            book: language ? { ...bookData, language } : bookData,
             matched_manga: match.manga,
             matched_volume: withOwnership(ctx, match.volume, ctx.user.id),
             match_reason: match.reason,

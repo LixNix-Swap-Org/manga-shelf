@@ -105,8 +105,9 @@ const YEAR_LOG_TRIGGERS_SQL = `
           AND NOT EXISTS (SELECT 1 FROM year_log WHERE ${openLending('NEW')});
     END;
     -- lent or lent to someone else: the lending before ends (taken back when it is only seconds old: a correction), a
-    -- lending that was given back and is now undone opens again, anything else is a new row
-    CREATE TRIGGER IF NOT EXISTS trg_year_log_lent_upd AFTER UPDATE OF lent_at, lent_to_user_id, lent_to_name ON volume_copies
+    -- lending that was given back and is now undone opens again, anything else is a new row. A lent copy of the household
+    -- that somebody takes over is that person's lending from then on
+    CREATE TRIGGER IF NOT EXISTS trg_year_log_lent_upd AFTER UPDATE OF lent_at, lent_to_user_id, lent_to_name, owner_user_id ON volume_copies
     WHEN NEW.owner_user_id IS NOT NULL AND NEW.lent_at IS NOT NULL
      AND (OLD.lent_at IS NULL OR OLD.lent_at IS NOT NEW.lent_at OR OLD.lent_to_user_id IS NOT NEW.lent_to_user_id
           OR OLD.lent_to_name IS NOT NEW.lent_to_name OR OLD.owner_user_id IS NOT NEW.owner_user_id) BEGIN
@@ -120,9 +121,10 @@ const YEAR_LOG_TRIGGERS_SQL = `
         SELECT ${lentValues('NEW')} ${VOLUME_FACTS('NEW.volume_id')}
           AND NOT EXISTS (SELECT 1 FROM year_log WHERE ${openLending('NEW')});
     END;
-    -- given back: the lending ends today, or goes when it is only seconds old (the undo of "Verleihen")
-    CREATE TRIGGER IF NOT EXISTS trg_year_log_lent_end AFTER UPDATE OF lent_at ON volume_copies
-    WHEN OLD.lent_at IS NOT NULL AND NEW.lent_at IS NULL BEGIN
+    -- given back, or the copy is the household's again: the lending ends today, or goes when it is only seconds old (the
+    -- undo of "Verleihen" or of the takeover)
+    CREATE TRIGGER IF NOT EXISTS trg_year_log_lent_end AFTER UPDATE OF lent_at, owner_user_id ON volume_copies
+    WHEN OLD.lent_at IS NOT NULL AND (NEW.lent_at IS NULL OR NEW.owner_user_id IS NULL) BEGIN
         DELETE FROM year_log WHERE ${openLending('OLD')} AND ${justNow};
         UPDATE year_log SET ended_day = date('now') WHERE ${openLending('OLD')};
     END;
@@ -311,10 +313,10 @@ function yearFigures(ctx, userId, year, { anime = true, own = true } = {}) {
     return out;
 }
 
-/** The years the log has something for (for the year picker). */
-function loggedYears(ctx, userId) {
+/** The years the log has something for (for the year picker); `anime` false: without the ones only anime or films are in. */
+function loggedYears(ctx, userId, { anime = true } = {}) {
     if (!hasTable(ctx.db)) return [];
-    return ctx.db.prepare("SELECT DISTINCT CAST(substr(day, 1, 4) AS INTEGER) AS y FROM year_log WHERE user_id = ? AND kind <> 'gone' AND day GLOB '[0-9][0-9][0-9][0-9]*'")
+    return ctx.db.prepare(`SELECT DISTINCT CAST(substr(day, 1, 4) AS INTEGER) AS y FROM year_log WHERE user_id = ? AND kind NOT IN ('gone'${anime ? '' : ", 'episodes', 'anime_done'"}) AND day GLOB '[0-9][0-9][0-9][0-9]*'`)
         .all(userId).map(r => r.y);
 }
 

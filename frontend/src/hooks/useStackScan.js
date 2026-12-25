@@ -9,7 +9,7 @@ import { notify } from '../utils/notify';
 import { formatMoney } from '../utils/format';
 import { toIsbn13, lookupFailureKind } from '../utils/scanHelpers';
 import { hitToForm } from '../utils/lookupPrefill';
-import { editionDefaults } from '../utils/editions';
+import { editionDefaults, getDefaultLanguage } from '../utils/editions';
 import { cacheRemoteCover } from '../components/modals/addManga/addMangaForm';
 import { noteCoverFill } from '../utils/coverFill';
 import { foldText } from '../utils/search';
@@ -138,10 +138,11 @@ export default function useStackScan({ user, people = null, readOnlySeries = nul
     for (const item of items) {
       if (item.kind !== 'new' || askedRef.current.has(item.seriesKey)) continue;
       askedRef.current.add(item.seriesKey);
-      apiFetch(`/api/lookup/manga?q=${encodeURIComponent(item.title)}`, { timeout: TIMEOUTS.lookup })
+      const language = item.entry.data.book?.language || getDefaultLanguage();
+      apiFetch(`/api/lookup/manga?q=${encodeURIComponent(item.title)}${language === 'de' ? '' : `&language=${language}`}`, { timeout: TIMEOUTS.lookup })
         .then(async (res) => {
           const hit = res.ok && matchingHit(await readJson(res), item.title, item.entry.data.book?.publisher);
-          if (hit && aliveRef.current) setSeriesHits((prev) => new Map(prev).set(item.seriesKey, hitToForm(hit, editionDefaults())));
+          if (hit && aliveRef.current) setSeriesHits((prev) => new Map(prev).set(item.seriesKey, hitToForm(hit, editionDefaults(language))));
         })
         .catch(() => {});
     }

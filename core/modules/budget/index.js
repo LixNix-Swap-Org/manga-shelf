@@ -7,7 +7,8 @@
 //   expected  volumes of the release radar with a date in the month, in shelves the caller may buy for (editor role)
 //   GET /budget                     overview (see overview())
 //   PUT /budget                     { limit?: euro | null, orders?, upcoming?, missing?: boolean }; answers the overview
-//   PUT /budget/purchases/:id       { price }: the price paid for the caller's own copy of volume :id
+//   PUT /budget/purchases/:id       { price, user_id? }: the price paid for the newest copy of volume :id of the caller
+//                                   (an admin: of the person it was bought for)
 const { badRequest, notFound } = require('../../errors');
 const { parsePrice } = require('../../lib/validate');
 const access = require('../../lib/access');
@@ -179,12 +180,12 @@ function save(ctx, { body }) {
     return { body: overview(ctx) };
 }
 
-/** "Preis ändern" after "Geliefert": the caller's own copy of the volume (the first one) gets the price really paid. */
+/** "Preis ändern" after "Geliefert" or "Gekauft": the copy bought last, of the caller or of `user_id`, gets the price really paid. */
 function savePurchasePrice(ctx, { params, body }) {
     const volumeId = access.parseId(params.id);
     if (!volumeId) throw notFound('Band');
-    access.volumeAccess(ctx, volumeId, 'editor');
-    const copy = ctx.db.prepare('SELECT MIN(id) AS id FROM volume_copies WHERE volume_id = ? AND owner_user_id = ?').get(volumeId, ctx.user.id);
+    const buyer = access.resolveTargetUser(ctx, body?.user_id, access.volumeAccess(ctx, volumeId, 'editor'));
+    const copy = ctx.db.prepare('SELECT MAX(id) AS id FROM volume_copies WHERE volume_id = ? AND owner_user_id = ?').get(volumeId, buyer);
     if (!copy || !copy.id) throw notFound('Exemplar');
     const { price } = body || {};
     if (price === undefined) throw badRequest('Ungültiger Preis');

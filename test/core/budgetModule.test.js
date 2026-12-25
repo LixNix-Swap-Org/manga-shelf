@@ -118,3 +118,19 @@ test('budget: the price paid goes to the own copy only', async () => {
     assert.equal((await vis('PUT', `/budget/purchases/${v}`, { price: 1 })).status, 403);
     assert.equal((await ed('GET', '/budget')).body.months[0].spent, 5.5);
 });
+
+test('budget: the price paid goes to the person it was bought for and to the copy bought last', async () => {
+    const { core, ed, admin, series, volume } = await setup();
+    const m = await series(ed, 'One Piece');
+    const v = await volume(ed, m, 110, { status: 'Fehlt', price: 7 });
+    const own = (client, body = {}) => client('POST', `/volumes/${v}/owners`, { owned: true, purchase_date: '2026-12-23', ...body });
+    assert.equal((await own(admin)).status, 200);
+    assert.equal((await own(admin, { user_id: 2 })).status, 200);
+    const paid = () => core.conn.prepare('SELECT owner_user_id AS who, purchase_price AS price FROM volume_copies WHERE volume_id = ? ORDER BY id').all(v).map((c) => [c.who, c.price]);
+    assert.equal((await admin('PUT', `/budget/purchases/${v}`, { price: 5, user_id: 2 })).status, 200);
+    assert.deepEqual(paid(), [[1, 7], [2, 5]], "the admin's own copy keeps its price");
+    assert.equal((await ed('PUT', `/budget/purchases/${v}`, { price: 1, user_id: 1 })).status, 403);
+    assert.equal((await admin('POST', `/volumes/${v}/copies`, { purchase_date: '2026-12-24' })).status, 200);
+    assert.equal((await admin('PUT', `/budget/purchases/${v}`, { price: 3 })).status, 200);
+    assert.deepEqual(paid(), [[1, 7], [2, 5], [1, 3]]);
+});

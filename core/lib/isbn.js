@@ -42,4 +42,14 @@ function isValidIsbn(value) {
     return false;
 }
 
-module.exports = { normalizeIsbn, isbn13CheckDigit, isValidIsbn };
+// registration groups that stand for one language; the others say too little (Kazé printed its German manga with French
+// numbers, 978-2-88921)
+const GROUP_LANGUAGE = { 0: 'en', 1: 'en', 3: 'de', 4: 'ja' };
+
+/** Language code of the registration group of an ISBN ("978-3-…" -> 'de'), null when the group does not tell. */
+function isbnLanguage(value) {
+    const isbn = normalizeIsbn(value);
+    return (/^978\d{10}$/.test(isbn || '') && GROUP_LANGUAGE[isbn[3]]) || null;
+}
+
+module.exports = { normalizeIsbn, isbn13CheckDigit, isValidIsbn, isbnLanguage };

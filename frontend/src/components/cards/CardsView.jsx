@@ -225,7 +225,7 @@ export default function CardsView({ user, canEdit, offline = false, refreshKey =
     data.totals.sets > 0 && tn('{n} Set', '{n} Sets', data.totals.sets),
     data.totals.complete > 0 && tn('{n} davon komplett', '{n} davon komplett', data.totals.complete),
     data.totals.copies > 0 && tn('{n} verschiedene Karte', '{n} verschiedene Karten', data.totals.cards),
-    data.totals.copies > 0 && t('{n} mit doppelten', { n: formatNumber(data.totals.copies) }),
+    data.totals.copies > data.totals.cards && t('{n} mit doppelten', { n: formatNumber(data.totals.copies) }),
     data.totals.copies > 0 && t('Wert ungefähr {value}', { value: euro(data.totals.value) || '0 €' })
   ].filter(Boolean).join(' · ');
 

@@ -33,7 +33,9 @@ export const buildScanPrefill = (book, isbn) => {
       title: scanSeriesTitle(book),
       author: book?.author || '',
       publisher: book?.publisher || '',
-      cover_image: cover
+      cover_image: cover,
+      // what the ISBN says about the language (978-4 is Japanese); without it the account's default stays
+      ...(book?.language ? { language: book.language } : {})
     },
     volume: {
       enabled: true,
