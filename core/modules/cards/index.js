@@ -1,11 +1,12 @@
 // The module "Karten" (beta): trading cards by set. Pokémon sets in German and Japanese come from TCGdex with a price per
-// card (tcgdex.js, store.js); own sets and own cards hold any other game. Copies per shelf and person with variant,
-// language, condition, count, price paid, grade and own value (copies.js, values.js).
+// card (tcgdex.js, store.js); own sets and own cards hold any other game. A card can be entered without its set (singles.js).
+// Copies per shelf and person with variant, language, condition, count, price paid, grade and own value (copies.js, values.js).
 // Off by default; while off, every route here answers 404 MODULE_OFF and the nightly price run (cardPrices) pauses.
 const sets = require('./sets');
 const copies = require('./copies');
 const own = require('./own');
 const search = require('./search');
+const singles = require('./singles');
 
 const routes = [
     { method: 'GET', path: '/cards/sets', role: 'auth', handler: sets.list },
@@ -14,6 +15,8 @@ const routes = [
     { method: 'PUT', path: '/cards/sets/:id', role: 'editor', handler: sets.update },
     { method: 'DELETE', path: '/cards/sets/:id', role: 'editor', handler: sets.remove },
     { method: 'POST', path: '/cards/sets/:id/prices', role: 'auth', handler: sets.prices },
+    { method: 'GET', path: '/cards/singles', role: 'auth', handler: singles.list },
+    { method: 'POST', path: '/cards/singles', role: 'editor', handler: singles.create },
     { method: 'GET', path: '/cards/catalog', role: 'auth', handler: sets.catalog },
     { method: 'GET', path: '/cards/search', role: 'auth', handler: search.local },
     { method: 'GET', path: '/cards/online', role: 'auth', handler: search.online },

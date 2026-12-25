@@ -2,6 +2,12 @@
 
 Die vollständige Liste jeder Version ab 4.0.0 auf Deutsch, für „Was ist neu“ in der App. Versionen, Abschnitte und Punkte entsprechen `CHANGELOG.md`; „Für alle“ und die Hinweise vor dem Update (`### Before updating (de)`) stehen dort.
 
+## Unreleased
+
+### Änderungen
+- **Kartensuche ohne Set** (`CardSearch.jsx`, `core/modules/cards/search.js`): Das Suchfeld von „Karten“ ist immer da und durchsucht beim Tippen die eigenen Karten und alle deutschen und japanischen Pokémon-Karten, ohne zusätzlichen Knopf. Jeder Treffer hat „Eintragen“ für genau diese Karte; was schon eingetragen ist oder in einem gesammelten Set fehlt, steht dabei. Antworten von TCGdex werden eine Stunde aufgehoben, gezeigt werden bis zu 80 Treffer je Sprache.
+- **Einzelne Karten** (`core/modules/cards/singles.js`, `SinglesView.jsx`): `GET`/`POST /api/cards/singles`. Eine Karte lässt sich eintragen, ohne ihr Set zu sammeln. Solche Karten stehen in der Kachel „Einzelne Karten“, zählen bei Summen und Wert mit, aber nirgends als fehlend; „Set sammeln“ macht aus ihrem Set ein gesammeltes. Keine Migration.
+
 ## 4.6.0-beta.4 – 2026-12-25
 
 ### Änderungen

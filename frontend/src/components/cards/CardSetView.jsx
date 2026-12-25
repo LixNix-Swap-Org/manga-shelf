@@ -31,7 +31,7 @@ export function Progress({ have, total, done, className = '' }) {
 }
 
 /** One card of a grid: the picture opens it, "+" enters one at once. */
-export function CardTile({ card, onOpen, onAdd = null, busy = false, note = null }) {
+export function CardTile({ card, onOpen, onAdd = null, busy = false }) {
   const missing = !card.have;
   const name = cardName(card);
   return (
@@ -49,7 +49,7 @@ export function CardTile({ card, onOpen, onAdd = null, busy = false, note = null
         )}
       </div>
       <p className={`mt-1.5 text-xs font-semibold truncate ${missing ? 'text-slate-400' : 'text-white'}`} title={name}>{name}</p>
-      <p className="text-[11px] text-slate-400 truncate"><span className="font-mono">{card.number}</span>{card.number && ' · '}{note || (missing ? t('fehlt') : card.value > 0 ? <span className="font-mono">{euro(card.value)}</span> : card.price_unclear ? t('Preis unklar') : t('ohne Preis'))}</p>
+      <p className="text-[11px] text-slate-400 truncate"><span className="font-mono">{card.number}</span>{card.number && ' · '}{missing ? t('fehlt') : card.value > 0 ? <span className="font-mono">{euro(card.value)}</span> : card.price_unclear ? t('Preis unklar') : t('ohne Preis')}</p>
     </li>
   );
 }

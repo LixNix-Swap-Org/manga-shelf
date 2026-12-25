@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Für alle
+- **Karten direkt nach Pokémon suchen:** Im Bereich „Karten“ ist das Suchfeld jetzt immer da, auch ohne ein einziges Set. Tipp zum Beispiel „Lavados“ oder „146/165“, und du siehst sofort alle deutschen und japanischen Karten dazu. Mit „Eintragen“ kommt nur diese eine Karte in dein Regal, mit „Rückgängig“ wieder heraus.
+- **Einzelne Karten ohne ganzes Set:** Karten, deren Set du nicht sammelst, stehen zusammen unter „Einzelne Karten“ und zählen nirgends als fehlend. Willst du das Set doch vollständig haben, tippst du dort auf „Set sammeln“.
+
+### Changes
+- **Card search without a set** (`CardSearch.jsx`, `core/modules/cards/search.js`): the search field of "Karten" is always there and searches the own cards and all German and Japanese Pokémon cards while typing, without the extra button. Every hit has "Eintragen" for this one card; what is entered already or missing in a collected set says so. TCGdex answers are kept for an hour, up to 80 hits per language are shown.
+- **Single cards** (`core/modules/cards/singles.js`, `SinglesView.jsx`): `GET`/`POST /api/cards/singles`. A card can be entered without collecting its set; such cards stand in the tile "Einzelne Karten", count in the totals and the value but nowhere as missing, and "Set sammeln" turns their set into a collected one. No migration.
+
 ## 4.6.0-beta.4 – 2026-12-25
 
 ### Für alle

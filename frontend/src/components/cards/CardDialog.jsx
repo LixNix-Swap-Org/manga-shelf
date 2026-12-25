@@ -95,6 +95,8 @@ export default function CardDialog({ cardId, shelves, shelfId, user, canEdit, on
     const answer = await api.del(`/api/cards/copies/${copy.id}`);
     setEditing(null);
     notify.success(t('{name} ausgetragen', { name: cardName(data.card) }), { action: { onClick: restore(answer.copy) } });
+    // the last piece of a single card: nothing of it is left to show here
+    if (data.set.single && data.copies.length === 1) onClose();
   });
   const setCount = (copy, count) => (count < 1 ? remove(copy) : run(() => api.put(`/api/cards/copies/${copy.id}`, { count })));
 

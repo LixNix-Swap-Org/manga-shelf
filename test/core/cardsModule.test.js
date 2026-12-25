@@ -261,9 +261,62 @@ test('cards: Japanese cards show the German name, the search finds both language
     assert.deepEqual((await online('lavados')).map((h) => [h.lang, h.number, h.set.name, h.related]), [['de', '002', 'Testset', false], ['ja', '006', '30th CELEBRATION', true]]);
     assert.deepEqual((await online('002/3')).map((h) => `${h.lang} ${h.number}`), ['de 002', 'de 004', 'ja 006']);
     assert.equal((await ed('GET', '/cards/online?q=25')).body.code, 'CARD_NUMBER');
+    const { counts, total } = (await ed('GET', '/cards/online?q=lavados')).body;
+    assert.deepEqual([total, counts], [2, { de: 1, ja: 1 }]);
     source.state.down = true;
-    const down = await ed('GET', '/cards/online?q=lavados');
+    assert.equal((await online('lavados')).length, 2, 'an answer serves an hour');
+    const down = await ed('GET', '/cards/online?q=glurak');
     assert.deepEqual([down.status, down.body.code], [502, 'CARDS_SOURCE']);
+});
+
+test('cards: a single card of the online search is entered without its set, "Set sammeln" takes it into the set', async () => {
+    const { core, ed, vis, admin, source, cardsOf } = await setup();
+    const hit = async (client = ed) => (await client('GET', '/cards/online?q=lavados')).body.hits[0];
+    assert.deepEqual([(await hit()).have, (await hit()).card_id], [0, null]);
+    const add = (body = {}, client = ed) => client('POST', '/cards/singles', { lang: 'de', set: 'tst', card: 'tst-002', language: 'de', condition: 'Near Mint', ...body });
+    assert.equal((await add({}, vis)).status, 403);
+    const one = await add();
+    assert.deepEqual([one.status, one.body.added, one.body.card.have, one.body.card.checked], [201, 1, 1, true], 'its details came along');
+    assert.equal(source.calls.filter((c) => /^de\/cards\//.test(c)).length, 1, 'only this card is asked for');
+    const list = async (client = ed) => (await client('GET', '/cards/sets')).body;
+    let all = await list();
+    assert.deepEqual([all.sets.length, all.totals.sets, all.totals.cards, all.singles.sets, all.singles.cards, all.singles.unpriced], [0, 0, 1, 1, 1, 1]);
+    // the rest of its set is missing nowhere, and the set can still be added
+    assert.deepEqual((await ed('GET', '/cards/search?q=lavados')).body.cards.map((c) => [c.number, c.have]), [['002', 1]]);
+    assert.equal((await ed('GET', '/cards/catalog?lang=de')).body.sets[0].set_id, null);
+    const found = await hit();
+    assert.deepEqual([found.have, found.card_id, found.set.set_id], [1, one.body.card.id, null]);
+    const singles = async (query = '') => (await ed('GET', `/cards/singles${query}`)).body.cards;
+    const [single] = await singles();
+    assert.deepEqual([single.number, single.set.name, single.set.official, single.set.code, single.conditions, single.shelf_ids.length], ['002', 'Testset', 3, 'tst', ['Near Mint'], 1]);
+    assert.equal((await singles('?owner=1')).length, 0);
+    // a second piece joins it, also from the card's own dialog, and it stays a single card
+    await add();
+    assert.equal((await ed('POST', `/cards/${single.id}/copies`, { condition: 'Good' })).status, 201);
+    all = await list();
+    assert.deepEqual([all.sets.length, all.singles.copies], [0, 3]);
+    // the undo of the last piece leaves nothing behind
+    core.conn.prepare('DELETE FROM card_copies').run();
+    const again = await add();
+    await ed('POST', '/cards/copies/take', { items: again.body.items });
+    all = await list();
+    assert.deepEqual([all.sets.length, all.singles.cards, (await singles()).length, (await hit()).have], [0, 0, 0, 0]);
+    await add();
+    const set = (await ed('POST', '/cards/sets', { lang: 'de', source_id: 'tst' })).body.set;
+    assert.deepEqual([set.have, set.total], [1, 3]);
+    all = await list();
+    assert.deepEqual([all.sets.length, all.singles.cards], [1, 0]);
+    // in a collected set the search just ticks the card off
+    await add({ card: 'tst-004' });
+    assert.equal((await cardsOf(set.id))['004'].have, 1);
+    // another shelf without the set keeps it as a single card of its own
+    const shelf = (await admin('POST', '/shelves', { name: 'Admin privat' })).body;
+    await add({ shelf_id: shelf.id || shelf.shelf?.id }, admin);
+    assert.equal((await admin('GET', `/cards/singles?shelf_id=${shelf.id || shelf.shelf?.id}`)).body.cards.length, 1);
+    assert.equal((await add({ card: 'tst-999' })).status, 404);
+    assert.equal((await add({ lang: 'fr' })).status, 404);
+    assert.equal((await add({ card: null })).status, 404);
+    assert.equal((await add({ language: 'quatsch!' })).status, 400);
 });
 
 test('cards: Pokémon names in German and Japanese card names', () => {

@@ -16,8 +16,10 @@ import CardSetView, { Progress } from './CardSetView';
 import EditSetDialog from './EditSetDialog';
 import OwnCardDialog from './OwnCardDialog';
 import QuickEntryDialog from './QuickEntryDialog';
+import SinglesView from './SinglesView';
 import { cardName, euro, lastCondition, setName } from './cardLabels';
 
+const SINGLES = 'einzeln'; // ?set= of the cards without a collected set
 const TONES = ['from-blue-800', 'from-rose-800', 'from-amber-800', 'from-teal-800', 'from-violet-800', 'from-emerald-800', 'from-slate-600'];
 
 function SetTile({ set, onOpen }) {
@@ -45,23 +47,45 @@ function SetTile({ set, onOpen }) {
   );
 }
 
-/** The set of ?set=: its id, null without one, NaN for an address that names no set. */
+/** The first tile: the cards whose set nobody here collects, so without a progress. */
+function SinglesTile({ singles, onOpen }) {
+  return (
+    <li>
+      <button id="card-singles-tile" type="button" onClick={onOpen} className="w-full h-full text-left flex items-center gap-3 sm:gap-4 rounded-2xl border border-slate-800 bg-slate-900/70 hover:border-slate-600 p-3 sm:p-4 transition-colors">
+        <span className={`w-14 h-14 sm:w-16 sm:h-16 shrink-0 rounded-xl border border-slate-700 bg-gradient-to-b ${TONES[1]} to-slate-950 flex items-center justify-center p-1`}><GalleryHorizontalEnd className="w-6 h-6 text-white" aria-hidden="true" /></span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm sm:text-base font-bold text-white break-words">{t('Einzelne Karten')} <span className="text-xs font-normal text-slate-400">{tn('aus {n} Set', 'aus {n} Sets', singles.sets)}</span></span>
+          <span className="flex items-baseline justify-between gap-2 mt-0.5">
+            <span className="text-xs sm:text-sm text-slate-300">{tn('{n} Karte', '{n} Karten', singles.cards)}</span>
+            <span className="text-xs sm:text-sm font-mono text-emerald-300">{singles.value > 0 ? euro(singles.value) : ''}</span>
+          </span>
+        </span>
+      </button>
+    </li>
+  );
+}
+
+const onPhone = () => Boolean(window.matchMedia?.('(max-width: 639px)').matches);
+
+/** The set of ?set=: its id, SINGLES for the single cards, null without one, NaN for an address that names no set. */
 const setIdOf = (search) => {
   const raw = new URLSearchParams(search).get('set');
   if (!raw) return null;
+  if (raw === SINGLES) return raw;
   return /^\d+$/.test(raw) ? Number(raw) : NaN;
 };
 
 /**
- * The tab of the module "Karten" (beta): one row with search, shelf and person, and the actions, a line of totals, every set with its progress (wireframe board 1), the open set in ?set= so Back
- * leaves it, the search, and the dialogs to add sets and cards.
+ * The tab of the module "Karten" (beta): one row with search, shelf and person, and the actions, a line of totals, the single cards and every set with its progress (wireframe board 1), the open one in ?set= so Back
+ * leaves it, the search that is always there, and the dialogs to add sets and cards.
  */
 export default function CardsView({ user, canEdit, offline = false, refreshKey = 0 }) {
   const location = useLocation();
   const navigate = useNavigate();
   const setParam = setIdOf(location.search);
   const badSet = Number.isNaN(setParam);
-  const openId = badSet ? null : setParam;
+  const singlesOpen = setParam === SINGLES;
+  const openId = badSet || singlesOpen ? null : setParam;
   const [data, setData] = useState(null);
   const [detail, setDetail] = useState(null);
   const [listError, setListError] = useState('');
@@ -139,12 +163,14 @@ export default function CardsView({ user, canEdit, offline = false, refreshKey =
       notify.error(err);
     }
   };
+  /** The shelf a card goes to: one that collects its set, else the first. */
+  const shelfFor = (card) => card.shelf_id || (editable.find((s) => card.set?.shelf_ids?.includes(s.id)) || editable[0])?.id;
   const addOne = async (card) => {
     setBusyCard(card.id);
     try {
       const lang = card.set?.lang || shown?.set.lang || 'de';
       const answer = await api.post('/api/cards/copies', {
-        shelf_id: card.shelf_id || editable[0]?.id, language: lang, condition: lastCondition(), entries: [{ card_id: card.id }]
+        shelf_id: shelfFor(card), language: lang, condition: lastCondition(), entries: [{ card_id: card.id }]
       });
       notify.success(t('{name} eingetragen', { name: cardName(card) }), { action: { onClick: takeBack(answer) } });
       await refresh();
@@ -159,18 +185,23 @@ export default function CardsView({ user, canEdit, offline = false, refreshKey =
     notify.success(tn('{n} Karte eingetragen', '{n} Karten eingetragen', answer.added), { action: { onClick: takeBack(answer) } });
     await refresh();
   };
-  const openHit = async (hit) => {
+  const enterHit = async (hit) => {
     try {
-      let id = hit.set.set_id;
-      if (!id) {
-        id = (await api.post('/api/cards/sets', { lang: hit.lang, source_id: hit.set.source_id, shelf_id: editable[0]?.id })).set.id;
-        notify.success(t('{name} hinzugefügt', { name: hit.set.name }));
-      }
-      const answer = await api.get(`/api/cards/sets/${id}`);
-      const card = answer.cards.find((c) => c.number === hit.number && !c.own);
-      go(id);
+      const answer = await api.post('/api/cards/singles', {
+        lang: hit.lang, set: hit.set.source_id, card: hit.source_id, shelf_id: shelfFor(hit), language: hit.lang, condition: lastCondition()
+      });
+      notify.success(t('{name} eingetragen', { name: `${cardName(hit)} (${hit.set.name})` }), { action: { onClick: takeBack(answer) } });
+      await refresh();
+    } catch (err) {
+      notify.error(err);
+    }
+  };
+  const collect = async (card, shelf) => {
+    try {
+      const { set } = await api.post('/api/cards/sets', { lang: card.set.lang, source_id: card.set.code, shelf_id: shelf.id });
+      notify.success(t('{name} hinzugefügt', { name: setName(set) }));
       loadList();
-      if (card) setCardId(card.id);
+      go(set.id);
     } catch (err) {
       notify.error(err);
     }
@@ -189,8 +220,9 @@ export default function CardsView({ user, canEdit, offline = false, refreshKey =
       userId={user?.id}
     />
   );
+  const filled = Boolean(data && (data.sets.length > 0 || data.singles?.cards > 0));
   const totals = data && [
-    tn('{n} Set', '{n} Sets', data.totals.sets),
+    data.totals.sets > 0 && tn('{n} Set', '{n} Sets', data.totals.sets),
     data.totals.complete > 0 && tn('{n} davon komplett', '{n} davon komplett', data.totals.complete),
     data.totals.copies > 0 && tn('{n} verschiedene Karte', '{n} verschiedene Karten', data.totals.cards),
     data.totals.copies > 0 && t('{n} mit doppelten', { n: formatNumber(data.totals.copies) }),
@@ -206,7 +238,12 @@ export default function CardsView({ user, canEdit, offline = false, refreshKey =
           {(openId || badSet) && <button type="button" onClick={() => go(null)} className="btn-secondary text-xs py-1 px-2">{t('Alle Sets')}</button>}
         </div>
       )}
-      {badSet ? null : openId ? (
+      {badSet ? null : singlesOpen ? (
+        <>
+          {scopeChip && <div className="flex mb-4">{scopeChip}</div>}
+          <SinglesView scope={scopeText} revision={revision} editable={editable} canEdit={mayEdit} onBack={() => go(null)} onOpenCard={(card) => setCardId(card.id)} onCollect={collect} />
+        </>
+      ) : openId ? (
         <>
           {!shown && !error && <p role="status" className="text-sm text-slate-400">{t('Wird geladen…')}</p>}
           {shown && (
@@ -235,14 +272,14 @@ export default function CardsView({ user, canEdit, offline = false, refreshKey =
         <section aria-labelledby="cards-heading" className="pb-6">
           {/* the visible name stands in the switch above (MainViewSwitcher) */}
           <h2 id="cards-heading" className="sr-only">{tc('trading', 'Karten')}</h2>
-          {data && (data.sets.length > 0 || query) && (
+          {data && (
             <div className="flex flex-wrap items-center gap-2 mb-3">
               <div className="relative flex-1 basis-full lg:basis-60 min-w-0">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
-                <input id="card-search" type="search" aria-label={t('Karte suchen')} className="input-field w-full !pl-9" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('Name oder Nummer, z. B. Glurak oder 006/165')} />
+                <input id="card-search" type="search" aria-label={t('Karte suchen')} className="input-field w-full !pl-9" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={onPhone() ? t('Pokémon oder Nummer suchen') : t('Pokémon oder Nummer suchen, z. B. Lavados oder 146/165')} />
               </div>
               {scopeChip}
-              {mayEdit && (
+              {mayEdit && (filled || query.trim()) && (
                 <div className="flex gap-2 w-full sm:w-auto sm:ml-auto lg:ml-0">
                   {data.sets.some((s) => s.total > 0 && !s.loose) && <button type="button" onClick={() => setDialog({ kind: 'quick' })} className="btn-secondary text-xs sm:text-sm px-2 sm:px-3 py-2.5 sm:py-2 flex-1 sm:flex-none whitespace-nowrap flex items-center justify-center gap-1.5"><Keyboard className="w-4 h-4 hidden sm:block" aria-hidden="true" /> {t('Schnell eintragen')}</button>}
                   <button type="button" onClick={() => setDialog({ kind: 'own', setId: '' })} className="btn-secondary text-xs sm:text-sm px-2 sm:px-3 py-2.5 sm:py-2 flex-1 sm:flex-none whitespace-nowrap flex items-center justify-center gap-1.5"><Plus className="w-4 h-4 hidden sm:block" aria-hidden="true" /> {t('Eigene Karte')}</button>
@@ -251,14 +288,16 @@ export default function CardsView({ user, canEdit, offline = false, refreshKey =
               )}
             </div>
           )}
-          {data && !(data.sets.length > 0 || query) && scopeChip && <div className="flex mb-4">{scopeChip}</div>}
-          {data && data.sets.length > 0 && <p id="card-totals" className="text-xs text-slate-400 mb-4">{totals}</p>}
+          {filled && <p id="card-totals" className="text-xs text-slate-400 mb-4">{totals}</p>}
           {!data && !error && <p role="status" className="text-sm text-slate-400">{t('Wird geladen…')}</p>}
           {query.trim() ? (
-            <CardSearch query={query} shelfId={shelfId} revision={revision} canEdit={mayEdit} online={!offline} onOpenCard={(card) => setCardId(card.id)} onAddCard={addOne} onOpenHit={openHit} busyCard={busyCard} />
-          ) : data && data.sets.length > 0 ? (
+            <CardSearch query={query} shelfId={shelfId} revision={revision} canEdit={mayEdit} online={!offline} onOpenCard={(card) => setCardId(card.id)} onAddCard={addOne} onEnter={enterHit} />
+          ) : filled ? (
             <>
-              <ul id="card-set-grid" className="grid gap-3 sm:gap-4 md:grid-cols-2 xl:grid-cols-3">{data.sets.map((set) => <SetTile key={set.id} set={set} onOpen={go} />)}</ul>
+              <ul id="card-set-grid" className="grid gap-3 sm:gap-4 md:grid-cols-2 xl:grid-cols-3">
+                {data.singles?.cards > 0 && <SinglesTile singles={data.singles} onOpen={() => go(SINGLES)} />}
+                {data.sets.map((set) => <SetTile key={set.id} set={set} onOpen={go} />)}
+              </ul>
               <p className="text-xs text-slate-400 mt-4">
                 {t('Wert: Trendpreis von Cardmarket über TCGdex, einmal am Tag aktualisiert. Zustand und Sprache sind darin nicht eingerechnet.')}
                 {data.totals.unpriced > 0 && <> {tn('{n} Karte ohne Preis ist nicht mitgezählt.', '{n} Karten ohne Preis sind nicht mitgezählt.', data.totals.unpriced)}</>}
@@ -268,7 +307,7 @@ export default function CardsView({ user, canEdit, offline = false, refreshKey =
             <div className="text-center py-14 px-6 border border-dashed border-slate-700 rounded-3xl">
               <GalleryHorizontalEnd className="w-10 h-10 mx-auto text-slate-400 mb-3" aria-hidden="true" />
               <p className="text-slate-200 font-semibold">{t('Noch keine Karten')}</p>
-              <p className="text-sm text-slate-400 mt-1">{t('Füge ein Pokémon-Set hinzu und trag ein, was du hast. Karten anderer Spiele legst du als eigene Karten an.')}</p>
+              {mayEdit && <p className="text-sm text-slate-400 mt-1">{t('Such oben nach einem Pokémon und trag deine erste Karte ein. Oder füg ein ganzes Set hinzu.')}</p>}
               {mayEdit && (
                 <div className="flex flex-wrap justify-center gap-2 mt-4">
                   <button id="btn-card-set-add" type="button" onClick={() => setDialog({ kind: 'set' })} className="btn-primary text-sm px-4 py-2 flex items-center gap-1.5"><Plus className="w-4 h-4" aria-hidden="true" /> {t('Set hinzufügen')}</button>

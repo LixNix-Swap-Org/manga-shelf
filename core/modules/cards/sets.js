@@ -1,5 +1,6 @@
 // Sets of the module "Karten":
-//   GET    /cards/sets            ?shelf_id=, ?owner=<user id>: { sets, totals, people }
+//   GET    /cards/sets            ?shelf_id=, ?owner=<user id>: { sets, singles, totals, people }; `singles` sums up the
+//                                 cards of sets the shelves do not collect (singles.js)
 //   GET    /cards/catalog         ?lang=de|ja: every set that can be added, newest first: { lang, sets }
 //   POST   /cards/sets            { lang, source_id, shelf_id? } adds a TCGdex set, { name, game?, official?, shelf_id? } an own one
 //   GET    /cards/sets/:id        ?shelf_id=, ?owner=: { set, cards, pending }
@@ -81,19 +82,30 @@ function sum(copies) {
     return out;
 }
 
-/** The sets of the shelves: those they collect, and those of any copy in them. */
+/** The sets of the shelves: those they collect (`followed` 1), and those of any copy in them (a single card, `followed` 0). */
 function setRows(ctx, shelfIds, setId = null) {
     const own = access.inShelves('s.shelf_id', shelfIds);
     const follow = access.inShelves('f.shelf_id', shelfIds);
     const copy = access.inShelves('k.shelf_id', shelfIds);
     return ctx.db.prepare(`
-        SELECT s.*, h.name AS shelf_name FROM card_sets s LEFT JOIN shelves h ON h.id = s.shelf_id
+        SELECT s.*, h.name AS shelf_name, (s.source = 'own' OR s.id IN (SELECT f.set_id FROM card_shelf_sets f WHERE ${follow.sql})) AS followed
+        FROM card_sets s LEFT JOIN shelves h ON h.id = s.shelf_id
         WHERE (${own.sql} OR s.id IN (SELECT f.set_id FROM card_shelf_sets f WHERE ${follow.sql})
             OR s.id IN (SELECT c.set_id FROM card_copies k JOIN cards c ON c.id = k.card_id WHERE ${copy.sql}))
           ${setId ? 'AND s.id = ?' : ''}
         ORDER BY s.release_date IS NULL, s.release_date DESC, s.name COLLATE NOCASE, s.id
-    `).all(...own.params, ...follow.params, ...copy.params, ...(setId ? [setId] : []));
+    `).all(...follow.params, ...own.params, ...follow.params, ...copy.params, ...(setId ? [setId] : []));
 }
+
+/** The shelves that collect each set: Map set id → [shelf id]. */
+function followersOf(ctx, shelfIds) {
+    const scope = access.inShelves('shelf_id', shelfIds);
+    const rows = ctx.db.prepare(`SELECT set_id, shelf_id FROM card_shelf_sets WHERE ${scope.sql} ORDER BY shelf_id`).all(...scope.params);
+    return new Map([...groupBy(rows, (r) => r.set_id)].map(([id, list]) => [id, list.map((r) => r.shelf_id)]));
+}
+
+/** The sets the shelves collect. */
+const followedSets = (ctx, shelfIds) => setRows(ctx, shelfIds).filter((s) => s.followed);
 
 /** The numbers of regular and extra cards per set: Map(set id -> { regular, extra }); own cards only of the shelves. */
 function sizes(ctx, shelfIds, setId = null) {
@@ -109,7 +121,7 @@ function shapeSet(row, size, copies) {
     // an own set knows only the cards somebody entered; the size on the box counts when it is larger
     const total = row.source === 'own' ? Math.max(regular, row.official || 0) : regular;
     return {
-        id: row.id, own: row.source === 'own', loose: row.source === 'own' && row.source_id === LOOSE_SOURCE_ID,
+        id: row.id, single: !row.followed, own: row.source === 'own', loose: row.source === 'own' && row.source_id === LOOSE_SOURCE_ID,
         game: row.game, lang: row.lang, name: row.name, series: row.series, release_date: row.release_date, code: row.source_id, official: row.official, logo: row.logo,
         shelf_id: row.shelf_id, shelf_name: row.shelf_name,
         total, extra_total: size ? size.extra : 0, have: have.cards, have_extra: have.extras,
@@ -131,12 +143,16 @@ function list(ctx, { query }) {
     const copies = copiesOf(ctx, shelfIds, owner);
     const bySet = groupBy(copies, (c) => c.set_id);
     const size = sizes(ctx, shelfIds);
-    const sets = setRows(ctx, shelfIds).map((row) => shapeSet(row, size.get(row.id), bySet.get(row.id) || []));
+    const rows = setRows(ctx, shelfIds);
+    const sets = rows.filter((s) => s.followed).map((row) => shapeSet(row, size.get(row.id), bySet.get(row.id) || []));
+    const others = rows.filter((s) => !s.followed && bySet.has(s.id));
+    const single = sum(others.flatMap((s) => bySet.get(s.id)));
     const all = sum(copies);
     const dates = copies.filter((c) => c.own_value === null && !c.grader && c.price_date).map((c) => c.price_date).sort();
     return {
         body: {
             sets,
+            singles: { sets: others.length, cards: single.cards + single.extras, copies: single.copies, value: single.value, unpriced: single.unpriced },
             totals: {
                 sets: sets.filter((s) => !s.loose).length, complete: sets.filter((s) => s.complete).length, cards: all.cards + all.extras, copies: all.copies,
                 value: all.value, unpriced: all.unpriced, price_date: dates.length ? dates[dates.length - 1] : null
@@ -156,7 +172,7 @@ async function catalog(ctx, { query }) {
     } catch (_) {
         throw unavailable();
     }
-    const here = new Map(setRows(ctx, shelfIds).filter((s) => s.source === 'tcgdex' && s.lang === lang).map((s) => [s.source_id, s.id]));
+    const here = new Map(followedSets(ctx, shelfIds).filter((s) => s.source === 'tcgdex' && s.lang === lang).map((s) => [s.source_id, s.id]));
     return { body: { lang, sets: sets.map((s) => ({ ...s, set_id: here.get(s.id) ?? null })) } };
 }
 
@@ -199,6 +215,23 @@ function looseSet(ctx, shelfId) {
     return row ? row.id : createOwn(ctx, shelfId, { name: LOOSE_NAME, game: 'Andere', sourceId: LOOSE_SOURCE_ID });
 }
 
+/** The id of a TCGdex set stored here, loaded first when it is not (or came without cards, or lacks the card `cardId`). */
+async function storedSet(ctx, lang, sourceId, cardId = null) {
+    if (!tcgdex.LANGS.includes(lang) || !/^[A-Za-z0-9.+_-]{1,40}$/.test(String(sourceId))) throw notFound('Set');
+    const known = ctx.db.prepare("SELECT id FROM card_sets WHERE source = 'tcgdex' AND lang = ? AND source_id = ?").get(lang, String(sourceId));
+    let id = known ? known.id : null;
+    // an earlier shelf may have loaded it while TCGdex had no card list yet
+    if (id && ctx.db.prepare(`SELECT 1 FROM cards WHERE set_id = ? AND source_id ${cardId ? '= ?' : 'IS NOT NULL'}`).get(id, ...(cardId ? [cardId] : []))) return id;
+    if (ctx.limit) await ctx.limit('lookup');
+    try {
+        id = await store.importSet(ctx, lang, String(sourceId)) || id;
+    } catch (_) {
+        if (!id || cardId) throw unavailable();
+    }
+    if (!id) throw new HttpError(404, 'Dieses Set gibt es in der Kartendatenbank nicht (mehr)', 'NOT_FOUND');
+    return id;
+}
+
 async function create(ctx, { body }) {
     const input = body || {};
     const shelfId = access.targetShelfId(ctx, input.shelf_id);
@@ -207,19 +240,7 @@ async function create(ctx, { body }) {
         const id = ctx.db.transaction(() => createOwn(ctx, shelfId, own));
         return { status: 201, body: { set: oneSet(ctx, [shelfId], id) } };
     }
-    if (!tcgdex.LANGS.includes(input.lang) || !/^[A-Za-z0-9.+_-]{1,40}$/.test(String(input.source_id))) throw notFound('Set');
-    const known = ctx.db.prepare("SELECT id FROM card_sets WHERE source = 'tcgdex' AND lang = ? AND source_id = ?").get(input.lang, String(input.source_id));
-    let id = known ? known.id : null;
-    // an earlier shelf may have loaded it while TCGdex had no card list yet
-    if (!id || !ctx.db.prepare('SELECT 1 FROM cards WHERE set_id = ? AND source_id IS NOT NULL').get(id)) {
-        if (ctx.limit) await ctx.limit('lookup');
-        try {
-            id = await store.importSet(ctx, input.lang, String(input.source_id)) || id;
-        } catch (_) {
-            if (!id) throw unavailable();
-        }
-        if (!id) throw new HttpError(404, 'Dieses Set gibt es in der Kartendatenbank nicht (mehr)', 'NOT_FOUND');
-    }
+    const id = await storedSet(ctx, input.lang, input.source_id);
     follow(ctx, shelfId, id);
     return { status: 201, body: { set: oneSet(ctx, [shelfId], id) } };
 }
@@ -319,5 +340,5 @@ async function prices(ctx, { params }) {
 
 module.exports = {
     list, catalog, create, update, remove, one, prices,
-    groupBy, line, ownerFilter, copiesOf, cardOf, cardRows, shapeCard, setRows, oneSet, follow, looseSet, loadOwnSet, unavailable, peopleOf, LOOSE_SOURCE_ID
+    groupBy, line, ownerFilter, copiesOf, cardOf, cardRows, shapeCard, setRows, followedSets, followersOf, storedSet, oneSet, follow, looseSet, loadOwnSet, unavailable, peopleOf, LOOSE_SOURCE_ID
 };
