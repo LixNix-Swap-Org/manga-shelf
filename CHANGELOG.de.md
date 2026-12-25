@@ -10,6 +10,7 @@ Die vollständige Liste jeder Version ab 4.0.0 auf Deutsch, für „Was ist neu�
 ### Korrekturen
 - **Lücken-Hinweis zählt wie der Filter:** Der gelbe Hinweis über den Bänden nennt die fehlenden Bände („15 Lücken entdeckt“) und danach Schuber und Sonderausgaben („dazu Sonderausgabe/Schuber: …“), statt beides zusammenzuzählen (`GapNotices.jsx`).
 - **`POST /api/shelves` ohne Namen** antwortet mit 400 „Name fehlt“ statt mit 500 (die App schickt immer einen).
+- **Barcodes mit der Kamera auf Android** (`useCameraScan.js`): Fehlte auf dem Handy der Baustein der Google-Play-Dienste fürs Lesen von Barcodes, lief das Kamerabild, aber es wurde nie etwas erkannt, und es kam keine Meldung. Findet der Leser des Handys 2,5 Sekunden lang nichts, liest jetzt der eigene Leser der App mit.
 
 ### Apps
 - **Android-App: Cover von einem Server ohne https** (`app/androidHttp.js`): Eigene Cover und Fotos eines Servers mit einer `http://`-Adresse im Heimnetz blieben leer, und andere Cover kamen von ihrem Anbieter statt aus dem Cover-Speicher des Servers, weil die Seite der App https ist und Android http-Bilder darin blockiert (Mixed Content). `assetImgProps` lädt sie jetzt über die native Anfrage der App, wie die Daten schon vorher; der Ersatzweg für Cover kennt diese Adresse (#274).
