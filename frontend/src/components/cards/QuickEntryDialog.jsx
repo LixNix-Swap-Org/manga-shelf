@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useState } from 'react';
 import { Check } from 'lucide-react';
 import api from '../../utils/api';
 import { notify } from '../../utils/notify';
+import { askConfirm } from '../modals/askConfirm';
 import { languageName } from '../../utils/editions';
 import { t, tn } from '../../i18n/index.js';
 import CardFrame from './CardFrame';
@@ -43,6 +44,12 @@ export default function QuickEntryDialog({ detail = null, sets, shelves, shelfId
   const count = read.entries.reduce((n, e) => n + e.count, 0);
   const people = (shelves.find((s) => String(s.id) === shelf)?.people || []).filter((p) => user?.role === 'admin' || p.user_id === user?.id);
 
+  const close = async () => {
+    if (busy) return;
+    if (text.trim() && !(await askConfirm(t('Deine Eingaben wurden noch nicht gespeichert und gehen verloren.'), { title: t('Ungespeicherte Änderungen verwerfen?'), confirmLabel: t('Verwerfen') }))) return;
+    onClose();
+  };
+
   const save = async (e) => {
     e.preventDefault();
     if (!count || busy) return;
@@ -62,7 +69,7 @@ export default function QuickEntryDialog({ detail = null, sets, shelves, shelfId
   };
 
   return (
-    <CardFrame title={t('Schnell eintragen')} onClose={onClose} testId="card-quick-dialog">
+    <CardFrame title={t('Schnell eintragen')} onClose={close} testId="card-quick-dialog">
       <form onSubmit={save} className="space-y-3">
         {!detail && (
           <div>
@@ -129,7 +136,7 @@ export default function QuickEntryDialog({ detail = null, sets, shelves, shelfId
           </ul>
         )}
         <div className="flex justify-end gap-2 pt-1">
-          <button type="button" onClick={onClose} className="btn-secondary text-sm px-4 py-2">{t('Abbrechen')}</button>
+          <button type="button" onClick={close} disabled={busy} className="btn-secondary text-sm px-4 py-2">{t('Abbrechen')}</button>
           <button type="submit" disabled={busy || !count} className="btn-primary text-sm px-4 py-2 flex items-center gap-1.5 disabled:opacity-50">
             <Check className="w-4 h-4" aria-hidden="true" /> {count ? tn('{n} Karte eintragen', '{n} Karten eintragen', count) : t('Karten eintragen')}
           </button>

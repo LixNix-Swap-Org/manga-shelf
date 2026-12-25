@@ -141,6 +141,21 @@ describe('CardsView', () => {
     expect(sent('POST', '/api/cards/copies')[0]).toMatchObject({ language: 'de', condition: 'Near Mint', entries: [{ card_id: 1, count: 2 }, { card_id: 2, variant: 'reverse', count: 1 }] });
   });
 
+  it('"Schnell eintragen" asks before typed numbers are lost', async () => {
+    const ask = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    show('/?view=cards&set=3');
+    fireEvent.click(await screen.findByRole('button', { name: 'Schnell eintragen' }));
+    const field = within(screen.getByRole('dialog')).getByRole('textbox');
+    fireEvent.change(field, { target: { value: '1 2' } });
+    fireEvent.keyDown(field, { key: 'Escape' });
+    await waitFor(() => expect(ask).toHaveBeenCalledTimes(1));
+    expect(field.value).toBe('1 2');
+    ask.mockReturnValue(true);
+    fireEvent.keyDown(field, { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    ask.mockRestore();
+  });
+
   it('shows a graded copy with its own, estimated value and saves a new one', async () => {
     answers['GET /api/cards/1'] = { card: CARDS[0], set: setOf(), copies: [COPY], people: SHELF.people };
     answers['POST /api/cards/1/copies'] = { copy: { ...COPY, id: 91 } };

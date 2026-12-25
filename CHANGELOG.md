@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+### Für alle
+- **Doppelt getippt kauft nicht mehr doppelt:** Wer in der Einkaufsliste zweimal schnell auf „Gekauft“ tippte, hatte den nächsten Band gleich mitgekauft, weil er sofort nachrutscht. Dasselbe konnte bei „Rückgängig“ passieren.
+- **Einkaufsliste ohne Netz:** Auch offline siehst du jetzt, wenn ein Band schon in einem anderen Regal steht, und „Gekauft“ gibt es nur für Regale, in denen du etwas ändern darfst.
+- **Getipptes geht nicht verloren:** „Schnell eintragen“ und das Formular einer Karte fragen nach, bevor sie mit ungespeicherten Eingaben zugehen.
+
+### Fixes
+- **Double taps** (`utils/doubleTap.js`): a button that disappears with its first tap let the second one fall on what moved into its place. "Gekauft" and "Nicht kaufen" of the shopping list then also hit the next volume or opened its series, "Rückgängig" of a message the button below it. For 350 ms the same spot takes no second click.
+- **Offline copy of the shopping list** (`utils/offlineStore.js`): kept neither `can_edit` nor `owned_elsewhere`, `currency` and `language`. Offline, and for a moment on every visit, volumes of a shelf the user only reads offered "Gekauft" (refused once online again: "1 vorgemerkte Änderung vom Server abgelehnt"), and the note about a copy in another shelf was missing. The shop scan refuses such a volume too.
+- **Unsaved card entries** (`QuickEntryDialog.jsx`, `CardDialog.jsx`): Escape, a tap beside the dialog and "Abbrechen" ask first when something was typed.
+- **Long names** of players no longer push the dialogs of the board games wider than the phone; "Mehrere Bände scannen" says so when a typed text is no ISBN.
+
 ## 4.6.0-beta.6 – 2026-12-25
 
 ### Für alle

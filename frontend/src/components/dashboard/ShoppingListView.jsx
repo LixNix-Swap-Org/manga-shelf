@@ -34,6 +34,7 @@ import OthersOwnSection from './shopping/OthersOwnSection';
 import NotBuyingSection from './shopping/NotBuyingSection';
 import { useHelpTexts } from '../../utils/helpTexts';
 import { canEditEntry } from '../../utils/shelfRights';
+import { swallowSecondTap } from '../../utils/doubleTap';
 import { withoutPendingBuys } from '../../utils/shoppingPending';
 import useBudget from '../../hooks/useBudget';
 import PaidPriceDialog from '../budget/PaidPriceDialog';
@@ -1186,7 +1187,7 @@ export default function ShoppingListView({
                     <div className="mt-2.5 flex items-stretch gap-2.5">
                       <button
                         type="button"
-                        onClick={() => startBuy(item)}
+                        onClick={(e) => { swallowSecondTap(e); startBuy(item); }}
                         disabled={busy}
                         aria-busy={busy || undefined}
                         aria-label={t('Gekauft: {title} {volume}', { title: item.manga_title, volume: getVolumeDisplayTitle(item) })}
@@ -1203,7 +1204,7 @@ export default function ShoppingListView({
                       <button
                         type="button"
                         data-not-buying-button
-                        onClick={() => skipItem(item)}
+                        onClick={(e) => { swallowSecondTap(e); skipItem(item); }}
                         disabled={busy || isOfflineMode}
                         aria-label={t('Nicht kaufen: {title} {volume}', { title: item.manga_title, volume: getVolumeDisplayTitle(item) })}
                         title={isOfflineMode ? t('Nur online möglich') : t('Nicht kaufen')}

@@ -489,6 +489,7 @@ manga-shelf/
 │       │   ├── notify.js         # toasts: notify.error/success/info/update/dismiss/subscribe, notifyResponseError
 │       │   ├── format.js         # every number, price and date format (Intl, locale of the UI language: getLocaleTag(), default de-DE); formatCount translates the word pair via tn(); formatMoney (price in a currency), currencySymbol
 │       │   ├── search.js         # shared search: foldText, createSearch, prepareQuery, compareNatural
+│       │   ├── doubleTap.js      # swallowSecondTap(event): a button that disappears with its tap calls it, so a double tap does not hit what moves into its place
 │       │   ├── offlineStore.js   # IndexedDB mangashelf-offline (kv + outbox), offline copy, ISBN index, patchCachedManga
 │       │   ├── outbox.js         # outbox: show toggles and purchases at once, send or queue them
 │       │   ├── volumePatch.js    # applies a change purely functionally to the detail and the shelf list
