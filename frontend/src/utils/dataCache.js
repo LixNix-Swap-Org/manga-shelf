@@ -1,6 +1,7 @@
 // In-memory copies of server answers that survive route changes (shelf -> series -> back), per user. The views render
 // the copy at once and revalidate it; the ETag of the copy goes out as If-None-Match, so an unchanged answer is a
 // bodiless 304. Cleared with the offline copy on logout and session end. The offline copy (IndexedDB) is the second level.
+import { isAndroidApp } from '../app/androidHttp.js';
 
 export const PREFETCH_MANGAS = 'GET /api/mangas';
 export const LIST_KEY = 'mangas';
@@ -55,8 +56,8 @@ export function volumeSearchMap(rows) {
   return map;
 }
 
-/** Request headers that let the server answer 304 for the copy. */
-export const revalidateHeaders = (entry) => (entry?.etag ? { 'If-None-Match': entry.etag } : undefined);
+/** Request headers that let the server answer 304 for the copy; none in the Android app, where a 304 fails (app/androidHttp.js). */
+export const revalidateHeaders = (entry) => (entry?.etag && !isAndroidApp() ? { 'If-None-Match': entry.etag } : undefined);
 
 /** Starts a request before the page that needs it is loaded (startup); the first takePrefetch() gets its promise. */
 export function startPrefetch(key, run) {

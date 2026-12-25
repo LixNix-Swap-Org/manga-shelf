@@ -2,12 +2,18 @@
 // answers 404 for a URL it does not know (search results, a photo link not saved yet) or cannot fetch right now; then
 // this one image loads from its host, as it did before the cache. A capture listener on the document sees the error
 // before the element's own onError, which only runs when the host fails too.
+import { NATIVE_HTTP_PATH } from '../app/androidHttp.js';
+
 const COVER_PATH = '/api/covers';
 
 /** The original URL of a cover cache address, or null for any other address. */
 export function originalCoverUrl(src) {
   let parsed;
-  try { parsed = new URL(String(src || ''), 'http://local.invalid'); } catch (_) { return null; }
+  try {
+    parsed = new URL(String(src || ''), 'http://local.invalid');
+    // the Android app loads the images of an http server through its native request
+    if (parsed.pathname === NATIVE_HTTP_PATH) parsed = new URL(parsed.searchParams.get('u'));
+  } catch (_) { return null; }
   if (parsed.pathname !== COVER_PATH) return null;
   const original = parsed.searchParams.get('url');
   return original && /^https:\/\//i.test(original) ? original : null;

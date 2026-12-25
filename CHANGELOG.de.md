@@ -7,6 +7,10 @@ Die vollständige Liste jeder Version ab 4.0.0 auf Deutsch, für „Was ist neu�
 ### Korrekturen
 - **Lücken-Hinweis zählt wie der Filter:** Der gelbe Hinweis über den Bänden nennt die fehlenden Bände („15 Lücken entdeckt“) und danach Schuber und Sonderausgaben („dazu Sonderausgabe/Schuber: …“), statt beides zusammenzuzählen (`GapNotices.jsx`).
 
+### Apps
+- **Android-App: Cover von einem Server ohne https** (`app/androidHttp.js`): Eigene Cover und Fotos eines Servers mit einer `http://`-Adresse im Heimnetz blieben leer, und andere Cover kamen von ihrem Anbieter statt aus dem Cover-Speicher des Servers, weil die Seite der App https ist und Android http-Bilder darin blockiert (Mixed Content). `assetImgProps` lädt sie jetzt über die native Anfrage der App, wie die Daten schon vorher; der Ersatzweg für Cover kennt diese Adresse (#274).
+- **Android-App: kein falsches „Server nicht erreichbar“ mehr:** Beim Zurückgehen zur Sammlung oder zu einer Reihe erschien die Meldung, obwohl der Server antwortete. Die App fragte mit `If-None-Match`, und die WebView von Android kann die Antwort 304 nicht weitergeben, egal ob der Server http oder https nutzt. Die Android-App fragt jetzt ohne (`revalidateHeaders`).
+
 ## 4.6.0-beta.3 – 2026-12-25
 
 ### Änderungen
