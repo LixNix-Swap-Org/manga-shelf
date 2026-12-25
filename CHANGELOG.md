@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Für alle
+- **Mehrere Bände auf einmal scannen:** Im Scanner wählst du oben „Mehrere“ und hältst die Barcodes nacheinander vor die Kamera. Darunter siehst du sofort, was erkannt wurde. Gespeichert wird erst, wenn du am Ende bestätigst, dann alles zusammen als gekauft. Neue Reihen legt die App gleich mit an, was du schon hast, überspringt sie, und mit „Rückgängig“ nimmst du alles auf einmal zurück.
+
+### Changes
+- **Scan several volumes in one go** (`components/scan/`, `hooks/useStackScan.js`, `core/handlers/scans.js`): the scanner of the collection has a switch "Einzeln / Mehrere" (remembered per device); "Mehr" and the quick access open "Mehrere Bände scannen" directly. The camera stays open, every barcode lands in a list with cover, price and what saving would do with it. Nothing is stored before the overview is confirmed; then `POST /api/scans/commit` saves everything as bought in one transaction, or nothing at all. For whom, the purchase date (today or none) and the shelf for new series apply to the whole list, person and price can differ per volume. Volumes that are there already are skipped, unknown ones can be named by hand and stay in the list until then. One undo takes the whole list back. An unsaved list stays on the device for seven days. The shop scan of the shopping list is unchanged.
+
 ### Fixes
 - **Gap notice counts like the filter:** the yellow notice above the volumes names the missing volumes ("15 Lücken entdeckt") and the box sets and special editions after them ("dazu Sonderausgabe/Schuber: …"), instead of adding both up (`GapNotices.jsx`).
 - **`POST /api/shelves` without a name** answers 400 "Name fehlt" instead of 500 (the app always sends one).

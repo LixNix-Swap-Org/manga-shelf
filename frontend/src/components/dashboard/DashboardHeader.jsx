@@ -7,7 +7,7 @@ import { isAppMode, isLocalMode } from '../../utils/api';
 import useConnection from '../../app/useConnection';
 import { LOCAL_SERVER_NAME } from '../../app/connection';
 import { getCoverOrigin } from '../../utils/coverOrigin';
-import { BookOpen, Calendar, ChartColumn, ChevronDown, Clapperboard, Download, GalleryHorizontalEnd, Dices, Globe, LogOut, Menu, Plus, Search, Settings, ShieldCheck, Sparkles, Tv, X } from 'lucide-react';
+import { BookOpen, Calendar, ChartColumn, ChevronDown, Clapperboard, Download, GalleryHorizontalEnd, Dices, Globe, LogOut, Menu, Plus, ScanBarcode, Search, Settings, ShieldCheck, Sparkles, Tv, X } from 'lucide-react';
 import { BetaPill } from '../films/filmLabels';
 import { APP_VERSION, roleBadgeClass, roleLabel } from './dashboardShell';
 import { adminSections } from './adminSections';
@@ -165,6 +165,7 @@ export default function DashboardHeader({
   activeMainView,
   canEdit,
   handleBarcodeDetected,
+  onMultiScan = null,
   handleInstallClick,
   handleOpenCsvModal,
   handleOpenModal,
@@ -303,6 +304,9 @@ export default function DashboardHeader({
     onInstall: isInstallable && !isInstalledApp ? handleInstallClick : null
   });
 
+  // on the shopping list the scan buttons are the store scan, which collects volumes on its own
+  const scanButtonMulti = activeMainView === 'shopping' ? null : onMultiScan;
+
   // quick access: the search field opens a list of series and actions (Ctrl+K / Cmd+K focuses it)
   const [quickOpen, setQuickOpen] = useState(false);
   const [quickIndex, setQuickIndex] = useState(-1);
@@ -310,6 +314,7 @@ export default function DashboardHeader({
     const list = [];
     if (canEdit) list.push({ id: 'add', label: t('Neuer Manga'), hint: t('Aktion'), run: handleOpenModal });
     list.push({ id: 'scan', label: t('Band scannen'), hint: t('Aktion'), run: () => (document.getElementById('btn-bottom-scan') || document.getElementById('btn-header-scan'))?.click() });
+    if (onMultiScan) list.push({ id: 'scan-multi', label: t('Mehrere Bände scannen'), hint: t('Aktion'), run: onMultiScan });
     list.push({ id: 'stats', label: t('Statistiken'), hint: t('Seite'), run: handleOpenStats });
     list.push({ id: 'view-shelf', label: t('Sammlung'), hint: t('Ansicht'), run: () => setView('shelf') });
     list.push({ id: 'view-shopping', label: t('Einkaufsliste'), hint: t('Ansicht'), run: () => setView('shopping') });
@@ -348,7 +353,7 @@ export default function DashboardHeader({
       for (const entry of section.entries) list.push({ id: entry.id, label: entry.label, hint: section.title, run: entry.run });
     }
     return list;
-  }, [canEdit, handleOpenModal, handleOpenStats, setView, adminEntries, todoCount, search, activeMainView, setSearch, showAnime, showFilms, showCards, showBoardgames]);
+  }, [canEdit, handleOpenModal, handleOpenStats, setView, adminEntries, todoCount, search, activeMainView, setSearch, showAnime, showFilms, showCards, showBoardgames, onMultiScan]);
   // in the Verwaltung every entry that opens a dialog of its own returns there; "App installieren" opens none
   const hubEntries = adminEntries.map((section) => ({
     ...section,
@@ -580,7 +585,7 @@ export default function DashboardHeader({
             )}
             {/* phones scan with the big button of the bottom bar; hidden, not unmounted, so an open scanner survives rotating */}
             <div className="max-sm:hidden inline-flex items-center">
-              <BarcodeScannerButton compact id="btn-header-scan" onDetected={handleBarcodeDetected} className={HEADER_SCAN_CLASS} />
+              <BarcodeScannerButton compact id="btn-header-scan" onDetected={handleBarcodeDetected} onMulti={scanButtonMulti} className={HEADER_SCAN_CLASS} />
             </div>
             {showScope && (
               <button
@@ -845,6 +850,17 @@ export default function DashboardHeader({
             )}
           </div>
 
+          {onMultiScan && (
+            <button
+              id="btn-mobile-menu-scan-multi"
+              type="button"
+              onClick={() => runFromMenu(onMultiScan)}
+              className="w-full btn-secondary text-xs py-2 text-slate-200 flex items-center justify-center gap-2"
+            >
+              <ScanBarcode className="w-4 h-4 text-indigo-300" aria-hidden="true" /> {t('Mehrere Bände scannen')}
+            </button>
+          )}
+
           <button
             id="btn-mobile-menu-admin"
             type="button"
@@ -913,6 +929,7 @@ export default function DashboardHeader({
         missingCount={missingCount}
         releaseCount={releaseCount}
         onScan={handleBarcodeDetected}
+        onMultiScan={scanButtonMulti}
         mobileMenuOpen={mobileMenuOpen}
         setMobileMenuOpen={setMobileMenuOpen}
         menuToggleRef={menuToggleRef}
