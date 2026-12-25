@@ -51,6 +51,10 @@ export default function GapNotices({
   const extraGapLabels = detectedGapEntries.filter(e => e.type !== 'volume').map(e => String(e.label));
   const extraGapCount = extraGapLabels.length;
   const regularGapCount = detectedGaps.length - extraGapCount;
+  // the banner counts missing volumes like the filter chip and the compact head; extras are named after them
+  const regularGaps = detectedGaps.filter((label) => !extraGapLabels.includes(String(label)));
+  const extraCountText = formatCount(extraGapCount, 'Sonderausgabe/Schuber', 'Sonderausgaben/Schuber');
+  const foundText = regularGapCount > 0 ? formatCount(regularGapCount, 'Lücke', 'Lücken') : extraCountText;
   const fillDisabled = fillingGapLoading || unconfirmed;
   const fillTitle = unconfirmed ? t('Erst die Manga-Passion-Edition bestätigen') : undefined;
   const suggestedEdition = <em>{mpGapData?.edition?.title || t('unbekannte Edition')}</em>;
@@ -129,21 +133,21 @@ export default function GapNotices({
       )}
 
       {showGapBanner && (
-        <div data-notice={formatCount(detectedGaps.length, 'Lücke', 'Lücken')} className="mb-4 p-3 bg-amber-500/10 border border-amber-500/30 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs text-amber-200">
+        <div data-notice={foundText} className="mb-4 p-3 bg-amber-500/10 border border-amber-500/30 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs text-amber-200">
           <div className="flex items-start gap-2">
             <Sparkles className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
             <span>
               {ghostsShown ? (
                 // the volumes show every regular gap (runs as one row): name only what they cannot show
                 <>
-                  <strong>{t('{count} entdeckt', { count: formatCount(detectedGaps.length, 'Lücke', 'Lücken') })}</strong>
+                  <strong>{regularGapCount > 0 ? t('{count} entdeckt', { count: foundText }) : t('{count} entdeckt:', { count: foundText })}</strong>
                   {extraGapCount > 0 && (
-                    <>{' · '}{t('davon Sonderausgabe/Schuber: {list}', { list: extraGapLabels.join(', ') })}</>
+                    <>{regularGapCount > 0 ? ` · ${t('dazu Sonderausgabe/Schuber: {list}', { list: extraGapLabels.join(', ') })}` : ` ${extraGapLabels.join(', ')}`}</>
                   )}
                 </>
               ) : (
                 <>
-                  <strong>{t('{count} entdeckt:', { count: formatCount(detectedGaps.length, 'Lücke', 'Lücken') })}</strong> {detectedGaps.slice(0, 8).map(gapLabel).join(', ')}{detectedGaps.length > 8 ? t(' (+ {count} weitere)', { count: detectedGaps.length - 8 }) : ''}{extraGapCount > 0 ? t(' · davon {count}', { count: formatCount(extraGapCount, 'Sonderausgabe/Schuber', 'Sonderausgaben/Schuber') }) : ''}
+                  <strong>{t('{count} entdeckt:', { count: foundText })}</strong> {(regularGapCount > 0 ? regularGaps : detectedGaps).slice(0, 8).map(gapLabel).join(', ')}{(regularGapCount || extraGapCount) > 8 ? t(' (+ {count} weitere)', { count: (regularGapCount || extraGapCount) - 8 }) : ''}{regularGapCount > 0 && extraGapCount > 0 ? t(' · dazu {count}', { count: extraCountText }) : ''}
                 </>
               )}
               {announcedGapCount > 0 && <span className="ml-1.5 text-amber-200/80">{tn('+ {n} angekündigt', '+ {n} angekündigt', announcedGapCount)}</span>}

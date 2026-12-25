@@ -1,7 +1,7 @@
 {
   " (+ {count} weitere)": " (+ {count} meer)",
   " · ca. {price}": " · ca. {price}",
-  " · davon {count}": " · waarvan {count}",
+  " · dazu {count}": " · plus {count}",
   " · gefiltert": " · gefilterd",
   "\"{name}\" im Backup ist verschlüsselt.": "“{name}” in de back-up is versleuteld.",
   "\"{name}\" im Backup ist zu groß (erlaubt sind {max}).": "“{name}” in de back-up is te groot (toegestaan is {max}).",
@@ -3720,7 +3720,7 @@
   "copy::Übernehmen": "Overnemen",
   "das Backup von vor dem Update fehlt": "de back-up van vóór de update ontbreekt",
   "das Backup von vor dem Update wurde verändert": "de back-up van vóór de update is gewijzigd",
-  "davon Sonderausgabe/Schuber: {list}": "waarvan speciale editie/box: {list}",
+  "dazu Sonderausgabe/Schuber: {list}": "plus speciale editie/box: {list}",
   "dazu {expected} erwartet": "plus {expected} verwacht",
   "diesen Band": "dit deel",
   "drei Buchstaben, z. B. EUR": "drie letters, bijv. EUR",

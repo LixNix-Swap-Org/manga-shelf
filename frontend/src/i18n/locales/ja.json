@@ -1,7 +1,7 @@
 {
   " (+ {count} weitere)": " (他{count}件)",
   " · ca. {price}": " · 約{price}",
-  " · davon {count}": " · うち{count}",
+  " · dazu {count}": " · ほか{count}",
   " · gefiltert": " · 絞り込み済み",
   "\"{name}\" im Backup ist verschlüsselt.": "バックアップ内の「{name}」は暗号化されています。",
   "\"{name}\" im Backup ist zu groß (erlaubt sind {max}).": "バックアップ内の「{name}」が大きすぎます(上限は{max}です)。",
@@ -3658,7 +3658,7 @@
   "copy::Übernehmen": "取り込む",
   "das Backup von vor dem Update fehlt": "アップデート前のバックアップがありません",
   "das Backup von vor dem Update wurde verändert": "アップデート前のバックアップが変更されています",
-  "davon Sonderausgabe/Schuber: {list}": "うち特装版/BOX: {list}",
+  "dazu Sonderausgabe/Schuber: {list}": "ほかに特装版/BOX: {list}",
   "dazu {expected} erwartet": "ほかに{expected}の予定",
   "diesen Band": "この巻",
   "drei Buchstaben, z. B. EUR": "アルファベット3文字、例: EUR",

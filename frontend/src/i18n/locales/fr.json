@@ -1,7 +1,7 @@
 {
   " (+ {count} weitere)": " (+ {count} de plus)",
   " · ca. {price}": " · env. {price}",
-  " · davon {count}": " · dont {count}",
+  " · dazu {count}": " · plus {count}",
   " · gefiltert": " · filtré",
   "\"{name}\" im Backup ist verschlüsselt.": "« {name} » dans la sauvegarde est chiffré.",
   "\"{name}\" im Backup ist zu groß (erlaubt sind {max}).": "« {name} » dans la sauvegarde est trop volumineux ({max} maximum).",
@@ -3782,7 +3782,7 @@
   "copy::Übernehmen": "Copier",
   "das Backup von vor dem Update fehlt": "la sauvegarde d'avant la mise à jour est manquante",
   "das Backup von vor dem Update wurde verändert": "la sauvegarde d'avant la mise à jour a été modifiée",
-  "davon Sonderausgabe/Schuber: {list}": "dont édition spéciale/coffret : {list}",
+  "dazu Sonderausgabe/Schuber: {list}": "plus édition spéciale/coffret : {list}",
   "dazu {expected} erwartet": "plus {expected} prévus",
   "diesen Band": "ce tome",
   "drei Buchstaben, z. B. EUR": "trois lettres, par ex. EUR",

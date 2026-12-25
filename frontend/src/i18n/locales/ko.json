@@ -1,7 +1,7 @@
 {
   " (+ {count} weitere)": " (외 {count}개)",
   " · ca. {price}": " · 약 {price}",
-  " · davon {count}": " · 그중 {count}",
+  " · dazu {count}": " · 추가로 {count}",
   " · gefiltert": " · 필터 적용됨",
   "\"{name}\" im Backup ist verschlüsselt.": "백업의 “{name}” 파일이 암호화되어 있어요.",
   "\"{name}\" im Backup ist zu groß (erlaubt sind {max}).": "백업의 “{name}” 파일이 너무 커요 (최대 {max}).",
@@ -3658,7 +3658,7 @@
   "copy::Übernehmen": "가져오기",
   "das Backup von vor dem Update fehlt": "업데이트 전 백업이 없음",
   "das Backup von vor dem Update wurde verändert": "업데이트 전 백업이 변경됨",
-  "davon Sonderausgabe/Schuber: {list}": "그중 특장판/박스 세트: {list}",
+  "dazu Sonderausgabe/Schuber: {list}": "추가로 특장판/박스 세트: {list}",
   "dazu {expected} erwartet": "추가로 {expected} 예정",
   "diesen Band": "이 권",
   "drei Buchstaben, z. B. EUR": "세 글자, 예: EUR",

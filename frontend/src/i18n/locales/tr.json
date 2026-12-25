@@ -1,7 +1,7 @@
 {
   " (+ {count} weitere)": " (+ {count} tane daha)",
   " · ca. {price}": " · yakl. {price}",
-  " · davon {count}": " · bunun {count} tanesi",
+  " · dazu {count}": " · ayrıca {count}",
   " · gefiltert": " · filtrelenmiş",
   "\"{name}\" im Backup ist verschlüsselt.": "Yedekteki “{name}” şifreli.",
   "\"{name}\" im Backup ist zu groß (erlaubt sind {max}).": "Yedekteki “{name}” çok büyük (izin verilen: {max}).",
@@ -3720,7 +3720,7 @@
   "copy::Übernehmen": "Aktar",
   "das Backup von vor dem Update fehlt": "güncellemeden önceki yedek eksik",
   "das Backup von vor dem Update wurde verändert": "güncellemeden önceki yedek değiştirilmiş",
-  "davon Sonderausgabe/Schuber: {list}": "bunların özel baskı/kutu seti: {list}",
+  "dazu Sonderausgabe/Schuber: {list}": "ayrıca özel baskı/kutu seti: {list}",
   "dazu {expected} erwartet": "ayrıca {expected} bekleniyor",
   "diesen Band": "bu cilt",
   "drei Buchstaben, z. B. EUR": "üç harf, örn. EUR",

@@ -1,7 +1,7 @@
 {
   " (+ {count} weitere)": " (+ {count} more)",
   " · ca. {price}": " · approx. {price}",
-  " · davon {count}": " · of which {count}",
+  " · dazu {count}": " · plus {count}",
   " · gefiltert": " · filtered",
   "\"{name}\" im Backup ist verschlüsselt.": "\"{name}\" in the backup is encrypted.",
   "\"{name}\" im Backup ist zu groß (erlaubt sind {max}).": "\"{name}\" in the backup is too large (maximum is {max}).",
@@ -3720,7 +3720,7 @@
   "copy::Übernehmen": "Copy",
   "das Backup von vor dem Update fehlt": "the backup from before the update is missing",
   "das Backup von vor dem Update wurde verändert": "the backup from before the update has been altered",
-  "davon Sonderausgabe/Schuber: {list}": "of which special edition/box set: {list}",
+  "dazu Sonderausgabe/Schuber: {list}": "plus special edition/box set: {list}",
   "dazu {expected} erwartet": "plus {expected} expected",
   "diesen Band": "this volume",
   "drei Buchstaben, z. B. EUR": "three letters, e.g. EUR",
