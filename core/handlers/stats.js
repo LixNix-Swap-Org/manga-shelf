@@ -621,8 +621,8 @@ const yearOf = (value) => {
 /**
  * GET /stats/year?user_id=&year=&shelf_id=: one person's manga year ("Mein Manga-Jahr"). Reads count once per catalog
  * volume as in GET /stats/reading; `started` are the series whose first dated read falls in the year; `bought` counts
- * that person's own copies with a purchase date in the year (the copy's, else the volume's) at list price, euro only
- * like every money figure (`other_currency` counts the priced copies left out). `years` lists every year with a dated
+ * that person's own copies with a purchase date in the year (the copy's, else the volume's) at the price paid (else
+ * the list price), euro only (`other_currency` counts the priced copies left out). `years` lists every year with a dated
  * read or purchase, newest first, plus the current one. Without `year` it is the current year, in January the year
  * before when that person has something in it: the year that just ended, not an empty new one.
  */
@@ -637,6 +637,9 @@ function yearReview(realCtx, { query } = {}) {
     const asked = rawYear === undefined || rawYear === '' ? null : Number(rawYear);
     if (asked !== null && (!Number.isSafeInteger(asked) || asked < 1900 || asked > current + 1)) throw badRequest('Ungültiges Jahr');
 
+    const own = user.id === realCtx.user.id;
+    const shareAnime = own || Boolean(realCtx.db.prepare('SELECT share_anime_activity AS s FROM users WHERE id = ?').get(user.id)?.s);
+
     const reads = ctx.db.prepare(`
         SELECT v.catalog_volume_id AS catalog_volume_id, MAX(vr.read_at) AS read_at, MAX(COALESCE(v.pages, 0)) AS pages,
                MIN(COALESCE(m.catalog_series_id, -m.id)) AS series, MIN(m.id) AS manga_id
@@ -647,13 +650,13 @@ function yearReview(realCtx, { query } = {}) {
 
     const PURCHASED = 'TRIM(COALESCE(c.purchase_date, v.purchase_date))';
     const copies = ctx.db.prepare(`
-        SELECT ${PURCHASED} AS purchased, m.currency AS currency, v.price AS price
+        SELECT ${PURCHASED} AS purchased, m.currency AS currency, COALESCE(c.purchase_price, v.price) AS price
         FROM {volume_copies} c
         JOIN {volumes} v ON v.id = c.volume_id AND v.status = 'Vorhanden'
         JOIN {mangas} m ON m.id = v.manga_id
         WHERE c.owner_user_id = ? AND ${PURCHASED} GLOB '[0-9][0-9][0-9][0-9]*'
     `).all(user.id);
-    const years = new Set([current, ...yearLog.loggedYears(realCtx, user.id)]);
+    const years = new Set([current, ...yearLog.loggedYears(realCtx, user.id, { anime: shareAnime })]);
     for (const value of [...reads.map((r) => r.read_at), ...copies.map((c) => c.purchased)]) {
         const y = yearOf(value);
         if (y !== null) years.add(y);
@@ -704,8 +707,6 @@ function yearReview(realCtx, { query } = {}) {
     }
     // what only the year log knows (core/lib/yearLog.js): chapters, episodes, finished anime, lendings, and the purchases
     // of copies removed since. Those purchases have no shelf any more, so they count only without a shelf filter.
-    const own = user.id === realCtx.user.id;
-    const shareAnime = own || Boolean(realCtx.db.prepare('SELECT share_anime_activity AS s FROM users WHERE id = ?').get(user.id)?.s);
     const logged = yearLog.yearFigures(realCtx, user.id, year, { anime: shareAnime, own });
     const unfiltered = qstr(q.shelf_id) === undefined || qstr(q.shelf_id) === '';
     if (unfiltered) {

@@ -322,20 +322,20 @@ export default function ShoppingListView({
       duration: UNDO_MS,
       action: { label: t('Rückgängig'), onClick: () => { dropDeferred(item.id); forgetUnbooked(item.id); } },
       // the household's copy has no price of its own here: its purchase goes through the volume
-      ...(budgetOn && owner !== null ? { secondary: { label: t('Preis ändern'), onClick: () => editPrice(item, price) } } : {})
+      ...(budgetOn && owner !== null ? { secondary: { label: t('Preis ändern'), onClick: () => editPrice(item, price, String(owner) === String(userId) ? null : owner) } } : {})
     });
     deferredToasts.current.set(item.id, toastId);
   };
 
   // "Preis ändern": the undo time stands still while the dialog is open; leaving the page still books the purchase
-  const [priceEdit, setPriceEdit] = useState(null); // { item, price }
-  const editPrice = (item, price) => {
+  const [priceEdit, setPriceEdit] = useState(null); // { item, price, buyerId }: null = the own copy
+  const editPrice = (item, price, buyerId) => {
     if (deferredTimers.current.has(item.id)) {
       clearTimeout(deferredTimers.current.get(item.id));
       deferredTimers.current.set(item.id, null);
       deferredToasts.current.delete(item.id);
     }
-    setPriceEdit({ item, price });
+    setPriceEdit({ item, price, buyerId });
   };
   const closePriceEdit = () => {
     const { item } = priceEdit;
@@ -343,7 +343,7 @@ export default function ShoppingListView({
     if (deferredTimers.current.has(item.id)) armBuy(item);
   };
   const savePrice = async (price) => {
-    const { item } = priceEdit;
+    const { item, buyerId } = priceEdit;
     setPriceEdit(null);
     if (deferredTimers.current.has(item.id)) {
       deferredPrices.current.set(item.id, price);
@@ -352,7 +352,7 @@ export default function ShoppingListView({
     }
     // booked meanwhile (the app went to the background): the price goes to the stored copy
     await commitsRef.current.get(item.id);
-    if (await storePaidPrice(item.id, price)) reloadBudget();
+    if (await storePaidPrice(item.id, price, buyerId)) reloadBudget();
   };
 
   useEffect(() => {

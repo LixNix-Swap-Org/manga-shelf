@@ -9,7 +9,7 @@ const { badRequest, HttpError } = require('../../errors');
 const { qstr } = require('../../lib/query');
 const tcgdex = require('./tcgdex');
 const sets = require('./sets');
-const { dexOfGerman, pokemonOfJapanese } = require('./dexNames');
+const { dexOfGerman, germanName, pokemonOfJapanese } = require('./dexNames');
 
 const MAX_LOCAL = 120;
 const MAX_ONLINE = 80; // per language, so the longer German list does not crowd out the Japanese one
@@ -22,7 +22,10 @@ function readQuery(raw) {
     const q = (qstr(raw) || '').trim().slice(0, 80);
     if (!q) throw badRequest('Bitte einen Namen oder eine Nummer eingeben');
     const number = NUMBER.exec(q);
-    return { q, number: number ? { card: plain(number[1]), of: number[2] ? Number(number[2].replace(/\D/g, '')) : null } : null };
+    if (!number) return { q, number: null };
+    const card = plain(number[1]);
+    // "TG01/TG30", "RC5/RC25": the total is that of the gallery, which the card database mostly counts in with its set
+    return { q, number: { card, prefix: /^[a-z]*/.exec(card)[0], of: number[2] ? Number(number[2].replace(/\D/g, '')) : null } };
 }
 
 const fold = (text) => String(text || '').toLowerCase();
@@ -39,7 +42,7 @@ function local(ctx, { query }) {
     const hits = ctx.db.prepare(`SELECT c.* FROM cards c WHERE c.set_id IN (${[...rows.keys()].map(() => '?').join(',')}) AND (c.shelf_id IS NULL OR ${own.sql}) ORDER BY c.position, c.id`)
         .all(...rows.keys(), ...own.params)
         .filter((c) => (number
-            ? plain(c.number) === number.card && (number.of === null || rows.get(c.set_id).official === number.of)
+            ? plain(c.number) === number.card && (number.of === null || number.prefix || rows.get(c.set_id).official === number.of)
             : fold(c.name).includes(wanted) || fold(c.name_de).includes(wanted)))
         // of a set nobody collects only what somebody has
         .filter((c) => rows.get(c.set_id).followed || copies.has(c.id))
@@ -62,9 +65,11 @@ async function byNumber(ctx, number, cards) {
     const out = [];
     for (const lang of tcgdex.LANGS) {
         const fitting = new Set((await tcgdex.sets(ctx, lang)).filter((s) => s.official === number.of).map((s) => s.id));
-        if (!fitting.size) continue;
-        const found = await cards(lang, `localId=${encodeURIComponent(number.card)}`);
-        out.push(...found.filter((c) => fitting.has(c.set) && plain(c.number) === number.card).map((c) => ({ ...c, lang })));
+        if (!fitting.size && !number.prefix) continue;
+        // the source looks for a part of the number, so "TG" finds TG01 however many zeros were typed
+        const found = (await cards(lang, `localId=${encodeURIComponent(number.prefix || number.card)}`)).filter((c) => plain(c.number) === number.card);
+        const exact = found.filter((c) => fitting.has(c.set));
+        out.push(...(exact.length || !number.prefix ? exact : found).map((c) => ({ ...c, lang })));
     }
     return out;
 }
@@ -87,9 +92,12 @@ async function online(ctx, { query }) {
         if (number) hits = await byNumber(ctx, number, cards);
         else if (JAPANESE.test(q)) hits = (await cards('ja', `name=${encodeURIComponent(q)}`)).map((c) => ({ ...c, lang: 'ja' }));
         else hits = (await cards('de', `name=${encodeURIComponent(q)}`)).map((c) => ({ ...c, lang: 'de' }));
-        // the Pokémon of the hits in the other language, as long as they agree on one
+        // the Pokémon of the hits in the other language, as long as it is clear which one is meant: the name typed, else the
+        // only one whose name holds what was typed ("lavado"); a number has to name the same one in every set
         const dexes = new Set(hits.slice(0, MAX_ONLINE).map((c) => (c.lang === 'ja' ? pokemonOfJapanese(c.name)?.dex : dexOfGerman(c.name))).filter(Boolean));
-        const dex = number || !dexes.size ? [...dexes][0] : dexOfGerman(q) || pokemonOfJapanese(q)?.dex;
+        const named = number ? null : dexOfGerman(q) || pokemonOfJapanese(q)?.dex;
+        const meant = number || JAPANESE.test(q) ? [...dexes] : [...dexes].filter((d) => fold(germanName(d)).includes(fold(q)));
+        const dex = dexes.size ? named || (meant.length === 1 ? meant[0] : null) : null;
         if (dex) {
             const seen = new Set(hits.map((c) => `${c.lang}:${c.id}`));
             const langs = number ? tcgdex.LANGS : [JAPANESE.test(q) ? 'de' : 'ja'];

@@ -5,6 +5,7 @@ const catalogWrite = require('../lib/catalogWrite');
 const { hasAnyCopy, hasCopy } = require('../lib/copies');
 const { OWNED_STATUS } = require('../lib/owners');
 const { normalizeIsbn, isValidIsbn } = require('../lib/isbn');
+const { normalizeLanguage } = require('../lib/language');
 const { isBlank, isValidDate, parsePrice } = require('../lib/validate');
 const { touchVolumes } = require('../lib/volumeChanges');
 const { HttpError, badRequest, msg } = require('../errors');
@@ -84,12 +85,15 @@ function keepIsbn(ctx, volumeId, isbn) {
     touchVolumes(ctx, volumeId);
 }
 
-/** The series a scan names: created once, or the one of that shelf with the same title (a repeated save after a lost answer). */
+/**
+ * The series a scan names: created once, or the one of that shelf with the same title in the same language (a repeated save
+ * after a lost answer). The German edition never lands in the Japanese one.
+ */
 function seriesOf(ctx, entry, shelfId) {
     const title = typeof entry.title === 'string' ? entry.title.trim() : '';
-    const same = title && ctx.db.prepare(
-        "SELECT id FROM mangas WHERE shelf_id = ? AND lower(title) = lower(?) AND format = 'print' ORDER BY id LIMIT 1"
-    ).get(shelfId, title);
+    const language = normalizeLanguage(entry.language, mangas.defaultLanguageOf(ctx));
+    const same = title && ctx.db.prepare("SELECT id, language FROM mangas WHERE shelf_id = ? AND lower(title) = lower(?) AND format = 'print' ORDER BY id")
+        .all(shelfId, title).find((row) => normalizeLanguage(row.language) === language);
     if (same) return { id: same.id, title, created: false };
     const { body } = mangas.create(ctx, { body: { ...given(entry, SERIES_FIELDS), title: entry.title, shelf_id: shelfId } });
     return { id: body.id, title, created: true };

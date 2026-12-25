@@ -85,6 +85,15 @@ describe('the list', () => {
     expect(body.series[0]).toMatchObject({ title: 'Kaiju No. 8', alt_title: 'Kaijuu 8-gou', publisher: 'Carlsen', manga_passion_id: 1966, total_volumes: 16, cover_image: 'https://x/1.jpg' });
   });
 
+  it('keeps the German and the Japanese edition apart and names the language the ISBN tells', () => {
+    const items = classifyList([
+      entry('2', { book: book('Naruto', 1, { language: 'ja' }) }), entry('1', { book: book('Naruto', 1, { language: 'de' }) })
+    ], DEFAULT_STACK_OPTIONS);
+    expect(items.map((item) => item.kind)).toEqual(['new', 'new']);
+    const { body } = buildCommit(items, DEFAULT_STACK_OPTIONS, { seriesHits: new Map([['naruto', { language: 'de', author: 'Kishimoto' }]]) });
+    expect(body.series.map((s) => [s.key, s.language, s.author])).toEqual([['naruto', 'de', 'Kishimoto'], ['naruto|ja', 'ja', undefined]]);
+  });
+
   it('names the person of the list and of a single entry', () => {
     const mixed = [
       entry('3', { matched_manga: manga, matched_volume: volume({ id: 53 }), book: {} }, { who: 'nobody' }),

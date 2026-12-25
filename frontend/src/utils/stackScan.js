@@ -3,6 +3,7 @@
 // whole list, so changing "Für wen?" sorts the list anew. Nothing is stored before POST /api/scans/commit.
 import { FOR_ME, FOR_NOBODY, getVolumeDisplayTitle, ownerBody } from './volumeHelpers.js';
 import { buildScanPrefill, elsewhereText, OWNED_STATUSES, scanSeriesTitle, toIsbn13 } from './scanHelpers.js';
+import { getDefaultLanguage } from './editions.js';
 import { foldText } from './search.js';
 import { localToday } from './shoppingQueue.js';
 
@@ -15,7 +16,7 @@ const pick = (obj, keys) => (obj ? Object.fromEntries(keys.filter((key) => obj[k
 /** What the list needs of a lookup answer (it is kept in localStorage). */
 export const slimLookup = (data) => (data?.found ? {
   found: true,
-  book: pick(data.book, ['title', 'series', 'volume_number', 'volume_number_known', 'author', 'publisher', 'price', 'pages', 'release_year', 'cover_url']) || {},
+  book: pick(data.book, ['title', 'series', 'volume_number', 'volume_number_known', 'author', 'publisher', 'price', 'pages', 'release_year', 'cover_url', 'language']) || {},
   matched_manga: pick(data.matched_manga, ['id', 'title', 'cover_image', 'currency', 'can_edit']),
   matched_volume: pick(data.matched_volume, ['id', 'volume_number', 'type', 'notes', 'status', 'price', 'cover_image', 'owned_by_me', 'owners', 'owned_elsewhere']),
   candidates: (data.matched_candidates || []).map((c) => pick(c, ['id', 'title']))
@@ -96,7 +97,8 @@ export function classifyStack(entry, { who = FOR_ME, people = null, readOnlySeri
   if (!info.title) return { ...info, kind: 'unknown' };
   const number = numberKey(book.volume_number);
   if (manga) return { ...info, target: `m:${manga.id}:${number}`, kind: 'add', ready: true };
-  const seriesKey = foldText(info.title);
+  // the German and the Japanese edition of a title are two series
+  const seriesKey = `${foldText(info.title)}${book.language && book.language !== getDefaultLanguage() ? `|${book.language}` : ''}`;
   return { ...info, seriesKey, target: `s:${seriesKey}:${number}`, kind: 'new', ready: true };
 }
 
@@ -135,7 +137,8 @@ export function newSeriesFields(item, hitForm) {
   // the publisher printed in the scanned volume wins; the cover of the hit is the series', the catalogue's one volume's
   return without({
     ...without(form), ...without(pick(hit, ['alt_title', 'author', 'publisher', 'language', 'status', 'tags', 'description', 'cover_image', 'manga_passion_id', 'work_key'])),
-    total_volumes: total ? Number(total) || null : null, title: item.title, ...(form.publisher ? { publisher: form.publisher } : {})
+    total_volumes: total ? Number(total) || null : null, title: item.title, ...(form.publisher ? { publisher: form.publisher } : {}),
+    ...(form.language ? { language: form.language } : {})
   });
 }
 

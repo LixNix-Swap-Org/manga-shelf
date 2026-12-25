@@ -19,7 +19,7 @@ export function yearDelta(current, previous, year) {
 
 /**
  * "Mein Manga-Jahr" on top of the reading tab (GET /api/stats/year): read volumes and pages against the year before,
- * series started, own copies bought with their list price, the most read series and the strongest month. The year can
+ * series started, own copies bought with the price paid, the most read series and the strongest month. The year can
  * be picked among the years with a dated read or purchase; the reader is the one chosen for the reading tab.
  */
 export default function YearReviewCard({ userId, shelfId = null, onNavigate }) {

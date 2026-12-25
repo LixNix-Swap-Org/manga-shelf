@@ -260,6 +260,21 @@ describe('ShoppingListView with the budget', () => {
     expect(p.handleQuickBuy).toHaveBeenCalledWith(1, { price: 4.5 });
   });
 
+  it('a price changed after the buy went through reaches the copy of the person it was for', async () => {
+    const people = [{ user_id: 1, username: 'max' }, { user_id: 2, username: 'joerg' }];
+    await open({ people });
+    fireEvent.change(screen.getByLabelText('Für wen?'), { target: { value: '2' } });
+    buy();
+    fireEvent.click(screen.getByRole('button', { name: 'Preis ändern' }));
+    fireEvent(window, new Event('pagehide')); // the app goes to the background: booked at the old price
+    await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+    fireEvent.change(screen.getByLabelText('Bezahlter Preis'), { target: { value: '4,50' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Speichern' }));
+    await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+    const put = fetchMock.mock.calls.find(([url]) => String(url).includes('/api/budget/purchases/1'));
+    expect(JSON.parse(put[1].body)).toEqual({ price: 4.5, user_id: 2 });
+  });
+
   it('closing the dialog keeps the buy; undo takes amount and buy back', async () => {
     const p = await open();
     buy();

@@ -94,7 +94,7 @@ export default function AddMangaModal({ isOpen, onClose, onSuccess, onSeriesCrea
       replacePreview('');
       return undefined;
     }
-    const opened = { ...EMPTY_FORM, ...editionDefaults(), ...(prefill?.form || {}) };
+    const opened = { ...EMPTY_FORM, ...editionDefaults(prefill?.form?.language), ...(prefill?.form || {}) };
     openedFormRef.current = opened;
     setForm(opened);
     setScanVolume(prefill?.volume || null);

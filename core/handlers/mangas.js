@@ -441,4 +441,4 @@ function remove(ctx, { params }) {
     return { body: { success: true, trash_id: trashId } };
 }
 
-module.exports = { list, create, detail, update, catalogReset, remove, tags, createEdition, linkWork, readMangaFields, COLLECTING_STATUSES };
+module.exports = { list, create, detail, update, catalogReset, remove, tags, createEdition, linkWork, readMangaFields, defaultLanguageOf, COLLECTING_STATUSES };

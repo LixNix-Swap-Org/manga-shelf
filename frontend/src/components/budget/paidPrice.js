@@ -2,10 +2,13 @@ import api from '../../utils/api';
 import { notify } from '../../utils/notify';
 import { t } from '../../i18n/index.js';
 
-/** Stores the price really paid for the own copy of a volume; tells the user either way. Resolves true when stored. */
-export async function storePaidPrice(volumeId, price) {
+/**
+ * Stores the price really paid for the copy bought last, the own one or that of `buyerId`; tells the user either way.
+ * Resolves true when stored.
+ */
+export async function storePaidPrice(volumeId, price, buyerId = null) {
   try {
-    await api.put(`/api/budget/purchases/${volumeId}`, { price });
+    await api.put(`/api/budget/purchases/${volumeId}`, { price, ...(buyerId === null ? {} : { user_id: buyerId }) });
     notify.success(t('Kaufpreis gespeichert'));
     return true;
   } catch (err) {

@@ -2,6 +2,14 @@
 
 Die vollständige Liste jeder Version ab 4.0.0 auf Deutsch, für „Was ist neu“ in der App. Versionen, Abschnitte und Punkte entsprechen `CHANGELOG.md`; „Für alle“ und die Hinweise vor dem Update (`### Before updating (de)`) stehen dort.
 
+## 4.6.0-beta.6 – 2026-12-25
+
+### Korrekturen
+- **Scans halten die Sprachen auseinander** (`core/isbnLookup.js`, `core/handlers/scans.js`): Die ISBN-Suche und „Mehrere Bände scannen“ erkannten eine Reihe nur am Titel, sodass ein deutscher Band in der gleichnamigen japanischen Reihe landen konnte. Jetzt entscheidet die Gruppe der ISBN (978-3 Deutsch, 978-4 Japanisch, 978-0/1 Englisch), eine neue Reihe bekommt diese Sprache, und die Liste trennt beide Ausgaben. Eine Reihe, die auf Deutsch steht und keine deutsche ISBN enthält, wird wie bisher erkannt.
+- **„Preis ändern“ in „Mein Budget“** (`PUT /api/budget/purchases/:id`) änderte das älteste eigene Exemplar, auch wenn der Band für jemand anderen gekauft war, oder antwortete ohne eigenes Exemplar mit 404. Jetzt trifft es das zuletzt gekaufte Exemplar, `user_id` nennt die Person, für die gekauft wurde (Admins).
+- **Kartensuche** (`core/modules/cards/search.js`): Ein Teil des Namens („Lavado“) bringt auch die japanischen Karten; eine Nummer, die in zwei Sets zu verschiedenen Pokémon gehört, holt nicht mehr die Karten des einen dazu; Nummern der Galerien („TG01/TG30“) werden gefunden. „… mit doppelten“ steht nur noch da, wenn es Doppelte gibt.
+- **Jahresprotokoll** (Migration 79): Ein verliehenes Exemplar des Haushalts, das jemand übernimmt, zählt als dessen Ausleihe. `GET /api/stats/year` rechnet mit dem bezahlten Preis wie bei Exemplaren, die weg sind (die Summe sprang beim Löschen eines solchen Bandes), und `years` nennt keine Jahre mehr, in denen ein Konto mit verborgener Anime-Liste nur Anime geschaut hat.
+
 ## 4.6.0-beta.5 – 2026-12-25
 
 ### Änderungen

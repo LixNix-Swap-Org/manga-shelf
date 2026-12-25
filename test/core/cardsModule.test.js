@@ -31,7 +31,7 @@ function fakeTcgdex() {
         'ja/J1-007': () => ({ rarity: 'None', variants: { normal: true }, pricing: { cardmarket: null } })
     };
     const answers = {
-        'de/sets': () => [{ id: 'tst', name: 'Testset', cardCount: { official: 3, total: 4 } }, { id: 'A1a', name: 'Pocket', cardCount: { official: 68, total: 86 } }],
+        'de/sets': () => [{ id: 'tst', name: 'Testset', cardCount: { official: 3, total: 4 } }, { id: 'two', name: 'Zweites', cardCount: { official: 3, total: 3 } }, { id: 'A1a', name: 'Pocket', cardCount: { official: 68, total: 86 } }],
         'ja/sets': () => [{ id: 'J1', name: '30th CELEBRATION', cardCount: { official: 103, total: 103 } }, { id: 'CS1a', name: 'x', cardCount: { official: 1, total: 1 } }],
         'de/sets/tst': () => de,
         'en/sets/tst': () => ({ id: 'tst', cards: [{ id: 'tst-002', image: 'https://assets.tcgdex.net/en/sv/tst/002' }] }),
@@ -39,6 +39,10 @@ function fakeTcgdex() {
         'de/cards?name=lavados': () => [{ id: 'tst-002', localId: '002', name: 'Lavados' }, { id: 'A1a-011', localId: '011', name: 'Lavados' }],
         'ja/cards?dexId=eq:146': () => [{ id: 'J1-006', localId: '006', name: 'ファイヤー' }],
         'de/cards?localId=2': () => [{ id: 'tst-002', localId: '002', name: 'Lavados' }, { id: 'zzz-2', localId: '2', name: 'Anderes' }],
+        'de/cards?name=lavado': () => [{ id: 'tst-002', localId: '002', name: 'Lavados' }, { id: 'tst-009', localId: '009', name: 'Lavados & Kapu-Riki' }],
+        'de/cards?localId=1': () => [{ id: 'tst-001', localId: '001', name: 'Pikachu' }, { id: 'two-1', localId: '1', name: 'Lavados' }],
+        'de/cards?localId=tg': () => [{ id: 'tst-TG01', localId: 'TG01', name: 'Professors Forschung' }, { id: 'tst-TG10', localId: 'TG10', name: 'Hundemon' }],
+        'ja/cards?localId=tg': () => [],
         'de/cards?dexId=eq:146': () => [{ id: 'tst-002', localId: '002', name: 'Lavados' }, { id: 'tst-004', localId: '004', name: 'Lavados-ex' }]
     };
     const fetch = async (url) => {
@@ -80,7 +84,7 @@ test('cards: 404 while the module is off, then an empty collection', async () =>
 
 test('cards: the catalog leaves out Pocket and mislabelled sets, a set is loaded once with English stand-in images', async () => {
     const { ed, admin, source, addSet, cardsOf } = await setup();
-    assert.deepEqual((await ed('GET', '/cards/catalog?lang=de')).body.sets.map((s) => [s.id, s.set_id]), [['tst', null]]);
+    assert.deepEqual((await ed('GET', '/cards/catalog?lang=de')).body.sets.map((s) => [s.id, s.set_id]), [['tst', null], ['two', null]]);
     assert.deepEqual((await ed('GET', '/cards/catalog?lang=ja')).body.sets.map((s) => s.id), ['J1']);
     assert.equal((await ed('GET', '/cards/catalog?lang=fr')).status, 400);
     const set = await addSet();
@@ -260,6 +264,10 @@ test('cards: Japanese cards show the German name, the search finds both language
     const online = async (q) => (await ed('GET', `/cards/online?q=${encodeURIComponent(q)}`)).body.hits;
     assert.deepEqual((await online('lavados')).map((h) => [h.lang, h.number, h.set.name, h.related]), [['de', '002', 'Testset', false], ['ja', '006', '30th CELEBRATION', true]]);
     assert.deepEqual((await online('002/3')).map((h) => `${h.lang} ${h.number}`), ['de 002', 'de 004', 'ja 006']);
+    // a part of the name finds the same Pokémon, a number two sets use for different Pokémon brings no others along
+    assert.deepEqual((await online('lavado')).map((h) => `${h.lang} ${h.number}`), ['de 002', 'de 009', 'ja 006']);
+    assert.deepEqual((await online('001/3')).map((h) => h.name), ['Pikachu', 'Lavados']);
+    assert.deepEqual((await online('TG1/TG30')).map((h) => h.number), ['TG01'], 'a gallery is counted in with its set');
     assert.equal((await ed('GET', '/cards/online?q=25')).body.code, 'CARD_NUMBER');
     const { counts, total } = (await ed('GET', '/cards/online?q=lavados')).body;
     assert.deepEqual([total, counts], [2, { de: 1, ja: 1 }]);

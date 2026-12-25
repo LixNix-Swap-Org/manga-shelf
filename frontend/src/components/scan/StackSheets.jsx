@@ -3,6 +3,7 @@ import { useId, useState } from 'react';
 import { X } from 'lucide-react';
 import useDialogA11y from '../../hooks/useDialogA11y';
 import { currencySymbol } from '../../utils/format';
+import { editionLanguage } from '../../utils/editions';
 import { foldText } from '../../utils/search';
 import { FOR_ME, FOR_NOBODY } from '../../utils/volumeHelpers';
 import { readPriceInput } from '../../utils/stackScan';
@@ -97,7 +98,9 @@ function ManualForm({ item, mangas, onResolve }) {
   const [title, setTitle] = useState(matched?.title || item.title || '');
   const [number, setNumber] = useState(book.volume_number_known ? String(book.volume_number) : '');
   const [busy, setBusy] = useState(false);
-  const known = mangas.find((m) => m.format !== 'webtoon' && foldText(m.title) === foldText(title));
+  const named = mangas.filter((m) => m.format !== 'webtoon' && foldText(m.title) === foldText(title));
+  // among several editions the one in the language of the ISBN
+  const known = named.find((m) => book.language && editionLanguage(m) === book.language) || named[0];
   const submit = async (e) => {
     e.preventDefault();
     if (!title.trim() || !number.trim() || busy) return;

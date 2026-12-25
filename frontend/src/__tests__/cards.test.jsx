@@ -276,7 +276,7 @@ describe('the search and single cards', () => {
     show();
     const tile = await screen.findByRole('button', { name: /^Einzelne Karten/ });
     expect(tile.textContent).toBe('Einzelne Karten aus 2 Sets3 Karten');
-    expect(document.getElementById('card-totals').textContent).toMatch(/^3 verschiedene Karten/);
+    expect(document.getElementById('card-totals').textContent).toMatch(/^3 verschiedene Karten · Wert/); // no "mit doppelten" without a double
     fireEvent.click(tile);
     expect(await screen.findByRole('heading', { name: 'Einzelne Karten' })).toBeTruthy();
     expect((await screen.findByRole('listitem')).textContent).toContain('014/94 · Fatale Flammen1× · Near Mint');
