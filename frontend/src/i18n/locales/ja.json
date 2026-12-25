@@ -206,6 +206,7 @@
   "Als vorbestellt eintragen": "予約済みとして登録",
   "Als vorhanden (mir)": "所持にする(自分)",
   "Als vorhanden markieren…": "所持にする…",
+  "Als weiteres Exemplar eintragen": "もう1冊として登録",
   "Alter Status „Gelesen“": "以前のステータス「既読」",
   "Alternative Fassung": "別バージョン",
   "Alternativer Titel": "別タイトル",
@@ -338,6 +339,7 @@
   "Auch dein Konto „{name}“ hat darin kein Passwort: ein neues setzt danach nur ein anderer Admin in der Benutzerverwaltung oder der Konsolenbefehl „{command}“ auf dem Server.": "あなたのアカウント「{name}」にもパスワードがありません。その後、新しいパスワードを設定できるのは、ユーザー管理での別の管理者か、サーバー上のコンソールコマンド「{command}」だけです。",
   "Auch die Ausleihe an {names} geht verloren.": "{names} への貸し出し情報も失われます。",
   "Auch für automatische Aktualisierungen verwenden": "自動更新にも使う",
+  "Auch für mich eintragen": "自分の分も登録",
   "Auch gelöscht werden: {list}.": "次のものも削除されます: {list}。",
   "Auch {n} Sonderausgabe/Schuber|Auch {n} Sonderausgaben/Schuber": {
     "other": "特別版/ボックスセットも{n}点"
@@ -381,6 +383,7 @@
   "Aus der App": "アプリから",
   "Aus der Franchise genommen": "フランチャイズから外しました",
   "Aus der Franchise nehmen": "フランチャイズから外す",
+  "Aus der Liste nehmen": "リストから外す",
   "Aus der Sammlung entfernen": "コレクションから削除",
   "Aus der Sammlung entfernt": "コレクションから削除しました",
   "Aus {n} Reihe, von der du Bände hast.|Aus {n} Reihen, von denen du Bände hast.": {
@@ -523,6 +526,7 @@
   "Band-Nummer, ISBN oder URL erforderlich": "巻数、ISBN、URLのいずれかが必要です",
   "Bandcover werden geladen…": "巻の表紙を読み込み中…",
   "Bandnummer": "巻数",
+  "Bandnummer fehlt": "巻数がありません",
   "Bandnummer in einer Reihen-Zeile wird ignoriert": "シリーズ行の巻数は無視されます",
   "Bandnummer unbekannt – bitte eintragen und hinzufügen.": "巻数が不明です – 入力してから追加してください。",
   "Bandnummer von 0 bis 5000, z. B. 12": "0〜5000の巻数(例: 12)",
@@ -587,6 +591,11 @@
   "Bereiche für mich": "自分に表示する項目",
   "Bereit zum Zurücksetzen auf v{version}": "v{version}に戻す準備ができました",
   "Bereit zur Installation": "インストールの準備ができました",
+  "Bereit, eigenes Exemplar": "準備完了、自分の1冊",
+  "Bereit, fehlte dir noch": "準備完了、未所持だった巻",
+  "Bereit, neu in der Reihe": "準備完了、シリーズに新しく追加",
+  "Bereit, war „{status}“": "準備完了、以前は「{status}」",
+  "Bereit, weiteres Exemplar": "準備完了、もう1冊",
   "Bereits im Handel": "すでに発売中",
   "Beschreibung": "説明",
   "Beschreibung ausgeblendet, bis du die erste Folge gesehen hast.": "最初の話を視聴するまで、あらすじは非表示です。",
@@ -618,6 +627,7 @@
   "Bewertungen anderer sind ausgeblendet, bis du den Anime abgeschlossen oder selbst bewertet hast.": "このアニメを完結するか自分で評価するまで、他の人の評価は非表示です。",
   "Bewertungen von IMDb, Rotten Tomatoes und Metacritic in „Filme & Serien“ (Beta). Der kostenlose Schlüssel reicht für 1.000 Abfragen am Tag; jede Bewertung bleibt 7 Tage gespeichert.": "「映画とドラマ」（ベータ）でIMDb、Rotten Tomatoes、Metacriticの評価を表示します。無料キーは1日1,000件まで。各評価は7日間保存されます。",
   "Bezahlter Preis": "支払った価格",
+  "Bezahlter Preis ({currency})": "支払った価格({currency})",
   "Bezeichnung": "名称",
   "Bild": "画像",
   "Bild ist größer als 15 MB": "画像が15 MBを超えています",
@@ -843,6 +853,7 @@
   "Datum speichern": "日付を保存",
   "Datum ändern": "日付を変更",
   "Dauert länger als üblich": "通常より時間がかかっています",
+  "Davon wird nichts gespeichert. Deine Sammlung bleibt, wie sie ist.": "どれも保存されません。コレクションはそのままです。",
   "Dazu Bände aus anderen Regalen. Ausgeschaltet verschwindet die Liste nur für dich; die Hinweise an den Reihen bleiben.": "ほかの棚の巻も含みます。オフにするとリストはあなたにだけ表示されなくなり、シリーズの表示は残ります。",
   "Dazu gehört": "関連作品",
   "Dazu gehört: {kinds}": "関連作品：{kinds}",
@@ -988,12 +999,14 @@
   "Die Folgenzahl kommt von der Quelle und lässt sich nur bei manuellen Einträgen ändern": "話数は情報源から取得されるため、手動の項目でのみ変更できます",
   "Die Folgenzahl muss eine ganze Zahl ab 0 sein.": "話数は0以上の整数にしてください。",
   "Die Google Cloud Console öffnen und ein Projekt anlegen oder auswählen.": "Google Cloud Consoleを開き、プロジェクトを作成または選択します。",
+  "Die ISBN wird mitgespeichert, damit der Band beim nächsten Scan gefunden wird.": "ISBNも保存されるので、次のスキャンでこの巻が見つかります。",
   "Die ISBN-Suche braucht eine Verbindung zum Server.": "ISBN検索にはサーバーへの接続が必要です。",
   "Die Kamera ließ sich nicht starten.": "カメラを起動できませんでした。",
   "Die Kamera wird gerade von einer anderen App benutzt.": "カメラは現在、別のアプリが使用中です。",
   "Die Kopie an den zweiten Ort ist fehlgeschlagen": "2 つ目の保存先へのコピーに失敗しました",
   "Die Kopie an den zweiten Ort ist fehlgeschlagen.": "2 つ目の保存先へのコピーに失敗しました。",
   "Die Kopie an den zweiten Ort ist fehlgeschlagen: {reason}": "2 つ目の保存先へのコピーに失敗しました: {reason}",
+  "Die Liste ist voll ({max} Bände). Speichere sie erst, dann geht es weiter.": "リストがいっぱいです({max} 巻)。先に保存すると続けられます。",
   "Die Liste wird aus dem lokalen Speicher dieses Geräts bereitgestellt (Stand: {stand}).": "リストはこの端末のローカルストレージから表示されています(日時: {stand})。",
   "Die Liste wird aus dem lokalen Speicher dieses Geräts bereitgestellt.": "リストはこの端末のローカルストレージから表示されています。",
   "Die Liste wird noch geladen…": "リストはまだ読み込み中です…",
@@ -1071,6 +1084,7 @@
   "Diese ISBN gehört zu „{title}“.": "このISBNは「{title}」のものです。",
   "Diese ISBN passt zu einer anderen Reihe der Sammlung.": "このISBNは、コレクション内の別のシリーズに一致します。",
   "Diese Prüfung gilt bis {expires} Uhr.": "この確認は{expires}まで有効です。",
+  "Diese Reihe hast du noch nicht. Sie wird beim Speichern mit angelegt.": "このシリーズはまだありません。保存時に作成されます。",
   "Diese Reihe hat {n} Kapitel – mehr geht nicht.|Diese Reihe hat {n} Kapitel – mehr geht nicht.": {
     "other": "このシリーズは全{n}話です。それ以上は入力できません。"
   },
@@ -1191,6 +1205,7 @@
   "Eigenes Monatslimit, Vorschau auf die nächsten drei Monate und der wirklich bezahlte Preis in Radar, Einkaufsliste und Statistik. Jede Person sieht nur ihr eigenes.": "自分の月間上限、今後3か月の見通し、実際に支払った価格をレーダー・買い物リスト・統計に表示します。各自が見られるのは自分の分だけです。",
   "Eigenes Regal": "自分の棚",
   "Ein Administrator wurde bereits angelegt – bitte melde dich an.": "管理者はすでに作成されています – サインインしてください。",
+  "Ein Band ließ sich nicht speichern. Es wurde nichts gespeichert, der Band ist markiert.": "保存できない巻がありました。何も保存されていません。その巻に印が付いています。",
   "Ein Band zählt als gelesen, sobald ein Mitglied des Regals ihn gelesen hat.": "本棚のメンバーの誰かが読んだ巻は既読として数えます。",
   "Ein Bearbeiter kann Anime hinzufügen.": "編集者はアニメを追加できます。",
   "Ein Bearbeiter kann Titel hinzufügen.": "編集者がタイトルを追加できます。",
@@ -1218,6 +1233,7 @@
   "Eine Zelle ist zu lang (maximal {max} Zeichen)": "長すぎるセルがあります(最大{max}文字)",
   "Eine frühere Wiederherstellung wurde nicht sauber abgeschlossen. Die vorherige Datenbank liegt als {path}. Von Hand: Server stoppen, manga.db.bak nach manga.db kopieren (oder löschen, wenn die aktuelle Datenbank stimmt) und neu starten. Oder auf dem Server \"node scripts/admin.js rollback-aufraeumen\" ausführen (Docker: \"docker exec -it -u node manga-shelf node scripts/admin.js rollback-aufraeumen\", in der Server-Konsole \"rollback-aufraeumen\"): es prüft die aktuelle Datenbank und löscht die Kopie erst nach Bestätigung.": "以前の復元が正常に完了しませんでした。以前のデータベースは{path}にあります。手動の場合: サーバーを停止し、manga.db.bakをmanga.dbにコピーし(現在のデータベースが正しければ削除し)、再起動してください。またはサーバーで「node scripts/admin.js rollback-aufraeumen」を実行します(Docker: 「docker exec -it -u node manga-shelf node scripts/admin.js rollback-aufraeumen」、サーバーコンソールでは「rollback-aufraeumen」)。現在のデータベースを確認し、承認後にはじめてコピーを削除します。",
   "Eingeladen als {role}, wartet auf Antwort": "{role}として招待済み、返事待ち",
+  "Eingescannt ({n})": "スキャン済み({n})",
   "Eingeschränkt": "機能低下",
   "Einkauf": "買い物",
   "Einkauf – Einkaufsliste": "買い物 – 買い物リスト",
@@ -1261,6 +1277,7 @@
   },
   "Einträge": "項目数",
   "Einzelband": "単巻",
+  "Einzeln": "1冊ずつ",
   "Einzeln ausblenden": "個別表示を閉じる",
   "Einzeln zeigen": "個別に表示",
   "Einzelne Folgen": "各話",
@@ -1331,6 +1348,7 @@
   "Es gibt Hinweise vor dem Update, siehe „Für Admins“.": "更新前の注意があります。「管理者向け」を参照してください。",
   "Es gibt bereits einen Administrator – bitte anmelden": "管理者はすでに存在します – サインインしてください",
   "Es gibt noch kein tägliches Backup.": "日次バックアップはまだありません。",
+  "Es ist ein anderer Band": "別の巻です",
   "Es können nur neuere Versionen installiert werden.": "インストールできるのは、より新しいバージョンのみです。",
   "Es wird gerade schon ein Update vorbereitet.": "すでにアップデートを準備中です。",
   "Etwas ist schiefgegangen. Versuch es noch einmal.": "問題が発生しました。もう一度お試しください。",
@@ -1533,6 +1551,7 @@
   "Gegenseitig mit dir teilen": "あなたと相互に共有",
   "Gegenseitig teilen lässt sich nur mit deinem eigenen Konto": "相互共有は自分のアカウントとのみ可能です",
   "Geh zurück zur App. Das Update geht dann von selbst weiter.": "アプリに戻ってください。更新は自動で続きます。",
+  "Geht auch mit einem Handscanner am USB-Anschluss.": "USB接続のハンドスキャナーでも使えます。",
   "Geht nur, wenn Manga Shelf über HTTPS aufgerufen wird.": "Manga Shelf を HTTPS で開いている場合のみ使えます。",
   "Gekauft": "購入済み",
   "Gekauft bei": "購入先",
@@ -1638,6 +1657,7 @@
   "Gilt für dein Konto und zählt nur deine Käufe. Andere im Regal sehen es nicht.": "あなたのアカウントに適用され、あなたの購入だけを数えます。本棚の他の人には見えません。",
   "Gilt für deinen eigenen Lesestatus ({name}).": "あなた自身の既読状況({name})に適用されます。",
   "Gilt für deinen eigenen Lesestatus.": "あなた自身の既読状況に適用されます。",
+  "Gilt für die ganze Liste": "リスト全体に適用されます",
   "Gilt für neue Bewertungen. Bei jedem Anime lässt sich das einzeln ändern.": "新しい評価に適用されます。アニメごとに変更できます。",
   "Girls Love": "ガールズラブ",
   "GitHub ist nicht erreichbar.": "GitHubに接続できません。",
@@ -1657,10 +1677,14 @@
   "Guidebook": "ガイドブック",
   "Gut": "良い",
   "Gut (Normal gelesen)": "良(通常の読書による使用感)",
+  "Gültige Bandnummer erforderlich": "有効な巻数が必要です",
   "Gültige manga_id und Bandnummer erforderlich": "有効なmanga_idと巻数が必要です",
   "HTTPS": "HTTPS",
+  "Halte die Barcodes nacheinander in den Rahmen. Hier siehst du dann, was du eingescannt hast. Gespeichert wird erst am Ende.": "バーコードを順番に枠に合わせてください。スキャンしたものがここに表示されます。保存は最後に行います。",
   "Halte die Kamera auf den Barcode der Rückseite. Der Scanner bleibt offen, jeder Band erscheint sofort unter „Gescannt“.": "裏表紙のバーコードにカメラを向けてください。スキャナーは開いたままで、巻はすぐに「スキャン済み」に表示されます。",
+  "Hast du schon, wird übersprungen": "すでに所持、スキップします",
   "Hat ein anderes deiner Regale Bände dieser Ausgabe, die hier fehlen, kannst du sie hier übernehmen.": "別の棚にこの版の巻があり、ここに無い場合はここで取り込めます。",
+  "Hat schon {owners}, wird übersprungen": "{owners} がすでに所持、スキップします",
   "Hauptansicht": "メインビュー",
   "Hauptgeschichte": "本編",
   "Hauptnavigation": "メインナビゲーション",
@@ -1708,9 +1732,11 @@
   "Höchstens {max} Exemplare pro Person": "1人あたり最大{max}冊まで",
   "Höchster Wert (€)": "評価額が高い順(€)",
   "ISBN / EAN-Barcode per Kamera scannen (funktioniert auch ohne HTTPS)": "ISBN / EANバーコードをカメラでスキャン(HTTPSなしでも動作します)",
+  "ISBN eintippen": "ISBNを入力",
   "ISBN entfernt": "ISBNを削除しました",
   "ISBN erforderlich": "ISBNが必要です",
   "ISBN {details} werden mit übernommen.": "ISBN {details}も一緒に取り込まれます。",
+  "ISBN {isbn}": "ISBN {isbn}",
   "ISBN {isbn} wird gesucht...": "ISBN {isbn}を検索中...",
   "ISBN „{isbn}“ ist keine gültige ISBN (wird trotzdem übernommen)": "ISBN「{isbn}」は有効なISBNではありません(そのまま取り込みます)",
   "ISBN „{isbn}“ wurde von Excel als Zahl gespeichert (Spalte als Text formatieren)": "ISBN「{isbn}」はExcelで数値として保存されています(列を文字列に設定してください)",
@@ -1761,6 +1787,7 @@
   "In die Einkaufsliste": "買い物リストへ",
   "In diesem Jahr ist noch keine Folge deiner Anime bekannt. Termine kennt AniList nur für die nächsten Wochen.": "今年はまだあなたのアニメの配信予定がありません。AniListが把握しているのは数週間先までの日付だけです。",
   "In diesem Monat erscheint keine Folge deiner Anime. Sobald ein Termin bekannt ist, steht er hier.": "今月はあなたのアニメの新しい話はありません。日付が分かりしだいここに表示されます。",
+  "In diesem Regal darfst du nur lesen": "この本棚は閲覧のみです",
   "In diesem Zeitraum wurde nichts mit Datum als gelesen markiert.": "この期間に、日付付きで既読にした巻はありません。",
   "In dieser Version hat sich für dich sichtbar nichts geändert.": "このバージョンであなたに見える変更はありません。",
   "In dieser Woche erscheint keine Folge deiner Anime. Sobald ein Termin bekannt ist, steht er hier.": "今週はあなたのアニメの新しい話はありません。日付が分かりしだいここに表示されます。",
@@ -1796,6 +1823,7 @@
   "Ja, beenden": "はい、終了する",
   "Ja, gesehen": "はい、視聴しました",
   "Ja, löschen": "はい、削除する",
+  "Ja, verwerfen": "はい、破棄します",
   "Ja, zuordnen": "はい、割り当てる",
   "Jahr": "年",
   "Jahr ({year})": "年({year})",
@@ -1910,6 +1938,7 @@
   "Keine Treffer. Ein Eintrag lässt sich auch unter „Manuell“ anlegen.": "一致するものがありません。項目は「手動」でも作成できます。",
   "Keine Verbindung zum Server.": "サーバーに接続できません。",
   "Keine Verbindung zum Server. Bei großen Backups kann auch das Upload-Limit eines Proxys die Ursache sein.": "サーバーに接続できません。大きなバックアップの場合、プロキシのアップロード上限が原因のこともあります。",
+  "Keine Verbindung zum Server. Die Liste bleibt hier, versuch es gleich noch einmal.": "サーバーに接続できません。リストは残ります。少ししてからもう一度お試しください。",
   "Keine Verbindung – bitte später erneut versuchen.": "接続できません – 後でもう一度お試しください。",
   "Keine Verbindung – die Änderung ist vorgemerkt und wird automatisch übertragen.": "接続できません – 変更は保留中で、自動的に送信されます。",
   "Keine Verbindung, und die Änderung ließ sich auf diesem Gerät nicht speichern (Speicher voll oder gesperrt).": "接続できず、変更もこの端末に保存できませんでした(ストレージがいっぱいか、ロックされています)。",
@@ -2049,8 +2078,12 @@
   "Liste als Text kopieren": "リストをテキストとしてコピー",
   "Liste der Filme und Serien durchsuchen": "映画とドラマのリストを検索",
   "Liste drucken": "リストを印刷",
+  "Liste mit {n} Band verwerfen?|Liste mit {n} Bänden verwerfen?": {
+    "other": "{n} 巻のリストを破棄しますか？"
+  },
   "Liste teilen": "リストを共有",
   "Liste teilen (z. B. per Messenger)": "リストを共有(メッセンジャーなど)",
+  "Liste verwerfen": "リストを破棄",
   "Liste weitergeben": "リストを渡す",
   "Liste wird abgeglichen": "リストを同期中",
   "Listenansicht": "リスト表示",
@@ -2147,10 +2180,12 @@
   "Mehr unter „Infos“": "続きは「情報」で",
   "Mehr – Menü schließen": "その他 – メニューを閉じる",
   "Mehr – Menü öffnen": "その他 – メニューを開く",
+  "Mehrere": "まとめて",
   "Mehrere Bände anlegen": "複数の巻を追加",
   "Mehrere Bände auf einmal als gelesen oder ungelesen markieren": "複数の巻を一度に既読または未読にする",
   "Mehrere Bände auf einmal hinzufügen": "複数の巻を一度に追加",
   "Mehrere Bände auswählen und gemeinsam ändern": "複数の巻を選択してまとめて変更",
+  "Mehrere Bände scannen": "複数の巻をスキャン",
   "Mehrere Reihen passen – bitte auswählen": "複数のシリーズが一致します – 選択してください",
   "Mehrere erfassen": "まとめて登録",
   "Mein Anime-Jahr {year}": "私のアニメ年間まとめ {year}",
@@ -2257,6 +2292,7 @@
   "Name (optional)": "名前（任意）",
   "Name der Franchise": "フランチャイズ名",
   "Name der Person": "相手の名前",
+  "Name der neuen Reihe": "新しいシリーズの名前",
   "Name des Regals": "棚の名前",
   "Name fehlt": "名前がありません",
   "Name oder Konto fehlt": "名前またはアカウントがありません",
@@ -2293,6 +2329,7 @@
   "Neu angefangen ({count}. Mal)": "最初から見直し（{count}回目）",
   "Neu angekündigt": "新たに発表",
   "Neu angekündigte Bände": "新たに発表された巻",
+  "Neu angelegt werden: {series}": "新しく作成: {series}",
   "Neu dazugekommen": "新しく追加",
   "Neu erzeugen": "再作成",
   "Neu in der Liste: {title}": "リストに追加しました: {title}",
@@ -2321,6 +2358,7 @@
   "Neue Notiz": "新しいメモ",
   "Neue Reihe anlegen": "新しいシリーズを追加",
   "Neue Reihe „{q}“ anlegen": "新しいシリーズ「{q}」を追加",
+  "Neue Reihe, wird mit angelegt": "新しいシリーズ、一緒に作成します",
   "Neue Reihen starten in dieser Sprache.": "新しいシリーズはこの言語で始まります。",
   "Neue Serien aus dem Verlauf automatisch in die gemeinsame Liste aufnehmen": "履歴にある新しい作品を共有リストに自動で追加する",
   "Neue Staffel": "新シーズン",
@@ -2397,6 +2435,7 @@
   "Nichts zu importieren": "インポートするものがありません",
   "Niedrig": "低",
   "Noch für niemanden (Haushalt)": "まだ誰のものでもない（家庭）",
+  "Noch ist nichts gespeichert.": "まだ何も保存されていません。",
   "Noch kein Anime, den mehrere Accounts schauen oder planen. Sobald zwei Personen denselben Eintrag haben, siehst du hier, wer wo steht.": "複数のアカウントが視聴中または予定にしているアニメはまだありません。2人が同じ作品を持つと、ここに進み具合が表示されます。",
   "Noch kein Exemplar.": "まだコピーがありません。",
   "Noch kein Limit, nur für dich sichtbar": "上限は未設定、あなただけに表示",
@@ -2419,9 +2458,12 @@
   "Noch nicht angesehen.": "まだ閲覧されていません。",
   "Noch nicht bestellt": "未注文",
   "Noch nicht erlaubt. Schalte den Schalter für Manga Shelf ein und komm zurück.": "まだ許可されていません。Manga Shelf のスイッチをオンにして戻ってください。",
+  "Noch nicht geprüft": "まだ確認していません",
   "Noch nicht in der Liste": "まだリストにありません",
+  "Noch nichts bereit": "準備できた巻はまだありません",
   "Noch nichts in der Sammlung": "コレクションはまだ空です",
   "Noch nie geprüft": "未確認",
+  "Noch offen, wird nicht gespeichert": "未確定、保存されません",
   "Noch ungelesen": "未読",
   "Noch ungelesen (SuB): {count}": "まだ未読(積読): {count}",
   "Notiz": "メモ",
@@ -2512,6 +2554,8 @@
   "Oft eine zweite Ausgabe – sonst ein Doppel, das zusammengehört.": "多くは第2版です。そうでなければ、1つにまとめるべき重複です。",
   "Ohne Auswahl werden keine Bände angelegt.": "選択しない場合、巻は作成されません。",
   "Ohne Autor": "作者なし",
+  "Ohne Datum": "日付なし",
+  "Ohne HTTPS gibt es kein Live-Bild. Fotografiere die Barcodes einzeln oder tippe die ISBN ein.": "HTTPSがないとライブ映像は使えません。バーコードを1つずつ撮影するか、ISBNを入力してください。",
   "Ohne Server nutzen": "サーバーなしで使う",
   "Ohne Server weiterarbeiten": "サーバーなしで続ける",
   "Ohne Server – die Sammlung liegt nur hier": "サーバーなし – コレクションはここにのみ保存されます",
@@ -2544,6 +2588,7 @@
   "Papierkorb leeren": "ごみ箱を空にする",
   "Papierkorb wird geladen…": "ごみ箱を読み込み中…",
   "Papierkorb-Eintrag nicht gefunden": "ごみ箱の項目が見つかりません",
+  "Passt zu mehreren Reihen": "複数のシリーズに該当します",
   "Passt zu „{title}“ im Regal": "本棚の「{title}」に一致",
   "Passwort": "パスワード",
   "Passwort darf höchstens {max} Bytes lang sein": "パスワードは{max}バイト以内にしてください",
@@ -2629,6 +2674,7 @@
   "Regal angelegt": "本棚を作成しました",
   "Regal eines Benutzers mitnutzen": "ユーザーの本棚を共有",
   "Regal filtern": "本棚で絞り込む",
+  "Regal für neue Reihen": "新しいシリーズの本棚",
   "Regal gelöscht": "本棚を削除しました",
   "Regal gespeichert": "棚を保存しました",
   "Regal löschen": "本棚を削除",
@@ -2742,7 +2788,10 @@
   "Sammlungswert geteilt durch {count}": "コレクションの評価額 ÷ {count}",
   "Sammlungswert je Monat": "1か月あたりのコレクション評価額",
   "Scan entfernen: {label}": "スキャンを削除: {label}",
+  "Scan-Art": "スキャン方法",
   "Scan-Hinweis schließen": "スキャンのお知らせを閉じる",
+  "Scan-Liste zurückgenommen": "スキャンリストの保存を取り消しました",
+  "Scanne weiter oder trage die offenen Bände ein.": "スキャンを続けるか、未確定の巻を入力してください。",
   "Scanne...": "スキャン中...",
   "Scannen": "スキャン",
   "Scanner ist geöffnet…": "スキャナーを開いています…",
@@ -2770,9 +2819,12 @@
   "Schnellzugriff": "クイックアクセス",
   "Schon angekommen?": "もう届きましたか?",
   "Schon bestellt in: {places}": "注文済み: {places}",
+  "Schon gescannt": "スキャン済みです",
   "Schon gesehen: {names}": "視聴済み：{names}",
+  "Schon im Haushalt, wird übersprungen": "家庭にすでにあり、スキップします",
   "Schon in einem anderen Regal, hier würden sie doppelt angelegt: {titles} ({count})": "すでに別の本棚にあり、ここでは重複して作成されます: {titles}({count})",
   "Schon vorhanden in: {places}": "所持済み: {places}",
+  "Schon vorhanden, wird übersprungen": "すでにあり、スキップします",
   "Schreibweise „{alias}“ entfernen": "表記「{alias}」を削除",
   "Schreibweisen unten auswählen, dann den gemeinsamen Namen festlegen": "下で表記を選んでから、共通の名前を設定してください",
   "Schreibweisen vereinheitlichen": "表記を統一",
@@ -2985,6 +3037,7 @@
   "Steelbook": "Steelbook",
   "Steht in der Server-Konsole bzw. im Log beim Start („Einrichtungscode für das erste Admin-Konto“) oder ist der Wert von SETUP_TOKEN.": "サーバー起動時のコンソールまたはログ(「Einrichtungscode」を含む行)に表示されるか、SETUP_TOKENの値です。",
   "Steht nicht auf der Einkaufsliste": "買い物リストに載っていません",
+  "Steht schon in der Liste, zählt nur einmal": "すでにリストにあり、1回だけ数えます",
   "Stimmen: {count}": "投票数：{count}",
   "Streaming & digital": "配信・デジタル",
   "Strg K": "Ctrl K",
@@ -3094,6 +3147,7 @@
   "Trotzdem als komplett markieren": "それでも全話視聴済みにする",
   "Trotzdem anzeigen": "それでも表示",
   "Trotzdem einspielen (nicht empfohlen)": "それでも復元する(非推奨)",
+  "Trotzdem eintragen": "それでも登録",
   "Trotzdem speichern": "このまま保存",
   "Typ": "種類",
   "Typ (Einzelband, Special Edition, Schuber oder Special), Nummer, Status und optional Preis oder Coverfoto eingeben": "種類(単巻、Special Edition、ボックスセット、Special)、番号、ステータスを入力し、必要に応じて価格やカバー写真を追加します",
@@ -3164,10 +3218,12 @@
   "Ungültige Farbe": "無効な色です",
   "Ungültige Filter": "無効なフィルター",
   "Ungültige ID": "IDが正しくありません",
+  "Ungültige ISBN": "無効なISBN",
   "Ungültige ISBNs": "無効なISBN",
   "Ungültige Kaufentscheidung (erlaubt: skip, buy oder leer)": "購入の選択が無効です（使用可能: skip、buy または空）",
   "Ungültige Lese-Änderung": "既読の変更が正しくありません",
   "Ungültige Liste der Titel": "タイトルの一覧が無効です",
+  "Ungültige Liste neuer Reihen": "新しいシリーズのリストが無効です",
   "Ungültige MAL-ID": "MAL IDが正しくありません",
   "Ungültige MP-Band-ID „{value}“": "MPの巻ID「{value}」が無効です",
   "Ungültige Papierkorb-ID": "ごみ箱のIDが正しくありません",
@@ -3184,6 +3240,7 @@
   "Ungültige Rolle (owner, editor oder viewer)": "無効な役割です（owner、editor、viewer のいずれか）",
   "Ungültige Rückgängig-Daten": "元に戻すデータが無効です",
   "Ungültige Rückgängig-Daten (erwartet: undo_token der Sammelbearbeitung)": "元に戻すデータが正しくありません(一括編集のundo_tokenが必要です)",
+  "Ungültige Scan-Liste (1 bis {max} Bände)": "スキャンリストが無効です(1～{max} 巻)",
   "Ungültige Season": "無効なシーズンです",
   "Ungültige Seitenzahl": "ページ数が正しくありません",
   "Ungültige Seitenzahl „{value}“": "ページ数「{value}」が無効です",
@@ -3210,6 +3267,7 @@
   "Ungültiger Browser": "無効なブラウザ",
   "Ungültiger Dateiname: {text}": "ファイル名が正しくありません: {text}",
   "Ungültiger Eintrag Nr. {number}": "項目{number}が正しくありません",
+  "Ungültiger Eintrag in der Scan-Liste": "スキャンリストに無効な項目があります",
   "Ungültiger Eintrag in volume_numbers (Text oder Zahl, 1 bis {max_length} Zeichen)": "volume_numbersの項目が正しくありません(文字列または数値、1～{max_length}文字)",
   "Ungültiger Lauf": "無効な実行です",
   "Ungültiger Lesezeitpunkt (erwartet: JJJJ-MM-TT HH:MM:SS, UTC)": "読了日時が正しくありません(形式: YYYY-MM-DD HH:MM:SS、UTC)",
@@ -3435,6 +3493,7 @@
   "Weiter mit Band {volume}": "{volume}巻から続ける",
   "Weiter mit Band {volume} · {unread} ungelesen": "{volume}巻から続ける · 未読{unread}",
   "Weiter mit {volume}": "{volume}から続ける",
+  "Weiter scannen": "スキャンを続ける",
   "Weiter sind: {names} – bei Spoilern aufpassen.": "先に進んでいる人：{names} – ネタバレに注意。",
   "Weiter zur Sammlung": "コレクションへ進む",
   "Weitere Exemplare zählen im Wert mit, nicht bei den Bänden.": "追加の冊は金額に含まれ、巻数には含まれません。",
@@ -3452,7 +3511,9 @@
   "Weiterlesen": "続きを読む",
   "Welche Folge hast du gesehen?": "どの話まで視聴しましたか？",
   "Welche Geräte Mitteilungen bekommen, siehst du unter Konto → Geräte.": "通知を受け取る端末は「アカウント → 端末」で確認できます。",
+  "Welche Reihe ist es?": "どのシリーズですか？",
   "Welche Termine": "どの日程",
+  "Welcher Band ist das?": "これはどの巻ですか？",
   "Welcher Eintrag ist „{series}“?": "「{series}」はどの項目ですか？",
   "Welcher Eintrag?": "どの項目ですか？",
   "Wem die Bände gehören. „Noch für niemanden“: Wer den Band zuerst als „Im Besitz“ abhakt, bekommt ihn.": "巻の持ち主。「まだ誰のものでもない」：最初に「所持」にチェックした人のものになります。",
@@ -3506,6 +3567,7 @@
   "Wird importiert...": "インポート中...",
   "Wird zu „Vorhanden“ plus Lesestand.": "「所持」+ 既読状況になります。",
   "Wird übernommen…": "取り込み中…",
+  "Wird übersprungen": "スキップします",
   "Wird übertragen...": "転送中...",
   "Wirklich alles endgültig löschen?": "本当にすべて完全に削除しますか？",
   "Wirklich löschen?": "本当に削除しますか？",
@@ -3689,6 +3751,7 @@
   "freier Speicher unbekannt": "空き容量不明",
   "from muss die ID einer Reihe sein": "from はシリーズの ID である必要があります",
   "gehört zu einem anderen Manga-Shelf-Server": "別のManga Shelfサーバーのものです",
+  "gekauft heute": "今日購入",
   "gelesen": "既読",
   "gelesen am {date}": "{date}に読了",
   "gelöscht": "削除しました",
@@ -3780,6 +3843,7 @@
   "oder": "または",
   "offline": "オフライン",
   "offline geprüft": "オフラインで確認済み",
+  "ohne Kaufdatum": "購入日なし",
   "ohne Kaufdatum gespeichert": "購入日なしで保存しました",
   "ohne Konto": "アカウントなし",
   "ohne Preis gespeichert": "価格なしで保存しました",
@@ -4040,17 +4104,26 @@
   "{n} Band aus „{shelf}“ fehlt hier.|{n} Bände aus „{shelf}“ fehlen hier.": {
     "other": "「{shelf}」の {n} 巻がここにありません。"
   },
+  "{n} Band bereit|{n} Bände bereit": {
+    "other": "{n} 巻が準備完了"
+  },
   "{n} Band erscheint heute|{n} Bände erscheinen heute": {
     "other": "今日 {n} 巻発売"
   },
   "{n} Band gehört dir nicht oder ist schon verliehen und wird übersprungen.|{n} Bände gehören dir nicht oder sind schon verliehen und werden übersprungen.": {
     "other": "{n}巻はあなたのものでないか貸出中のため、スキップされます。"
   },
+  "{n} Band gespeichert|{n} Bände gespeichert": {
+    "other": "{n} 巻を保存しました"
+  },
   "{n} Band ist erschienen und steht jetzt auf der Einkaufsliste: {titles}|{n} Bände sind erschienen und stehen jetzt auf der Einkaufsliste: {titles}": {
     "other": "{n}冊が発売され、買い物リストに入りました：{titles}"
   },
   "{n} Band ohne Preis|{n} Bände ohne Preis": {
     "other": "価格のない巻 {n}冊"
+  },
+  "{n} Band speichern|{n} Bände speichern": {
+    "other": "{n} 巻を保存"
   },
   "{n} Band vorhanden|{n} Bände vorhanden": {
     "other": "{n} 巻 所持"
@@ -4194,6 +4267,9 @@
   "{n} ausgewählter Band ist im Besitz: Sein Exemplar wird entfernt, mit Besitzer, Kaufpreis, Kaufdatum, Zustand und Ausleihe. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.|{n} ausgewählte Bände sind im Besitz: Ihre Exemplare werden entfernt, mit Besitzern, Kaufpreisen, Kaufdaten, Zustand und Ausleihen. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": {
     "other": "選択した{n}冊は所有中です：所有者、購入価格、購入日、状態、貸出とともに所持本が削除されます。直後の30秒間は元に戻せます。"
   },
+  "{n} bereit|{n} bereit": {
+    "other": "{n} 件準備完了"
+  },
   "{n} eigene Staffel|{n} eigene Staffeln": {
     "other": "独自シーズン{n}件"
   },
@@ -4202,6 +4278,9 @@
   },
   "{n} fehlt|{n} fehlen": {
     "other": "未所持{n}巻"
+  },
+  "{n} gescannter Band ist noch nicht gespeichert.|{n} gescannte Bände sind noch nicht gespeichert.": {
+    "other": "スキャンした {n} 巻がまだ保存されていません。"
   },
   "{n} gesendet|{n} gesendet": {
     "other": "{n} 件送信"
@@ -4223,6 +4302,12 @@
   },
   "{n} neuer Band ist von selbst dazugekommen|{n} neue Bände sind von selbst dazugekommen": {
     "other": "{n}冊の新刊が自動で追加されました"
+  },
+  "{n} noch offen|{n} noch offen": {
+    "other": "{n} 件が未確定です"
+  },
+  "{n} offen|{n} offen": {
+    "other": "{n} 件未確定"
   },
   "{n} online gefunden|{n} online gefunden": {
     "other": "オンラインで{n}件見つかりました"
@@ -4386,6 +4471,7 @@
   "Ähnlicher Titel: {title}": "似たタイトル: {title}",
   "Ältere Versionen lassen sich nicht per Klick installieren – nur die Version vor dem letzten Update („Zurück zu v{version}“).": "古いバージョンはワンクリックではインストールできません。インストールできるのは、前回のアップデート前のバージョン(「v{version}に戻る」)だけです。",
   "Ältere Versionen lassen sich nicht per Klick installieren: Die Datenbank wird nur vorwärts migriert.": "古いバージョンはワンクリックではインストールできません。データベースは新しいバージョンに向けてのみ移行されるためです。",
+  "Ändern": "変更",
   "Änderung konnte nicht gespeichert werden": "変更を保存できませんでした",
   "Änderungen seit dem Update gehen verloren": "アップデート以降の変更は失われます",
   "Änderung|Änderungen": {
@@ -4409,6 +4495,7 @@
   "Übernimmt gesehene Folgen aus deinem Crunchyroll-Verlauf in deine Anime-Liste. Die höhere Folgenzahl gewinnt, nie rückwärts.": "Crunchyrollの履歴から視聴済みの話を、アニメリストに取り込みます。話数は多いほうが優先され、減ることはありません。",
   "Übernommen: {counts} (Profil „{username}“), Besitz und Lesestatus nur von dir.": "取り込みました: {counts}(プロフィール「{username}」)。所持状況と既読状況はあなたのものだけです。",
   "Übernommen: {counts} (Profil „{username}“).": "取り込みました: {counts}(プロフィール「{username}」)。",
+  "Übersicht": "概要",
   "Übersicht aller Leser und deren Lesestatus über die gesamte Manga-Sammlung.": "コレクション全体について、全読者とその既読状況を一覧で確認できます。",
   "Überspringen": "スキップ",
   "Übersprungen: {version}": "スキップ: {version}",
@@ -4435,6 +4522,7 @@
   "„Doch kaufen“ holt eine einzelne Sonderausgabe zurück auf die Liste, auch wenn der Haken in den Einstellungen aus bleibt.": "「やっぱり買う」を押すと、設定のチェックを外したままでも、その特別版だけがリストに戻ります。",
   "„Erscheint bald“": "「近日発売」",
   "„Gerätesprache“ folgt dem Gerät, auf dem du gerade bist.": "「端末の言語」は今使っている端末の言語に従います。",
+  "„Ohne Datum“ passt, wenn du Bände einscannst, die schon länger bei dir stehen. Sonst zählen alle als heute gekauft, auch im Budget und im Jahresrückblick.": "以前から持っている巻をスキャンするときは「日付なし」が合います。それ以外はすべて今日購入したものとして、予算や年間のまとめにも数えられます。",
   "„Test an alle Browser“ schickt jedem angemeldeten Browser die Mitteilung „Erinnerungen sind eingeschaltet“ und zeigt, ob sie beim Push-Dienst ankam. „Heutige Erinnerung an mich“ schickt nur an deine eigenen Browser, was heute in deiner Erinnerung stünde, auch wenn sie heute schon kam. Am Ablauf der echten Erinnerungen ändert beides nichts.": "「すべてのブラウザにテスト」は登録済みのすべてのブラウザに「リマインダーはオンです」という通知を送り、プッシュサービスが受け付けたかを表示します。「今日のリマインダーを自分に」は、今日のリマインダーの内容を自分のブラウザだけに送ります(今日すでに届いていても送ります)。どちらも実際のリマインダーには影響しません。",
   "„Von Band“ darf nicht größer als „Bis Band“ sein.": "「開始巻」は「終了巻」より大きくできません。",
   "„Zu erledigen“ in der Sammlung zeigen": "コレクションに「やること」を表示",

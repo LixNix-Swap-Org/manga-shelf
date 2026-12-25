@@ -6,6 +6,7 @@ const snapshot = require('./handlers/snapshot');
 const volumes = require('./handlers/volumes');
 const owners = require('./handlers/owners');
 const copies = require('./handlers/copies');
+const scans = require('./handlers/scans');
 const reads = require('./handlers/reads');
 const chapters = require('./handlers/chapters');
 const wishlist = require('./handlers/wishlist');
@@ -89,6 +90,7 @@ const routes = [
     { method: 'POST', path: '/volumes', role: 'editor', handler: volumes.create },
     { method: 'POST', path: '/volumes/batch', role: 'editor', handler: volumes.createBatch },
     { method: 'POST', path: '/volumes/bulk', role: 'editor', handler: volumes.bulk },
+    { method: 'POST', path: '/scans/commit', role: 'editor', handler: scans.commit },
     { method: 'PUT', path: '/volumes/:id', role: 'editor', handler: volumes.update },
     // "Nicht kaufen" / "Doch kaufen" on the shopping list (volumes.buy_choice, migration 71)
     { method: 'PUT', path: '/volumes/:id/buy-choice', role: 'editor', handler: volumes.setBuyChoice },

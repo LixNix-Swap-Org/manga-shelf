@@ -206,6 +206,7 @@
   "Als vorbestellt eintragen": "登记为已预订",
   "Als vorhanden (mir)": "标记为已拥有（我）",
   "Als vorhanden markieren…": "标记为已拥有…",
+  "Als weiteres Exemplar eintragen": "登记为另一本",
   "Alter Status „Gelesen“": "旧状态“已读”",
   "Alternative Fassung": "替代版本",
   "Alternativer Titel": "别名标题",
@@ -338,6 +339,7 @@
   "Auch dein Konto „{name}“ hat darin kein Passwort: ein neues setzt danach nur ein anderer Admin in der Benutzerverwaltung oder der Konsolenbefehl „{command}“ auf dem Server.": "你的账户“{name}”在其中同样没有密码：之后只能由其他管理员在用户管理中设置，或在服务器上执行控制台命令“{command}”来设置新密码。",
   "Auch die Ausleihe an {names} geht verloren.": "借给 {names} 的记录也会丢失。",
   "Auch für automatische Aktualisierungen verwenden": "同时用于自动更新",
+  "Auch für mich eintragen": "也为我登记",
   "Auch gelöscht werden: {list}.": "以下内容也会被删除：{list}。",
   "Auch {n} Sonderausgabe/Schuber|Auch {n} Sonderausgaben/Schuber": {
     "other": "另加 {n} 个Special Edition/套盒"
@@ -381,6 +383,7 @@
   "Aus der App": "来自应用",
   "Aus der Franchise genommen": "已从系列中移除",
   "Aus der Franchise nehmen": "从系列中移除",
+  "Aus der Liste nehmen": "从列表中移除",
   "Aus der Sammlung entfernen": "从收藏中移除",
   "Aus der Sammlung entfernt": "已从收藏中移除",
   "Aus {n} Reihe, von der du Bände hast.|Aus {n} Reihen, von denen du Bände hast.": {
@@ -523,6 +526,7 @@
   "Band-Nummer, ISBN oder URL erforderlich": "需要卷号、ISBN 或 URL",
   "Bandcover werden geladen…": "正在加载各卷封面…",
   "Bandnummer": "卷号",
+  "Bandnummer fehlt": "缺少卷号",
   "Bandnummer in einer Reihen-Zeile wird ignoriert": "系列行中的卷号将被忽略",
   "Bandnummer unbekannt – bitte eintragen und hinzufügen.": "卷号未知——请填写后再添加。",
   "Bandnummer von 0 bis 5000, z. B. 12": "0 到 5000 的卷号,例如 12",
@@ -587,6 +591,11 @@
   "Bereiche für mich": "我的分区",
   "Bereit zum Zurücksetzen auf v{version}": "已准备好回退到 v{version}",
   "Bereit zur Installation": "已准备好安装",
+  "Bereit, eigenes Exemplar": "就绪，自己的一本",
+  "Bereit, fehlte dir noch": "就绪，之前缺少",
+  "Bereit, neu in der Reihe": "就绪，系列中的新卷",
+  "Bereit, war „{status}“": "就绪，之前为“{status}”",
+  "Bereit, weiteres Exemplar": "就绪，再加一本",
   "Bereits im Handel": "已在市面发售",
   "Beschreibung": "简介",
   "Beschreibung ausgeblendet, bis du die erste Folge gesehen hast.": "看完第一集之前，简介已隐藏。",
@@ -618,6 +627,7 @@
   "Bewertungen anderer sind ausgeblendet, bis du den Anime abgeschlossen oder selbst bewertet hast.": "在你看完或自己评分之前，其他人的评分会被隐藏。",
   "Bewertungen von IMDb, Rotten Tomatoes und Metacritic in „Filme & Serien“ (Beta). Der kostenlose Schlüssel reicht für 1.000 Abfragen am Tag; jede Bewertung bleibt 7 Tage gespeichert.": "在“电影与剧集”（测试版）中显示 IMDb、Rotten Tomatoes 和 Metacritic 评分。免费密钥每天可查询 1000 次；每个评分保存 7 天。",
   "Bezahlter Preis": "实付价格",
+  "Bezahlter Preis ({currency})": "实付价格（{currency}）",
   "Bezeichnung": "名称",
   "Bild": "图片",
   "Bild ist größer als 15 MB": "图片超过 15 MB",
@@ -843,6 +853,7 @@
   "Datum speichern": "保存日期",
   "Datum ändern": "更改日期",
   "Dauert länger als üblich": "耗时比平时长",
+  "Davon wird nichts gespeichert. Deine Sammlung bleibt, wie sie ist.": "这些都不会保存。你的收藏保持不变。",
   "Dazu Bände aus anderen Regalen. Ausgeschaltet verschwindet die Liste nur für dich; die Hinweise an den Reihen bleiben.": "还包括其他书架的卷。关闭后清单只对你隐藏；系列上的提示仍保留。",
   "Dazu gehört": "相关作品",
   "Dazu gehört: {kinds}": "相关作品：{kinds}",
@@ -988,12 +999,14 @@
   "Die Folgenzahl kommt von der Quelle und lässt sich nur bei manuellen Einträgen ändern": "集数来自来源，只能在手动条目中更改",
   "Die Folgenzahl muss eine ganze Zahl ab 0 sein.": "集数必须是不小于 0 的整数。",
   "Die Google Cloud Console öffnen und ein Projekt anlegen oder auswählen.": "打开 Google Cloud Console，创建或选择一个项目。",
+  "Die ISBN wird mitgespeichert, damit der Band beim nächsten Scan gefunden wird.": "ISBN 也会一并保存，下次扫描就能找到这一卷。",
   "Die ISBN-Suche braucht eine Verbindung zum Server.": "ISBN 查询需要连接服务器。",
   "Die Kamera ließ sich nicht starten.": "无法启动相机。",
   "Die Kamera wird gerade von einer anderen App benutzt.": "相机正被其他应用使用。",
   "Die Kopie an den zweiten Ort ist fehlgeschlagen": "复制到第二位置失败",
   "Die Kopie an den zweiten Ort ist fehlgeschlagen.": "复制到第二位置失败。",
   "Die Kopie an den zweiten Ort ist fehlgeschlagen: {reason}": "复制到第二位置失败：{reason}",
+  "Die Liste ist voll ({max} Bände). Speichere sie erst, dann geht es weiter.": "列表已满（{max} 卷）。请先保存，然后再继续。",
   "Die Liste wird aus dem lokalen Speicher dieses Geräts bereitgestellt (Stand: {stand}).": "列表来自此设备的本地存储（截至：{stand}）。",
   "Die Liste wird aus dem lokalen Speicher dieses Geräts bereitgestellt.": "列表来自此设备的本地存储。",
   "Die Liste wird noch geladen…": "列表仍在加载…",
@@ -1071,6 +1084,7 @@
   "Diese ISBN gehört zu „{title}“.": "该 ISBN 属于“{title}”。",
   "Diese ISBN passt zu einer anderen Reihe der Sammlung.": "该 ISBN 对应收藏中的另一个系列。",
   "Diese Prüfung gilt bis {expires} Uhr.": "本次检查在 {expires} 前有效。",
+  "Diese Reihe hast du noch nicht. Sie wird beim Speichern mit angelegt.": "你还没有这个系列。保存时会一并创建。",
   "Diese Reihe hat {n} Kapitel – mehr geht nicht.|Diese Reihe hat {n} Kapitel – mehr geht nicht.": {
     "other": "该系列共 {n} 话，不能再多。"
   },
@@ -1191,6 +1205,7 @@
   "Eigenes Monatslimit, Vorschau auf die nächsten drei Monate und der wirklich bezahlte Preis in Radar, Einkaufsliste und Statistik. Jede Person sieht nur ihr eigenes.": "自己的每月上限、未来三个月的预览，以及在雷达、购物清单和统计中显示的实付价格。每个人只能看到自己的。",
   "Eigenes Regal": "独立书架",
   "Ein Administrator wurde bereits angelegt – bitte melde dich an.": "已经创建过管理员——请登录。",
+  "Ein Band ließ sich nicht speichern. Es wurde nichts gespeichert, der Band ist markiert.": "有一卷无法保存。没有保存任何内容，该卷已标记。",
   "Ein Band zählt als gelesen, sobald ein Mitglied des Regals ihn gelesen hat.": "书架中任一成员读过的卷即计为已读。",
   "Ein Bearbeiter kann Anime hinzufügen.": "编辑者可以添加动画。",
   "Ein Bearbeiter kann Titel hinzufügen.": "编辑者可以添加作品。",
@@ -1218,6 +1233,7 @@
   "Eine Zelle ist zu lang (maximal {max} Zeichen)": "某个单元格过长（最多 {max} 个字符）",
   "Eine frühere Wiederherstellung wurde nicht sauber abgeschlossen. Die vorherige Datenbank liegt als {path}. Von Hand: Server stoppen, manga.db.bak nach manga.db kopieren (oder löschen, wenn die aktuelle Datenbank stimmt) und neu starten. Oder auf dem Server \"node scripts/admin.js rollback-aufraeumen\" ausführen (Docker: \"docker exec -it -u node manga-shelf node scripts/admin.js rollback-aufraeumen\", in der Server-Konsole \"rollback-aufraeumen\"): es prüft die aktuelle Datenbank und löscht die Kopie erst nach Bestätigung.": "之前的一次恢复没有顺利完成。先前的数据库保存为 {path}。手动处理：停止服务器，把 manga.db.bak 复制为 manga.db（如果当前数据库没问题则直接删除），然后重新启动。或者在服务器上执行“node scripts/admin.js rollback-aufraeumen”（Docker：“docker exec -it -u node manga-shelf node scripts/admin.js rollback-aufraeumen”，在服务器控制台中输入“rollback-aufraeumen”）：它会检查当前数据库，并在你确认后才删除该副本。",
   "Eingeladen als {role}, wartet auf Antwort": "已邀请为{role}，等待回复",
+  "Eingescannt ({n})": "已扫描（{n}）",
   "Eingeschränkt": "受限",
   "Einkauf": "购物",
   "Einkauf – Einkaufsliste": "购物——购物清单",
@@ -1261,6 +1277,7 @@
   },
   "Einträge": "条目",
   "Einzelband": "单行本",
+  "Einzeln": "单本",
   "Einzeln ausblenden": "收起明细",
   "Einzeln zeigen": "逐个显示",
   "Einzelne Folgen": "单集",
@@ -1331,6 +1348,7 @@
   "Es gibt Hinweise vor dem Update, siehe „Für Admins“.": "更新前有注意事项，请查看“管理员”。",
   "Es gibt bereits einen Administrator – bitte anmelden": "已经有管理员了——请登录",
   "Es gibt noch kein tägliches Backup.": "还没有每日备份。",
+  "Es ist ein anderer Band": "这是另一卷",
   "Es können nur neuere Versionen installiert werden.": "只能安装更新的版本。",
   "Es wird gerade schon ein Update vorbereitet.": "已经在准备一个更新了。",
   "Etwas ist schiefgegangen. Versuch es noch einmal.": "出了点问题。请再试一次。",
@@ -1533,6 +1551,7 @@
   "Gegenseitig mit dir teilen": "与你互相共享",
   "Gegenseitig teilen lässt sich nur mit deinem eigenen Konto": "互相共享只能与你自己的账户进行",
   "Geh zurück zur App. Das Update geht dann von selbst weiter.": "返回应用。更新会自动继续。",
+  "Geht auch mit einem Handscanner am USB-Anschluss.": "也可使用 USB 手持扫描器。",
   "Geht nur, wenn Manga Shelf über HTTPS aufgerufen wird.": "仅在通过 HTTPS 打开 Manga Shelf 时可用。",
   "Gekauft": "已购",
   "Gekauft bei": "购买渠道",
@@ -1638,6 +1657,7 @@
   "Gilt für dein Konto und zählt nur deine Käufe. Andere im Regal sehen es nicht.": "适用于你的账户，只计算你的购买。书架上的其他人看不到。",
   "Gilt für deinen eigenen Lesestatus ({name}).": "适用于你自己的阅读状态（{name}）。",
   "Gilt für deinen eigenen Lesestatus.": "适用于你自己的阅读状态。",
+  "Gilt für die ganze Liste": "适用于整个列表",
   "Gilt für neue Bewertungen. Bei jedem Anime lässt sich das einzeln ändern.": "适用于新的评分。每部动画可单独更改。",
   "Girls Love": "Girls Love",
   "GitHub ist nicht erreichbar.": "无法访问 GitHub。",
@@ -1657,10 +1677,14 @@
   "Guidebook": "指南书",
   "Gut": "良好",
   "Gut (Normal gelesen)": "良好（正常阅读）",
+  "Gültige Bandnummer erforderlich": "需要有效的卷号",
   "Gültige manga_id und Bandnummer erforderlich": "需要有效的 manga_id 和卷号",
   "HTTPS": "HTTPS",
+  "Halte die Barcodes nacheinander in den Rahmen. Hier siehst du dann, was du eingescannt hast. Gespeichert wird erst am Ende.": "请将条形码依次对准取景框。扫描到的内容会显示在这里。最后才会保存。",
   "Halte die Kamera auf den Barcode der Rückseite. Der Scanner bleibt offen, jeder Band erscheint sofort unter „Gescannt“.": "将相机对准背面的条形码。扫描器会保持开启，每一卷都会立即出现在“已扫描”下。",
+  "Hast du schon, wird übersprungen": "你已拥有，将跳过",
   "Hat ein anderes deiner Regale Bände dieser Ausgabe, die hier fehlen, kannst du sie hier übernehmen.": "如果你的其他书架有此版本而这里缺少的分册，可以在这里导入。",
+  "Hat schon {owners}, wird übersprungen": "{owners} 已拥有，将跳过",
   "Hauptansicht": "主视图",
   "Hauptgeschichte": "正传",
   "Hauptnavigation": "主导航",
@@ -1708,9 +1732,11 @@
   "Höchstens {max} Exemplare pro Person": "每人最多 {max} 本",
   "Höchster Wert (€)": "最高价值（€）",
   "ISBN / EAN-Barcode per Kamera scannen (funktioniert auch ohne HTTPS)": "用相机扫描 ISBN / EAN 条形码（无需 HTTPS 也可使用）",
+  "ISBN eintippen": "输入 ISBN",
   "ISBN entfernt": "已移除 ISBN",
   "ISBN erforderlich": "需要 ISBN",
   "ISBN {details} werden mit übernommen.": "同时采用 ISBN {details}。",
+  "ISBN {isbn}": "ISBN {isbn}",
   "ISBN {isbn} wird gesucht...": "正在查询 ISBN {isbn}...",
   "ISBN „{isbn}“ ist keine gültige ISBN (wird trotzdem übernommen)": "ISBN“{isbn}”不是有效的 ISBN（仍会导入）",
   "ISBN „{isbn}“ wurde von Excel als Zahl gespeichert (Spalte als Text formatieren)": "ISBN“{isbn}”被 Excel 存成了数字（请将该列设为文本格式）",
@@ -1761,6 +1787,7 @@
   "In die Einkaufsliste": "加入购物清单",
   "In diesem Jahr ist noch keine Folge deiner Anime bekannt. Termine kennt AniList nur für die nächsten Wochen.": "今年还没有你的动画的已知播出集数。AniList 只知道未来几周的日期。",
   "In diesem Monat erscheint keine Folge deiner Anime. Sobald ein Termin bekannt ist, steht er hier.": "本月你的动画没有新集播出。一旦确定日期，就会显示在这里。",
+  "In diesem Regal darfst du nur lesen": "在此书架中你只能查看",
   "In diesem Zeitraum wurde nichts mit Datum als gelesen markiert.": "在此期间没有带日期标记为已读的内容。",
   "In dieser Version hat sich für dich sichtbar nichts geändert.": "此版本中没有你能看到的变化。",
   "In dieser Woche erscheint keine Folge deiner Anime. Sobald ein Termin bekannt ist, steht er hier.": "本周你的动画没有新集播出。一旦确定日期，就会显示在这里。",
@@ -1796,6 +1823,7 @@
   "Ja, beenden": "是，结束",
   "Ja, gesehen": "是，已看",
   "Ja, löschen": "是，删除",
+  "Ja, verwerfen": "是，放弃",
   "Ja, zuordnen": "是，匹配",
   "Jahr": "年份",
   "Jahr ({year})": "年份（{year}）",
@@ -1910,6 +1938,7 @@
   "Keine Treffer. Ein Eintrag lässt sich auch unter „Manuell“ anlegen.": "没有结果。也可以在“手动”下创建条目。",
   "Keine Verbindung zum Server.": "无法连接到服务器。",
   "Keine Verbindung zum Server. Bei großen Backups kann auch das Upload-Limit eines Proxys die Ursache sein.": "无法连接到服务器。备份较大时，也可能是代理的上传限制所致。",
+  "Keine Verbindung zum Server. Die Liste bleibt hier, versuch es gleich noch einmal.": "无法连接服务器。列表会保留在这里，请稍后重试。",
   "Keine Verbindung – bitte später erneut versuchen.": "没有连接——请稍后再试。",
   "Keine Verbindung – die Änderung ist vorgemerkt und wird automatisch übertragen.": "没有连接——更改已暂存，之后会自动传输。",
   "Keine Verbindung, und die Änderung ließ sich auf diesem Gerät nicht speichern (Speicher voll oder gesperrt).": "没有连接，且更改无法保存在此设备上（存储空间已满或被锁定）。",
@@ -2049,8 +2078,12 @@
   "Liste als Text kopieren": "将列表复制为文本",
   "Liste der Filme und Serien durchsuchen": "搜索电影和剧集列表",
   "Liste drucken": "打印列表",
+  "Liste mit {n} Band verwerfen?|Liste mit {n} Bänden verwerfen?": {
+    "other": "放弃包含 {n} 卷的列表？"
+  },
   "Liste teilen": "分享列表",
   "Liste teilen (z. B. per Messenger)": "分享列表（例如通过即时通讯）",
+  "Liste verwerfen": "放弃列表",
   "Liste weitergeben": "转发列表",
   "Liste wird abgeglichen": "清单正在同步",
   "Listenansicht": "列表视图",
@@ -2147,10 +2180,12 @@
   "Mehr unter „Infos“": "更多见“信息”",
   "Mehr – Menü schließen": "更多——关闭菜单",
   "Mehr – Menü öffnen": "更多——打开菜单",
+  "Mehrere": "多本",
   "Mehrere Bände anlegen": "创建多个卷",
   "Mehrere Bände auf einmal als gelesen oder ungelesen markieren": "一次将多个卷标记为已读或未读",
   "Mehrere Bände auf einmal hinzufügen": "一次添加多个卷",
   "Mehrere Bände auswählen und gemeinsam ändern": "选择多个卷并一起修改",
+  "Mehrere Bände scannen": "扫描多卷",
   "Mehrere Reihen passen – bitte auswählen": "有多个系列匹配——请选择",
   "Mehrere erfassen": "批量登记",
   "Mein Anime-Jahr {year}": "我的动画年度 {year}",
@@ -2257,6 +2292,7 @@
   "Name (optional)": "名称（可选）",
   "Name der Franchise": "系列名称",
   "Name der Person": "对方姓名",
+  "Name der neuen Reihe": "新系列的名称",
   "Name des Regals": "书架名称",
   "Name fehlt": "缺少名称",
   "Name oder Konto fehlt": "缺少名字或账户",
@@ -2293,6 +2329,7 @@
   "Neu angefangen ({count}. Mal)": "已重新开始（第 {count} 次）",
   "Neu angekündigt": "新公布",
   "Neu angekündigte Bände": "新公布的卷",
+  "Neu angelegt werden: {series}": "将新建：{series}",
   "Neu dazugekommen": "新增",
   "Neu erzeugen": "重新生成",
   "Neu in der Liste: {title}": "已加入列表：{title}",
@@ -2321,6 +2358,7 @@
   "Neue Notiz": "新笔记",
   "Neue Reihe anlegen": "创建新系列",
   "Neue Reihe „{q}“ anlegen": "创建新系列“{q}”",
+  "Neue Reihe, wird mit angelegt": "新系列，将一并创建",
   "Neue Reihen starten in dieser Sprache.": "新系列默认使用此语言。",
   "Neue Serien aus dem Verlauf automatisch in die gemeinsame Liste aufnehmen": "自动把观看记录中的新作品加入共享列表",
   "Neue Staffel": "新一季",
@@ -2397,6 +2435,7 @@
   "Nichts zu importieren": "没有可导入的内容",
   "Niedrig": "低",
   "Noch für niemanden (Haushalt)": "暂不归任何人（家庭）",
+  "Noch ist nichts gespeichert.": "尚未保存任何内容。",
   "Noch kein Anime, den mehrere Accounts schauen oder planen. Sobald zwei Personen denselben Eintrag haben, siehst du hier, wer wo steht.": "还没有多个账号在看或计划看的动画。当两个人有同一部时，这里会显示各自的进度。",
   "Noch kein Exemplar.": "还没有藏品。",
   "Noch kein Limit, nur für dich sichtbar": "尚未设置上限，仅你可见",
@@ -2419,9 +2458,12 @@
   "Noch nicht angesehen.": "尚未被查看。",
   "Noch nicht bestellt": "尚未订购",
   "Noch nicht erlaubt. Schalte den Schalter für Manga Shelf ein und komm zurück.": "尚未允许。请打开 Manga Shelf 的开关后返回。",
+  "Noch nicht geprüft": "尚未检查",
   "Noch nicht in der Liste": "尚未加入列表",
+  "Noch nichts bereit": "还没有就绪的卷",
   "Noch nichts in der Sammlung": "收藏中还没有内容",
   "Noch nie geprüft": "从未检查",
+  "Noch offen, wird nicht gespeichert": "尚待确认，不会保存",
   "Noch ungelesen": "尚未阅读",
   "Noch ungelesen (SuB): {count}": "仍未读（TBR）：{count}",
   "Notiz": "备注",
@@ -2512,6 +2554,8 @@
   "Oft eine zweite Ausgabe – sonst ein Doppel, das zusammengehört.": "通常是第二版——否则就是应该合并的重复项。",
   "Ohne Auswahl werden keine Bände angelegt.": "不选择则不会创建卷。",
   "Ohne Autor": "无作者",
+  "Ohne Datum": "无日期",
+  "Ohne HTTPS gibt es kein Live-Bild. Fotografiere die Barcodes einzeln oder tippe die ISBN ein.": "没有 HTTPS 就没有实时画面。请逐个拍摄条形码或输入 ISBN。",
   "Ohne Server nutzen": "不使用服务器",
   "Ohne Server weiterarbeiten": "无服务器继续使用",
   "Ohne Server – die Sammlung liegt nur hier": "无服务器——收藏只保存在此处",
@@ -2544,6 +2588,7 @@
   "Papierkorb leeren": "清空回收站",
   "Papierkorb wird geladen…": "正在加载回收站…",
   "Papierkorb-Eintrag nicht gefunden": "未找到回收站条目",
+  "Passt zu mehreren Reihen": "匹配多个系列",
   "Passt zu „{title}“ im Regal": "与书架上的“{title}”匹配",
   "Passwort": "密码",
   "Passwort darf höchstens {max} Bytes lang sein": "密码最长不能超过 {max} 字节",
@@ -2629,6 +2674,7 @@
   "Regal angelegt": "已创建书架",
   "Regal eines Benutzers mitnutzen": "共用某位用户的书架",
   "Regal filtern": "按书架筛选",
+  "Regal für neue Reihen": "新系列所在书架",
   "Regal gelöscht": "已删除书架",
   "Regal gespeichert": "书架已保存",
   "Regal löschen": "删除书架",
@@ -2742,7 +2788,10 @@
   "Sammlungswert geteilt durch {count}": "收藏价值除以 {count}",
   "Sammlungswert je Monat": "每月收藏价值",
   "Scan entfernen: {label}": "移除扫描：{label}",
+  "Scan-Art": "扫描方式",
   "Scan-Hinweis schließen": "关闭扫描提示",
+  "Scan-Liste zurückgenommen": "已撤销扫描列表",
+  "Scanne weiter oder trage die offenen Bände ein.": "继续扫描，或补全待确认的卷。",
   "Scanne...": "正在扫描...",
   "Scannen": "扫描",
   "Scanner ist geöffnet…": "扫描器已打开…",
@@ -2770,9 +2819,12 @@
   "Schnellzugriff": "快速访问",
   "Schon angekommen?": "到货了吗?",
   "Schon bestellt in: {places}": "已订购于：{places}",
+  "Schon gescannt": "已扫描过",
   "Schon gesehen: {names}": "已看过：{names}",
+  "Schon im Haushalt, wird übersprungen": "家庭中已有，将跳过",
   "Schon in einem anderen Regal, hier würden sie doppelt angelegt: {titles} ({count})": "已在另一个书架中，在此会重复创建：{titles}（{count}）",
   "Schon vorhanden in: {places}": "已拥有于：{places}",
+  "Schon vorhanden, wird übersprungen": "已存在，将跳过",
   "Schreibweise „{alias}“ entfernen": "移除写法“{alias}”",
   "Schreibweisen unten auswählen, dann den gemeinsamen Namen festlegen": "先在下方选择写法，再设置统一名称",
   "Schreibweisen vereinheitlichen": "统一写法",
@@ -2985,6 +3037,7 @@
   "Steelbook": "Steelbook",
   "Steht in der Server-Konsole bzw. im Log beim Start („Einrichtungscode für das erste Admin-Konto“) oder ist der Wert von SETUP_TOKEN.": "可在服务器控制台或启动日志中找到（含有“Einrichtungscode”的那一行），或者就是 SETUP_TOKEN 的值。",
   "Steht nicht auf der Einkaufsliste": "不在购物清单上",
+  "Steht schon in der Liste, zählt nur einmal": "已在列表中，只计一次",
   "Stimmen: {count}": "票数：{count}",
   "Streaming & digital": "流媒体与数字版",
   "Strg K": "Ctrl K",
@@ -3094,6 +3147,7 @@
   "Trotzdem als komplett markieren": "仍然标记为已全部看完",
   "Trotzdem anzeigen": "仍然显示",
   "Trotzdem einspielen (nicht empfohlen)": "仍然恢复（不推荐）",
+  "Trotzdem eintragen": "仍然登记",
   "Trotzdem speichern": "仍然保存",
   "Typ": "类型",
   "Typ (Einzelband, Special Edition, Schuber oder Special), Nummer, Status und optional Preis oder Coverfoto eingeben": "输入类型（单行本、Special Edition、套盒或特别篇）、编号、状态，以及可选的价格或封面照片",
@@ -3164,10 +3218,12 @@
   "Ungültige Farbe": "颜色无效",
   "Ungültige Filter": "无效的筛选条件",
   "Ungültige ID": "无效的 ID",
+  "Ungültige ISBN": "ISBN 无效",
   "Ungültige ISBNs": "无效的 ISBN",
   "Ungültige Kaufentscheidung (erlaubt: skip, buy oder leer)": "无效的购买选择（允许：skip、buy 或留空）",
   "Ungültige Lese-Änderung": "无效的阅读状态更改",
   "Ungültige Liste der Titel": "作品列表无效",
+  "Ungültige Liste neuer Reihen": "新系列列表无效",
   "Ungültige MAL-ID": "无效的 MAL ID",
   "Ungültige MP-Band-ID „{value}“": "无效的 MP 卷 ID“{value}”",
   "Ungültige Papierkorb-ID": "无效的回收站 ID",
@@ -3184,6 +3240,7 @@
   "Ungültige Rolle (owner, editor oder viewer)": "角色无效（owner、editor 或 viewer）",
   "Ungültige Rückgängig-Daten": "撤销数据无效",
   "Ungültige Rückgängig-Daten (erwartet: undo_token der Sammelbearbeitung)": "无效的撤销数据（应为批量编辑的 undo_token）",
+  "Ungültige Scan-Liste (1 bis {max} Bände)": "扫描列表无效（1 至 {max} 卷）",
   "Ungültige Season": "无效的季度",
   "Ungültige Seitenzahl": "无效的页数",
   "Ungültige Seitenzahl „{value}“": "无效的页数“{value}”",
@@ -3210,6 +3267,7 @@
   "Ungültiger Browser": "无效的浏览器",
   "Ungültiger Dateiname: {text}": "无效的文件名：{text}",
   "Ungültiger Eintrag Nr. {number}": "第 {number} 个条目无效",
+  "Ungültiger Eintrag in der Scan-Liste": "扫描列表中有无效条目",
   "Ungültiger Eintrag in volume_numbers (Text oder Zahl, 1 bis {max_length} Zeichen)": "volume_numbers 中有无效条目（文本或数字，1 到 {max_length} 个字符）",
   "Ungültiger Lauf": "无效的运行",
   "Ungültiger Lesezeitpunkt (erwartet: JJJJ-MM-TT HH:MM:SS, UTC)": "无效的阅读时间（应为：YYYY-MM-DD HH:MM:SS，UTC）",
@@ -3435,6 +3493,7 @@
   "Weiter mit Band {volume}": "继续阅读第 {volume} 卷",
   "Weiter mit Band {volume} · {unread} ungelesen": "继续阅读第 {volume} 卷 · 未读 {unread} 卷",
   "Weiter mit {volume}": "继续阅读{volume}",
+  "Weiter scannen": "继续扫描",
   "Weiter sind: {names} – bei Spoilern aufpassen.": "进度更靠前：{names}，注意剧透。",
   "Weiter zur Sammlung": "继续前往收藏",
   "Weitere Exemplare zählen im Wert mit, nicht bei den Bänden.": "额外的副本计入价值，不计入卷数。",
@@ -3452,7 +3511,9 @@
   "Weiterlesen": "继续阅读",
   "Welche Folge hast du gesehen?": "你看了哪一集？",
   "Welche Geräte Mitteilungen bekommen, siehst du unter Konto → Geräte.": "在“账户 → 设备”中可以看到哪些设备会收到通知。",
+  "Welche Reihe ist es?": "是哪个系列？",
   "Welche Termine": "哪些日期",
+  "Welcher Band ist das?": "这是哪一卷？",
   "Welcher Eintrag ist „{series}“?": "哪个条目是“{series}”？",
   "Welcher Eintrag?": "是哪个条目？",
   "Wem die Bände gehören. „Noch für niemanden“: Wer den Band zuerst als „Im Besitz“ abhakt, bekommt ihn.": "这些卷归谁所有。“暂不归任何人”：第一个将该卷勾选为“已拥有”的人获得它。",
@@ -3506,6 +3567,7 @@
   "Wird importiert...": "正在导入...",
   "Wird zu „Vorhanden“ plus Lesestand.": "将变为“已拥有”并带有阅读进度。",
   "Wird übernommen…": "正在采用…",
+  "Wird übersprungen": "将跳过",
   "Wird übertragen...": "正在传输...",
   "Wirklich alles endgültig löschen?": "确定要永久删除全部内容吗？",
   "Wirklich löschen?": "确定要删除吗？",
@@ -3689,6 +3751,7 @@
   "freier Speicher unbekannt": "可用空间未知",
   "from muss die ID einer Reihe sein": "from 必须是一个系列的 ID",
   "gehört zu einem anderen Manga-Shelf-Server": "属于另一个 Manga Shelf 服务器",
+  "gekauft heute": "今天购买",
   "gelesen": "已读",
   "gelesen am {date}": "{date} 已读",
   "gelöscht": "已删除",
@@ -3780,6 +3843,7 @@
   "oder": "或",
   "offline": "离线",
   "offline geprüft": "已离线检查",
+  "ohne Kaufdatum": "无购买日期",
   "ohne Kaufdatum gespeichert": "已保存，无购买日期",
   "ohne Konto": "无账户",
   "ohne Preis gespeichert": "已保存，无价格",
@@ -4040,17 +4104,26 @@
   "{n} Band aus „{shelf}“ fehlt hier.|{n} Bände aus „{shelf}“ fehlen hier.": {
     "other": "这里缺少“{shelf}”中的 {n} 卷。"
   },
+  "{n} Band bereit|{n} Bände bereit": {
+    "other": "{n} 卷就绪"
+  },
   "{n} Band erscheint heute|{n} Bände erscheinen heute": {
     "other": "今天有 {n} 卷发售"
   },
   "{n} Band gehört dir nicht oder ist schon verliehen und wird übersprungen.|{n} Bände gehören dir nicht oder sind schon verliehen und werden übersprungen.": {
     "other": "{n} 卷不是你的或已借出,将被跳过。"
   },
+  "{n} Band gespeichert|{n} Bände gespeichert": {
+    "other": "已保存 {n} 卷"
+  },
   "{n} Band ist erschienen und steht jetzt auf der Einkaufsliste: {titles}|{n} Bände sind erschienen und stehen jetzt auf der Einkaufsliste: {titles}": {
     "other": "{n} 本已出版，现已在购物清单中：{titles}"
   },
   "{n} Band ohne Preis|{n} Bände ohne Preis": {
     "other": "{n} 卷没有价格"
+  },
+  "{n} Band speichern|{n} Bände speichern": {
+    "other": "保存 {n} 卷"
   },
   "{n} Band vorhanden|{n} Bände vorhanden": {
     "other": "{n} 卷 已拥有"
@@ -4194,6 +4267,9 @@
   "{n} ausgewählter Band ist im Besitz: Sein Exemplar wird entfernt, mit Besitzer, Kaufpreis, Kaufdatum, Zustand und Ausleihe. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.|{n} ausgewählte Bände sind im Besitz: Ihre Exemplare werden entfernt, mit Besitzern, Kaufpreisen, Kaufdaten, Zustand und Ausleihen. Direkt danach lässt sich das 30 Sekunden lang rückgängig machen.": {
     "other": "所选的 {n} 册在收藏中：其副本将连同拥有者、购买价格、购买日期、品相和借出信息一起删除。之后 30 秒内可以撤销。"
   },
+  "{n} bereit|{n} bereit": {
+    "other": "{n} 就绪"
+  },
   "{n} eigene Staffel|{n} eigene Staffeln": {
     "other": "{n} 个自定义季"
   },
@@ -4202,6 +4278,9 @@
   },
   "{n} fehlt|{n} fehlen": {
     "other": "缺少 {n} 卷"
+  },
+  "{n} gescannter Band ist noch nicht gespeichert.|{n} gescannte Bände sind noch nicht gespeichert.": {
+    "other": "{n} 卷已扫描但尚未保存。"
   },
   "{n} gesendet|{n} gesendet": {
     "other": "已发送 {n} 条"
@@ -4223,6 +4302,12 @@
   },
   "{n} neuer Band ist von selbst dazugekommen|{n} neue Bände sind von selbst dazugekommen": {
     "other": "已自动添加 {n} 本新卷"
+  },
+  "{n} noch offen|{n} noch offen": {
+    "other": "{n} 卷待确认"
+  },
+  "{n} offen|{n} offen": {
+    "other": "{n} 待确认"
   },
   "{n} online gefunden|{n} online gefunden": {
     "other": "在线找到 {n} 个结果"
@@ -4386,6 +4471,7 @@
   "Ähnlicher Titel: {title}": "相似标题：{title}",
   "Ältere Versionen lassen sich nicht per Klick installieren – nur die Version vor dem letzten Update („Zurück zu v{version}“).": "较旧的版本无法一键安装——只能安装上次更新之前的版本（“回退到 v{version}”）。",
   "Ältere Versionen lassen sich nicht per Klick installieren: Die Datenbank wird nur vorwärts migriert.": "较旧的版本无法一键安装：数据库只能向前迁移。",
+  "Ändern": "更改",
   "Änderung konnte nicht gespeichert werden": "无法保存更改",
   "Änderungen seit dem Update gehen verloren": "更新后的更改将会丢失",
   "Änderung|Änderungen": {
@@ -4409,6 +4495,7 @@
   "Übernimmt gesehene Folgen aus deinem Crunchyroll-Verlauf in deine Anime-Liste. Die höhere Folgenzahl gewinnt, nie rückwärts.": "把你 Crunchyroll 观看记录中已看的集数写入你的动画列表。取较大的集数，绝不倒退。",
   "Übernommen: {counts} (Profil „{username}“), Besitz und Lesestatus nur von dir.": "已导入：{counts}（个人资料“{username}”），拥有和阅读状态仅来自你。",
   "Übernommen: {counts} (Profil „{username}“).": "已导入：{counts}（个人资料“{username}”）。",
+  "Übersicht": "概览",
   "Übersicht aller Leser und deren Lesestatus über die gesamte Manga-Sammlung.": "所有读者及其在整个漫画收藏中阅读状态的概览。",
   "Überspringen": "跳过",
   "Übersprungen: {version}": "已跳过：{version}",
@@ -4435,6 +4522,7 @@
   "„Doch kaufen“ holt eine einzelne Sonderausgabe zurück auf die Liste, auch wenn der Haken in den Einstellungen aus bleibt.": "即使设置里的勾选保持关闭，“还是要买”也会把这一本特别版放回清单。",
   "„Erscheint bald“": "“即将发售”",
   "„Gerätesprache“ folgt dem Gerät, auf dem du gerade bist.": "“设备语言”跟随你当前使用的设备。",
+  "„Ohne Datum“ passt, wenn du Bände einscannst, die schon länger bei dir stehen. Sonst zählen alle als heute gekauft, auch im Budget und im Jahresrückblick.": "如果扫描的是早已拥有的卷，适合选“无日期”。否则全部按今天购买计算，预算和年度回顾中也是如此。",
   "„Test an alle Browser“ schickt jedem angemeldeten Browser die Mitteilung „Erinnerungen sind eingeschaltet“ und zeigt, ob sie beim Push-Dienst ankam. „Heutige Erinnerung an mich“ schickt nur an deine eigenen Browser, was heute in deiner Erinnerung stünde, auch wenn sie heute schon kam. Am Ablauf der echten Erinnerungen ändert beides nichts.": "“测试所有浏览器”会向每个已订阅的浏览器发送“提醒已开启”通知,并显示推送服务是否已接收。“把今天的提醒发给我”只向你自己的浏览器发送今天提醒的内容,即使今天已经收到过。两者都不会改变真正的提醒。",
   "„Von Band“ darf nicht größer als „Bis Band“ sein.": "“起始卷”不能大于“结束卷”。",
   "„Zu erledigen“ in der Sammlung zeigen": "在收藏中显示“待办”",
