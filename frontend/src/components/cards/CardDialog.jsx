@@ -64,6 +64,13 @@ export default function CardDialog({ cardId, shelves, shelfId, user, canEdit, on
     return () => { current = false; };
   }, [load, startNew, canEdit]);
 
+  const changed = Boolean(editing && form) && Object.keys(form).some((name) => form[name] !== untouched[name]);
+  /** Runs `next`, which drops the open form; asks first when something in it was changed. */
+  const leaveForm = async (next) => {
+    if (changed && !(await askConfirm(t('Deine Eingaben wurden noch nicht gespeichert und gehen verloren.'), { title: t('Ungespeicherte Änderungen verwerfen?'), confirmLabel: t('Verwerfen') }))) return;
+    next();
+  };
+
   const run = async (work) => {
     setBusy(true);
     try {
@@ -96,10 +103,12 @@ export default function CardDialog({ cardId, shelves, shelfId, user, canEdit, on
   };
   const remove = (copy) => run(async () => {
     const answer = await api.del(`/api/cards/copies/${copy.id}`);
-    setEditing(null);
+    // what is typed for another copy stays
+    const keepForm = changed && editing.id !== copy.id;
+    if (!keepForm) setEditing(null);
     notify.success(t('{name} ausgetragen', { name: cardName(data.card) }), { action: { onClick: restore(answer.copy) } });
     // the last piece of a single card: nothing of it is left to show here
-    if (data.set.single && data.copies.length === 1) onClose();
+    if (data.set.single && data.copies.length === 1 && !keepForm) onClose();
   });
   const setCount = (copy, count) => (count < 1 ? remove(copy) : run(() => api.put(`/api/cards/copies/${copy.id}`, { count })));
 
@@ -143,11 +152,7 @@ export default function CardDialog({ cardId, shelves, shelfId, user, canEdit, on
     setForm(stored);
     setUntouched(stored);
   };
-  const close = async () => {
-    if (editing && form && Object.keys(form).some((name) => form[name] !== untouched[name])
-      && !(await askConfirm(t('Deine Eingaben wurden noch nicht gespeichert und gehen verloren.'), { title: t('Ungespeicherte Änderungen verwerfen?'), confirmLabel: t('Verwerfen') }))) return;
-    onClose();
-  };
+  const close = () => leaveForm(onClose);
 
   const card = data?.card;
   const editableIds = new Set(shelves.map((s) => s.id));
@@ -173,7 +178,7 @@ export default function CardDialog({ cardId, shelves, shelfId, user, canEdit, on
               {card.image_lang === 'en' && data.set.lang !== 'en' && <p className="text-xs text-amber-200">{t('Bild englisch')}</p>}
               {canEdit && card.own && editableIds.has(card.shelf_id) && (
                 <div className="flex flex-wrap gap-2 pt-1">
-                  <button type="button" onClick={() => onEditCard(card)} className="btn-secondary text-xs px-3 py-1.5 flex items-center gap-1.5"><Pencil className="w-3.5 h-3.5" aria-hidden="true" /> {t('Karte bearbeiten')}</button>
+                  <button type="button" onClick={() => leaveForm(() => onEditCard(card))} className="btn-secondary text-xs px-3 py-1.5 flex items-center gap-1.5"><Pencil className="w-3.5 h-3.5" aria-hidden="true" /> {t('Karte bearbeiten')}</button>
                   <button type="button" onClick={removeCard} disabled={busy} className="btn-secondary text-xs px-3 py-1.5 flex items-center gap-1.5 text-rose-200 border-rose-500/40"><Trash2 className="w-3.5 h-3.5" aria-hidden="true" /> {t('Karte löschen')}</button>
                 </div>
               )}
@@ -200,7 +205,7 @@ export default function CardDialog({ cardId, shelves, shelfId, user, canEdit, on
                         {(copy.cert || copy.notes) && <p className="text-xs text-slate-400 break-words">{[copy.cert && t('Zertifikat {number}', { number: copy.cert }), copy.notes].filter(Boolean).join(' · ')}</p>}
                       </div>
                       {mine && (
-                        <button type="button" disabled={busy} onClick={() => startEdit(copy)} aria-label={t('Exemplar bearbeiten')} className={stepButton}><Pencil className="w-4 h-4" aria-hidden="true" /></button>
+                        <button type="button" disabled={busy} onClick={() => leaveForm(() => startEdit(copy))} aria-label={t('Exemplar bearbeiten')} className={stepButton}><Pencil className="w-4 h-4" aria-hidden="true" /></button>
                       )}
                       {mine ? (
                         <div className="flex items-center rounded-xl border border-slate-700 bg-slate-950">
@@ -224,7 +229,7 @@ export default function CardDialog({ cardId, shelves, shelfId, user, canEdit, on
               <h3 className="text-sm font-bold text-white">{editing !== 'new' ? t('Exemplar bearbeiten') : data.copies.length ? t('Weiteres Exemplar') : t('Karte eintragen')}</h3>
               <CopyFields key={editing === 'new' ? 'new' : editing.id} form={form} onChange={setForm} copy={editing === 'new' ? null : editing} shelves={formShelves} user={user} />
               <div className="flex justify-end gap-2">
-                <button type="button" onClick={() => (data.copies.length ? setEditing(null) : onClose())} className="btn-secondary text-sm px-4 py-2">{t('Abbrechen')}</button>
+                <button type="button" onClick={() => leaveForm(() => (data.copies.length ? setEditing(null) : onClose()))} className="btn-secondary text-sm px-4 py-2">{t('Abbrechen')}</button>
                 <button type="submit" disabled={busy} className="btn-primary text-sm px-4 py-2">{editing === 'new' ? t('Hinzufügen') : t('Speichern')}</button>
               </div>
             </form>

@@ -178,6 +178,39 @@ describe('CardsView', () => {
     expect(sent('POST', '/api/cards/1/copies')[0]).toMatchObject({ grader: 'PSA', grade: '8', own_value: '12,50', shelf_id: 7 });
   });
 
+  it('the form of a copy asks before "Abbrechen" or another copy drops what was changed', async () => {
+    const ask = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    answers['GET /api/cards/1'] = { card: CARDS[0], set: setOf(), copies: [COPY, { ...COPY, id: 91, cert: '', count: 2, notes: 'zweite' }], people: SHELF.people };
+    answers['DELETE /api/cards/copies/90'] = { copy: COPY };
+    show('/?view=cards&set=3');
+    fireEvent.click(await screen.findByRole('button', { name: '001, Bisasam, 2×' }));
+    const dialog = await screen.findByRole('dialog');
+    const pencils = await within(dialog).findAllByRole('button', { name: 'Exemplar bearbeiten' });
+    const cancel = () => fireEvent.click(within(dialog).getByRole('button', { name: 'Abbrechen' }));
+    fireEvent.click(pencils[1]);
+    cancel();
+    await waitFor(() => expect(within(dialog).queryByLabelText('Notiz')).toBeNull());
+    expect(ask).not.toHaveBeenCalled();
+
+    fireEvent.click(pencils[1]);
+    fireEvent.change(within(dialog).getByLabelText('Notiz'), { target: { value: 'neu' } });
+    cancel();
+    await waitFor(() => expect(ask).toHaveBeenCalledTimes(1));
+    fireEvent.click(pencils[0]);
+    await waitFor(() => expect(ask).toHaveBeenCalledTimes(2));
+    // removing the other copy leaves the form alone
+    fireEvent.click(within(dialog).getAllByRole('button', { name: 'Eine Karte weniger' })[0]);
+    await waitFor(() => expect(sent('DELETE', '/api/cards/copies/90')).toHaveLength(1));
+    expect(await screen.findByText('Bisasam ausgetragen')).toBeTruthy();
+    expect(within(dialog).getByLabelText('Notiz').value).toBe('neu');
+
+    ask.mockReturnValue(true);
+    cancel();
+    await waitFor(() => expect(within(dialog).queryByLabelText('Notiz')).toBeNull());
+    expect(sent('PUT', '/api/cards/copies/91')).toHaveLength(0);
+    ask.mockRestore();
+  });
+
   it('creates an own card of any game', async () => {
     answers['POST /api/cards/own'] = { card: { ...cardOf('', 'Dunkler Magier'), id: 50, set_id: 8, own: true, shelf_id: 7 }, copy: COPY };
     show();

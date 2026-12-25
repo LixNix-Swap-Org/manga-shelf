@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+- **Form of a card copy** (`CardDialog.jsx`): its "Abbrechen", the pencil of another copy and "Karte bearbeiten" dropped a change without asking, only Escape and the close button asked. Removing another copy with "−" no longer closes the open form either.
+
 ## 4.6.0-beta.7 – 2026-12-25
 
 ### Für alle

@@ -2,6 +2,11 @@
 
 Die vollständige Liste jeder Version ab 4.0.0 auf Deutsch, für „Was ist neu“ in der App. Versionen, Abschnitte und Punkte entsprechen `CHANGELOG.md`; „Für alle“ und die Hinweise vor dem Update (`### Before updating (de)`) stehen dort.
 
+## Unreleased
+
+### Korrekturen
+- **Formular eines Karten-Exemplars** (`CardDialog.jsx`): „Abbrechen“ darin, der Stift eines anderen Exemplars und „Karte bearbeiten“ verwarfen eine Änderung ohne Nachfrage, nur Escape und das Schließen-Kreuz fragten. Auch „−“ bei einem anderen Exemplar schließt das offene Formular nicht mehr.
+
 ## 4.6.0-beta.7 – 2026-12-25
 
 ### Korrekturen
