@@ -13,5 +13,6 @@ dl "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/50064160092/artifacts" --jq 
 curl -sfL -o /tmp/emu/apk/beta3.apk https://github.com/LixNix-Swap-Org/manga-shelf/releases/download/v4.6.0-beta.3/manga-shelf-4.6.0-beta.3-android.apk
 wait $P1; wait $P2
 find /tmp/emu/apk -name '*.apk' -exec sha256sum {} + | tee /tmp/emu/out/apks.txt
+export ANDROID_AVD_HOME=/tmp/emu/avd; mkdir -p $ANDROID_AVD_HOME
 echo no | "$SM/avdmanager" create avd -n s25 -k "system-images;android-36;google_apis;x86_64" -d pixel_7_pro
-(cd frontend && ls public | head -30)
+ls -R /tmp/emu/avd | head; ls frontend/public | head -30
