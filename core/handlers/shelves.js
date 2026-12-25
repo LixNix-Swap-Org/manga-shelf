@@ -121,7 +121,7 @@ function detail(ctx, { params }) {
 
 function create(ctx, { body }) {
     access.ensureMembership(ctx);
-    const name = cleanText(body.name, MAX_NAME, msg('Der Name ist zu lang'), { required: true });
+    const name = cleanText(body.name ?? '', MAX_NAME, msg('Der Name ist zu lang'), { required: true });
     const description = cleanText(body.description, MAX_DESCRIPTION, msg('Die Beschreibung ist zu lang')) ?? null;
     const color = cleanColor(body.color) || '#6366f1';
     const id = ctx.db.transaction(() => {

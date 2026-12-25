@@ -106,6 +106,7 @@ test('shelves: create, rename, delete only when empty, the default shelf stays',
     assert.equal(made.status, 201);
     assert.equal(made.body.role, 'owner');
     assert.equal((await ben('POST', '/shelves', { name: '  ' })).status, 400);
+    assert.equal((await ben('POST', '/shelves', {})).status, 400);
     assert.equal((await ben('PUT', `/shelves/${made.body.id}`, { name: 'Stapel' })).body.name, 'Stapel');
     const id = (await ben('POST', '/mangas', { title: 'In Stapel', shelf_id: made.body.id })).body.id;
     assert.equal((await ben('GET', `/mangas/${id}`)).body.shelf_id, made.body.id);

@@ -4,6 +4,7 @@
 
 ### Fixes
 - **Gap notice counts like the filter:** the yellow notice above the volumes names the missing volumes ("15 Lücken entdeckt") and the box sets and special editions after them ("dazu Sonderausgabe/Schuber: …"), instead of adding both up (`GapNotices.jsx`).
+- **`POST /api/shelves` without a name** answers 400 "Name fehlt" instead of 500 (the app always sends one).
 
 ### Apps
 - **Android app: covers from a server without https** (`app/androidHttp.js`): your own covers and photos of a server at an `http://` address in the home network stayed empty, and other covers came from their host instead of the server's cover cache, because the app's page is https and Android blocks http images in it (mixed content). `assetImgProps` now loads them through the app's native request, as the data already was; the cover fallback knows that address (#274).

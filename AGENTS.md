@@ -1150,7 +1150,7 @@ Everything else that lists or sums series (`/mangas`, `/mangas/volume-search`, `
 | POST | `/api/cards/sets` | editor | `{ lang: 'de' \| 'ja', source_id, shelf_id? }` stores a TCGdex set with its cards, or `{ name, game?, official?, shelf_id? }` an own set → 201 `{ set }`; 502 `CARDS_SOURCE` when TCGdex does not answer |
 | GET / PUT / DELETE | `/api/cards/sets/:id` | auth / editor | one set `{ set, cards, pending, people }`; name, game and size of an own set; takes the set off the shelf (409 `CARDS_IN_SET` with `count` while it holds copies, `?force=1` deletes them) |
 | POST | `/api/cards/sets/:id/prices` | auth | loads the next 8 missing or old cards of the set → `{ checked, pending, failed, busy }`; the open page repeats it until `pending` is 0 |
-| GET | `/api/cards/catalog` | editor | `?lang=de\|ja`: every set TCGdex knows, newest first, `set_id` when it is already there |
+| GET | `/api/cards/catalog` | auth | `?lang=de\|ja`: every set TCGdex knows, newest first, `set_id` when it is already there |
 | GET | `/api/cards/search` | auth | `?q=` name (German or Japanese) or number, `?shelf_id=`: the cards of the shelf's sets → `{ cards }`, each with its `set` |
 | GET | `/api/cards/online` | auth | `?q=` on TCGdex in German and Japanese → `{ total, hits }`; a number needs both parts (`006/165`, else 400 `CARD_NUMBER`), `related` marks further cards of the same Pokémon |
 | POST | `/api/cards/copies` | editor | "Schnell eintragen": `{ shelf_id?, language?, condition?, owner_user_id?, entries: [{ card_id, variant?, count? }] }` → 201 `{ added, items }`; equal pieces share a row, no `variant` = the way the card is printed |
