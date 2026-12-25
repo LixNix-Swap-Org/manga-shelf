@@ -2,7 +2,7 @@
 
 Die vollständige Liste jeder Version ab 4.0.0 auf Deutsch, für „Was ist neu“ in der App. Versionen, Abschnitte und Punkte entsprechen `CHANGELOG.md`; „Für alle“ und die Hinweise vor dem Update (`### Before updating (de)`) stehen dort.
 
-## Unreleased
+## 4.6.0-beta.4 – 2026-12-25
 
 ### Änderungen
 - **Mehrere Bände in einem Rutsch scannen** (`components/scan/`, `hooks/useStackScan.js`, `core/handlers/scans.js`): Der Scanner der Sammlung hat oben die Wahl „Einzeln / Mehrere“ (pro Gerät gemerkt); „Mehr“ und der Schnellzugriff öffnen „Mehrere Bände scannen“ direkt. Die Kamera bleibt offen, jeder Barcode landet in einer Liste mit Cover, Preis und dem, was beim Speichern damit passiert. Vor der Bestätigung in der Übersicht wird nichts gespeichert; danach speichert `POST /api/scans/commit` alles zusammen als gekauft, oder gar nichts. Für wen, Kaufdatum (heute oder keines) und das Regal für neue Reihen gelten für die ganze Liste, Person und Preis lassen sich pro Band ändern. Vorhandene Bände werden übersprungen, unbekannte trägst du von Hand ein, bis dahin bleiben sie in der Liste. Ein „Rückgängig“ nimmt die ganze Liste zurück. Eine nicht gespeicherte Liste bleibt sieben Tage auf dem Gerät. Der Laden-Scan der Einkaufsliste ist unverändert.

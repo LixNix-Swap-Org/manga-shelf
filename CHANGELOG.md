@@ -1,9 +1,27 @@
 # Changelog
 
-## Unreleased
+## 4.6.0-beta.4 – 2026-12-25
 
 ### Für alle
+- **Das ist die vierte Beta:** Sie ist wieder zum Ausprobieren da, am besten mit einer Kopie deiner Daten. Wer schon eine Beta benutzt, macht mit seinen Daten einfach weiter.
 - **Mehrere Bände auf einmal scannen:** Im Scanner wählst du oben „Mehrere“ und hältst die Barcodes nacheinander vor die Kamera. Darunter siehst du sofort, was erkannt wurde. Gespeichert wird erst, wenn du am Ende bestätigst, dann alles zusammen als gekauft. Neue Reihen legt die App gleich mit an, was du schon hast, überspringt sie, und mit „Rückgängig“ nimmst du alles auf einmal zurück.
+- **Android-App zeigt keinen falschen Fehler mehr:** Beim Zurückgehen stand manchmal „Server nicht erreichbar“ da, obwohl alles lief. Das ist behoben. Eigene Cover und Fotos sind jetzt auch da, wenn dein Server im Heimnetz eine Adresse mit http:// hat.
+- **Tippen in der Android-App:** Die Tastatur verdeckt keine Felder mehr, zum Beispiel das Passwort beim Anmelden.
+- **Lücken-Hinweis stimmt mit dem Filter überein:** Der gelbe Hinweis über den Bänden zählt nur noch fehlende Bände. Schuber und Sonderausgaben nennt er extra.
+
+### Before updating
+- **This is a beta.** Coming from an earlier 4.6.0 beta there is nothing to prepare: no new database migration. Coming from 4.5.0, start it with a copy of the data: afterwards 4.5.0 can no longer open the database. A database that ran another test build must not be reused.
+- **From 4.5.0, database migrations 73–78** run at the first start, after the usual backup; what they do is listed under 4.6.0-beta.1. Going back restores that backup.
+- **The new areas are off** until an admin switches them on in the administration ("Verwaltung → Bereiche"). With the trading cards on, the server also connects to `api.tcgdex.net` and `assets.tcgdex.net` (card data, prices and pictures, no key, no personal data).
+- **A beta of the Android app** is installed by hand over the old one, the data stays. The app speaks up by itself only when 4.6.0 is finished.
+- **Sign-ins last longer:** 30 days from the last use instead of 7 days from signing in. A sign-in that is still valid is extended by itself.
+
+### Before updating (de)
+- **Das ist eine Beta.** Von einer früheren Beta von 4.6.0 aus ist nichts vorzubereiten, es gibt keine neue Datenbank-Migration. Von 4.5.0 aus starte sie mit einer Kopie der Daten: Danach lässt sich die Datenbank nicht mehr mit 4.5.0 öffnen. Eine Datenbank, die mit einem anderen Test-Stand gelaufen ist, darfst du nicht weiterverwenden.
+- **Von 4.5.0 aus laufen beim ersten Start die Datenbank-Migrationen 73–78**, nach dem üblichen Backup; was sie tun, steht bei 4.6.0-beta.1. Zurück geht es über dieses Backup.
+- **Die neuen Bereiche sind aus**, bis ein Admin sie unter Verwaltung → Bereiche einschaltet. Mit „Karten“ fragt der Server auch `api.tcgdex.net` und `assets.tcgdex.net` ab (Kartendaten, Preise und Bilder, ohne Schlüssel und ohne persönliche Daten).
+- **Eine Beta der Android-App auf dem Handy** installierst du von Hand über die alte, deine Daten bleiben. Von selbst meldet sich die App erst, wenn 4.6.0 fertig ist.
+- **Anmeldungen halten länger:** 30 Tage ab der letzten Nutzung statt 7 Tage ab dem Einloggen. Eine noch gültige Anmeldung verlängert sich von selbst.
 
 ### Changes
 - **Scan several volumes in one go** (`components/scan/`, `hooks/useStackScan.js`, `core/handlers/scans.js`): the scanner of the collection has a switch "Einzeln / Mehrere" (remembered per device); "Mehr" and the quick access open "Mehrere Bände scannen" directly. The camera stays open, every barcode lands in a list with cover, price and what saving would do with it. Nothing is stored before the overview is confirmed; then `POST /api/scans/commit` saves everything as bought in one transaction, or nothing at all. For whom, the purchase date (today or none) and the shelf for new series apply to the whole list, person and price can differ per volume. Volumes that are there already are skipped, unknown ones can be named by hand and stay in the list until then. One undo takes the whole list back. An unsaved list stays on the device for seven days. The shop scan of the shopping list is unchanged.
