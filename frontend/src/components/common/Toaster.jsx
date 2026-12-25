@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CircleExclamationPoint, CircleCheck, Info, X } from 'lucide-react';
 import { dismiss, subscribe } from '../../utils/notify';
+import { swallowSecondTap } from '../../utils/doubleTap';
 import { rich } from '../../i18n/react.jsx';
 import { t as tr } from '../../i18n/index.js';
 
@@ -112,7 +113,8 @@ function Toast({ toast, onClose, hidden = false }) {
     };
   }, [paused, toast.id, toast.duration, onClose]);
 
-  const run = (chosen) => () => {
+  const run = (chosen) => (e) => {
+    swallowSecondTap(e);
     onClose(toast.id);
     chosen.onClick();
   };
@@ -153,7 +155,10 @@ function Toast({ toast, onClose, hidden = false }) {
       )}
       <button
         type="button"
-        onClick={() => onClose(toast.id)}
+        onClick={(e) => {
+          swallowSecondTap(e);
+          onClose(toast.id);
+        }}
         aria-label={tr('Meldung schließen')}
         title={tr('Schließen (Esc)')}
         className="hit-44 -m-1 shrink-0 rounded p-1 text-slate-400 hover:text-white"

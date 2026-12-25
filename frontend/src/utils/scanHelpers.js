@@ -129,7 +129,7 @@ const VIEWER_SHELF_TEXT = '{volume}: In diesem Regal bist du Leser und kannst hi
 /**
  * Shopping mode: turns an ISBN lookup answer into a scan-list entry. kind: buy (on the list, `itemId` to tick off),
  * owned, partner (only other users own it), claim/add (bookable), check (series known, volume unclear or not bookable),
- * new (series missing), unknown. `readOnlySeries` (a Set of series ids in shelves where the caller is a viewer) or
+ * new (series missing), unknown. A volume of the list in a shelf the caller only reads is 'check' too. `readOnlySeries` (a Set of series ids in shelves where the caller is a viewer) or
  * `matched_manga.can_edit === false` keeps claim and add out: the server refuses those writes.
  */
 export const classifyShopScan = (isbn, data, shoppingItems = [], { readOnlySeries = null } = {}) => {
@@ -138,9 +138,9 @@ export const classifyShopScan = (isbn, data, shoppingItems = [], { readOnlySerie
   const fromList = shoppingItems.find((it) => isbnDigits(it.isbn) && toIsbn13(it.isbn) === key);
   const entry = (kind, label, extra = {}) => ({ isbn: clean, kind, label, ...extra });
   const elsewhere = (list) => (Array.isArray(list) && list.length ? { elsewhere: list } : {});
-  const buyEntry = (it) => entry('buy', volumeLabel(itemTitle(it), it), {
+  const buyEntry = (it) => (it.can_edit === false ? entry('check', t(VIEWER_SHELF_TEXT, { volume: volumeLabel(itemTitle(it), it) })) : entry('buy', volumeLabel(itemTitle(it), it), {
     itemId: it.id, price: it.price ?? null, currency: it.currency ?? null, ...elsewhere(it.owned_elsewhere ?? data?.matched_volume?.owned_elsewhere)
-  });
+  }));
   if (fromList) return buyEntry(fromList);
 
   const book = data?.book;

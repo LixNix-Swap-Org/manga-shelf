@@ -35,6 +35,11 @@
     @apply antialiased text-slate-100 bg-[#0b0f19] font-sans selection:bg-brand-500 selection:text-white;
   }
 
+  /* the browser default (min-content) lets one long name push the whole dialog wider than the phone */
+  fieldset {
+    min-width: 0;
+  }
+
   /* status-bar scrim (iOS, viewport-fit=cover): pages and scrolled dialogs would run under the clock; above the
      z-50/z-[60] dialogs, below the z-[70] toasts */
   body::before {

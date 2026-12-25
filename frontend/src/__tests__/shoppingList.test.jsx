@@ -867,6 +867,28 @@ describe('ShoppingListView covers', () => {
     expect(slim.items[0].vol_cover).toBe('/uploads/band-1.jpg');
     expect(slim.items[0].manga_cover).toBe('/uploads/reihe.jpg');
   });
+
+  it('the offline copy keeps what stops a wrong purchase: read-only shelf, copy in another shelf, currency and language', async () => {
+    const { slimShoppingList } = await import('../utils/offlineStore');
+    const kept = { can_edit: false, owned_elsewhere: [{ shelf: 'Büro', status: 'Vorhanden' }], currency: 'JPY', language: 'ja' };
+    expect(slimShoppingList(list([row(kept)])).items[0]).toMatchObject(kept);
+  });
+
+  it('the shop scan does not offer a volume of a shelf the caller only reads', async () => {
+    const { classifyShopScan } = await import('../utils/scanHelpers');
+    const items = [row({ id: 5, isbn: '9783551762511', can_edit: false })];
+    expect(classifyShopScan('9783551762511', null, items).kind).toBe('check');
+    expect(classifyShopScan('9783551762511', null, [{ ...items[0], can_edit: true }]).kind).toBe('buy');
+  });
+
+  it('a double tap on "Gekauft" does not buy the volume that moves into its place', () => {
+    renderView(props({ shoppingData: list([row({ id: 1, volume_number: '1' }), row({ id: 2, volume_number: '2' })]) }));
+    const tap = () => fireEvent.click(screen.getAllByRole('button', { name: /^Gekauft: / })[0], { detail: 1, clientX: 100, clientY: 300 });
+    tap();
+    expect(screen.getAllByRole('button', { name: /^Gekauft: / })).toHaveLength(1);
+    tap();
+    expect(screen.getAllByRole('button', { name: /^Gekauft: / })).toHaveLength(1);
+  });
 });
 
 describe('ShoppingListView provisional scans', () => {

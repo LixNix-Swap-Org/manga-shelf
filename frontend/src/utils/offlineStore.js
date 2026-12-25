@@ -312,9 +312,10 @@ export async function clearOfflineData() {
   notifySynced(null);
 }
 
+// `can_edit` keeps "Gekauft" away from shelves the user only reads: such a purchase would be refused once online again
 const SHOPPING_ITEM_FIELDS = [
   'id', 'manga_id', 'volume_number', 'type', 'notes', 'isbn', 'price', 'priority', 'target_price',
-  'manga_title', 'vol_cover', 'manga_cover', 'effective_publisher'
+  'manga_title', 'vol_cover', 'manga_cover', 'effective_publisher', 'currency', 'language', 'owned_elsewhere', 'can_edit'
 ];
 
 /** What the shopping list needs offline: no `others` section and no fields the list does not show. */

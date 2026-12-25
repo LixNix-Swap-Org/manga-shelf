@@ -37,6 +37,7 @@ export default function CardDialog({ cardId, shelves, shelfId, user, canEdit, on
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState(null); // null | 'new' | copy
   const [form, setForm] = useState(null);
+  const [untouched, setUntouched] = useState(null); // the form as it was opened
   const query = shelfId ? `?shelf_id=${shelfId}` : '';
 
   const load = useCallback(async () => {
@@ -51,9 +52,11 @@ export default function CardDialog({ cardId, shelves, shelfId, user, canEdit, on
     }
   }, [cardId, query]);
   const startNew = useCallback((answer) => {
-    setEditing('new');
     // an own card fits only in its own shelf
-    setForm(copyForm({ card: answer.card, set: answer.set, user, shelfId: answer.card.shelf_id || shelfId }));
+    const fresh = copyForm({ card: answer.card, set: answer.set, user, shelfId: answer.card.shelf_id || shelfId });
+    setEditing('new');
+    setForm(fresh);
+    setUntouched(fresh);
   }, [user, shelfId]);
   useEffect(() => {
     let current = true;
@@ -134,11 +137,23 @@ export default function CardDialog({ cardId, shelves, shelfId, user, canEdit, on
     }
   };
 
+  const startEdit = (copy) => {
+    const stored = copyForm({ copy, user });
+    setEditing(copy);
+    setForm(stored);
+    setUntouched(stored);
+  };
+  const close = async () => {
+    if (editing && form && Object.keys(form).some((name) => form[name] !== untouched[name])
+      && !(await askConfirm(t('Deine Eingaben wurden noch nicht gespeichert und gehen verloren.'), { title: t('Ungespeicherte Änderungen verwerfen?'), confirmLabel: t('Verwerfen') }))) return;
+    onClose();
+  };
+
   const card = data?.card;
   const editableIds = new Set(shelves.map((s) => s.id));
   const formShelves = card?.shelf_id ? shelves.filter((s) => s.id === card.shelf_id) : shelves;
   return (
-    <CardFrame title={card ? cardName(card) : t('Karte')} onClose={onClose} testId="card-dialog">
+    <CardFrame title={card ? cardName(card) : t('Karte')} onClose={close} testId="card-dialog">
       {error && <p role="alert" className="text-sm text-rose-300">{error}</p>}
       {!data && !error && <p role="status" className="text-sm text-slate-400">{t('Wird geladen…')}</p>}
       {data && (
@@ -185,7 +200,7 @@ export default function CardDialog({ cardId, shelves, shelfId, user, canEdit, on
                         {(copy.cert || copy.notes) && <p className="text-xs text-slate-400 break-words">{[copy.cert && t('Zertifikat {number}', { number: copy.cert }), copy.notes].filter(Boolean).join(' · ')}</p>}
                       </div>
                       {mine && (
-                        <button type="button" disabled={busy} onClick={() => { setEditing(copy); setForm(copyForm({ copy, user })); }} aria-label={t('Exemplar bearbeiten')} className={stepButton}><Pencil className="w-4 h-4" aria-hidden="true" /></button>
+                        <button type="button" disabled={busy} onClick={() => startEdit(copy)} aria-label={t('Exemplar bearbeiten')} className={stepButton}><Pencil className="w-4 h-4" aria-hidden="true" /></button>
                       )}
                       {mine ? (
                         <div className="flex items-center rounded-xl border border-slate-700 bg-slate-950">

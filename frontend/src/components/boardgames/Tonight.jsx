@@ -80,7 +80,7 @@ export function TonightPage({ people, party, onParty, minutes, onMinutes, onBack
       <fieldset className="mb-4">
         <legend className="text-xs font-semibold text-slate-300 mb-2">{t('Wer ist dabei?')}</legend>
         <div className="flex flex-wrap gap-2">
-          {all.map((p) => <button key={playerKey(p)} type="button" aria-pressed={chosen.has(playerKey(p))} onClick={() => toggle(p)} className={chip(chosen.has(playerKey(p)))}>{p.name}</button>)}
+          {all.map((p) => <button key={playerKey(p)} type="button" aria-pressed={chosen.has(playerKey(p))} onClick={() => toggle(p)} className={`${chip(chosen.has(playerKey(p)))} max-w-full truncate`}>{p.name}</button>)}
           <button type="button" onClick={() => add(nextGuest(all))} className={`${chip(false)} flex items-center gap-1`}><Plus className="w-3.5 h-3.5" aria-hidden="true" /> {t('Gast')}</button>
           <button type="button" onClick={() => setTyped('')} aria-label={t('Person mit Namen dazu')} className={`${chip(false)} flex items-center`}><UserPlus className="w-4 h-4" aria-hidden="true" /></button>
         </div>

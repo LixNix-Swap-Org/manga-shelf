@@ -154,7 +154,7 @@ export default function PlayDialog({ game: given = null, games = [], play = null
           </ul>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <span className="text-xs text-slate-400">{t('Person dazu:')}</span>
-            {others.map((p) => <button key={playerKey(p)} type="button" onClick={() => add(p)} className={chip(false)}>{p.name}</button>)}
+            {others.map((p) => <button key={playerKey(p)} type="button" onClick={() => add(p)} className={`${chip(false)} max-w-full truncate`}>{p.name}</button>)}
             <button type="button" onClick={() => add({ name: nextGuest([...players, ...others]) })} className={chip(false)}>{t('Gast')}</button>
           </div>
           <div className="mt-2 flex gap-2">

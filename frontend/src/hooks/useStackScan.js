@@ -106,7 +106,10 @@ export default function useStackScan({ user, people = null, readOnlySeries = nul
   const add = useCallback((code) => {
     const isbn = toIsbn13(code);
     setSaveError('');
-    if (!isbn) return;
+    if (!isbn) {
+      setLast({ message: t('Ungültige ISBN') });
+      return;
+    }
     const known = entriesRef.current.find((e) => e.isbn === isbn);
     if (known) {
       setLast({ isbn, repeated: true });
