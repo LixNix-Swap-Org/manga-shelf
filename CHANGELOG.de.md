@@ -2,7 +2,7 @@
 
 Die vollständige Liste jeder Version ab 4.0.0 auf Deutsch, für „Was ist neu“ in der App. Versionen, Abschnitte und Punkte entsprechen `CHANGELOG.md`; „Für alle“ und die Hinweise vor dem Update (`### Before updating (de)`) stehen dort.
 
-## Unreleased
+## 4.6.0-beta.6 – 2026-12-25
 
 ### Korrekturen
 - **Scans halten die Sprachen auseinander** (`core/isbnLookup.js`, `core/handlers/scans.js`): Die ISBN-Suche und „Mehrere Bände scannen“ erkannten eine Reihe nur am Titel, sodass ein deutscher Band in der gleichnamigen japanischen Reihe landen konnte. Jetzt entscheidet die Gruppe der ISBN (978-3 Deutsch, 978-4 Japanisch, 978-0/1 Englisch), eine neue Reihe bekommt diese Sprache, und die Liste trennt beide Ausgaben. Eine Reihe, die auf Deutsch steht und keine deutsche ISBN enthält, wird wie bisher erkannt.

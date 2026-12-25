@@ -1,17 +1,26 @@
 # Changelog
 
-## Unreleased
+## 4.6.0-beta.6 – 2026-12-25
 
 ### Für alle
+- **Das ist die sechste Beta:** Sie ist wieder zum Ausprobieren da, am besten mit einer Kopie deiner Daten. Wer schon eine Beta benutzt, macht mit seinen Daten einfach weiter.
 - **Deutsch bleibt Deutsch:** Hast du eine Reihe auf Deutsch und auf Japanisch oder Englisch, landen gescannte Bände jetzt in der richtigen Ausgabe. Vorher kam ein deutscher Band manchmal in die japanische Reihe mit demselben Titel.
 - **„Preis ändern“ beim richtigen Exemplar:** Kaufst du einen Band für jemand anderen, ändert „Preis ändern“ in „Mein Budget“ jetzt den Preis dieses Bandes und nicht den deines eigenen.
 - **Kartensuche findet mehr:** Auch ein halber Name wie „Lavado“ bringt jetzt die japanischen Karten mit, und Nummern wie „TG01/TG30“ werden gefunden.
 
 ### Before updating
-- **Database migration 79** runs at the first start, after the usual backup: it renews the triggers of the year log and changes no data. Coming from an earlier 4.6.0 beta there is nothing else to prepare.
+- **This is a beta.** Coming from an earlier 4.6.0 beta there is nothing to prepare; database migration 79 runs at the first start, after the usual backup, renews the triggers of the year log and changes no data. An earlier beta can no longer open the database then. Coming from 4.5.0, start it with a copy of the data: afterwards 4.5.0 can no longer open the database. A database that ran another test build must not be reused.
+- **From 4.5.0, database migrations 73–79** run at the first start, after the usual backup; what 73–78 do is listed under 4.6.0-beta.1. Going back restores that backup.
+- **The new areas are off** until an admin switches them on in the administration ("Verwaltung → Bereiche"). With the trading cards on, the server also connects to `api.tcgdex.net` and `assets.tcgdex.net` (card data, prices and pictures, no key, no personal data).
+- **A beta of the Android app** is installed by hand over the old one, the data stays. The app speaks up by itself only when 4.6.0 is finished.
+- **Sign-ins last longer:** 30 days from the last use instead of 7 days from signing in. A sign-in that is still valid is extended by itself.
 
 ### Before updating (de)
-- **Die Datenbank-Migration 79** läuft beim ersten Start, nach dem üblichen Backup: Sie erneuert die Trigger des Jahresprotokolls und ändert keine Daten. Von einer früheren Beta von 4.6.0 aus ist sonst nichts vorzubereiten.
+- **Das ist eine Beta.** Von einer früheren Beta von 4.6.0 aus ist nichts vorzubereiten; beim ersten Start läuft nach dem üblichen Backup die Datenbank-Migration 79, sie erneuert die Trigger des Jahresprotokolls und ändert keine Daten. Eine frühere Beta kann die Datenbank danach nicht mehr öffnen. Von 4.5.0 aus starte sie mit einer Kopie der Daten: Danach lässt sich die Datenbank nicht mehr mit 4.5.0 öffnen. Eine Datenbank, die mit einem anderen Test-Stand gelaufen ist, darfst du nicht weiterverwenden.
+- **Von 4.5.0 aus laufen beim ersten Start die Datenbank-Migrationen 73–79**, nach dem üblichen Backup; was 73–78 tun, steht bei 4.6.0-beta.1. Zurück geht es über dieses Backup.
+- **Die neuen Bereiche sind aus**, bis ein Admin sie unter Verwaltung → Bereiche einschaltet. Mit „Karten“ fragt der Server auch `api.tcgdex.net` und `assets.tcgdex.net` ab (Kartendaten, Preise und Bilder, ohne Schlüssel und ohne persönliche Daten).
+- **Eine Beta der Android-App auf dem Handy** installierst du von Hand über die alte, deine Daten bleiben. Von selbst meldet sich die App erst, wenn 4.6.0 fertig ist.
+- **Anmeldungen halten länger:** 30 Tage ab der letzten Nutzung statt 7 Tage ab dem Einloggen. Eine noch gültige Anmeldung verlängert sich von selbst.
 
 ### Fixes
 - **Scans keep the languages apart** (`core/isbnLookup.js`, `core/handlers/scans.js`): the ISBN lookup and "Mehrere Bände scannen" matched a series by its title only, so a German volume could join the Japanese series of the same name. The group of the ISBN (978-3 German, 978-4 Japanese, 978-0/1 English) now decides, a new series gets that language, and the list keeps both editions apart. A series left at German that holds no German ISBN is matched as before.
