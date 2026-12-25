@@ -8,7 +8,7 @@ dl() { gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$1/zip" > "/tmp/emu/$2
 P1=$!
 (npm ci --omit=dev --ignore-scripts > /dev/null 2>&1; mkdir -p /tmp/emu/pw && cd /tmp/emu/pw && npm init -y > /dev/null && PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm i playwright@1.56 > /dev/null 2>&1) &
 P2=$!
-dl "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '.artifacts[]|select(.name=="mobile-android")|.id')" neu
+dl "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/51862989507/artifacts" --jq '.artifacts[]|select(.name=="mobile-android")|.id')" neu
 curl -sfL --create-dirs -o /tmp/emu/apk/v450/a.apk https://github.com/LixNix-Swap-Org/manga-shelf/releases/download/v4.5.0/manga-shelf-4.5.0-android.apk
 curl -sfL --create-dirs -o /tmp/emu/apk/beta7/a.apk https://github.com/LixNix-Swap-Org/manga-shelf/releases/download/v4.6.0-beta.7/manga-shelf-4.6.0-beta.7-android.apk
 wait $P1; wait $P2

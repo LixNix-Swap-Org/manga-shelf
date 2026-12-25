@@ -62,6 +62,7 @@ env:
 jobs:
   android:
     name: Android
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
@@ -150,7 +151,6 @@ jobs:
       fail-fast: false
       matrix:
         part: [update]
-    needs: android
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:

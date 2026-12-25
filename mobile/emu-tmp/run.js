@@ -25,7 +25,7 @@ const lade = async (n) => { await start(); await wait(5000); shot(n); return ver
   await step('B Test-App drüber', async () => { const r = adb('install', '-r', find('neu')).trim().split('\n').pop(); return r + ' ' + await lade('b-start'); });
   await step('C Jetzt aktualisieren', async () => { await tapText(/Jetzt aktualisieren/); await wait(3000); const a = see('c-laden'); await wait(12000); return a + ' || ' + see('c-danach'); });
   await step('C Zu den Einstellungen', async () => { await tapText(/Zu den Einstellungen/); await wait(4000); return see('c-erlauben'); });
-  await step('C Erlauben', async () => { const t = await tapText(/Allow from this source|Aus dieser Quelle|Manga Shelf|zulassen/i, 4); await wait(1500); sh('input keyevent 4'); await wait(5000); return t + ' | ' + see('c-installer'); });
+  await step('C Erlauben', async () => { const t = await tapText(/^(Dieser Quelle vertrauen|Allow from this source)$/i, 4); await wait(1500); shot('c-schalter'); sh('input keyevent 4'); await wait(6000); return t + ' | ' + see('c-installer'); });
   await step('C Installieren', async () => { const t = await tapText(/^(Update|Install|Aktualisieren|Installieren)$/i, 6); await wait(20000); return t + ' | ' + see('c-fertig') + ' | ' + ver(); });
   await step('D Neue Version startet', async () => { await stop(); return lade('d-start'); });
   await step('E Test-App über beta.7 (gleicher versionCode)', async () => { await stop(); const r = adb('install', '-r', find('neu')).trim().split('\n').pop(); return r + ' ' + await lade('e-start'); });
