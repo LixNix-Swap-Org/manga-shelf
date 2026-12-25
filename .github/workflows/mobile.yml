@@ -169,7 +169,6 @@ jobs:
           PART: ${{ matrix.part }}
           GH_TOKEN: ${{ github.token }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
         with:
           name: emulator-${{ matrix.part }}
           path: /tmp/emu/out
