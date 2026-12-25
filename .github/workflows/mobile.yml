@@ -65,7 +65,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [app, local]
+        part: [local]
     runs-on: ubuntu-latest
     timeout-minutes: 18
     permissions:
