@@ -2,7 +2,7 @@
 
 Die vollständige Liste jeder Version ab 4.0.0 auf Deutsch, für „Was ist neu“ in der App. Versionen, Abschnitte und Punkte entsprechen `CHANGELOG.md`; „Für alle“ und die Hinweise vor dem Update (`### Before updating (de)`) stehen dort.
 
-## Unreleased
+## 4.6.0-beta.5 – 2026-12-25
 
 ### Änderungen
 - **Kartensuche ohne Set** (`CardSearch.jsx`, `core/modules/cards/search.js`): Das Suchfeld von „Karten“ ist immer da und durchsucht beim Tippen die eigenen Karten und alle deutschen und japanischen Pokémon-Karten, ohne zusätzlichen Knopf. Jeder Treffer hat „Eintragen“ für genau diese Karte; was schon eingetragen ist oder in einem gesammelten Set fehlt, steht dabei. Antworten von TCGdex werden eine Stunde aufgehoben, gezeigt werden bis zu 80 Treffer je Sprache.
