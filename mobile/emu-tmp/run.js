@@ -42,19 +42,13 @@ const runde = async (k) => {
 };
 (async () => {
   [dev] = await _android.devices(); console.log(dev.model(), sh('wm size').trim());
-  await step('Server 4.5.0', () => serve('4.5.0'));
-  await step('App 4.5.0 installieren und anmelden', async () => { adb('install', '-r', '/tmp/emu/apk/4.5.0/a.apk'); await start(); await login(); await esc(); return ver(); });
-  await runde('A-app450-server450');
-  await step('Server 4.6.0 mit denselben Daten', () => serve('4.6.0'));
-  await runde('B-app450-server460');
-  await step('App 4.6.0 darüber installieren', async () => { await stop(); return adb('install', '-r', '/tmp/emu/apk/4.6.0/a.apk').trim().split('\n').pop() + ' ' + ver(); });
-  await runde('C-app460-server460');
-  // other screens of the new app: does anything stay broken?
-  const k = 'D-app460';
-  for (const [n, re] of [['einkauf', /^Einkauf/], ['radar', /^Radar/], ['anime', /^Anime/], ['start', /^Sammlung/]]) await step(k + ' ' + n, async () => { await p.getByRole('button', { name: re }).or(p.getByRole('link', { name: re })).or(p.getByRole('tab', { name: re })).last().click(); await wait(6000); await esc(); return S(`${k}-${n}`); });
-  await step(k + ' schnell hin und her (10x)', async () => { let m = 0; for (let i = 0; i < 10; i++) { await p.getByText('Dandadan').first().click(); await wait(1200); if ((await state()).meldung) m++; sh('input keyevent 4'); await wait(1200); if ((await state()).meldung) m++; } return 'Meldung ' + m + ' von 20 Mal'; });
-  await step(k + ' Neustart', async () => { await stop(); await start(); await wait(5000); await esc(); return S(k + '-neustart'); });
-  await step(k + ' Server wirklich aus', async () => { await serve(null); await sink(); await back(); await wait(5000); return S(k + '-server-aus'); });
-  await step(k + ' Server wieder an', async () => { await serve('4.6.0'); await sink(); await back(); await wait(8000); return S(k + '-server-wieder-an'); });
+  await step('Server 4.6.0', () => serve('4.6.0'));
+  const baende = async (k) => { await sink(); for (let i = 1; i < 7; i++) { await swipe(); const r = await S(`${k}-baende-${i}`); if (/"bilder":[1-9]/.test(r) || /Kein Cover/.test(await p.locator('body').innerText()) && i > 4) { await swipe(); return await S(`${k}-baende-ende`); } } return 'keine Bilder gesehen'; };
+  await step('App 4.5.0', async () => { adb('install', '-r', '/tmp/emu/apk/4.5.0/a.apk'); await start(); await login(); await esc(); return ver(); });
+  await step('E 4.5.0 Bände', () => baende('E-app450'));
+  await step('App 4.6.0', async () => { await stop(); adb('install', '-r', '/tmp/emu/apk/4.6.0/a.apk'); await start(); await wait(4000); await esc(); return ver(); });
+  await step('E 4.6.0 Bände', () => baende('E-app460'));
+  await step('E 4.6.0 Server aus', async () => { await back(); await serve(null); await sink(); await wait(4000); return S('E-app460-server-aus-reihe'); });
+  await step('E 4.6.0 Server wieder an', async () => { await serve('4.6.0'); await back(); await wait(3000); await sink(); await wait(4000); return S('E-app460-server-an-reihe'); });
   if (server) server.kill(); process.exit(0);
 })().catch((e) => { console.log('ABBRUCH', e.stack); process.exit(1); });
