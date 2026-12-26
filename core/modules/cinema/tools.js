@@ -1,5 +1,7 @@
 // Helpers of the module "Kinoprogramm": addresses and local times. A showing starts at "YYYY-MM-DDTHH:MM" on the clock of the cinema.
 const CINEMA_ZONE = 'Europe/Berlin';
+// the versions a showing can carry
+const TAGS = ['OV', 'OmU', 'OmeU', '3D'];
 const LOCAL = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/;
 
 /** "YYYY-MM-DDTHH:MM" on the clock of `timeZone` at the moment `ms`. */
@@ -41,4 +43,4 @@ function parseUrl(value, base) {
     }
 }
 
-module.exports = { CINEMA_ZONE, localAt, msOf, addDays, parseUrl };
+module.exports = { CINEMA_ZONE, TAGS, localAt, msOf, addDays, parseUrl };

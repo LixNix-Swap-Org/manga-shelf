@@ -9,7 +9,7 @@ const access = require('../../lib/access');
 const { badRequest, msg, notFound } = require('../../errors');
 const { isBlank, isValidDate, parseTrueFlag } = require('../../lib/validate');
 const { findShow, ownList, titleKey, parseTags } = require('./program');
-const { localAt, msOf, parseUrl } = require('./tools');
+const { TAGS, localAt, msOf, parseUrl } = require('./tools');
 
 const NAME_MAX = 80;
 const TITLE_MAX = 200;
@@ -17,7 +17,6 @@ const URL_MAX = 500;
 const MAX_OWN = 20;
 const MAX_VISITS = 500;
 const DEFAULT_MINUTES = 120;
-const TAGS = ['OV', 'OmU', 'OmeU', '3D'];
 
 const nowIso = (ctx) => ctx.now().toISOString();
 const given = (input, name) => Object.prototype.hasOwnProperty.call(input, name);

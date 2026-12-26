@@ -426,7 +426,7 @@ function createCtx(extra = {}) {
         http: serverHttp,
         log: require('./utils/logger'),
         // read on access: the variables may change at run time (console, tests)
-        config: { get appTimeZone() { return config.appTimeZone; }, appVersion: require('./package.json').version },
+        config: { get appTimeZone() { return config.appTimeZone; }, appVersion: require('./package.json').version, get cinemaSources() { return require('./services/cinemaSources').cinemaSources(dataDir); } },
         randomId: () => crypto.randomUUID(),
         yield: () => new Promise(resolve => setImmediate(resolve)),
         ...extra

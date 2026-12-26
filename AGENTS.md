@@ -159,6 +159,7 @@ manga-shelf/
 │   │   ├── cinema/               # module "Kinoprogramm" (beta, off by default): the tab "Im Kino" of "Filme & Serien"
 │   │   │   ├── index.js          # manifest: the /cinema/* routes and the hook calendarEvents
 │   │   │   ├── cinestar.js       # every CineStar cinema and its programme: the JSON of their own app, no key, unofficial
+│   │   │   ├── extra.js          # cinemas of the source files on the server (ctx.config.cinemaSources): the contract, every answered field checked
 │   │   │   ├── program.js        # GET /cinema/cinemas, PUT /cinema/me, GET /cinema/program: cache, merging by titleKey, match with the own list
 │   │   │   ├── visits.js         # own cinemas and noted or typed in showings, calendarEvents
 │   │   │   └── tools.js          # local time of the cinema <-> ms, parseUrl
@@ -235,6 +236,7 @@ manga-shelf/
 │   ├── lifecycle.js              # trackJob, shutdown, exitAfterShutdown, healthReport (for /api/health)
 │   ├── restore.js                # restoreFromZip: staging, validation and migration on a copy, safety snapshot, swap (backup page, offline restore)
 │   ├── restoreOffline.js         # restore into a stopped server and db-check of a database copy (server binary, scripts/admin.js)
+│   ├── cinemaSources.js          # loads DATA_DIR/cinema-sources/*.js (code the server owner put there) for the module "Kinoprogramm"; refuses links and places others may write to
 │   ├── coverCache.js             # cover cache in DATA_DIR/cache/covers: fetches a foreign cover URL a row names once (safeFetch), 2 GB cap, failures remembered 10 min, daily pruneUnused, reset() after a restore (services/restore.js)
 │   ├── uploadCleanup.js          # cleanOrphanUploads (orphans older than 7 days, REFERENCE_COLUMNS incl. trash.payload), referencedUploadNames
 │   ├── snapshot.js               # binding of core/snapshot.js
@@ -452,7 +454,7 @@ manga-shelf/
 │       │   ├── backupZip.js      # ZIP in the backup format of the server (fflate)
 │       │   ├── sanitize.js       # sanitizeImportedDatabase(conn): imported database without password hashes, API keys, AniList sync (the 'anilist' rows of anime_sync), calendar feeds, secrets; LOCAL_PASSWORD_HASH
 │       │   └── capacitor.js      # native standalone adapters (Directory.Data, secure storage, native fetch)
-│       ├── modules/              # frontend manifests of the built-in modules (core/modules): index.js (FRONTEND_MODULES, MODULE_VIEWS, moduleOfView, moduleById), anime/index.js, films/index.js (views, films tab parts), budget/index.js (no view of its own), related/index.js (no view of its own), cards/index.js, boardgames/index.js
+│       ├── modules/              # frontend manifests of the built-in modules (core/modules): index.js (FRONTEND_MODULES, MODULE_VIEWS, moduleOfView, moduleById), anime/index.js, films/index.js (views, films tab parts), budget/index.js (no view of its own), related/index.js (no view of its own), cards/index.js, boardgames/index.js, cinema/index.js (no view of its own, the films tab part "kino")
 │       ├── hooks/                # state & actions (one topic each)
 │       │   ├── useMangaList.js   # shelf list (cache, offline copy), delete a series with a trash toast
 │       │   ├── useCollectionFilters.js # search, status/publisher/collecting/author/genre/language filters, sorting, grouping, view (localStorage + URL), publisher names
@@ -1192,7 +1194,7 @@ Everything else that lists or sums series (`/mangas`, `/mangas/volume-search`, `
 | PUT / DELETE | `/api/boardgames/plays/:id` | editor | replaces the play; removes it → `{ play }`, which the POST above takes back |
 | GET | `/api/cinema/cinemas` | auth | the module "Kinoprogramm": `{ cinemas: [{ key, name, city }] (every CineStar cinema), chosen: [<key>], own: [{ id, name, url }] }` |
 | PUT | `/api/cinema/me` | auth | `{ cinemas: [<key>] }` (at most 8) → the answer above |
-| GET | `/api/cinema/program` | auth | the next seven days of the caller's cinemas: `{ cinemas, today, days, failed: [<key>], old: [<key>], films: [{ title, genre, fsk, minutes, poster, anime_id, shows: [{ id, cinema, at, tags, url, visit_id }] }] }`; `days` also holds later days with a typed in showing. A programme is cached 3 h for the server, the last one stays for a day when a cinema does not answer (`old`) |
+| GET | `/api/cinema/program` | auth | the next seven days of the caller's cinemas: `{ cinemas, today, days, failed: [<key>], old: [<key>], films: [{ title, genre, fsk, minutes, poster, cover_image, anime_id, shows: [{ id, cinema, at, tags, url, visit_id }] }] }`; `days` also holds later days with a typed in showing. A programme is cached 3 h for the server, the last one stays for a day when a cinema does not answer (`old`) |
 | POST | `/api/cinema/own` | auth | `{ name, url? }` → `{ cinema }`: an own cinema, whose showings are typed in |
 | PUT / DELETE | `/api/cinema/own/:id` | auth | the same fields; removes it with its showings |
 | GET / POST | `/api/cinema/visits` | auth | the showings in the caller's calendar from today on; `{ show_id }` notes one of a programme, `{ own_cinema_id, title, date, time, tags?, anime_id?, in_calendar? }` types one in |
@@ -1537,7 +1539,8 @@ Commands in the Pterodactyl console (stdin of the server, `startConsole()` after
 * **"Filme & Serien"** (beta, off by default): films and TV shows are `animes` rows of kind `movie`/`tv`, so their list, progress, ratings and refresh stay the shared `/api/anime` engine; with the module on, the Anime tab shows only kind `anime` and the tab "Filme & Serien" the rest. Module data: `media_copies`, `franchises`/`franchise_items`, `recap_notes`, `anime_progress.rewatch_count`/`dropped_*`. OMDb ratings need the instance key `omdb` (Verwaltung → System → Quellen, stored like the other instance keys in `user_api_credentials`, which migration 73 opens for `omdb`; `OMDB_API_KEY` wins); "Film-Termine" use the TMDb key of the anime sources.
 * **Lent discs** follow the manga rules: the copy dialog offers "Zuletzt" (`GET /api/lend/recent`, a disc lending feeds it too) and the shelf's people, "Zu erledigen" lists a disc after the account's `lent_reminder_days` (entry with `module`, `link` = `/?view=films&tab=sammlung` and a `path` per copy for "Zurückbekommen"), and the push reminder names it with the overdue loans. A member who leaves a shelf loses their copies there like their volume copies; `POST /shelves/undo` brings them back with the same ids.
 * **"Dazu gehört"** (beta, off by default, no data of its own, no migration): a module that has entries of a work answers the hook `related(ctx, { animeIds })`; the ids come from `animesOfSeries` (`core/lib/animeLinks.js`). `/?view=anime&entry=<id>` (or `view=films`) opens an entry.
-* Not in the beta: TVmaze schedules, a lending history, own radar dates, a cinema programme, Jellyfin/Plex.
+* **"Kinoprogramm"** (beta, off by default, no view of its own): the part "Im Kino" (`tab=kino`) of "Filme & Serien" and the own showings among "Film-Termine"; without "Filme & Serien" there is nothing to see. `components/cinema/`: `CinemaPanel` (chips, day strip, film cards; the own list first), `ChooseCinemasDialog` (search over the CineStar cinemas, every tap counts at once), `OwnCinemaDialog`, `ShowingFormDialog` ("Film eintragen", suggestions from the own list), `ShowDialog` (tickets, calendar, change, delete), `cinemaLabels.js` (`filmsOfDay`, `findCinemas`, day and time texts), `visitActions.js` (calendar and delete, each with undo). Times are the cinema's local time as a string and are never converted. CineStar's programme (`core/modules/cinema/cinestar.js`) is an unofficial source: it may stop, then `failed`/`old` name the cinema and the own cinemas go on. A server's owner can add cinemas with a programme through a file in `<DATA_DIR>/cinema-sources/` (`services/cinemaSources.js`, contract in `core/modules/cinema/extra.js`): it is code with the rights of the server, loaded once at the first request of the module, never written, uploaded or restored by the app and named nowhere outside the server; the phone app without a server has none. Every other cinema is an own one with a link and typed in showings. Which cinemas an account chose is private: no answer to another account, no log line and no sample data names a real choice; tests and examples use made-up towns. Tests: `test/core/cinemaModule.test.js`, `test/cinemaSources.test.js`, Vitest `cinema.test.jsx`.
+* Not in the beta: TVmaze schedules, a lending history, own radar dates, Jellyfin/Plex.
 
 ## 7. Build, test & release workflow
 

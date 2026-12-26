@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+### Für alle
+- **Was läuft im Kino? (Beta):** Im neuen Bereich „Kinoprogramm“ wählst du deine Kinos und siehst unter „Filme & Serien“ → „Im Kino“, was an welchem Tag läuft, mit Uhrzeit, OV und 3D. Für alle CineStar-Kinos kommt das Programm von selbst, jedes andere Kino legst du mit Name und Link an und trägst die Filme dort selbst ein. Eine Vorstellung kommt auf Wunsch in deinen Kalender. Ein Admin schaltet den Bereich unter Verwaltung → Bereiche ein.
+
+### Before updating
+- **Database migration 80** (`add_cinema_module`) runs at the first start, after the usual backup. It adds two tables and a column for the cinema programme and changes no existing data. 4.6.0 cannot open the migrated database; going back restores that backup.
+- **The area "Kinoprogramm" is off** until an admin switches it on. With it on, the server also connects to `www.cinestar.de` (list of cinemas and their programme, no key, no personal data), and the devices load the film posters from there.
+
+### Before updating (de)
+- **Datenbank-Migration 80** (`add_cinema_module`) läuft beim ersten Start, nach dem üblichen Backup. Sie legt zwei Tabellen und eine Spalte für das Kinoprogramm an und ändert keine vorhandenen Daten. 4.6.0 kann die migrierte Datenbank nicht öffnen; zurück geht es über dieses Backup.
+- **Der Bereich „Kinoprogramm“ ist aus**, bis ein Admin ihn einschaltet. Eingeschaltet fragt der Server auch `www.cinestar.de` ab (Liste der Kinos und ihr Programm, ohne Schlüssel und ohne persönliche Daten), und die Geräte laden die Filmplakate von dort.
+
+### Changes
+- **"Kinoprogramm" (beta)** (migration 80, `core/modules/cinema/`, `components/cinema/`): a module of its own, off by default, shown as "Im Kino" in "Filme & Serien". Each account chooses its cinemas (`GET /api/cinema/cinemas`, `PUT /api/cinema/me`) from all CineStar cinemas and adds own ones with name and link (`/api/cinema/own`). `GET /api/cinema/program` answers seven days: one film over all cinemas, matched with the caller's list, with tickets linked to the cinema. A programme is kept three hours for the whole server; when a cinema does not answer, the last one stays up to a day and says so. Showings are noted or typed in through `/api/cinema/visits`, appear in "Film-Termine" and as timed events in the radar's calendar feed (new module hook `calendarEvents`). Whoever runs the server can connect more cinemas with a file in `DATA_DIR/cinema-sources/` (`services/cinemaSources.js`, `docs/configuration.md`); without that folder nothing is loaded. The choice stays with the account: no other account and no log sees it.
+
 ## 4.6.0 – 2026-12-26
 
 ### Für alle

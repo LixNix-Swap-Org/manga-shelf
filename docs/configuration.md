@@ -47,7 +47,24 @@ Not read by the server: `REMOTE_URL`, `REMOTE_HOST`, `REMOTE_PORT`, `REMOTE_USER
 
 ## Data folder
 
-`DATA_DIR` holds `manga.db` (SQLite, WAL), `manga.db.v<version>-<time>` (a database that a rollback or "Zurück zu v…" replaced, kept for you to delete), `uploads/` (images), `backups/` (snapshots), `secret.key`, `cache/` (release list and Sigstore trust root of the updater, `cache/covers` with the covers the server fetched for the app; safe to delete), `temp/` (staging; during an update `temp/update/`), the journal `update-state.json` of the last in-app update and, for the headless server, `.env`, `ssl/` and `logs/`. Copying the whole folder while the server is stopped moves everything, the secret included.
+`DATA_DIR` holds `manga.db` (SQLite, WAL), `manga.db.v<version>-<time>` (a database that a rollback or "Zurück zu v…" replaced, kept for you to delete), `uploads/` (images), `backups/` (snapshots), `cinema-sources/` (only if you made it, see [More cinemas](#more-cinemas)), `secret.key`, `cache/` (release list and Sigstore trust root of the updater, `cache/covers` with the covers the server fetched for the app; safe to delete), `temp/` (staging; during an update `temp/update/`), the journal `update-state.json` of the last in-app update and, for the headless server, `.env`, `ssl/` and `logs/`. Copying the whole folder while the server is stopped moves everything, the secret included.
+
+## More cinemas
+
+The area "Kinoprogramm" knows every CineStar cinema. A programmer can connect others with a JavaScript file in `<DATA_DIR>/cinema-sources/` (Docker `/app/data/cinema-sources/`); restart the server afterwards. The cinemas then stand under "Kinos wählen" for every account of this server.
+
+```js
+module.exports = {
+  id: 'beispiel',                                        // a-z, 0-9, "-"
+  cinemas: [{ id: 1, name: 'Kino Beispiel', city: 'Beispielstadt' }],
+  async program({ cinema, today, fetch, userAgent }) {   // asked at most every three hours
+    return [{ title: 'Film', genre: 'Drama', fsk: 12, minutes: 120, poster: 'https://…',
+      shows: [{ id: 'A1', at: '2027-01-02T20:15', tags: ['OmU', '3D'], url: 'https://…' }] }];
+  }
+};
+```
+
+Such a file runs with all rights of the server, so only use one you wrote or read yourself. The app never creates or changes it, and it is in no backup; an update leaves it in place. On Linux and macOS the folder and the file must not be writable for others (755 and 644). The log says why a file was not used.
 
 ## Backups and restore
 

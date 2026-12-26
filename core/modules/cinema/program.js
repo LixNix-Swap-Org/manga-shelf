@@ -2,13 +2,15 @@
 //   GET /cinema/cinemas  { cinemas: [{ key, name, city }], chosen: [<key>], own: [{ id, name, url }] }
 //   PUT /cinema/me       { cinemas: [<key>] }: the chosen cinemas with a programme (users.cinemas); answers the same shape
 //   GET /cinema/program  { cinemas: [{ key, name, city, url? }], today, days: [<day>], failed: [<key>], old: [<key>],
-//                          films: [{ title, genre, fsk, minutes, poster, anime_id, shows: [{ id, cinema, at, tags, url, visit_id }] }] }
+//                          films: [{ title, genre, fsk, minutes, poster, cover_image, anime_id, shows: [{ id, cinema, at, tags, url, visit_id }] }] }
+//                        poster is the cinema's picture, cover_image the one of the entry on the own list.
 //                        A film is one entry over all cinemas; own cinemas have the key "own:<id>" and the showings typed in for them.
 // A programme is kept for three hours for everybody on the server; when a cinema does not answer, the last one stays for a
 // day (`old`), and it is asked again after five minutes at the earliest.
 const { HttpError, badRequest, msg } = require('../../errors');
 const cache = require('../../anime/cache');
 const cinestar = require('./cinestar');
+const extra = require('./extra');
 const { localAt, addDays } = require('./tools');
 
 const MINUTE = 60 * 1000;
@@ -55,16 +57,16 @@ async function cached(ctx, key, ttl, load) {
 
 const needsRequest = (ctx, key) => !cache.read(ctx, key) && !cache.read(ctx, `${key}:failed`);
 
-/** Every cinema with a programme, by city; [] while the list is out of reach. */
+/** Every cinema with a programme, by city: CineStar's (none while their list is out of reach) and those of the server's own source files. */
 async function catalog(ctx) {
     if (ctx.limit && needsRequest(ctx, LIST_KEY)) await ctx.limit('lookup');
     let list = [];
     try {
         list = (await cached(ctx, LIST_KEY, LIST_TTL, () => cinestar.cinemas(ctx))).value;
     } catch (_) {
-        // the own cinemas do not need the list
+        // the other cinemas do not need the list
     }
-    return [...list].sort((a, b) => a.city.localeCompare(b.city, 'de') || a.name.localeCompare(b.name, 'de'));
+    return [...list, ...extra.cinemas(ctx)].sort((a, b) => a.city.localeCompare(b.city, 'de') || a.name.localeCompare(b.name, 'de'));
 }
 
 function chosenOf(ctx) {
@@ -98,7 +100,8 @@ async function choose(ctx, { body }) {
 }
 
 /** The films of one cinema of the catalog: { value, old }. */
-const filmsOf = (ctx, cinema) => cached(ctx, programKey(cinema.key), PROGRAM_TTL, () => cinestar.program(ctx, cinema));
+const filmsOf = (ctx, cinema) => cached(ctx, programKey(cinema.key), PROGRAM_TTL, () => (cinema.key.startsWith('cinestar:')
+    ? cinestar.program(ctx, cinema) : extra.program(ctx, cinema, localAt(ctx.now().getTime()).slice(0, 10))));
 
 // what cinemas put around a title: their series in front of it or behind it, and the version in brackets
 const SERIES_BEFORE = /^(?:(?:cinelady|cinescream|cinespecial|cineanime|happy family|mein erster kinobesuch)?\s*(?:preview)?\s*:)\s*/i;
@@ -145,7 +148,7 @@ async function program(ctx) {
     const byKey = new Map(chosen.length ? (await catalog(ctx)).map((c) => [c.key, c]) : []);
     const failed = [];
     const old = [];
-    const cinemas = chosen.map((key) => byKey.get(key) || { key, name: key.startsWith('cinestar:') ? 'CineStar' : key, city: '' });
+    const cinemas = chosen.map((key) => byKey.get(key) || { key, name: key.startsWith('cinestar:') ? 'CineStar' : 'Kino', city: '' });
     if (ctx.limit && cinemas.some((c) => byKey.has(c.key) && needsRequest(ctx, programKey(c.key)))) await ctx.limit('lookup');
     const programs = await Promise.all(cinemas.map(async (cinema) => {
         try {
@@ -169,11 +172,11 @@ async function program(ctx) {
         const key = titleKey(film.title);
         const listed = mine.get(key);
         let entry = films.get(key);
-        if (!entry) films.set(key, entry = { title: film.title, genre: '', fsk: null, minutes: null, poster: null, anime_id: listed ? listed.id : null, shows: [] });
+        if (!entry) films.set(key, entry = { title: film.title, genre: '', fsk: null, minutes: null, poster: null, cover_image: listed ? listed.cover : null, anime_id: listed ? listed.id : null, shows: [] });
         entry.genre = entry.genre || film.genre || '';
         entry.fsk = entry.fsk ?? film.fsk ?? null;
         entry.minutes = entry.minutes ?? film.minutes ?? null;
-        entry.poster = entry.poster || (listed && listed.cover) || film.poster || null;
+        entry.poster = entry.poster || film.poster || null;
         for (const show of shows) entry.shows.push({ ...show, cinema: cinemaKey });
     };
     programs.forEach((list, i) => {
@@ -187,11 +190,12 @@ async function program(ctx) {
         if (!visit.own_cinema_id) continue;
         days.add(visit.starts_at.slice(0, 10));
         const listed = visit.anime_id ? ctx.db.prepare('SELECT cover_image FROM animes WHERE id = ?').get(visit.anime_id) : null;
-        add({ title: visit.title, minutes: visit.minutes, poster: listed && listed.cover_image }, `own:${visit.own_cinema_id}`, [{
+        add({ title: visit.title, minutes: visit.minutes }, `own:${visit.own_cinema_id}`, [{
             id: `own:${visit.id}`, at: visit.starts_at, tags: parseTags(visit.tags), url: ownUrl.get(visit.own_cinema_id) || null, visit_id: visit.in_calendar ? visit.id : null
         }]);
         const entry = films.get(titleKey(visit.title));
         entry.anime_id = entry.anime_id ?? visit.anime_id;
+        entry.cover_image = entry.cover_image || (listed && listed.cover_image) || null;
     }
     for (const film of films.values()) film.shows.sort((a, b) => a.at.localeCompare(b.at));
     return {
@@ -204,7 +208,7 @@ async function program(ctx) {
 
 /** { cinema, film, show } behind a show id ("cinestar:41:2"), looked up in the cinema's own programme; null for none. */
 async function findShow(ctx, id) {
-    const m = /^(cinestar:\d{1,6}):[A-Za-z0-9]{1,40}$/.exec(String(id || ''));
+    const m = /^([a-z][a-z0-9-]{1,30}:\d{1,6}):[A-Za-z0-9]{1,40}$/.exec(String(id || ''));
     const cinema = m && (await catalog(ctx)).find((c) => c.key === m[1]);
     if (!cinema) return null;
     if (ctx.limit && needsRequest(ctx, programKey(cinema.key))) await ctx.limit('lookup');

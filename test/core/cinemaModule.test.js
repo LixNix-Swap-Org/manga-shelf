@@ -199,3 +199,39 @@ test('cinema: reading the source', () => {
     assert.equal(localAt(Date.parse('2026-12-31T23:30:00Z')), '2027-01-01T00:30');
     assert.equal(readUrl('localhost.example:8080/x'), 'https://localhost.example:8080/x');
 });
+
+test('cinema: a source file of the server brings more cinemas; what it answers is checked', async () => {
+    const good = { title: '  Dune:  Part Three ', genre: 'Fantasy', fsk: 12, minutes: 150, poster: 'https://filme.example/dune.jpg', shows: [
+        { id: 'A1', at: '2026-12-26T18:30', tags: ['OmU', 'IMAX'], url: 'https://karten.example/A1' },
+        { id: 'A2', at: '2026-12-27T18:30', url: 'javascript:alert(1)' },
+        { id: '../x', at: '2026-12-27T20:00' }, { id: 'A3', at: 'morgen' }, null
+    ] };
+    const asked = [];
+    let answer = [good, { title: 'Ohne Zeiten', shows: [] }, { shows: good.shows }, null];
+    const source = {
+        id: 'beispiel', cinemas: [{ id: 1, name: 'Kino Beispiel', city: 'Beispielstadt' }, { id: 2, name: 'Kleines Haus' }],
+        async program({ cinema, today, fetch, userAgent }) { asked.push([cinema.name, today, typeof fetch, userAgent]); if (answer instanceof Error) throw answer; return answer; }
+    };
+    const { core, admin, net } = await setup();
+    core.ctx.config = { ...core.ctx.config, appVersion: '9.9.9', cinemaSources: [source] };
+    net.down = true;
+    const list = (await admin('GET', '/cinema/cinemas')).body.cinemas;
+    assert.deepEqual(list, [{ key: 'beispiel:2', name: 'Kleines Haus', city: '' }, { key: 'beispiel:1', name: 'Kino Beispiel', city: 'Beispielstadt' }], 'they do not need the other list');
+    assert.equal((await admin('PUT', '/cinema/me', { cinemas: ['beispiel:1'] })).status, 200);
+    const { body } = await admin('GET', '/cinema/program');
+    assert.deepEqual(body.films.map((f) => [f.title, f.genre, f.fsk, f.minutes, f.poster]), [['Dune: Part Three', 'Fantasy', 12, 150, 'https://filme.example/dune.jpg']]);
+    assert.deepEqual(body.films[0].shows, [
+        { id: 'beispiel:1:A1', at: '2026-12-26T18:30', tags: ['OmU'], url: 'https://karten.example/A1', visit_id: null, cinema: 'beispiel:1' },
+        { id: 'beispiel:1:A2', at: '2026-12-27T18:30', tags: [], url: null, visit_id: null, cinema: 'beispiel:1' }
+    ]);
+    assert.deepEqual(asked, [['Kino Beispiel', '2026-12-26', 'function', 'MangaShelf/9.9.9']], 'asked once, then kept');
+    const noted = await admin('POST', '/cinema/visits', { show_id: 'beispiel:1:A1' });
+    assert.deepEqual([noted.status, noted.body.visit.cinema_name, noted.body.visit.minutes], [201, 'Kino Beispiel', 150]);
+
+    answer = new Error('Seite sieht anders aus');
+    await admin('PUT', '/cinema/me', { cinemas: ['beispiel:2'] });
+    assert.deepEqual((await admin('GET', '/cinema/program')).body.failed, ['beispiel:2']);
+    core.ctx.config = { ...core.ctx.config, cinemaSources: [] };
+    const gone = (await admin('GET', '/cinema/program')).body;
+    assert.deepEqual([gone.failed, gone.cinemas], [['beispiel:2'], [{ key: 'beispiel:2', name: 'Kino', city: '' }]], 'the file is gone, the choice stays');
+});

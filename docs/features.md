@@ -70,6 +70,16 @@ The interface has four main views: the collection (Sammlung), the shopping list 
 * **Ratings:** with an OMDb key (instance key under Verwaltung → System → Quellen, or `OMDB_API_KEY`) the detail shows IMDb, Rotten Tomatoes and Metacritic ratings.
 * **Film-Termine:** Radar → "Film-Termine" lists cinema, disc and streaming dates in Germany from TMDB (needs a TMDB key).
 
+## Cinema programme (beta)
+
+Off by default: an admin switches on "Kinoprogramm" under Verwaltung → System → Bereiche, and each account can hide it for itself. It is the part "Im Kino" of "Filme & Serien", so that area has to be on too.
+
+* **Your cinemas:** each account picks its own under "Kinos wählen". Every CineStar cinema brings its programme for the next seven days. Any other cinema goes in with a name and, if you like, the link to its programme; you type in the films and times yourself.
+* **Programme:** day by day, with the films on your list first. Filter by cinema, by your list or by original sound (OV, OmU). A tap on a time leads to the tickets on the cinema's own site.
+* **Calendar:** "In meinen Kalender" puts a showing into Radar → "Film-Termine" and into your calendar subscription of the radar.
+* **Privacy:** the choice of cinemas and the noted showings are kept with the account; other accounts do not see them.
+* **Source:** CineStar's programme comes from the address its own app uses. That is not an official interface, so it can stop at any time; the own cinemas keep working then. Whoever runs the server can connect more cinemas with a file of their own, see [More cinemas](configuration.md#more-cinemas).
+
 ## My budget (beta)
 
 Off by default: an admin switches it on under Verwaltung → System → Bereiche, and each account can hide it for itself.
