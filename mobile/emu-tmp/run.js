@@ -43,12 +43,7 @@ const runde = async (k) => {
 (async () => {
   [dev] = await _android.devices(); console.log(dev.model(), sh('wm size').trim());
   await step('Server 4.6.0', () => serve('4.6.0'));
-  const baende = async (k) => { await sink(); for (let i = 1; i < 7; i++) { await swipe(); const r = await S(`${k}-baende-${i}`); if (/"bilder":[1-9]/.test(r) || /Kein Cover/.test(await p.locator('body').innerText()) && i > 4) { await swipe(); return await S(`${k}-baende-ende`); } } return 'keine Bilder gesehen'; };
-  await step('App 4.5.0', async () => { adb('install', '-r', '/tmp/emu/apk/4.5.0/a.apk'); await start(); await login(); await esc(); return ver(); });
-  await step('E 4.5.0 Bände', () => baende('E-app450'));
-  await step('App 4.6.0', async () => { await stop(); adb('install', '-r', '/tmp/emu/apk/4.6.0/a.apk'); await start(); await wait(4000); await esc(); return ver(); });
-  await step('E 4.6.0 Bände', () => baende('E-app460'));
-  await step('E 4.6.0 Server aus', async () => { await back(); await serve(null); await sink(); await wait(4000); return S('E-app460-server-aus-reihe'); });
-  await step('E 4.6.0 Server wieder an', async () => { await serve('4.6.0'); await back(); await wait(3000); await sink(); await wait(4000); return S('E-app460-server-an-reihe'); });
+  await step('App 4.6.0', async () => { adb('install', '-r', '/tmp/emu/apk/4.6.0/a.apk'); await start(); await login(); await esc(); return ver(); });
+  await step('F 4.6.0 Bände', async () => { await sink(); for (let i = 0; i < 5; i++) await swipe(); await S('F-app460-baende-1'); await swipe(); return S('F-app460-baende-2'); });
   if (server) server.kill(); process.exit(0);
 })().catch((e) => { console.log('ABBRUCH', e.stack); process.exit(1); });
