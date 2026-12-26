@@ -2148,6 +2148,48 @@ function migrationList(log = silentLog) {
                 for (const name of YEAR_LOG_TRIGGERS) d.exec(`DROP TRIGGER IF EXISTS ${name};`);
                 d.exec(YEAR_LOG_TRIGGERS_SQL);
             }
+        },
+        {
+            version: 80,
+            name: 'add_cinema_module',
+            up: (d) => {
+                // the module "Kinoprogramm" (core/modules/cinema, beta), all of it personal. users.cinemas: the chosen cinemas
+                // with a programme (JSON list of keys like "cinestar:1", NULL = none). own_cinemas: cinemas typed in by hand.
+                // cinema_visits: a showing somebody noted (show_id) or typed in for an own cinema (own_cinema_id);
+                // starts_at is the local time at the cinema ("YYYY-MM-DDTHH:MM"), in_calendar puts it into the calendar feed.
+                const users = new Set(d.prepare('PRAGMA table_info(users)').all().map((c) => c.name));
+                if (!users.has('cinemas')) d.exec('ALTER TABLE users ADD COLUMN cinemas TEXT DEFAULT NULL;');
+                d.exec(`
+                    CREATE TABLE IF NOT EXISTS own_cinemas (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                        name TEXT NOT NULL,
+                        url TEXT,
+                        created_at TEXT NOT NULL
+                    );
+                    CREATE INDEX IF NOT EXISTS idx_own_cinemas_user ON own_cinemas (user_id);
+                    CREATE TABLE IF NOT EXISTS cinema_visits (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                        own_cinema_id INTEGER REFERENCES own_cinemas(id) ON DELETE CASCADE,
+                        show_id TEXT,
+                        cinema_name TEXT NOT NULL,
+                        title TEXT NOT NULL,
+                        starts_at TEXT NOT NULL,
+                        minutes INTEGER,
+                        tags TEXT,
+                        url TEXT,
+                        anime_id INTEGER REFERENCES animes(id) ON DELETE SET NULL,
+                        in_calendar INTEGER NOT NULL DEFAULT 1 CHECK (in_calendar IN (0, 1)),
+                        created_at TEXT NOT NULL,
+                        CHECK ((own_cinema_id IS NULL) <> (show_id IS NULL)),
+                        UNIQUE (user_id, show_id)
+                    );
+                    CREATE INDEX IF NOT EXISTS idx_cinema_visits_user ON cinema_visits (user_id, starts_at);
+                    CREATE INDEX IF NOT EXISTS idx_cinema_visits_own ON cinema_visits (own_cinema_id);
+                    CREATE INDEX IF NOT EXISTS idx_cinema_visits_anime ON cinema_visits (anime_id);
+                `);
+            }
         }
     ];
 }

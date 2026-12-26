@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Clapperboard, RefreshCw } from 'lucide-react';
+import { CalendarX2, Clapperboard, RefreshCw } from 'lucide-react';
 import api from '../../utils/api';
 import { formatDate } from '../../utils/format';
 import { animeProgressLabel } from '../../utils/enumLabels';
+import { notify } from '../../utils/notify';
 import CoverImage from '../common/CoverImage';
 import { t } from '../../i18n/index.js';
+import { tagName, timeText } from '../cinema/cinemaLabels';
+import { dropVisit } from '../cinema/visitActions';
 import { releaseTypeName } from './filmLabels';
 
 const TYPES = ['cinema', 'digital', 'disc'];
@@ -13,14 +16,16 @@ const chip = (active) => `text-xs px-3 py-1.5 rounded-full border whitespace-now
 
 /**
  * "Film-Termine" in the Radar tab (module "Filme & Serien", board 6): the next 60 days of cinema, streaming/digital and
- * disc releases of the films on the own list (or of every film in the list), from TMDb, for Germany where known.
+ * disc releases of the films on the own list (or of every film in the list), from TMDb, for Germany where known. With
+ * `cinema` (module "Kinoprogramm") the showings this account put into its calendar stand among them.
  */
-export default function FilmReleasesView({ onOpenTitle }) {
+export default function FilmReleasesView({ onOpenTitle, cinema = false }) {
   const [scope, setScope] = useState('list');
   const [types, setTypes] = useState(TYPES);
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [visits, setVisits] = useState([]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -34,8 +39,19 @@ export default function FilmReleasesView({ onOpenTitle }) {
     }
   }, [scope]);
   useEffect(() => { load(); }, [load]);
+  // the own showings are an extra: without them the releases still show
+  const loadVisits = useCallback(async () => {
+    if (!cinema) { setVisits([]); return; }
+    try { setVisits((await api.get('/api/cinema/visits')).visits); } catch (_) { /* the last list stays */ }
+  }, [cinema]);
+  useEffect(() => { loadVisits(); }, [loadVisits]);
+  const refresh = () => { load(); loadVisits(); };
+  const drop = (visit) => dropVisit({ id: visit.id, own: Boolean(visit.own_cinema_id), showId: visit.show_id }, loadVisits).catch((err) => notify.error(err));
 
-  const events = useMemo(() => (data?.events || []).filter((e) => types.includes(e.type)), [data, types]);
+  const events = useMemo(() => [
+    ...(types.includes('cinema') ? visits : []).map((visit) => ({ visit, date: visit.at.slice(0, 10) })),
+    ...(data?.events || []).filter((e) => types.includes(e.type))
+  ].sort((a, b) => a.date.localeCompare(b.date)), [data, types, visits]);
   const toggle = (type) => setTypes((prev) => (prev.includes(type) ? (prev.length > 1 ? prev.filter((x) => x !== type) : prev) : [...prev, type]));
 
   return (
@@ -48,7 +64,7 @@ export default function FilmReleasesView({ onOpenTitle }) {
         <label className="flex items-center gap-2 text-xs text-slate-200 ml-2">
           <input type="checkbox" className="h-4 w-4 accent-brand-500" checked={scope === 'list'} onChange={(e) => setScope(e.target.checked ? 'list' : 'all')} /> {t('Nur aus meiner Liste')}
         </label>
-        <button type="button" onClick={load} title={t('Aktualisieren')} className="hit-44 btn-secondary text-xs py-2 px-2.5"><RefreshCw className={`w-4 h-4${loading ? ' animate-spin' : ''}`} aria-hidden="true" /><span className="sr-only">{t('Aktualisieren')}</span></button>
+        <button type="button" onClick={refresh} title={t('Aktualisieren')} className="hit-44 btn-secondary text-xs py-2 px-2.5"><RefreshCw className={`w-4 h-4${loading ? ' animate-spin' : ''}`} aria-hidden="true" /><span className="sr-only">{t('Aktualisieren')}</span></button>
       </div>
       {data?.reason === 'no_key' && <p className="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-xl px-3 py-2">{t('Für Film-Termine braucht es einen TMDB-Schlüssel (Einstellungen → Dienste).')}</p>}
       {data?.reason === 'unavailable' && <p className="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-xl px-3 py-2">{t('TMDB antwortet gerade nicht; ein Teil der Termine fehlt.')}</p>}
@@ -57,7 +73,7 @@ export default function FilmReleasesView({ onOpenTitle }) {
       {!data && !error && <p className="text-sm text-slate-400" role="status">{t('Wird geladen…')}</p>}
       {data && !events.length && !error && !data.reason && <p className="text-sm text-slate-400">{t('Keine Termine in den nächsten 60 Tagen.')}</p>}
       <ol className="space-y-2">
-        {events.map((e) => (
+        {events.map((e) => (e.visit ? <VisitRow key={`visit-${e.visit.id}`} visit={e.visit} onOpenTitle={onOpenTitle} onDrop={drop} /> : (
           <li key={`${e.anime_id}-${e.type}-${e.date}`} className="flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-1.5 p-2.5 rounded-xl border border-slate-800 bg-slate-900/60">
             <time dateTime={e.date} className="w-20 sm:w-24 shrink-0 text-xs font-mono text-slate-300">{formatDate(e.date)}</time>
             <div className="w-9 aspect-[2/3] rounded overflow-hidden bg-slate-950 shrink-0"><CoverImage src={e.cover_image} className="w-full h-full object-cover" /></div>
@@ -67,9 +83,30 @@ export default function FilmReleasesView({ onOpenTitle }) {
             </button>
             <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md border shrink-0 max-sm:ml-auto ${TONES[e.type]}`}>{releaseTypeName(e.type)}</span>
           </li>
-        ))}
+        )))}
       </ol>
       <p className="text-[11px] text-slate-400">{t('Daten von TMDB. Termine für Deutschland, sonst für die USA.')}</p>
     </section>
+  );
+}
+
+/** A showing the person put into the own calendar ("Im Kino"). */
+function VisitRow({ visit, onOpenTitle, onDrop }) {
+  const text = (
+    <>
+      <p className="text-sm font-semibold text-white break-words sm:truncate" title={visit.title}>{visit.title}</p>
+      <p className="text-[11px] text-slate-400">{[visit.cinema_name, ...visit.tags.map(tagName)].join(' · ')}</p>
+    </>
+  );
+  return (
+    <li className="flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-1.5 p-2.5 rounded-xl border border-emerald-500/40 bg-emerald-500/5">
+      <time dateTime={visit.at} className="w-20 sm:w-24 shrink-0 text-xs font-mono text-slate-300">{formatDate(visit.at.slice(0, 10))}<span className="block font-bold text-white">{t('{time} Uhr', { time: timeText(visit.at) })}</span></time>
+      <div className="w-9 aspect-[2/3] rounded overflow-hidden bg-slate-950 shrink-0"><CoverImage src={visit.cover_image} className="w-full h-full object-cover" /></div>
+      {visit.anime_id
+        ? <button type="button" onClick={() => onOpenTitle?.(visit.anime_id)} className="min-w-0 flex-1 basis-[7.5rem] text-left">{text}</button>
+        : <div className="min-w-0 flex-1 basis-[7.5rem]">{text}</div>}
+      <span className="text-[10px] font-bold px-2 py-0.5 rounded-md border shrink-0 max-sm:ml-auto bg-emerald-500/20 text-emerald-200 border-emerald-500/40">{t('Dein Termin')}</span>
+      <button type="button" onClick={() => onDrop(visit)} title={t('Aus dem Kalender nehmen')} aria-label={t('{title} aus dem Kalender nehmen', { title: visit.title })} className="hit-44 text-slate-400 hover:text-white p-1 shrink-0"><CalendarX2 className="w-4 h-4" aria-hidden="true" /></button>
+    </li>
   );
 }

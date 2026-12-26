@@ -4,11 +4,12 @@
 import anime from './anime/index.js';
 import boardgames from './boardgames/index.js';
 import cards from './cards/index.js';
+import cinema from './cinema/index.js';
 import films from './films/index.js';
 import budget from './budget/index.js';
 import related from './related/index.js';
 
-export const FRONTEND_MODULES = Object.freeze([anime, films, budget, related, cards, boardgames]);
+export const FRONTEND_MODULES = Object.freeze([anime, films, budget, related, cards, boardgames, cinema]);
 
 const byView = new Map(FRONTEND_MODULES.flatMap((m) => m.views.map((view) => [view, m.id])));
 

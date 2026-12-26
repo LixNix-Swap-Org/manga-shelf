@@ -13,6 +13,7 @@
 //                                                  others = someone else's; asked before an entry is deleted for everybody
 //   related(ctx, { animeIds })                     the module's entries among these animes rows for "Dazu gehört"
 //                                                  (core/modules/related/entries.js)
+//   calendarEvents(ctx, { from, domain })          more events for the caller's calendar feed (core/ical.js), from the day `from`
 //   lentCopies(ctx, { shelfIds })                  { lent_out, borrowed } of GET /copies/lent under `modules.<id>`
 // `kinds` of a manifest: the animes kinds that belong to the module; the anime part of GET /stats leaves them out
 //   GET /modules       { modules: [{ id, name, beta, enabled, hidden, shown }], can_manage }
@@ -25,8 +26,9 @@ const budget = require('./budget');
 const related = require('./related');
 const cards = require('./cards');
 const boardgames = require('./boardgames');
+const cinema = require('./cinema');
 
-const MODULES = [anime, films, budget, related, cards, boardgames];
+const MODULES = [anime, films, budget, related, cards, boardgames, cinema];
 const SETTING_KEY = 'modules';
 const byId = new Map(MODULES.map((m) => [m.id, m]));
 

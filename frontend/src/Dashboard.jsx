@@ -932,6 +932,7 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
           onWatch={handleWatchNow}
           addCopyFor={filmCopyFor}
           onAddCopyDone={filmCopyDone}
+          cinema={modules.shown('cinema')}
           listProps={{
             list: filmList,
             loaded: anime.loaded,
@@ -972,7 +973,7 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
 
     {shownView === 'filmdates' && filmsShown && (
       <Suspense fallback={null}>
-        <FilmReleasesView onOpenTitle={setAnimeDetailId} />
+        <FilmReleasesView onOpenTitle={setAnimeDetailId} cinema={modules.shown('cinema')} />
       </Suspense>
     )}
 

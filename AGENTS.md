@@ -156,6 +156,13 @@ manga-shelf/
 │   │   │   ├── games.js          # GET/POST /boardgames, GET/PUT/DELETE /boardgames/:id: games, expansions (base_id), owner, lending
 │   │   │   ├── plays.js          # POST /boardgames/:id/plays, PUT/DELETE /boardgames/plays/:id; winsOf (who wins)
 │   │   │   └── loans.js          # lent games in "Zu erledigen", the overdue push and the lent lists; the games of a leaving member (with undo)
+│   │   ├── cinema/               # module "Kinoprogramm" (beta, off by default): the tab "Im Kino" of "Filme & Serien"
+│   │   │   ├── index.js          # manifest: the /cinema/* routes and the hook calendarEvents
+│   │   │   ├── cinestar.js       # every CineStar cinema and its programme: the JSON of their own app, no key, unofficial
+│   │   │   ├── extra.js          # cinemas of the source files on the server (ctx.config.cinemaSources): the contract, every answered field checked
+│   │   │   ├── program.js        # GET /cinema/cinemas, PUT /cinema/me, GET /cinema/program: cache, merging by titleKey, match with the own list
+│   │   │   ├── visits.js         # own cinemas and noted or typed in showings, calendarEvents
+│   │   │   └── tools.js          # local time of the cinema <-> ms, parseUrl
 │   │   ├── cards/                # module "Karten" (beta, off by default)
 │   │   │   ├── index.js          # manifest: the /cards/* routes, hooks memberLeft/memberBack, job cardPrices
 │   │   │   ├── tcgdex.js         # the source TCGdex (German and Japanese Pokémon sets, no key): sets, set, card, cards, imageUrls, nextTurn (one card request every 450 ms); drops the digital Pocket sets and the mislabelled CS* sets
@@ -229,6 +236,7 @@ manga-shelf/
 │   ├── lifecycle.js              # trackJob, shutdown, exitAfterShutdown, healthReport (for /api/health)
 │   ├── restore.js                # restoreFromZip: staging, validation and migration on a copy, safety snapshot, swap (backup page, offline restore)
 │   ├── restoreOffline.js         # restore into a stopped server and db-check of a database copy (server binary, scripts/admin.js)
+│   ├── cinemaSources.js          # loads DATA_DIR/cinema-sources/*.js (code the server owner put there) for the module "Kinoprogramm"; refuses links and places others may write to
 │   ├── coverCache.js             # cover cache in DATA_DIR/cache/covers: fetches a foreign cover URL a row names once (safeFetch), 2 GB cap, failures remembered 10 min, daily pruneUnused, reset() after a restore (services/restore.js)
 │   ├── uploadCleanup.js          # cleanOrphanUploads (orphans older than 7 days, REFERENCE_COLUMNS incl. trash.payload), referencedUploadNames
 │   ├── snapshot.js               # binding of core/snapshot.js
@@ -348,6 +356,7 @@ manga-shelf/
 │   │   ├── watchSoftLimit.test.js # the soft lookup limit on the Express adapter (watch-sync still answers within it)
 │   │   ├── budgetModule.test.js  # module "Mein Budget" (limit, expected and spent months, privacy, price paid)
 │   │   ├── boardgamesModule.test.js # module "Brettspiele" (fields, expansions, plays, who wins, lending, member hooks, foreign shelves)
+│   │   ├── cinemaModule.test.js  # module "Kinoprogramm" (sample answers of the source, own choice, merging, outage, own cinemas, calendar feed)
 │   │   ├── cardsModule.test.js   # module "Karten" against a fake TCGdex (sets, prices, copies, graded, own cards, search, member hooks)
 │   │   ├── filmsModule.test.js   # module switches and the module "Filme & Serien" (copies, franchises, rewatch, recaps, Heute Abend, ratings)
 │   │   └── noNodeApi.test.js     # loads core/ in a vm context without Node globals
@@ -445,7 +454,7 @@ manga-shelf/
 │       │   ├── backupZip.js      # ZIP in the backup format of the server (fflate)
 │       │   ├── sanitize.js       # sanitizeImportedDatabase(conn): imported database without password hashes, API keys, AniList sync (the 'anilist' rows of anime_sync), calendar feeds, secrets; LOCAL_PASSWORD_HASH
 │       │   └── capacitor.js      # native standalone adapters (Directory.Data, secure storage, native fetch)
-│       ├── modules/              # frontend manifests of the built-in modules (core/modules): index.js (FRONTEND_MODULES, MODULE_VIEWS, moduleOfView, moduleById), anime/index.js, films/index.js (views, films tab parts), budget/index.js (no view of its own), related/index.js (no view of its own), cards/index.js, boardgames/index.js
+│       ├── modules/              # frontend manifests of the built-in modules (core/modules): index.js (FRONTEND_MODULES, MODULE_VIEWS, moduleOfView, moduleById), anime/index.js, films/index.js (views, films tab parts), budget/index.js (no view of its own), related/index.js (no view of its own), cards/index.js, boardgames/index.js, cinema/index.js (no view of its own, the films tab part "kino")
 │       ├── hooks/                # state & actions (one topic each)
 │       │   ├── useMangaList.js   # shelf list (cache, offline copy), delete a series with a trash toast
 │       │   ├── useCollectionFilters.js # search, status/publisher/collecting/author/genre/language filters, sorting, grouping, view (localStorage + URL), publisher names
@@ -799,6 +808,7 @@ The database lives in `<DATA_DIR>/manga.db` (default `./data`). `core/schema.js`
 35. **`card_shelf_sets`** / **`card_copies`** (migration 77) – what a shelf follows and has: `card_shelf_sets` (PK shelf + set), `card_copies` (`shelf_id`, `card_id` CASCADE, `owner_user_id` FK users SET NULL, `count` 1–999, `variant` `normal` \| `holo` \| `reverse` \| `first` \| `other`, `language`, `condition`, `price` paid per piece, `purchase_date`, `own_value`, `value_estimated`, `grader`, `grade`, `cert`, `photo`, `notes`).
 36. **`board_games`** (migration 78, `core/modules/boardgames/`, module "Brettspiele") – the games of a shelf: `shelf_id` CASCADE, `base_id` (CASCADE, set = an expansion of that game), `name`, `image` (own upload), `min_players`/`max_players`, `min_minutes`/`max_minutes`, `min_age`, `coop`, `wished` (an expansion that is not there yet), `owner_user_id` (NULL = "Gemeinsam"), lending `lent_to_user_id`/`lent_to_name`/`lent_at`, `notes`; `bgg_id`, `bgdb_slug` and `ean` wait for a later online search.
 37. **`board_game_plays`** / **`board_game_players`** (migration 78) – the plays of a base game (`played_on`, `minutes`, `mode` `versus` \| `together`, `won` only with `together`, `notes`) and who took part (PK play + `position`, `user_id` FK users SET NULL, `name` = the name at that time or of a person without an account, `score`, `winner`).
+38. **`own_cinemas`** / **`cinema_visits`** (migration 80, `core/modules/cinema/`, module "Kinoprogramm") – all of it one account's: `own_cinemas` (`user_id` CASCADE, `name`, `url` http(s) or NULL) and `cinema_visits` (`user_id` CASCADE, either `show_id` = a showing of a programme, unique per account, or `own_cinema_id` CASCADE = typed in; `cinema_name`, `title`, `starts_at` = local time at the cinema `YYYY-MM-DDTHH:MM`, `minutes`, `tags` JSON of `OV` \| `OmU` \| `OmeU` \| `3D`, `url`, `anime_id` SET NULL, `in_calendar` 0/1). Migration 80 also adds `users.cinemas` (JSON list of the chosen cinemas with a programme, e.g. `cinestar:1`).
 
 ### Tables and their layers
 
@@ -806,7 +816,7 @@ Every table belongs to exactly one layer, and `test/tableLayers.test.js` checks 
 
 * **shared** (one copy for all accounts): `works`, `catalog_series`, `catalog_volumes`, `catalog_merge_log`, `publisher_aliases`, `animes`, `anime_links`, `anime_airings`, `anime_work_links`, `franchises`, `franchise_items`, `card_sets`, `cards` (own ones carry the shelf they belong to).
 * **shelf** (belongs to a shelf, visible to its members): `shelves`, `shelf_members`, `shelf_invites` (open invitations, also seen by the invited account), `shelf_share_links` (the view link for people without an account), `mangas`, `volumes`, `trash`, `mp_volume_watch` (through its series), `media_copies`, `card_shelf_sets`, `card_copies`, `board_games`, `board_game_plays`, `board_game_players` (through their play).
-* **person** (belongs to one account): `users`, `volume_copies`, `volume_reads`, `chapter_progress`, `anime_progress`, `anime_tags`, `anime_sync`, `user_api_credentials`, `calendar_feeds`, `saved_filters`, `series_wishes`, `push_subscriptions`, `push_announced` (through its subscription, which goes with the account), `lend_recent`, `user_sessions`, `year_log`, `recap_notes`.
+* **person** (belongs to one account): `users`, `volume_copies`, `volume_reads`, `chapter_progress`, `anime_progress`, `anime_tags`, `anime_sync`, `user_api_credentials`, `calendar_feeds`, `saved_filters`, `series_wishes`, `push_subscriptions`, `push_announced` (through its subscription, which goes with the account), `lend_recent`, `user_sessions`, `year_log`, `recap_notes`, `user_budgets`, `own_cinemas`, `cinema_visits`.
 * **technical**: `app_settings`, `schema_migrations`, `data_versions`, `api_cache`, `manga_passion_cache` and SQLite's own tables.
 
 Rules for a change:
@@ -901,6 +911,7 @@ New migrations are **appended** to the array in `migrationList()` in `core/schem
 | 77 | `add_cards_module` | module "Karten" (beta): tables `card_sets`, `cards`, `card_shelf_sets`, `card_copies`; `data_versions` scope `cards` |
 | 78 | `add_boardgames_module` | module "Brettspiele" (beta): tables `board_games`, `board_game_plays`, `board_game_players` |
 | 79 | `year_log_lent_takeover` | the triggers of `year_log` again: `trg_year_log_lent_upd/end` also follow `volume_copies.owner_user_id` |
+| 80 | `add_cinema_module` | module "Kinoprogramm" (beta): tables `own_cinemas`, `cinema_visits`; column `users.cinemas` |
 
 ### Performance indexes
 * `idx_volumes_manga_id` on `volumes (manga_id)`, `idx_volumes_status` on `volumes (status)`, `idx_volumes_isbn` on `volumes (isbn)` (deliberately not UNIQUE), `idx_volumes_manga_number` on `volumes (manga_id, type, number_sort)`.
@@ -1181,6 +1192,13 @@ Everything else that lists or sums series (`/mangas`, `/mangas/volume-search`, `
 | GET / PUT / DELETE | `/api/boardgames/:id` | auth / editor | `{ today, game, plays, wins, together }`; the same fields, each optional; 409 `BOARDGAME_IN_USE` with `plays` and `expansions` while there are any, `?force=1` deletes them too |
 | POST | `/api/boardgames/:id/plays` | editor | `{ played_on?, minutes?, mode?: 'versus' \| 'together', won?, notes?, players: [{ user_id } \| { name }, each with score?, winner?] }` → 201 `{ play }`; accounts must be members of the shelf |
 | PUT / DELETE | `/api/boardgames/plays/:id` | editor | replaces the play; removes it → `{ play }`, which the POST above takes back |
+| GET | `/api/cinema/cinemas` | auth | the module "Kinoprogramm": `{ cinemas: [{ key, name, city }] (every CineStar cinema), chosen: [<key>], own: [{ id, name, url }] }` |
+| PUT | `/api/cinema/me` | auth | `{ cinemas: [<key>] }` (at most 8) → the answer above |
+| GET | `/api/cinema/program` | auth | the next seven days of the caller's cinemas: `{ cinemas, today, days, failed: [<key>], old: [<key>], films: [{ title, genre, fsk, minutes, poster, cover_image, anime_id, shows: [{ id, cinema, at, tags, url, visit_id }] }] }`; `days` also holds later days with a typed in showing. A programme is cached 3 h for the server, the last one stays for a day when a cinema does not answer (`old`) |
+| POST | `/api/cinema/own` | auth | `{ name, url? }` → `{ cinema }`: an own cinema, whose showings are typed in |
+| PUT / DELETE | `/api/cinema/own/:id` | auth | the same fields; removes it with its showings |
+| GET / POST | `/api/cinema/visits` | auth | the showings in the caller's calendar from today on; `{ show_id }` notes one of a programme, `{ own_cinema_id, title, date, time, tags?, anime_id?, in_calendar? }` types one in |
+| PUT / DELETE | `/api/cinema/visits/:id` | auth | changes a typed in showing; removes one → `{ visit }` |
 | GET | `/api/films/copies` | auth | the module's collection `?shelf_id=` (default every shelf of the caller), `?anime_id=`: `{ items: [{ id, shelf_id, shelf_name, anime_id, title, kind, cover_image, format, edition, steelbook, mediabook, boxset, discs, ean, condition, store, price, purchase_date, location, notes, owner_user_id, owner_name, lent_to_user_id, lent_to, lent_at, … }], formats }`; names of accounts the caller may not see are `null`. Every `/api/films/*` route answers 404 `MODULE_OFF` while the module is off |
 | POST | `/api/films/copies` | editor | `{ anime_id, shelf_id?, format, owner_user_id?, edition?, steelbook?, mediabook?, boxset?, discs?, ean? (8–14 digits), condition?, store?, price?, purchase_date?, location?, notes?, lent? }` (`lent` as for volume copies); only entries of kind `movie`/`tv` (else 400 `MEDIA_KIND`), a format is required (400 `MEDIA_FORMAT`); `digital` drops the disc fields and the lending → 201 `{ copy }` |
 | PUT | `/api/films/copies/:id` | editor | the same fields, each optional (editor role in the copy's shelf; a copy of a foreign shelf is 404) → `{ copy }` |
@@ -1521,7 +1539,8 @@ Commands in the Pterodactyl console (stdin of the server, `startConsole()` after
 * **"Filme & Serien"** (beta, off by default): films and TV shows are `animes` rows of kind `movie`/`tv`, so their list, progress, ratings and refresh stay the shared `/api/anime` engine; with the module on, the Anime tab shows only kind `anime` and the tab "Filme & Serien" the rest. Module data: `media_copies`, `franchises`/`franchise_items`, `recap_notes`, `anime_progress.rewatch_count`/`dropped_*`. OMDb ratings need the instance key `omdb` (Verwaltung → System → Quellen, stored like the other instance keys in `user_api_credentials`, which migration 73 opens for `omdb`; `OMDB_API_KEY` wins); "Film-Termine" use the TMDb key of the anime sources.
 * **Lent discs** follow the manga rules: the copy dialog offers "Zuletzt" (`GET /api/lend/recent`, a disc lending feeds it too) and the shelf's people, "Zu erledigen" lists a disc after the account's `lent_reminder_days` (entry with `module`, `link` = `/?view=films&tab=sammlung` and a `path` per copy for "Zurückbekommen"), and the push reminder names it with the overdue loans. A member who leaves a shelf loses their copies there like their volume copies; `POST /shelves/undo` brings them back with the same ids.
 * **"Dazu gehört"** (beta, off by default, no data of its own, no migration): a module that has entries of a work answers the hook `related(ctx, { animeIds })`; the ids come from `animesOfSeries` (`core/lib/animeLinks.js`). `/?view=anime&entry=<id>` (or `view=films`) opens an entry.
-* Not in the beta: TVmaze schedules, a lending history, own radar dates, a cinema programme, Jellyfin/Plex.
+* **"Kinoprogramm"** (beta, off by default, no view of its own): the part "Im Kino" (`tab=kino`) of "Filme & Serien" and the own showings among "Film-Termine"; without "Filme & Serien" there is nothing to see. `components/cinema/`: `CinemaPanel` (chips, day strip, film cards; the own list first), `ChooseCinemasDialog` (search over the CineStar cinemas, every tap counts at once), `OwnCinemaDialog`, `ShowingFormDialog` ("Film eintragen", suggestions from the own list), `ShowDialog` (tickets, calendar, change, delete), `cinemaLabels.js` (`filmsOfDay`, `findCinemas`, day and time texts), `visitActions.js` (calendar and delete, each with undo). Times are the cinema's local time as a string and are never converted. CineStar's programme (`core/modules/cinema/cinestar.js`) is an unofficial source: it may stop, then `failed`/`old` name the cinema and the own cinemas go on. A server's owner can add cinemas with a programme through a file in `<DATA_DIR>/cinema-sources/` (`services/cinemaSources.js`, contract in `core/modules/cinema/extra.js`): it is code with the rights of the server, loaded once at the first request of the module, never written, uploaded or restored by the app and named nowhere outside the server; the phone app without a server has none. Every other cinema is an own one with a link and typed in showings. Which cinemas an account chose is private: no answer to another account, no log line and no sample data names a real choice; tests and examples use made-up towns. Tests: `test/core/cinemaModule.test.js`, `test/cinemaSources.test.js`, Vitest `cinema.test.jsx`.
+* Not in the beta: TVmaze schedules, a lending history, own radar dates, Jellyfin/Plex.
 
 ## 7. Build, test & release workflow
 

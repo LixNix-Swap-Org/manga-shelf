@@ -2,6 +2,11 @@
 
 Die vollständige Liste jeder Version ab 4.0.0 auf Deutsch, für „Was ist neu“ in der App. Versionen, Abschnitte und Punkte entsprechen `CHANGELOG.md`; „Für alle“ und die Hinweise vor dem Update (`### Before updating (de)`) stehen dort.
 
+## Unreleased
+
+### Änderungen
+- **„Kinoprogramm“ (Beta)** (Migration 80, `core/modules/cinema/`, `components/cinema/`): ein eigener Bereich, ab Werk aus, zu sehen als „Im Kino“ bei „Filme & Serien“. Jedes Konto wählt seine Kinos (`GET /api/cinema/cinemas`, `PUT /api/cinema/me`) aus allen CineStar-Kinos und legt eigene mit Name und Link an (`/api/cinema/own`). `GET /api/cinema/program` liefert sieben Tage: ein Film über alle Kinos, abgeglichen mit der eigenen Liste, mit Link zu den Karten beim Kino. Ein Programm wird drei Stunden für den ganzen Server behalten; antwortet ein Kino nicht, bleibt das letzte bis zu einem Tag stehen und wird so gekennzeichnet. Vorstellungen werden über `/api/cinema/visits` gemerkt oder eingetragen und stehen in „Film-Termine“ und mit Uhrzeit im Kalender-Abo des Radars (neuer Modul-Hook `calendarEvents`). Wer den Server betreibt, kann weitere Kinos über eine Datei in `DATA_DIR/cinema-sources/` anbinden (`services/cinemaSources.js`, `docs/configuration.md`); ohne diesen Ordner wird nichts geladen. Die Auswahl bleibt beim Konto: Kein anderes Konto und kein Protokoll sieht sie.
+
 ## 4.6.0 – 2026-12-26
 
 ### Änderungen
