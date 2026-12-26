@@ -86,6 +86,8 @@ test('every table is either part of a data version or known to leave it alone', 
         'card_shelf_sets', 'card_copies',
         // the module "Brettspiele" (core/modules/boardgames)
         'board_games', 'board_game_plays', 'board_game_players',
+        // the module "Kinoprogramm" (core/modules/cinema)
+        'own_cinemas', 'cinema_visits',
         'anime_sync', 'anime_airings', 'works', 'sqlite_sequence', 'sqlite_stat1', 'sqlite_stat4',
         // written only by triggers of versioned tables (mangas, volumes, animes, works through mangas)
         'catalog_series', 'catalog_volumes', 'catalog_merge_log', 'anime_work_links']);

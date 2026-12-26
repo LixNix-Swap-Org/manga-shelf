@@ -111,7 +111,7 @@ function allDay(value) {
 
 /**
  * The whole calendar as text with CRLF line ends. events: [{ uid, date: 'YYYY-MM-DD', summary, description?,
- * categories? }]; events without a full date are left out.
+ * location?, categories? }]; events without a full date are left out.
  */
 function buildCalendar({ name, description, events, now, refreshHours = 6 }) {
     const stamp = formatStamp(now);
@@ -142,6 +142,7 @@ function buildCalendar({ name, description, events, now, refreshHours = 6 }) {
             `SUMMARY:${escapeText(event.summary)}`
         );
         if (event.description) lines.push(`DESCRIPTION:${escapeText(event.description)}`);
+        if (event.location) lines.push(`LOCATION:${escapeText(event.location)}`);
         if (event.categories) lines.push(`CATEGORIES:${escapeText(event.categories)}`);
         lines.push('TRANSP:TRANSPARENT', 'END:VEVENT');
     }

@@ -209,6 +209,8 @@ function calendarFeed(ctx, { query }) {
         ].filter(Boolean).join('\n'),
         categories: 'Manga'
     }));
+    // events of the modules this account is shown (core/modules calendarEvents: noted cinema showings)
+    for (const { value } of require('../modules').runHook({ ...ctx, user: feedUser }, 'calendarEvents', [{ from, domain }])) events.push(...value);
     const body = buildCalendar({
         name: 'Manga Shelf – Erscheinungstermine',
         description: 'Vorbestellte und angekündigte Bände aus Manga Shelf',
