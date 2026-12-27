@@ -6,6 +6,7 @@
 - **Light Novel oder Manga:** Gibt es beides unter demselben Titel, landet ein gescannter Roman nicht mehr in deiner Manga-Reihe. Er bekommt eine eigene Reihe wie „Overlord – Light Novel“, und wenn die App unsicher ist, fragt sie nach.
 - **Ableger und Sonderausgaben:** Reihen wie „Blue Lock – Episode Nagi“ oder „Boruto“ werden beim Scannen nicht mehr mit der Hauptreihe verwechselt. Eine Collector's oder Limited Edition steht neben dem normalen Band.
 - **Schuber mit Namen:** Ein gescannter Schuber wird als Schuber eingetragen, mit seinem Namen und dem richtigen Cover. Hast du den vollen Schuber, zählt der leere bei vielen Reihen nicht mehr als fehlend.
+- **Cover unter Linux:** In der Linux-App und bei manchen Linux-Servern holte dein Gerät jedes Cover einzeln aus dem Internet. Jetzt kommen sie wieder vom Server oder aus der App.
 - **Schon falsch eingetragen?** Bücher, die eine ältere Version der falschen Reihe zugeordnet hat, bleiben dort. Setze den Band in dieser Reihe zurück auf „Fehlt“ und scanne das Buch noch einmal.
 
 ### Before updating
