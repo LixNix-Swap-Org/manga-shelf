@@ -2,6 +2,11 @@
 
 Die vollständige Liste jeder Version ab 4.0.0 auf Deutsch, für „Was ist neu“ in der App. Versionen, Abschnitte und Punkte entsprechen `CHANGELOG.md`; „Für alle“ und die Hinweise vor dem Update (`### Before updating (de)`) stehen dort.
 
+## Unreleased
+
+### Korrekturen
+- **Light Novel und Manga mit gleichem Titel bleiben beim Scannen getrennt** (Issue 288): Die ISBN-Abfrage liest aus dem Katalogeintrag, ob ein Buch Roman oder Manga ist (`core/lib/bookFormat.js`), und lässt Reihen der anderen Art weg. Was eine gespeicherte Reihe ist, sagen ihr Titel oder die Katalogeinträge ihrer ersten Bände. Ein Roman neben der Manga-Reihe wird als eigene Reihe vorgeschlagen („Overlord – Light Novel“); weiß niemand, was die gespeicherte Reihe ist, fragt die Scan-Liste nach. Sagt der Eintrag nicht, was von beidem es ist, wird wie bisher zugeordnet.
+
 ## 4.6.0 – 2026-12-26
 
 ### Änderungen

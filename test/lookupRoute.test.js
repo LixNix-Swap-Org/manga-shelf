@@ -349,6 +349,77 @@ test('lookup/isbn: a found book is cached for 30 days, a complete miss for a day
     assert.equal((await admin('GET', '/lookup/isbn?isbn=3551745811')).body.book.title, 'Zwischengespeichert', 'an ISBN-10 shares the ISBN-13 row');
 });
 
+// fields as the DNB sends them (2026-12-27)
+const dnbRecord = (fields) => `<searchRetrieveResponse><records><record><recordData><record>${fields.map(([tag, subs]) => `<datafield tag="${tag}" ind1=" " ind2=" ">${
+    subs.map(([code, value]) => `<subfield code="${code}">${value}</subfield>`).join('')}</datafield>`).join('')}</record></recordData></record></records></searchRetrieveResponse>`;
+const DNB_BOOKS = {
+    // Lycoris Recoil, manga 1 and light novel
+    9783741639395: [['082', [['a', '741.5']]], ['245', [['a', 'Lycoris recoil'], ['n', '1']]], ['264', [['b', 'Panini Manga']]], ['336', [['b', 'txt']]], ['336', [['b', 'sti']]], ['655', [['a', 'Comic']]]],
+    9783833245657: [['082', [['a', 'K']]], ['245', [['a', 'Lycoris recoil - ganz normale Tage'], ['c', 'Roman von Asaura ; (Illus) Imigimuru']]], ['264', [['b', 'Panini Manga']]], ['336', [['b', 'txt']]], ['653', [['a', 'Manga']]], ['653', [['a', 'Light Novel']]]],
+    // Overlord, manga 16 and 17 and light novel 7 and 8: the same series name, the novel's title is the volume's
+    9783551750501: [['082', [['a', '741.5']]], ['245', [['a', 'Overlord'], ['n', '16']]], ['336', [['b', 'txt']]], ['336', [['b', 'sti']]], ['655', [['a', 'Comic']]]],
+    9783551750600: [['082', [['a', '741.5']]], ['245', [['a', 'Overlord'], ['n', '17']]], ['336', [['b', 'txt']]], ['336', [['b', 'sti']]], ['655', [['a', 'Comic']]]],
+    9783759309877: [['082', [['a', 'K']]], ['245', [['a', 'Eindringlinge in der großen Gruft']]], ['336', [['b', 'txt']]], ['490', [['a', 'Overlord'], ['v', '7']]], ['490', [['a', 'Light Novel']]], ['653', [['a', 'light novel']]]],
+    9783759309631: [['082', [['a', 'K']]], ['245', [['a', 'Die zwei Anführer']]], ['336', [['b', 'txt']]], ['490', [['a', 'Overlord'], ['v', '8']]], ['490', [['a', 'Light Novel']]], ['653', [['a', 'light novel']]]]
+};
+
+test('lookup/isbn: a light novel is not put into the manga series of the same title, nor the manga into the novel (issue 288)', async (t) => {
+    const isbnService = require('../services/isbnLookup');
+    const { resetRateLimits } = require('../middleware/rateLimit');
+    const { db } = require('../db');
+    const original = isbnService.fetchTextHttps;
+    let offline = false;
+    isbnService.fetchTextHttps = async (url) => {
+        if (offline) throw new Error('Timeout');
+        const isbn = Object.keys(DNB_BOOKS).find((key) => url.includes(key));
+        if (isbn && url.includes('dnb.de')) return dnbRecord(DNB_BOOKS[isbn]);
+        return url.includes('googleapis') ? '{}' : '<empty/>';
+    };
+    resetRateLimits();
+    t.after(() => {
+        isbnService.fetchTextHttps = original;
+        resetRateLimits();
+    });
+    const series = async (title) => (await admin('POST', '/mangas', { title })).body.id;
+    const volume = async (manga_id, volume_number, isbn) => (await admin('POST', '/volumes', { manga_id, volume_number, status: 'Vorhanden', ...(isbn ? { isbn } : {}) })).body.id;
+    const scan = async (isbn) => (await admin('GET', `/lookup/isbn?isbn=${isbn}`)).body;
+
+    const lycoris = await series('Lycoris Recoil');
+    await volume(lycoris, '1', '9783741639395');
+    const novel = await scan('9783833245657');
+    assert.equal(novel.matched_manga, null);
+    assert.deepEqual(novel.matched_candidates, [], 'the first volume of the series says that it is the manga');
+    assert.deepEqual([novel.book.series, novel.book.title], [null, 'Lycoris recoil - ganz normale Tage'], 'its own title is enough, and Manga Passion knows it by that');
+
+    const overlord = await series('Overlord');
+    await volume(overlord, '7');
+    const unknownKind = await scan('9783759309877');
+    assert.equal(unknownKind.matched_volume, null, 'novel 7 is not volume 7 of a series nobody knows the kind of');
+    assert.deepEqual([unknownKind.matched_manga, unknownKind.matched_candidates.map((c) => c.id)], [null, [overlord]], 'the person decides');
+    assert.equal(unknownKind.book.series, 'Overlord – Light Novel');
+
+    await volume(overlord, '16', '9783551750501');
+    const known = await scan('9783759309877');
+    assert.deepEqual([known.matched_manga, known.matched_candidates, known.book.volume_number], [null, [], '7']);
+
+    // with the novel as a series of its own both find theirs
+    const novels = await series('Overlord – Light Novel');
+    await volume(novels, '7', '9783759309877');
+    const next = await scan('9783759309631');
+    assert.deepEqual([next.matched_manga.id, next.matched_volume, next.book.series], [novels, null, 'Overlord']);
+    assert.equal((await scan('9783551750600')).matched_manga.id, overlord);
+    await admin('DELETE', `/mangas/${overlord}`);
+    assert.equal((await scan('9783551750600')).matched_manga, null, 'the manga is no volume of the novel');
+
+    // an answer cached by 4.6.0 has no format: asked again, and kept when no catalogue answers
+    const stale = () => db.prepare('UPDATE api_cache SET json_data = json_remove(json_data, \'$.book.format\') WHERE cache_key = ?').run('isbn:9783833245657');
+    stale();
+    assert.equal((await scan('9783833245657')).matched_manga, null);
+    stale();
+    offline = true;
+    assert.equal((await scan('9783833245657')).book.title, 'Lycoris recoil - ganz normale Tage');
+});
+
 test('rankLookupHits: an AniList hit with the title of exactly one Manga Passion edition is folded into it and ranked by its romaji', () => {
     const edition = {
         id: 'mp_5', manga_passion_id: 5, source: 'manga_passion', source_label: 'Manga Passion', title: 'Delicious in Dungeon', alt_title: null,
