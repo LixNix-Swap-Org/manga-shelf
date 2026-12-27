@@ -1,12 +1,27 @@
 # Changelog
 
-## Unreleased
+## 4.6.1 – 2026-12-27
+
+### Für alle
+- **Light Novel oder Manga:** Gibt es beides unter demselben Titel, landet ein gescannter Roman nicht mehr in deiner Manga-Reihe. Er bekommt eine eigene Reihe wie „Overlord – Light Novel“, und wenn die App unsicher ist, fragt sie nach.
+- **Ableger und Sonderausgaben:** Reihen wie „Blue Lock – Episode Nagi“ oder „Boruto“ werden beim Scannen nicht mehr mit der Hauptreihe verwechselt. Eine Collector's oder Limited Edition steht neben dem normalen Band.
+- **Schuber mit Namen:** Ein gescannter Schuber wird als Schuber eingetragen, mit seinem Namen und dem richtigen Cover. Hast du den vollen Schuber, zählt der leere bei vielen Reihen nicht mehr als fehlend.
+- **Schon falsch eingetragen?** Bücher, die eine ältere Version der falschen Reihe zugeordnet hat, bleiben dort. Setze den Band in dieser Reihe zurück auf „Fehlt“ und scanne das Buch noch einmal.
+
+### Before updating
+- **No database migration:** 4.6.0 opens the same database, so you can go back without restoring a backup.
+
+### Before updating (de)
+- **Keine Datenbank-Migration:** 4.6.0 öffnet dieselbe Datenbank, zurück geht es also ohne Backup.
 
 ### Fixes
 - **Light novel and manga of the same title are kept apart when scanning** (issue 288): the ISBN lookup reads from the catalogue record whether a book is a novel or a manga (`core/lib/bookFormat.js`) and leaves out series of the other kind. What a stored series is, its title or the catalogue records of its first volumes say. A novel next to the manga series is suggested as a series of its own ("Overlord – Light Novel"); when nobody knows what the stored series is, the scan list asks. A record that does not say which one it is is matched as before.
 - **Spin-offs and other editions no longer land in the main series when scanning** ("Blue Lock – Episode Nagi", "Boruto", "Vinland Saga Deluxe", "One Piece Heroes-Edition"): a title that only partly fits a series is no match any more. Manga Passion says which edition the book belongs to (`core/bookSeries.js`), and a series that is missing is suggested under its name there. When nobody knows, the scan list asks instead of guessing.
 - **Boxes and special editions are entered as such when scanning:** "Volume 26-30 in a slipcase" becomes "Schuber 26-30" instead of volume 26, a Collector's or Limited Edition stands next to the regular volume, which stays missing. What the box is called ("Wa No Kuni Sammelschuber", "Sammelbox 4") is kept as its note and stands below the number in the volume list (`getBoxName`; `core/lib/bookEdition.js`; `POST /api/scans/commit` takes `type` and `notes`). A single volume that comes with a box stays that volume, and so does a volume the DNB also lists as a part of its box (One Piece 81 to 104).
 - **Boxes and Manga Passion:** a box is found by its own number first ("26-30", "Schuber 5"), so it gets the right cover and date, and an owned filled box "26-30" covers the empty box Manga Passion lists as "30", which is no longer reported as missing (`matchSchuberVolume`, `reconcileMangaGaps`).
+
+### Development
+- **Updated libraries:** Electron 44.13, Node 22.24 in the Docker image, and the build and test tools are current; `semver` and `parse5` have no known security issues any more.
 
 ## 4.6.0 – 2026-12-26
 
