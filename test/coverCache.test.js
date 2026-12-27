@@ -59,6 +59,18 @@ test('a cover a series names is fetched once and then served from the cache', as
     assert.deepEqual(stored, [`${coverCache.keyOf(url)}.png`]);
 });
 
+test('a cover is served when the data folder lies below a dot directory', async (t) => {
+    const dir = path.join(ctx.dataDir, '.local', 'share', 'manga-shelf', 'cache', 'covers');
+    fs.mkdirSync(dir, { recursive: true });
+    const file = path.join(dir, 'cover.png');
+    fs.writeFileSync(file, PNG);
+    t.mock.method(coverCache, 'coverFile', async () => ({ status: 'ok', file, contentType: 'image/png' }));
+    const res = await cover('https://media.example.org/cover/dot-folder.png');
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get('content-type'), 'image/png');
+    assert.deepEqual(Buffer.from(await res.arrayBuffer()), PNG);
+});
+
 test('a URL no row names is never fetched and never redirected to', async () => {
     const url = 'https://media.example.org/cover/search-result.jpg';
     const res = await cover(url, { 'Sec-Fetch-Dest': 'image' });
