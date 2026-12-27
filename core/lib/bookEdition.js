@@ -8,6 +8,8 @@ const BOX = /(?<!\p{L})(?:\p{L}*schuber|slipcase|sammelbox)(?!\p{L})/iu;
 const WITH_BOX = /(?:\+|(?<!\p{L})(?:mit|inkl\.?|inklusive|im)(?!\p{L}))[^–—:(]*?(?:schuber|slipcase|sammelbox|(?<!\p{L})box)(?!\p{L})/iu;
 // the longer word first: "Spirou & Fantasio Schuber: Leerschuber V"
 const BOX_NAME = /(?=(?:.*?(?<!\p{L})(\p{L}+schuber|slipcase|sammelbox)|.*?(schuber))(?:\s+(\d+|[IVX]+)(?![\p{L}\d]))?)/iu;
+// "One Piece Sammelschuber 10: Wa No Kuni - 100": what the box itself is called, without the number of its last volume
+const BOX_TITLE = /(?:schuber|slipcase|sammelbox)(?:\s+(?:\d+|[IVX]+))?\s*[:–-]\s*(\p{L}[^(:]*?)(?:\s+[-–]\s*\d+)?\s*(?:\(.*)?$/iu;
 const PACK = /(?<!\p{L})(?:doppelpack|double[- ]pack|starter[- ]?(?:pack|set)|\p{L}*bundle|sparpaket)(?!\p{L})/iu;
 const SPECIAL = /(?<!\p{L})(?:(?:collector['’`]?s?|limited|special)[- ]edition|limitierte[- ](?:edition|ausgabe|sonderausgabe)|variant[- ](?:cover|edition))(?!\p{L})/iu;
 // an edition with volumes of its own; "2. Edition" and "Deutsche Ausgabe" are none
@@ -18,6 +20,17 @@ const NUMBERED = /(?<!\p{L})(?:band|bände|bd\.?|vol\.?|part)\s*(\d+(?:\.\d+)?)/
 const TAIL = /[\s,:(–—-]*(?:(?<!\p{L})(?:band|bände|bd\.?|vol\.?)\s*\d|(?<!\d)\d+\s*(?:[-–]\s*\d+\s*)?(?:(?:mit|im)(?!\p{L})|\+)|(?<!\p{L})(?:\p{L}*schuber|slipcase|sammelbox|doppelpack|starter[- ]?(?:pack|set)|(?:collectors\s+)?double[- ]pack|(?:einstiegs)?bundle)(?!\p{L})|(?<!\p{L})(?:mit|im)\s+(?:\p{L}+\s+)*(?:schuber|box)(?!\p{L})|(?<!\p{L})(?:(?:collector['’`]?s?|limited|special)[- ]edition|limitierte[- ])).*$/iu;
 
 const plainNumber = (text) => String(text).replace(/^0+(?=\d)/, '');
+
+/** What a box is called: "Wa No Kuni Sammelschuber", "Sammelbox 4", "Sammelschuber"; null when it is only a "Schuber". */
+function boxName(title, text) {
+    const [, compound, plain, count] = BOX_NAME.exec(text) || [];
+    const word = compound || plain || 'Schuber';
+    const own = BOX_TITLE.exec(title)?.[1].trim();
+    // "Spirou & Fantasio Schuber: Leerschuber V" and "Haikyu!! Sammelbox 4 – Band 31-40 im Schuber" name no more than the box
+    if (own && !BOX.test(own) && !NUMBERED.test(own) && !RANGE.test(own)) return `${own} ${word}`;
+    if (/^sammelbox$/iu.test(word) && count) return `${word} ${count}`;
+    return /^schuber$/iu.test(word) ? null : word;
+}
 
 /** The name of the series in a book title: "Demon Slayer - Kimetsu no Yaiba 16 mit Schuber" -> "Demon Slayer - Kimetsu no Yaiba". */
 function seriesNameIn(title, volumeNumber = null) {
@@ -35,7 +48,7 @@ function seriesNameIn(title, volumeNumber = null) {
 /**
  * { volume_type, volume_number, series, edition } of a catalogue title: the type of the volume row it stands for
  * ('volume' | 'schuber' | 'special_edition'), its number (null: not known), the name of its series and what the special
- * edition is called. `subtitle` is often advertising, so only a short one is read.
+ * edition or the box is called (it becomes the note of the volume row). `subtitle` is often advertising, so only a short one is read.
  */
 function describeBook({ title, subtitle = null, statement = null, series = null, volumeNumber = null }) {
     const short = subtitle && subtitle.length <= 45 ? subtitle : '';
@@ -57,7 +70,8 @@ function describeBook({ title, subtitle = null, statement = null, series = null,
     // two volumes in one wrapper are neither volume 1 nor a box: the person says what it is
     if (PACK.test(text)) return is('volume', null);
     if (BOX.test(text) || WITH_BOX.test(text)) {
-        if (several) return is('schuber', several);
+        const called = boxName(String(title || '').normalize('NFC'), text);
+        if (several) return is('schuber', several, called);
         if (WITH_BOX.test(text) && number !== null) return is('volume', number);
         // "Second Knight (Collector's Edition mit Schuber)": a volume whose number nobody named
         if (/(?<!\p{L})(?:mit|inkl\.?|inklusive)(?!\p{L})/iu.test(WITH_BOX.exec(text)?.[0] || '') && !/(?<!\p{L})bände(?!\p{L})/iu.test(text)) return is('volume', null);
@@ -65,7 +79,9 @@ function describeBook({ title, subtitle = null, statement = null, series = null,
         const word = box[1] || box[2] || 'Schuber';
         // "Schuber mit Band 24" is volume 24 with the box; "Leerschuber" has no number and is named by the word
         if (/schuber\s+mit\s+band\s+\d/iu.test(text) && number !== null) return is('volume', number);
-        return is('schuber', /^\d+$/.test(box[3] || '') ? plainNumber(box[3]) : [word, box[3]].filter(Boolean).join(' '));
+        if (/^\d+$/.test(box[3] || '')) return is('schuber', plainNumber(box[3]), called);
+        const label = [word, box[3]].filter(Boolean).join(' ');
+        return is('schuber', label, called === word ? null : called);
     }
     const special = SPECIAL.exec(`${text} ${statement || ''}`);
     if (special && number !== null) return is('special_edition', number, special[0].replace(/[’`]/g, "'"));

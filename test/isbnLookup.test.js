@@ -693,7 +693,10 @@ test('describeBook: boxes, special editions and editions of their own (titles of
         const { volume_type, volume_number, series, edition } = describeBook({ title, ...extra });
         return [volume_type, volume_number, series, edition];
     };
-    assert.deepEqual(seen('Blue Lock – Band 26-30 im Sammelschuber'), ['schuber', '26-30', 'Blue Lock', null]);
+    assert.deepEqual(seen('Blue Lock – Band 26-30 im Sammelschuber'), ['schuber', '26-30', 'Blue Lock', 'Sammelschuber']);
+    assert.deepEqual(seen('One Piece Sammelschuber 10: Wa No Kuni - 100'), ['schuber', '10', 'One Piece', 'Wa No Kuni Sammelschuber']);
+    assert.deepEqual(seen('Haikyu!! Sammelbox 4 – Band 31-40 im Schuber'), ['schuber', '31-40', 'Haikyu!!', 'Sammelbox 4']);
+    assert.deepEqual(seen('Spirou & Fantasio Schuber: Leerschuber V'), ['schuber', 'Leerschuber V', 'Spirou & Fantasio', null]);
     assert.deepEqual(seen('Demon Slayer - Kimetsu no Yaiba 9-16 mit Schuber'), ['schuber', '9-16', 'Demon Slayer - Kimetsu no Yaiba', null]);
     assert.deepEqual(seen('Tokyo Ghoul:re GIGANTIK – Leerschuber'), ['schuber', 'Leerschuber', 'Tokyo Ghoul:re GIGANTIK', null]);
     assert.deepEqual(seen('Obsidian: Alle fünf Bände im Schuber').slice(0, 2), ['schuber', 'Schuber']);

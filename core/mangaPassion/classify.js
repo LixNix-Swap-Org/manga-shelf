@@ -2,6 +2,7 @@
  * Pure helpers for Manga Passion data: scoring editions, classifying official volumes and matching Schubers.
  * No database or network access, so everything here can be unit-tested directly.
  */
+const { boxKey } = require('../lib/bookEdition');
 
 /**
  * Comparison key of a title: lowercase, apostrophes / dots / ! / ? dropped, dashes, colons and the like turned into
@@ -415,8 +416,9 @@ function compareOfficialChronologically(a, b) {
 }
 
 /**
- * Matches a Schuber (Sammelschuber or Leerschuber) by customArrangement, title number or chronological index. The kind
- * suggested by price / notes is tried first, then the other kind. A number without a Schuber gives null.
+ * Matches a Schuber (Sammelschuber or Leerschuber) by its own number ("26-30", "30"), else by customArrangement, title
+ * number or chronological index. The kind suggested by price / notes is tried first, then the other kind. A number without
+ * a Schuber gives null.
  */
 function matchSchuberVolume(volumes, volumeNumber, userPrice, userNotes) {
   if (!volumes || volumes.length === 0) return null;
@@ -433,6 +435,12 @@ function matchSchuberVolume(volumes, volumeNumber, userPrice, userNotes) {
   const preferEmpty = (userPrice && userPrice <= 25) || /leer/i.test(userNotes || '') || (!userPrice && emptyBoxes.length > 0);
   const pools = preferEmpty ? [emptyBoxes, fullBoxes, schuberVols] : [fullBoxes, emptyBoxes, schuberVols];
 
+  // "5" of the boxes 5, 10, 15 … is the first one, not the fifth
+  const wanted = boxKey(volumeNumber);
+  for (const pool of pools) {
+    const labelled = pool.find(v => /^\d/.test(wanted) && boxKey(v.volume_number) === wanted);
+    if (labelled) return labelled;
+  }
   for (const pool of pools) {
     if (!pool.length) continue;
     const matched = matchSchuberIn(pool, targetNum);

@@ -1,5 +1,5 @@
 import { Ban, BookOpen, Plus, Truck, Calendar, BookCheck, PenLine, ShoppingCart, Trash } from 'lucide-react';
-import { getVolumeDisplayTitle, getRegularGapMeta, hasUserRead } from '../../utils/volumeHelpers';
+import { getBoxName, getVolumeDisplayTitle, getRegularGapMeta, hasUserRead } from '../../utils/volumeHelpers';
 import { READ_OTHERS_ADMIN_ONLY } from '../../hooks/useVolumeActions';
 import OwnerBadges, { LentBadge, SoloLendButton, soloLendKind } from './OwnerBadges';
 import { formatEuro, formatShortDate, gapLabel, getVolumeBadge, releaseVerb, volumeStatusKind } from './volumeViewHelpers';
@@ -168,6 +168,9 @@ export default function VolumeListView({
             const [typeLabel, typeClass] = TYPE_BADGES[getVolumeBadge(vol).type];
             const effectivePublisher = (vol.publisher && vol.publisher.trim()) || (manga.publisher && manga.publisher.trim()) || '-';
 
+            // the title says the kind of box already ("Sammelschuber 26-30")
+            const box = getBoxName(vol);
+
             const selected = selectionMode && isSelected(vol.id);
             // a shelf with one person has no owner pill: lending sits on the "Verliehen" badge or a button beside the pen
             const soloLend = selectionMode ? null : soloLendKind(vol, { multiUser: (manga?.reader_stats?.length || 0) > 1, lend: lendProps });
@@ -248,6 +251,7 @@ export default function VolumeListView({
                       ISBN: {vol.isbn}
                     </span>
                   )}
+                  {box && !box.kind && <span className="block text-xs font-medium text-indigo-200 leading-snug">{box.name}</span>}
                 </td>
 
                 {/* Typ Badge */}

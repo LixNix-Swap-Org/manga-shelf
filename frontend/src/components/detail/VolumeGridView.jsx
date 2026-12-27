@@ -1,5 +1,5 @@
 import { BookCheck, BookOpen, BuildingComplex, Calendar, Camera, Check, CircleExclamationPoint, Coins, FileText, Package, PenLine, Plus, ShoppingCart, Sparkles, Truck, X } from 'lucide-react';
-import { getVolumeDisplayTitle, getRegularGapMeta, hasUserRead } from '../../utils/volumeHelpers';
+import { getBoxName, getVolumeDisplayTitle, getRegularGapMeta, hasUserRead } from '../../utils/volumeHelpers';
 import { READ_OTHERS_ADMIN_ONLY } from '../../hooks/useVolumeActions';
 import OwnerBadges, { LentBadge, SoloLendButton, ownerColor, readerInitials, soloLendKind } from './OwnerBadges';
 import { formatEuro, formatShortDate, gapLabel, getVolumeBadge, volumeStatusKind } from './volumeViewHelpers';
@@ -249,6 +249,7 @@ export default function VolumeGridView({
                         <Package className="w-2.5 h-2.5 text-indigo-400" /> {t('Schuber')}
                       </span>
                       <span className="min-w-0 break-words leading-tight">{badge.text}{/* i18n-ignore: translated in getVolumeBadge */}</span>
+                      {getBoxName(vol) && <span className="basis-full text-xs font-medium text-indigo-200 leading-snug break-words">{getBoxName(vol).name}</span>}
                     </>
                   ) : badge.type === 'special_edition' ? (
                     <>

@@ -39,6 +39,24 @@ const addVolume = (mangaId, volume_number, type = 'volume', notes = null, status
 const linkOf = (id) => db.prepare('SELECT manga_passion_id AS v FROM mangas WHERE id = ?').get(id).v;
 const gapNames = (res) => res.gaps.map(g => `${g.type}:${g.volume_number}`);
 
+test('a filled box covers the box Manga Passion lists on its own', async () => {
+    const box = (number, extra) => ov(number, { type: 3, specialType: 1, title: 'Schuber', price: 12, ...extra });
+    const edition = seedEdition([box('5'), box('1-5', { title: 'Gefüllter Sammelschuber', price: 45 }), box('10'), ov('5')]);
+    const owned = createManga(edition);
+    addVolume(owned, '1-5', 'schuber');
+    assert.deepEqual(gapNames(await reconcileMangaGaps(owned)), ['schuber:10', 'volume:5']);
+
+    const named = createManga(seedEdition(['East Blue', 'Alabasta'].map((saga) => box('Special', { title: `${saga} Sammelschuber` }))));
+    addVolume(named, '1', 'schuber', 'Sammelschuber');
+    assert.equal((await reconcileMangaGaps(named)).gaps.length, 2, 'the kind of box is no name');
+    addVolume(named, '2', 'schuber', 'Alabasta Sammelschuber');
+    assert.deepEqual((await reconcileMangaGaps(named)).gaps.map(g => g.title), ['East Blue Sammelschuber']);
+
+    const wanted = createManga(edition);
+    addVolume(wanted, '1-5', 'schuber', null, 'Fehlt');
+    assert.ok(gapNames(await reconcileMangaGaps(wanted)).includes('schuber:5'));
+});
+
 test('link_confirmed: an explicitly requested edition is only confirmed when it is the linked one', async () => {
     const edition = seedEdition([ov('1')]);
     const other = seedEdition([ov('1')]);
