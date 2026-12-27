@@ -15,7 +15,7 @@ import { noteCoverFill } from '../utils/coverFill';
 import { foldText } from '../utils/search';
 import { normalizePubName } from '../utils/volumeHelpers';
 import {
-  buildCommit, classifyList, DEFAULT_STACK_OPTIONS, isOpenKind, loadStack, MAX_STACK, numberKey, saveStack, slimLookup, stackTotals
+  buildCommit, classifyList, DEFAULT_STACK_OPTIONS, isOpenKind, loadStack, MAX_STACK, numberKey, saveStack, slimLookup, stackTotals, withTypedNumber
 } from '../utils/stackScan';
 
 const store = () => {
@@ -156,17 +156,18 @@ export default function useStackScan({ user, people = null, readOnlySeries = nul
    * for these; without an answer the server decides when saving.
    */
   const resolve = useCallback(async (isbn, { manga, title, number }) => {
+    const old = entriesRef.current.find((e) => e.isbn === isbn);
+    const book = withTypedNumber(old?.data?.book, number);
     let volume = null;
     if (manga) {
       const detail = await apiFetch(`/api/mangas/${manga.id}`).then((res) => (res.ok ? readJson(res) : null)).catch(() => null);
-      volume = (detail?.volumes || []).find((v) => (v.type || 'volume') === 'volume' && numberKey(v.volume_number) === numberKey(number)) || null;
+      volume = (detail?.volumes || []).find((v) => (v.type || 'volume') === (book.volume_type || 'volume') && numberKey(v.volume_number) === numberKey(number)) || null;
     }
-    const old = entriesRef.current.find((e) => e.isbn === isbn);
     patch(isbn, {
       state: 'done', manual: true, seriesTitle: undefined, error: undefined,
       data: slimLookup({
         found: true, matched_manga: manga || null, matched_volume: volume,
-        book: { ...(old?.data?.book || {}), title, series: title, volume_number: String(number).trim(), volume_number_known: true }
+        book: { ...book, title, series: title }
       })
     });
   }, [patch]);

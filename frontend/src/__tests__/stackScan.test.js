@@ -1,7 +1,7 @@
 // The scan list of "Mehrere Bände scannen": what happens to each entry, the totals, the body of the save, the stored list.
 import { describe, it, expect } from 'vitest';
 import {
-  buildCommit, classifyList, classifyStack, DEFAULT_STACK_OPTIONS, loadStack, numberKey, readPriceInput, saveStack, slimLookup, STACK_TTL_MS, stackTotals
+  buildCommit, classifyList, classifyStack, DEFAULT_STACK_OPTIONS, loadStack, numberKey, readPriceInput, saveStack, slimLookup, STACK_TTL_MS, stackTotals, withTypedNumber
 } from '../utils/stackScan';
 import { rememberScanMode, scanMode } from '../utils/scanMode';
 import { matchingHit } from '../hooks/useStackScan';
@@ -66,6 +66,29 @@ describe('the list', () => {
     entry('2', { book: book('Kaiju No. 8', 1) }),
     entry('1', { matched_manga: manga, matched_volume: volume(), book: {} }, { price: '6' })
   ];
+
+  it('a Schuber or a special edition is an entry of its own next to the regular volume', () => {
+    const special = [
+      entry('3', { matched_manga: manga, book: book('Jujutsu Kaisen', 30) }),
+      entry('2', { matched_manga: manga, book: book('Jujutsu Kaisen', 30, { volume_type: 'special_edition', edition: "Collector's Edition" }) }),
+      entry('1', { matched_manga: manga, book: book('Jujutsu Kaisen', '26-30', { volume_type: 'schuber', price: 45 }) })
+    ];
+    const items = classifyList(special);
+    expect(items.map((i) => [i.number, i.kind])).toEqual([['Band 30', 'add'], ['Band 30 (Collectors Edition)', 'add'], ['Schuber 26-30', 'add']]);
+    const { body } = buildCommit(items, DEFAULT_STACK_OPTIONS);
+    expect(body.items.map((i) => [i.volume_number, i.type, i.notes])).toEqual([
+      ['26-30', 'schuber', undefined], ['30', 'special_edition', "Collector's Edition"], ['30', undefined, undefined]
+    ]);
+  });
+
+  it('a number typed for a box makes it a regular volume, a special edition stays one', () => {
+    const typed = (type, was, number) => withTypedNumber({ volume_type: type, volume_number: was, volume_number_known: true }, number).volume_type;
+    expect(typed('schuber', '26-30', '30')).toBeUndefined();
+    expect(typed('schuber', '26-30', '21-25')).toBe('schuber');
+    expect(typed('schuber', '8', '9')).toBe('schuber');
+    expect(typed('special_edition', '5', '6')).toBe('special_edition');
+    expect(withTypedNumber(undefined, ' 4 ')).toMatchObject({ volume_number: '4', volume_number_known: true });
+  });
 
   it('counts a second printing of a volume once, the first scan stays', () => {
     expect(classifyList(list).map((item) => item.kind)).toEqual(['double', 'new', 'new', 'buy']);

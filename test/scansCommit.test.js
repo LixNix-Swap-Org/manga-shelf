@@ -189,3 +189,21 @@ test('the undo of a new series puts it into the trash with what was added meanwh
     assert.equal((await admin('POST', `/trash/${trash.id}/restore`)).status, 200);
     assert.equal(db.prepare('SELECT count(*) AS n FROM volumes WHERE manga_id = ?').get(id).n, 2);
 });
+
+test('a box and a special edition are entries of their own next to the regular volume', async () => {
+    const one = await series({ 33: { status: 'Fehlt' } });
+    const items = [
+        { manga_id: one.id, volume_number: '33', type: 'special_edition', notes: "Collector's Edition", price: 15 },
+        { manga_id: one.id, volume_number: '26-30', type: 'schuber', price: 45 }
+    ];
+    const res = await commit(admin, items);
+    assert.equal(res.status, 200, JSON.stringify(res.body));
+    assert.deepEqual([res.body.saved, res.body.created], [2, 2]);
+    const rows = db.prepare('SELECT type, volume_number, notes, status FROM volumes WHERE manga_id = ? ORDER BY id').all(one.id).map((v) => Object.values(v));
+    assert.deepEqual(rows, [
+        ['volume', '33', null, 'Fehlt'], ['special_edition', '33', "Collector's Edition", 'Vorhanden'], ['schuber', '26-30', null, 'Vorhanden']
+    ]);
+    assert.equal((await commit(admin, items)).body.skipped, 2, 'the same list again');
+    const bad = await commit(admin, [{ manga_id: one.id, volume_number: '1', type: 'box' }]);
+    assert.deepEqual([bad.status, bad.body.index], [400, 0]);
+});

@@ -19,7 +19,7 @@ const SERIES_FIELDS = [
     'alt_title', 'author', 'publisher', 'language', 'status', 'tags', 'total_volumes', 'description', 'cover_image',
     'manga_passion_id', 'work_key'
 ];
-const VOLUME_FIELDS = ['pages', 'release_year', 'publisher', 'cover_image'];
+const VOLUME_FIELDS = ['type', 'notes', 'pages', 'release_year', 'publisher', 'cover_image'];
 
 const given = (obj, keys) => Object.fromEntries(keys.filter((key) => !isBlank(obj[key])).map((key) => [key, obj[key]]));
 const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
@@ -108,7 +108,7 @@ const parseEntryId = (raw) => {
 /**
  * POST /scans/commit { items, series?, owner_user_id?, purchase_date?, shelf_id? }: saves the scanned volumes as bought.
  * An item names a volume (`volume_id`), or a series (`manga_id`, or `series_key` of an entry of `series`) and
- * `volume_number`; plus isbn, price, pages, release_year, publisher, cover_image, `copy` (one more copy of an own
+ * `volume_number`; plus `type` (absent: a regular volume), notes, isbn, price, pages, release_year, publisher, cover_image, `copy` (one more copy of an own
  * volume), `save_isbn` (typed in by hand) and an owner_user_id of its own. `skipped` counts the ones that were there
  * already. `undo_token` works with POST /volumes/bulk { revert }.
  */
@@ -149,8 +149,10 @@ function commit(ctx, { body }) {
                 mangaId = parseEntryId(item.manga_id);
             }
             access.mangaAccess(ctx, mangaId, 'editor');
+            const type = volumes.parseType(item.type);
+            if (type.error) throw badRequest(volumes.TYPE_ERROR);
             if (isBlank(item.volume_number)) throw badRequest('Gültige Bandnummer erforderlich');
-            volumeId = volumes.findDuplicate(ctx, mangaId, String(item.volume_number), 'volume')?.id ?? null;
+            volumeId = volumes.findDuplicate(ctx, mangaId, String(item.volume_number), type.value || 'volume')?.id ?? null;
         }
 
         if (volumeId === null) {

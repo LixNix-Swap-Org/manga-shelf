@@ -6,13 +6,14 @@ const { normalizeLanguage, DEFAULT_LANGUAGE } = require('./lib/language');
 const { titleKey } = require('./mangaPassion/classify');
 const { credentialsOf } = require('./sources/credentials');
 const { inShelves } = require('./lib/access');
+const { describeBook, seriesNameIn, namesOf, boxKey } = require('./lib/bookEdition');
 const { isNovelTitle, withoutNovelMarker, marcBookFormat, googleBookFormat } = require('./lib/bookFormat');
 
 const log = (ctx) => ctx.log.child('isbn-lookup');
 
 // MARC 21 wraps a leading article that is ignored when sorting in two control characters ("Der Herr"): DNB does this
 // for "Der", "Die", "Das", "The", "A" ... They must never reach a title, a comparison or the screen.
-const stripMarcControls = (text) => text.replace(/[-]/g, '');
+const stripMarcControls = (text) => text.normalize('NFC').replace(/[-]/g, '');
 
 const XML_ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
 const HTML_ENTITIES = {
@@ -150,12 +151,11 @@ function parseMarc21Xml(xml, cleanIsbn, sourceName) {
     })), cleanIsbn);
 
     if (!title) return null;
+    const entry = describeBook({ title, subtitle: getField('245', 'b'), statement: getField('250', 'a'), series, volumeNumber });
     return {
         title,
-        // "1" is only a placeholder for display; volume_number_known tells whether the catalogue said so
-        volume_number: volumeNumber || '1',
-        volume_number_known: Boolean(volumeNumber),
-        series,
+        ...volumeFields(entry),
+        series: entry.series,
         subtitle,
         author,
         publisher,
@@ -167,6 +167,14 @@ function parseMarc21Xml(xml, cleanIsbn, sourceName) {
         cover_url: openLibraryCover(cleanIsbn)
     };
 }
+
+// "1" is only a placeholder for display; volume_number_known tells whether the catalogue said so
+const volumeFields = (entry) => ({
+    volume_number: entry.volume_number || '1',
+    volume_number_known: Boolean(entry.volume_number),
+    volume_type: entry.volume_type,
+    ...(entry.edition ? { edition: entry.edition } : {})
+});
 
 /**
  * The price of the scanned book: a record often lists a box set or the other binding in a second 020, so the field
@@ -203,7 +211,8 @@ function googleVolumeNumber(vi) {
 function bookFromGoogleBooks(gbData, cleanIsbn) {
     if (!gbData.items || gbData.items.length === 0) return null;
     const vi = gbData.items[0].volumeInfo || {};
-    const number = googleVolumeNumber(vi);
+    const name = seriesNameIn(vi.title);
+    const entry = describeBook({ title: vi.title || '', subtitle: vi.subtitle || null, volumeNumber: googleVolumeNumber(vi) });
 
     let year = null;
     if (vi.publishedDate) {
@@ -213,9 +222,8 @@ function bookFromGoogleBooks(gbData, cleanIsbn) {
 
     return {
         title: vi.title || 'Unbekannter Titel',
-        volume_number: number || '1',
-        volume_number_known: Boolean(number),
-        series: null,
+        ...volumeFields(entry),
+        series: name && name !== vi.title ? name : null,
         subtitle: vi.subtitle || null,
         author: vi.authors && vi.authors.length > 0 ? vi.authors.join(', ') : null,
         publisher: vi.publisher ? normalizePublisher(vi.publisher) : null,
@@ -403,18 +411,20 @@ function titleMatchScore(bookTitles, manga) {
  * the series title (3), the book title (2) or the catalogue series (1) is its alternative title, no exact hit (0).
  */
 function exactMatchRank(book, manga) {
-    const bookTitle = titleKey(book.title);
+    const bookTitles = book.titles.map(titleKey);
     const bookSeries = titleKey(book.series);
     const title = titleKey(manga.title);
     const alt = titleKey(manga.alt_title);
-    if (title && title === bookTitle) return 4;
+    if (title && bookTitles.includes(title)) return 4;
     if (title && title === bookSeries) return 3;
-    if (alt && alt === bookTitle) return 2;
+    if (alt && bookTitles.includes(alt)) return 2;
     if (alt && alt === bookSeries) return 1;
     return 0;
 }
 
 const MIN_LEAD = 15;
+// how many series with a partly fitting name are looked at ("One Piece", "One Piece Party", "One Piece Episode A" ...)
+const MAX_PARTIAL = 8;
 const VOLUME_COLUMNS = 'id, manga_id, volume_number, status, isbn, price, publisher, pages, release_year';
 const VOLUME_COLUMNS_V = VOLUME_COLUMNS.split(', ').map(c => `v.${c}`).join(', ');
 
@@ -440,18 +450,36 @@ function inOtherLanguage(db, { manga, language: seriesLanguage }, language) {
 // out. What a series is says its title or `seriesFormat(id)` ('novel', 'comic', null: unknown). A novel is never put into a
 // series of unknown kind unasked: that one becomes a candidate and is listed in `unsure`. `novel_beside` = a novel next to
 // such a series that needs a name of its own; a single novel with a title of its own ("Lycoris Recoil: Ganz normale Tage") has one.
-function matchCollection(db, book, isbn13, shelfIds = null, { seriesFormat = () => null } = {}) {
+//
+// A name that only partly fits ("Blue Lock – Episode Nagi" and "Blue Lock") is no match either: these series become
+// candidates and are listed in `partial`. `placed` ({ same, other }: sets of series ids, core/bookSeries.js) says which
+// of them the book does belong to, and which it does not.
+const NOT_PLACED = { same: new Set(), other: new Set() };
+
+/** The stored volume a book is: the same type, and its number ("05" = "5", "Schuber 26-30" = "26-30"). */
+function volumeOfBook(db, mangaId, book) {
+    const type = book.volume_type || 'volume';
+    const keyOf = type === 'schuber' ? boxKey : (value) => String(normalizeVolumeNumber(value ?? '')).toLowerCase();
+    const wanted = keyOf(book.volume_number);
+    const rows = db.prepare(`SELECT id, volume_number, notes FROM volumes WHERE manga_id = ? AND type = ? ORDER BY id`).all(mangaId, type)
+        .filter(row => keyOf(row.volume_number) === wanted);
+    const row = rows.find(r => book.edition && titleKey(r.notes) === titleKey(book.edition)) || rows[0];
+    return row ? db.prepare(`SELECT ${VOLUME_COLUMNS} FROM volumes WHERE id = ?`).get(row.id) : null;
+}
+
+function matchCollection(db, book, isbn13, shelfIds = null, { seriesFormat = () => null, placed = NOT_PLACED } = {}) {
     // shelfIds limits the match to these shelves (null: the whole database)
     const scope = shelfIds ? inShelves('m.shelf_id', shelfIds) : { sql: '1', params: [] };
     const byIsbn = isbn13 ? db.prepare(`SELECT ${VOLUME_COLUMNS_V} FROM volumes v JOIN mangas m ON m.id = v.manga_id WHERE v.isbn = ? AND ${scope.sql} ORDER BY CASE WHEN v.status = 'Vorhanden' THEN 1 ELSE 0 END, v.id LIMIT 1`).get(isbn13, ...scope.params) : null;
     if (byIsbn) {
         const manga = db.prepare('SELECT id, title, alt_title, publisher, cover_image, currency FROM mangas WHERE id = ?').get(byIsbn.manga_id);
-        return { manga: manga || null, volume: byIsbn, reason: 'isbn', candidates: [], number_in_title: false, unsure: [], novel_beside: false };
+        return { manga: manga || null, volume: byIsbn, reason: 'isbn', candidates: [], number_in_title: false, unsure: [], partial: [], novel_beside: false };
     }
 
     const isNovel = book.format === 'novel';
     const plain = isNovel ? withoutNovelMarker : (title) => title;
-    const plainBook = { title: plain(book.title), series: plain(book.series) };
+    const names = namesOf(book).map(plain);
+    const plainBook = { titles: names.filter(name => name !== plain(book.series) || name === plain(book.title)), series: plain(book.series) };
     const kindOf = (m) => ([m.title, m.alt_title].some(isNovelTitle) ? 'novel' : seriesFormat(m.id));
     const bookPublisher = normalizePublisher(book.publisher);
     const bookLanguage = isbnLanguage(isbn13);
@@ -462,12 +490,12 @@ function matchCollection(db, book, isbn13, shelfIds = null, { seriesFormat = () 
                 manga: m,
                 language,
                 catalogId: catalogId ?? null,
-                score: titleMatchScore([plainBook.series, plainBook.title], plainSeries),
+                score: placed.same.has(m.id) ? 101 : titleMatchScore(names, plainSeries),
                 rank: exactMatchRank(plainBook, plainSeries),
                 samePublisher: bookPublisher && normalizePublisher(m.publisher) === bookPublisher ? 1 : 0
             };
         })
-        .filter(s => s.score > 0 && !inOtherLanguage(db, s, bookLanguage))
+        .filter(s => s.score > 0 && !placed.other.has(s.manga.id) && !inOtherLanguage(db, s, bookLanguage))
         .map(s => ({ ...s, kind: book.format ? kindOf(s.manga) : null }));
     const sameKind = byTitle.filter(s => !book.format || !s.kind || s.kind === book.format);
     const bestNovel = Math.max(0, ...sameKind.filter(s => s.kind === 'novel').map(s => s.score));
@@ -483,14 +511,16 @@ function matchCollection(db, book, isbn13, shelfIds = null, { seriesFormat = () 
     const [top, second] = scored;
     const unclear = top && second && (top.score < 100
         ? top.score - second.score < MIN_LEAD
-        : second.score === 100 && second.rank === top.rank && second.samePublisher === top.samePublisher);
+        : second.score === top.score && second.rank === top.rank && second.samePublisher === top.samePublisher);
     const unsure = isNovel && top && !top.kind;
-    if (!top || unclear || unsure) {
+    const partial = top && top.score < 100 ? scored.filter(s => s.score < 100).slice(0, MAX_PARTIAL).map(s => s.manga.id) : [];
+    if (!top || unclear || unsure || partial.length) {
         return {
             manga: null, volume: null, reason: null, candidates: scored.slice(0, 3).map(s => s.manga), number_in_title: false,
             unsure: isNovel ? scored.filter(s => !s.kind).map(s => s.manga.id) : [],
+            partial,
             novel_beside: isNovel && (Boolean(unsure) || (!top && byTitle.length > 0))
-                && (book.volume_number_known || byTitle.some(s => s.score === 100))
+                && (book.volume_number_known || byTitle.some(s => s.score >= 100))
         };
     }
 
@@ -503,18 +533,12 @@ function matchCollection(db, book, isbn13, shelfIds = null, { seriesFormat = () 
     let matchedManga = top.manga;
     let volume = null;
     if (book.volume_number_known && !numberInTitle) {
-        // "05" and "5" are the same volume, also for numbers stored before the catalogue numbers were normalised
-        const wanted = String(normalizeVolumeNumber(book.volume_number)).toLowerCase();
         const sameEdition = top.catalogId !== null
             ? allScored.filter(s => s.catalogId === top.catalogId).map(s => s.manga)
             : [top.manga];
         const matches = [];
         for (const m of sameEdition) {
-            const v = db.prepare(`
-                SELECT ${VOLUME_COLUMNS} FROM volumes
-                WHERE manga_id = ? AND type = 'volume'
-                ORDER BY id
-            `).all(m.id).find(row => String(normalizeVolumeNumber(row.volume_number ?? '')).toLowerCase() === wanted);
+            const v = volumeOfBook(db, m.id, book);
             if (v) matches.push({ manga: m, volume: v });
         }
         const picked = matches.find(x => x.volume.status !== 'Vorhanden') || matches[0];
@@ -523,7 +547,7 @@ function matchCollection(db, book, isbn13, shelfIds = null, { seriesFormat = () 
             volume = picked.volume;
         }
     }
-    return { manga: matchedManga, volume, reason: 'title', candidates: [], number_in_title: numberInTitle, unsure: [], novel_beside: false };
+    return { manga: matchedManga, volume, reason: 'title', candidates: [], number_in_title: numberInTitle, unsure: [], partial: [], novel_beside: false };
 }
 
 module.exports = {

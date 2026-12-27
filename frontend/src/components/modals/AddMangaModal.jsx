@@ -322,7 +322,9 @@ export default function AddMangaModal({ isOpen, onClose, onSuccess, onSeriesCrea
   };
 
   const volumeCount = pickerCount({ typed: typedCount, released: releasedHint, total: form.total_volumes });
-  const pickedRuns = volumeRuns({ count: volumeCount, owned: ownedVolumes, missingRest, skip: scanVolume?.enabled ? scanVolume.volume_number : null });
+  // a scanned Schuber or special edition stands beside the regular volumes
+  const scannedNumber = scanVolume?.enabled && !scanVolume.type ? scanVolume.volume_number : null;
+  const pickedRuns = volumeRuns({ count: volumeCount, owned: ownedVolumes, missingRest, skip: scannedNumber });
 
   /** Creates the volumes picked in step "Bände" (numbers that exist already are skipped, so a retry is safe); null or the error text. */
   const createPickedVolumes = async (manga) => {
@@ -862,7 +864,7 @@ export default function AddMangaModal({ isOpen, onClose, onSuccess, onSeriesCrea
               onOwned={setOwnedVolumes}
               missingRest={missingRest}
               onMissingRest={setMissingRest}
-              skip={scanVolume?.enabled ? scanVolume.volume_number : null}
+              skip={scannedNumber}
               disabled={submitting}
               ownerChoices={ownerChoices}
               forWhom={forWhom}

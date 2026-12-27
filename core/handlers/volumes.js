@@ -978,6 +978,6 @@ function revertBulk(ctx, token) {
 }
 
 module.exports = {
-    create, createBatch, update, setBuyChoice, catalogReset, remove, bulk, rememberUndo, undoSnapshot, parseStatus, findDuplicate, duplicateError, FIELD_ERRORS, DATE_ERROR, MAX_BULK_IDS, UNDO_TTL_MS, UNDO_PER_USER,
+    create, createBatch, update, setBuyChoice, catalogReset, remove, bulk, rememberUndo, undoSnapshot, parseStatus, parseType, findDuplicate, duplicateError, FIELD_ERRORS, TYPE_ERROR, DATE_ERROR, MAX_BULK_IDS, UNDO_TTL_MS, UNDO_PER_USER,
     UNDO_BYTES_PER_USER, UNDO_BYTES_TOTAL
 };

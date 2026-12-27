@@ -6,6 +6,8 @@ Die vollständige Liste jeder Version ab 4.0.0 auf Deutsch, für „Was ist neu�
 
 ### Korrekturen
 - **Light Novel und Manga mit gleichem Titel bleiben beim Scannen getrennt** (Issue 288): Die ISBN-Abfrage liest aus dem Katalogeintrag, ob ein Buch Roman oder Manga ist (`core/lib/bookFormat.js`), und lässt Reihen der anderen Art weg. Was eine gespeicherte Reihe ist, sagen ihr Titel oder die Katalogeinträge ihrer ersten Bände. Ein Roman neben der Manga-Reihe wird als eigene Reihe vorgeschlagen („Overlord – Light Novel“); weiß niemand, was die gespeicherte Reihe ist, fragt die Scan-Liste nach. Sagt der Eintrag nicht, was von beidem es ist, wird wie bisher zugeordnet.
+- **Spin-offs und andere Ausgaben landen beim Scannen nicht mehr in der Hauptreihe** („Blue Lock – Episode Nagi“, „Boruto“, „Vinland Saga Deluxe“, „One Piece Heroes-Edition“): Ein Titel, der nur teilweise zu einer Reihe passt, zählt nicht mehr als Treffer. Manga Passion sagt, zu welcher Ausgabe das Buch gehört (`core/bookSeries.js`), und eine fehlende Reihe wird unter ihrem Namen dort vorgeschlagen. Weiß es niemand, fragt die Scan-Liste nach, statt zu raten.
+- **Schuber und Sonderausgaben werden beim Scannen als solche eingetragen:** „Band 26-30 im Sammelschuber“ wird zu „Schuber 26-30“ statt zu Band 26, eine Collector's oder Limited Edition steht neben dem normalen Band, der weiter fehlt (`core/lib/bookEdition.js`; `POST /api/scans/commit` nimmt `type` und `notes`). Ein einzelner Band, bei dem ein Schuber dabei ist, bleibt dieser Band.
 
 ## 4.6.0 – 2026-12-26
 

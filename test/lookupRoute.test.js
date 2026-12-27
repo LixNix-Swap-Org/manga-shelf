@@ -411,13 +411,90 @@ test('lookup/isbn: a light novel is not put into the manga series of the same ti
     await admin('DELETE', `/mangas/${overlord}`);
     assert.equal((await scan('9783551750600')).matched_manga, null, 'the manga is no volume of the novel');
 
-    // an answer cached by 4.6.0 has no format: asked again, and kept when no catalogue answers
-    const stale = () => db.prepare('UPDATE api_cache SET json_data = json_remove(json_data, \'$.book.format\') WHERE cache_key = ?').run('isbn:9783833245657');
+    // an answer cached by 4.6.0 has no volume_type: asked again, and kept when no catalogue answers
+    const stale = () => db.prepare('UPDATE api_cache SET json_data = json_remove(json_data, \'$.book.volume_type\') WHERE cache_key = ?').run('isbn:9783833245657');
     stale();
     assert.equal((await scan('9783833245657')).matched_manga, null);
     stale();
     offline = true;
     assert.equal((await scan('9783833245657')).book.title, 'Lycoris recoil - ganz normale Tage');
+});
+
+// spin-offs, editions and boxes of "Blaue Reihe" as the DNB names them
+const EDITION_BOOKS = {
+    9783551028457: [['245', [['a', 'Blaue Reihe - Episode Nagi'], ['n', '1']]], ['264', [['b', 'Kazé Manga']]]],
+    9783770457557: [['245', [['a', 'Blaue Reihe – Band 26-30 im Sammelschuber']]]],
+    9783551745811: [['245', [['a', 'Blaue Reihe Heroes-Edition 1']]], ['490', [['a', 'Blaue Reihe'], ['v', '1']]]],
+    9783551750501: [['245', [['a', 'Blaue Reihe - das Kochbuch'], ['n', '1']]]],
+    9783551750600: [['245', [['a', 'Die blaue Reihe - Kimetsu'], ['n', '2']]]],
+    9783759309877: [['245', [['a', 'Die blaue Reihe - Kimetsu'], ['n', '1']]]]
+};
+
+test('lookup/isbn: a spin-off, another edition or a box is no volume of the series whose name it carries', async (t) => {
+    const isbnService = require('../services/isbnLookup');
+    const mangaPassion = require('../core/mangaPassion/client');
+    const { resetRateLimits } = require('../middleware/rateLimit');
+    const { db } = require('../db');
+    const originals = [isbnService.fetchTextHttps, mangaPassion.searchMangaPassionEditions];
+    isbnService.fetchTextHttps = async (url) => {
+        const isbn = Object.keys(EDITION_BOOKS).find((key) => url.includes(key));
+        if (isbn && url.includes('dnb.de')) return dnbRecord(EDITION_BOOKS[isbn]);
+        return url.includes('googleapis') ? '{}' : '<empty/>';
+    };
+    const asked = [];
+    let editions = [];
+    const byTitle = {};
+    mangaPassion.searchMangaPassionEditions = async (core, title) => { asked.push(title); return { candidates: byTitle[title] || editions }; };
+    db.prepare("DELETE FROM api_cache WHERE cache_key LIKE 'isbn:%'").run();
+    resetRateLimits();
+    t.after(() => {
+        [isbnService.fetchTextHttps, mangaPassion.searchMangaPassionEditions] = originals;
+        resetRateLimits();
+    });
+    const scan = async (isbn) => {
+        const res = await admin('GET', `/lookup/isbn?isbn=${isbn}`);
+        assert.equal(res.status, 200, JSON.stringify(res.body));
+        return res.body;
+    };
+    const main = (await admin('POST', '/mangas', { title: 'Blaue Reihe' })).body.id;
+    assert.equal((await admin('POST', '/volumes', { manga_id: main, volume_number: '1', status: 'Vorhanden' })).status, 200);
+
+    // Manga Passion does not answer: the person decides
+    const open = await scan('9783551028457');
+    assert.deepEqual([open.matched_manga, open.matched_volume, open.matched_candidates.map((c) => c.id)], [null, null, [main]]);
+
+    // the hits for the spin-off need not name the main series: it is searched for as well
+    editions = [{ id: 6187, title: 'Blaue Reihe: Episode Nagi', publisher: 'Kazé Manga' }];
+    assert.deepEqual((await scan('9783551028457')).matched_candidates.map((c) => c.id), [main]);
+    byTitle['Blaue Reihe'] = [{ id: 1156, title: 'Blaue Reihe', publisher: 'Kazé Manga' }];
+    assert.deepEqual((await scan('9783551028457')).matched_candidates, []);
+    delete byTitle['Blaue Reihe'];
+    editions = [{ id: 1156, title: 'Blaue Reihe', publisher: 'Kazé Manga' }, { id: 6187, title: 'Blaue Reihe: Episode Nagi', publisher: 'Kazé Manga' }];
+    const spinOff = await scan('9783551028457');
+    assert.deepEqual([spinOff.matched_manga, spinOff.matched_candidates, spinOff.book.series, spinOff.book.volume_number], [null, [], 'Blaue Reihe: Episode Nagi', '1']);
+    const own = (await admin('POST', '/mangas', { title: 'Blaue Reihe: Episode Nagi' })).body.id;
+    assert.equal((await scan('9783551028457')).matched_manga.id, own);
+
+    // an edition Manga Passion does not know is told by its name; a cookbook is asked about
+    const heroes = await scan('9783551745811');
+    assert.deepEqual([heroes.matched_manga, heroes.matched_candidates, heroes.book.series], [null, [], 'Blaue Reihe Heroes-Edition']);
+    assert.deepEqual((await scan('9783551750501')).matched_candidates.map((c) => c.id).includes(main), true);
+
+    const before = asked.length;
+    const box = await scan('9783770457557');
+    assert.deepEqual([box.matched_manga.id, box.matched_volume, box.book.volume_type, box.book.volume_number], [main, null, 'schuber', '26-30']);
+    assert.equal(asked.length, before, 'the name of the series fits: Manga Passion is not asked');
+
+    // a series with a short name of its own: its edition, or a volume the catalogue calls the same
+    const long = { id: 123, title: 'Die blaue Reihe – Kimetsu', publisher: 'Manga Cult' };
+    editions = [long, { id: 1156, title: 'Blaue Reihe', publisher: 'Kazé Manga' }];
+    db.prepare('UPDATE mangas SET manga_passion_id = 123 WHERE id = ?').run(main);
+    assert.equal((await scan('9783551750600')).matched_manga.id, main);
+    db.prepare('UPDATE mangas SET manga_passion_id = NULL WHERE id = ?').run(main);
+    editions = [];
+    assert.equal((await scan('9783551750600')).matched_manga, null);
+    db.prepare("UPDATE volumes SET isbn = '9783759309877' WHERE manga_id = ? AND volume_number = '1'").run(main);
+    assert.equal((await scan('9783551750600')).matched_manga.id, main, 'volume 1 has the same name in the catalogue');
 });
 
 test('rankLookupHits: an AniList hit with the title of exactly one Manga Passion edition is folded into it and ranked by its romaji', () => {

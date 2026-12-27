@@ -2,7 +2,7 @@
 // scanned and what the lookup answered; what happens to it (classifyStack) follows from the entry and the choices for the
 // whole list, so changing "Für wen?" sorts the list anew. Nothing is stored before POST /api/scans/commit.
 import { FOR_ME, FOR_NOBODY, getVolumeDisplayTitle, ownerBody } from './volumeHelpers.js';
-import { buildScanPrefill, elsewhereText, OWNED_STATUSES, scanSeriesTitle, toIsbn13 } from './scanHelpers.js';
+import { buildScanPrefill, elsewhereText, OWNED_STATUSES, scannedVolumeKind, scanSeriesTitle, toIsbn13 } from './scanHelpers.js';
 import { getDefaultLanguage } from './editions.js';
 import { foldText } from './search.js';
 import { localToday } from './shoppingQueue.js';
@@ -16,7 +16,7 @@ const pick = (obj, keys) => (obj ? Object.fromEntries(keys.filter((key) => obj[k
 /** What the list needs of a lookup answer (it is kept in localStorage). */
 export const slimLookup = (data) => (data?.found ? {
   found: true,
-  book: pick(data.book, ['title', 'series', 'volume_number', 'volume_number_known', 'author', 'publisher', 'price', 'pages', 'release_year', 'cover_url', 'language']) || {},
+  book: pick(data.book, ['title', 'series', 'volume_number', 'volume_number_known', 'volume_type', 'edition', 'author', 'publisher', 'price', 'pages', 'release_year', 'cover_url', 'language']) || {},
   matched_manga: pick(data.matched_manga, ['id', 'title', 'cover_image', 'currency', 'can_edit']),
   matched_volume: pick(data.matched_volume, ['id', 'volume_number', 'type', 'notes', 'status', 'price', 'cover_image', 'owned_by_me', 'owners', 'owned_elsewhere']),
   candidates: (data.matched_candidates || []).map((c) => pick(c, ['id', 'title']))
@@ -26,6 +26,14 @@ export const slimLookup = (data) => (data?.found ? {
 export const numberKey = (value) => {
   const text = String(value ?? '').trim().toLowerCase().replace(/^band\s+/, '');
   return /^\d+([.,]\d+)?$/.test(text) ? String(Number(text.replace(',', '.'))) : text;
+};
+
+/** The scanned book with the number typed by hand: "30" for a box "26-30" is a regular volume, all else keeps its type. */
+export const withTypedNumber = (book, number) => {
+  const plain = (value) => /^\d+$/.test(String(value ?? '').trim());
+  const { volume_type: type, edition, ...rest } = book || {};
+  const kept = type === 'schuber' && plain(number) && !(book.volume_number_known && plain(book.volume_number)) ? {} : { volume_type: type, edition };
+  return { ...rest, ...kept, volume_number: String(number).trim(), volume_number_known: true };
 };
 
 const nameOf = (owner) => (typeof owner === 'string' ? owner : owner?.username);
@@ -77,7 +85,7 @@ export function classifyStack(entry, { who = FOR_ME, people = null, readOnlySeri
   const info = {
     ...base,
     title: manga?.title || entry.seriesTitle || scanSeriesTitle(book),
-    number: volume ? getVolumeDisplayTitle(volume) : (book.volume_number_known && book.volume_number ? getVolumeDisplayTitle({ volume_number: String(book.volume_number) }) : ''),
+    number: volume ? getVolumeDisplayTitle(volume) : (book.volume_number_known && book.volume_number ? getVolumeDisplayTitle({ volume_number: String(book.volume_number), ...scannedVolumeKind(book) }) : ''),
     cover: [volume?.cover_image, buildScanPrefill(book, entry.isbn).form.cover_image, manga?.cover_image].filter(Boolean),
     price: typed ? priceValue(entry.price) : listed,
     currency,
@@ -95,7 +103,8 @@ export function classifyStack(entry, { who = FOR_ME, people = null, readOnlySeri
   }
   if (!info.number || (!manga && data.candidates?.length)) return { ...info, kind: 'check', candidates: data.candidates || [] };
   if (!info.title) return { ...info, kind: 'unknown' };
-  const number = numberKey(book.volume_number);
+  const { type } = scannedVolumeKind(book);
+  const number = `${type ? `${type}:` : ''}${numberKey(book.volume_number)}`;
   if (manga) return { ...info, target: `m:${manga.id}:${number}`, kind: 'add', ready: true };
   // the German and the Japanese edition of a title are two series
   const seriesKey = `${foldText(info.title)}${book.language && book.language !== getDefaultLanguage() ? `|${book.language}` : ''}`;
@@ -163,7 +172,7 @@ export function buildCommit(items, options, { seriesHits = new Map(), userId = n
       return { ...row, volume_id: volume.id, ...(priced ? without({ price: item.price }) : {}), ...(item.copy ? { copy: true } : {}) };
     }
     return {
-      ...row, ...(manga ? { manga_id: manga.id } : { series_key: item.seriesKey }), volume_number: String(book.volume_number),
+      ...row, ...(manga ? { manga_id: manga.id } : { series_key: item.seriesKey }), volume_number: String(book.volume_number), ...scannedVolumeKind(book),
       ...without({ price: item.price, pages: book.pages, release_year: book.release_year, publisher: book.publisher })
     };
   });
