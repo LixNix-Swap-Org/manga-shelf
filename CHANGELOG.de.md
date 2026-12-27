@@ -2,7 +2,7 @@
 
 Die vollständige Liste jeder Version ab 4.0.0 auf Deutsch, für „Was ist neu“ in der App. Versionen, Abschnitte und Punkte entsprechen `CHANGELOG.md`; „Für alle“ und die Hinweise vor dem Update (`### Before updating (de)`) stehen dort.
 
-## Unreleased
+## 4.6.1 – 2026-12-27
 
 ### Korrekturen
 - **Light Novel und Manga mit gleichem Titel bleiben beim Scannen getrennt** (Issue 288): Die ISBN-Abfrage liest aus dem Katalogeintrag, ob ein Buch Roman oder Manga ist (`core/lib/bookFormat.js`), und lässt Reihen der anderen Art weg. Was eine gespeicherte Reihe ist, sagen ihr Titel oder die Katalogeinträge ihrer ersten Bände. Ein Roman neben der Manga-Reihe wird als eigene Reihe vorgeschlagen („Overlord – Light Novel“); weiß niemand, was die gespeicherte Reihe ist, fragt die Scan-Liste nach. Sagt der Eintrag nicht, was von beidem es ist, wird wie bisher zugeordnet.
@@ -10,6 +10,9 @@ Die vollständige Liste jeder Version ab 4.0.0 auf Deutsch, für „Was ist neu�
 - **Cover kommen wieder vom Server, wenn der Datenordner unter einem Ordner mit Punkt liegt** (`~/.local/share/manga-shelf` beim Linux-Server, `~/.config` bei der Linux-Desktop-App): `GET /api/covers` antwortete für jedes gespeicherte Cover mit 404, deshalb lud der Browser jedes einzeln von seiner Quelle. Beim Start des Servers erscheint die Warnung von `express-rate-limit` nicht mehr.
 - **Schuber und Sonderausgaben werden beim Scannen als solche eingetragen:** „Band 26-30 im Sammelschuber“ wird zu „Schuber 26-30“ statt zu Band 26, eine Collector's oder Limited Edition steht neben dem normalen Band, der weiter fehlt. Wie der Schuber heißt („Wa No Kuni Sammelschuber“, „Sammelbox 4“), steht als Notiz dabei und in der Bänderliste unter der Nummer (`getBoxName`; `core/lib/bookEdition.js`; `POST /api/scans/commit` nimmt `type` und `notes`). Ein einzelner Band, bei dem ein Schuber dabei ist, bleibt dieser Band, ebenso einer, den die DNB auch als Teil seines Schubers führt (One Piece 81 bis 104).
 - **Schuber und Manga Passion:** Ein Schuber wird zuerst über seine eigene Nummer gefunden („26-30“, „Schuber 5“) und bekommt so das richtige Cover und Datum. Ein vorhandener voller Schuber „26-30“ deckt den leeren ab, den Manga Passion als „30“ führt; der wird nicht mehr als fehlend gemeldet (`matchSchuberVolume`, `reconcileMangaGaps`).
+
+### Entwicklung
+- **Aktualisierte Bibliotheken:** Electron 44.13, Node 22.24 im Docker-Image und die Werkzeuge für Build und Tests sind auf dem neuesten Stand; `semver` und `parse5` haben keine bekannten Sicherheitslücken mehr.
 
 ## 4.6.0 – 2026-12-26
 
