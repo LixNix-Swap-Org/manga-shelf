@@ -9,6 +9,7 @@ const cache = require('../anime/cache');
 const { titleScore } = require('../anime/normalize');
 const access = require('../lib/access');
 const { lookupBookByIsbn, matchCollection } = require('../isbnLookup');
+const { novelTitle } = require('../lib/bookFormat');
 const { ownedElsewhere } = require('../lib/ownedElsewhere');
 const { fetchImage } = require('../lib/imageCheck');
 const { anySignal } = require('../lib/signals');
@@ -239,17 +240,42 @@ function cacheIsbn(ctx, key, book, ttlMs) {
     }
 }
 
+const isbnKey = (isbn13) => `isbn:${isbn13}`;
+
 // { book, unavailable }: unavailable when no catalogue answered at all (errors, timeouts), so "not found" is unknown
 async function catalogueBook(ctx, cleanIsbn, isbn13) {
-    const key = `isbn:${isbn13}`;
+    const key = isbnKey(isbn13);
     const cached = cache.read(ctx, key);
-    if (cached && cached.value) return { book: cached.value.book || null, unavailable: false };
+    // cached by 4.6.0 or older, without `format`: asked once more, the old answer stands in when nobody answers
+    const old = cached?.value?.book && cached.value.book.format === undefined ? cached.value.book : null;
+    if (cached && cached.value && !old) return { book: cached.value.book || null, unavailable: false };
     await ctx.limit('lookup');
     let outcome = null;
     const book = await lookupBookByIsbn(ctx, cleanIsbn, { onSettled: (settled) => { outcome = settled; } });
+    if (!book && old) return { book: old, unavailable: false };
     if (book) cacheIsbn(ctx, key, book, cache.TTL.isbnFound);
     else if (outcome && outcome.complete) cacheIsbn(ctx, key, null, cache.TTL.isbnNotFound);
     return { book, unavailable: !book && Boolean(outcome) && !outcome.answered };
+}
+
+// enough to tell a light novel series from a manga series; every answer is cached for 30 days
+const FORMAT_SAMPLE = 2;
+const sampleIsbns = (ctx, mangaId) => ctx.db.prepare(`
+    SELECT isbn FROM volumes WHERE manga_id = ? AND type = 'volume' AND isbn LIKE '97%' ORDER BY id LIMIT ${FORMAT_SAMPLE}
+`).all(mangaId).map((row) => row.isbn);
+
+/** What the catalogue answers cached so far say about a series: 'novel', 'comic', or null (nothing, or both). */
+function cachedSeriesFormat(ctx, mangaId) {
+    const formats = new Set(sampleIsbns(ctx, mangaId).map((isbn) => cache.read(ctx, isbnKey(isbn))?.value?.book?.format).filter(Boolean));
+    return formats.size === 1 ? [...formats][0] : null;
+}
+
+/** Asks the catalogues about the first volumes of these series; a full rate limit or a failed catalogue leaves them unknown. */
+async function askSeriesFormats(ctx, mangaIds) {
+    const isbns = mangaIds.slice(0, 2).flatMap((id) => sampleIsbns(ctx, id));
+    await Promise.all(isbns.map((isbn) => catalogueBook(ctx, isbn, isbn).catch((err) => {
+        log(ctx).debug('Format of a series not known:', err && err.message);
+    })));
 }
 
 const ISBN_SOURCES_UNAVAILABLE = 'DNB, K10plus und Google Books sind gerade nicht erreichbar. Bitte später erneut versuchen.';
@@ -288,7 +314,14 @@ async function lookupIsbn(ctx, { query }) {
     }
 
     const bookData = book || { title: '', volume_number: '1', volume_number_known: false, source: 'Sammlung' };
-    const match = matchCollection(ctx.db, bookData, isbn13, shelfIds);
+    const matchNow = () => matchCollection(ctx.db, bookData, isbn13, shelfIds, { seriesFormat: (id) => cachedSeriesFormat(ctx, id) });
+    let match = matchNow();
+    if (match.unsure.length) {
+        await askSeriesFormats(ctx, match.unsure);
+        match = matchNow();
+    }
+    // a series of its own next to the manga, and a name that finds it again for the next volume
+    if (match.novel_beside) bookData.series = novelTitle(bookData.series || bookData.title);
     if (match.number_in_title) {
         // "Eyeshield 21": the number belongs to the series name, the catalogue did not say which volume this is
         bookData.volume_number = '1';

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+- **Light novel and manga of the same title are kept apart when scanning** (issue 288): the ISBN lookup reads from the catalogue record whether a book is a novel or a manga (`core/lib/bookFormat.js`) and leaves out series of the other kind. What a stored series is, its title or the catalogue records of its first volumes say. A novel next to the manga series is suggested as a series of its own ("Overlord – Light Novel"); when nobody knows what the stored series is, the scan list asks. A record that does not say which one it is is matched as before.
+
 ## 4.6.0 – 2026-12-26
 
 ### Für alle

@@ -460,6 +460,41 @@ test('volume numbers with leading zeros match the stored number', () => {
     assert.equal(matchCollection(db, { title: 'Ohne Nullen', volume_number: '05', volume_number_known: true }, null).volume.volume_number, '5');
 });
 
+test('book format: light novel, manga, or null when the record does not say (records of the DNB)', () => {
+    const { isNovelTitle, withoutNovelMarker, novelTitle, googleBookFormat } = require('../core/lib/bookFormat');
+    const formatOf = (...fields) => parseMarc21Xml(marc(fields.map(([tag, subs]) => field(tag, subs)).join('')), null, 'DNB').format;
+    const comics = ['082', { a: '741.5' }];
+    const youth = ['082', { a: 'K' }];
+    const text = ['336', { b: 'txt' }];
+    const pictures = ['336', { b: 'sti' }];
+    const keyword = ['653', { a: 'Light Novel' }];
+
+    // Spice & Wolf 7: a manga that names the novel it comes from as a keyword
+    assert.equal(formatOf(comics, ['245', { a: 'Spice & Wolf' }], text, pictures, ['655', { a: 'Comic' }], keyword), 'comic');
+    assert.equal(formatOf(youth, ['245', { a: 'The rising of the shield hero' }], text, pictures, ['655', { a: 'Comic' }]), 'comic');
+    assert.equal(formatOf(comics, ['245', { a: 'Naruto - Konoha Shinden 1', b: 'Nach dem Erfolg der Novel, jetzt auch als Manga' }], text), 'comic');
+    // novels filed under comics are known by their title only
+    assert.equal(formatOf(comics, ['245', { a: 'Overlord Light Novel 13' }], text), 'novel');
+    assert.equal(formatOf(comics, ['245', { a: 'Sword Art Online - Novel 19' }], text), 'novel');
+    assert.equal(formatOf(comics, ['245', { a: 'Solo Leveling Roman Taschenbuchausgabe 07' }], text, ['653', { a: 'Roman' }]), 'novel');
+    assert.equal(formatOf(comics, ['245', { a: 'Overlord 19' }], text, keyword), null, 'the manga e-book has the keyword too');
+    assert.equal(formatOf(youth, ['245', { a: 'Goblin Slayer!' }], text, keyword), 'novel');
+    assert.equal(formatOf(youth, ['245', { a: 'Die Tagebücher der Apothekerin' }], text), null);
+    // fiction: a printed novel, but publishers file manga e-books there as well
+    const fiction = ['084', { a: 'B' }];
+    assert.equal(formatOf(['082', { a: '890' }], fiction, ['245', { a: 'Weathering with you' }], text, ['300', { a: '224 Seiten' }]), 'novel');
+    assert.equal(formatOf(['082', { a: '830' }], fiction, ['245', { a: 'Candy Flurry, Band 03' }], text, ['300', { a: 'Online-Ressource, 200 Seiten' }]), null);
+    assert.equal(formatOf(['245', { a: 'Berserk' }]), null);
+
+    assert.deepEqual(['Overlord – Light Novel', 'Overlord (Light Novel)', 'Titel (Roman)', 'Light Novel: Titel', 'A Graphic Novel', 'Roman Holiday', 'Novel Lovers'].map(isNovelTitle),
+        [true, true, true, true, false, false, false]);
+    assert.deepEqual(['Overlord – Light Novel', 'Overlord (Light Novel)', 'Overlord'].map(withoutNovelMarker), ['Overlord', 'Overlord', 'Overlord']);
+    assert.deepEqual(['Overlord', 'Overlord (Light Novel)'].map(novelTitle), ['Overlord – Light Novel', 'Overlord (Light Novel)']);
+    assert.equal(googleBookFormat({ title: 'Overlord, Vol. 1 (light novel)', categories: ['Fiction'] }), 'novel');
+    assert.equal(googleBookFormat({ title: 'Overlord, Vol. 1', categories: ['Comics & Graphic Novels'] }), 'comic');
+    assert.equal(googleBookFormat({ title: 'Overlord, Vol. 1', categories: ['Juvenile Fiction'] }), null);
+});
+
 test('decodeHtmlEntities: HTML named entities, one pass only, unknown entities kept', () => {
     assert.equal(decodeHtmlEntities('a&mdash;b &hellip; &rsquo;x&rsquo; &amp;lt; &unknown; &#8217;'), 'a—b … ’x’ &lt; &unknown; ’');
     assert.equal(decodeXmlEntities('&mdash;'), '&mdash;');

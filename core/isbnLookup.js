@@ -6,6 +6,7 @@ const { normalizeLanguage, DEFAULT_LANGUAGE } = require('./lib/language');
 const { titleKey } = require('./mangaPassion/classify');
 const { credentialsOf } = require('./sources/credentials');
 const { inShelves } = require('./lib/access');
+const { isNovelTitle, withoutNovelMarker, marcBookFormat, googleBookFormat } = require('./lib/bookFormat');
 
 const log = (ctx) => ctx.log.child('isbn-lookup');
 
@@ -105,6 +106,8 @@ function parseMarc21Xml(xml, cleanIsbn, sourceName) {
         const m = fieldXml.match(new RegExp(`<subfield[^>]*code="${code}"[^>]*>([^<]+)<\\/subfield>`));
         return m ? stripMarcControls(decodeXmlEntities(m[1])).trim() : null;
     };
+    const allOf = (tag, code) => fieldsOf(tag).flatMap((f) => [...f.matchAll(new RegExp(`<subfield[^>]*code="${code}"[^>]*>([^<]+)<\\/subfield>`, 'g'))]
+        .map((m) => stripMarcControls(decodeXmlEntities(m[1])).trim()));
     const seriesFields = (tag, nameCode) => fieldsOf(tag)
         .map(f => ({ name: subOf(f, nameCode), number: numberIn(subOf(f, 'v')) }))
         .filter(c => c.name);
@@ -159,6 +162,7 @@ function parseMarc21Xml(xml, cleanIsbn, sourceName) {
         release_year: releaseYear,
         pages,
         price,
+        format: marcBookFormat(allOf),
         source: sourceName,
         cover_url: openLibraryCover(cleanIsbn)
     };
@@ -218,6 +222,7 @@ function bookFromGoogleBooks(gbData, cleanIsbn) {
         release_year: year,
         pages: vi.pageCount || null,
         price: null,
+        format: googleBookFormat(vi),
         source: GOOGLE_BOOKS_SOURCE,
         cover_url: vi.imageLinks?.thumbnail ? vi.imageLinks.thumbnail.replace('http://', 'https://') : openLibraryCover(cleanIsbn)
     };
@@ -430,27 +435,43 @@ function inOtherLanguage(db, { manga, language: seriesLanguage }, language) {
 // the series in the language of the ISBN (inOtherLanguage: the German Naruto is no volume of the Japanese one),
 // then the volume by number, only when the catalogue really knew it. Returns { manga, volume, reason, candidates,
 // number_in_title }; number_in_title = the number is part of the series name ("Eyeshield 21"), so the volume is unknown.
-function matchCollection(db, book, isbn13, shelfIds = null) {
+//
+// A light novel and the manga of the same title are two series: with a book.format the series of the other kind are left
+// out. What a series is says its title or `seriesFormat(id)` ('novel', 'comic', null: unknown). A novel is never put into a
+// series of unknown kind unasked: that one becomes a candidate and is listed in `unsure`. `novel_beside` = a novel next to
+// such a series, so it needs a name of its own.
+function matchCollection(db, book, isbn13, shelfIds = null, { seriesFormat = () => null } = {}) {
     // shelfIds limits the match to these shelves (null: the whole database)
     const scope = shelfIds ? inShelves('m.shelf_id', shelfIds) : { sql: '1', params: [] };
     const byIsbn = isbn13 ? db.prepare(`SELECT ${VOLUME_COLUMNS_V} FROM volumes v JOIN mangas m ON m.id = v.manga_id WHERE v.isbn = ? AND ${scope.sql} ORDER BY CASE WHEN v.status = 'Vorhanden' THEN 1 ELSE 0 END, v.id LIMIT 1`).get(isbn13, ...scope.params) : null;
     if (byIsbn) {
         const manga = db.prepare('SELECT id, title, alt_title, publisher, cover_image, currency FROM mangas WHERE id = ?').get(byIsbn.manga_id);
-        return { manga: manga || null, volume: byIsbn, reason: 'isbn', candidates: [], number_in_title: false };
+        return { manga: manga || null, volume: byIsbn, reason: 'isbn', candidates: [], number_in_title: false, unsure: [], novel_beside: false };
     }
 
+    const isNovel = book.format === 'novel';
+    const plain = isNovel ? withoutNovelMarker : (title) => title;
+    const plainBook = { title: plain(book.title), series: plain(book.series) };
+    const kindOf = (m) => ([m.title, m.alt_title].some(isNovelTitle) ? 'novel' : seriesFormat(m.id));
     const bookPublisher = normalizePublisher(book.publisher);
     const bookLanguage = isbnLanguage(isbn13);
-    const allScored = db.prepare(`SELECT m.id, m.title, m.alt_title, m.publisher, m.cover_image, m.currency, m.catalog_series_id, m.language FROM mangas m WHERE ${scope.sql} ORDER BY m.id`).all(...scope.params)
-        .map(({ catalog_series_id: catalogId, language, ...m }) => ({
-            manga: m,
-            language,
-            catalogId: catalogId ?? null,
-            score: titleMatchScore([book.series, book.title], m),
-            rank: exactMatchRank(book, m),
-            samePublisher: bookPublisher && normalizePublisher(m.publisher) === bookPublisher ? 1 : 0
-        }))
+    const byTitle = db.prepare(`SELECT m.id, m.title, m.alt_title, m.publisher, m.cover_image, m.currency, m.catalog_series_id, m.language FROM mangas m WHERE ${scope.sql} ORDER BY m.id`).all(...scope.params)
+        .map(({ catalog_series_id: catalogId, language, ...m }) => {
+            const plainSeries = { title: plain(m.title), alt_title: plain(m.alt_title) };
+            return {
+                manga: m,
+                language,
+                catalogId: catalogId ?? null,
+                score: titleMatchScore([plainBook.series, plainBook.title], plainSeries),
+                rank: exactMatchRank(plainBook, plainSeries),
+                samePublisher: bookPublisher && normalizePublisher(m.publisher) === bookPublisher ? 1 : 0
+            };
+        })
         .filter(s => s.score > 0 && !inOtherLanguage(db, s, bookLanguage))
+        .map(s => ({ ...s, kind: book.format ? kindOf(s.manga) : null }));
+    const sameKind = byTitle.filter(s => !book.format || !s.kind || s.kind === book.format);
+    const bestNovel = Math.max(0, ...sameKind.filter(s => s.kind === 'novel').map(s => s.score));
+    const allScored = sameKind.filter(s => !isNovel || s.kind || s.score > bestNovel)
         .sort((a, b) => b.score - a.score || b.rank - a.rank || b.samePublisher - a.samePublisher);
     const seenEditions = new Set();
     const scored = allScored.filter(s => {
@@ -463,8 +484,13 @@ function matchCollection(db, book, isbn13, shelfIds = null) {
     const unclear = top && second && (top.score < 100
         ? top.score - second.score < MIN_LEAD
         : second.score === 100 && second.rank === top.rank && second.samePublisher === top.samePublisher);
-    if (!top || unclear) {
-        return { manga: null, volume: null, reason: null, candidates: scored.slice(0, 3).map(s => s.manga), number_in_title: false };
+    const unsure = isNovel && top && !top.kind;
+    if (!top || unclear || unsure) {
+        return {
+            manga: null, volume: null, reason: null, candidates: scored.slice(0, 3).map(s => s.manga), number_in_title: false,
+            unsure: isNovel ? scored.filter(s => !s.kind).map(s => s.manga.id) : [],
+            novel_beside: isNovel && (Boolean(unsure) || (!top && byTitle.length > 0))
+        };
     }
 
     const numberInTitle = book.source === GOOGLE_BOOKS_SOURCE && book.volume_number_known &&
@@ -496,7 +522,7 @@ function matchCollection(db, book, isbn13, shelfIds = null) {
             volume = picked.volume;
         }
     }
-    return { manga: matchedManga, volume, reason: 'title', candidates: [], number_in_title: numberInTitle };
+    return { manga: matchedManga, volume, reason: 'title', candidates: [], number_in_title: numberInTitle, unsure: [], novel_beside: false };
 }
 
 module.exports = {
