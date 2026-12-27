@@ -38,7 +38,7 @@ import { apiFetch, readJson, TIMEOUTS } from './utils/api';
 import { readCache, cacheOwner, LIST_KEY } from './utils/dataCache';
 import { OUTBOX_SYNCED_EVENT } from './utils/outbox';
 import { useDetailScroll, findDuplicateEntries, backLinkTarget } from './components/detail/detailPage';
-import { SCAN_VOLUME_STATE } from './utils/scanHelpers';
+import { SCAN_VOLUME_STATE, scannedVolumeKind } from './utils/scanHelpers';
 import { inferVolumeType, normalizePubName, getSeriesProgress, getVolumeProgressCounts, buildDisplayVolumeItems, hasUserRead, groupGapRuns, gapVolumeNumber, getVolumeDisplayTitle } from './utils/volumeHelpers';
 import { t } from './i18n/index.js';
 import { notify, notifyResponseError } from './utils/notify';
@@ -448,8 +448,9 @@ export default function MangaDetail({ user, onUnauthorized }) {
   const prefillScannedVolume = async ({ number, price, isbn, book }) => {
     const seq = ++scanLookupSeqRef.current;
     const scannedIsbn = isbn || '';
+    const { type = 'volume', notes = book?.subtitle } = scannedVolumeKind(book);
     if (number) {
-      setNewVolumeType('volume');
+      setNewVolumeType(type);
       setNewVolumeNum(number);
     }
     if (price) setNewVolumePrice(price);
@@ -460,7 +461,7 @@ export default function MangaDetail({ user, onUnauthorized }) {
       ...(book.pages ? { pages: book.pages } : {}),
       ...(book.release_year ? { release_year: book.release_year } : {}),
       ...(ownPublisher(book.publisher) ? { publisher: ownPublisher(book.publisher) } : {}),
-      ...(book.subtitle ? { notes: book.subtitle } : {})
+      ...(notes ? { notes } : {})
     } : null);
     focusAddVolume();
     if (!mpEnabled || isOffline || (!number && !scannedIsbn)) return;
@@ -469,7 +470,7 @@ export default function MangaDetail({ user, onUnauthorized }) {
         manga_id: id ?? '',
         volume_number: number || '',
         isbn: scannedIsbn,
-        type: 'volume'
+        type
       });
       const res = await apiFetch(`/api/volumes/lookup?${params}`, { timeout: TIMEOUTS.lookup });
       const result = await readJson(res);
@@ -480,7 +481,7 @@ export default function MangaDetail({ user, onUnauthorized }) {
       // the user moved on to another volume meanwhile: these details are not theirs
       if (current && target && current !== target) return;
       if (!current && target) {
-        setNewVolumeType('volume');
+        setNewVolumeType(type);
         setNewVolumeNum(target);
       }
       if (d.price && !price) setNewVolumePrice(String(d.price));

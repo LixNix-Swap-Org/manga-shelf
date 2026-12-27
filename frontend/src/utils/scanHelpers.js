@@ -20,6 +20,11 @@ const isOpenLibraryUrl = (url) => {
   }
 };
 
+/** Type and notes of a scanned Schuber or special edition; {} for a regular volume. */
+export const scannedVolumeKind = (book) => (book?.volume_type && book.volume_type !== 'volume'
+  ? { type: book.volume_type, ...(book.edition ? { notes: book.edition } : {}) }
+  : {});
+
 /**
  * Prefill for "Neuen Manga anlegen" from an ISBN lookup (`/api/lookup/isbn`): series fields plus the scanned volume.
  * Open Library answers an unknown ISBN with a 1x1 placeholder unless `default=false` is set, so a missing cover 404s instead.
@@ -45,7 +50,8 @@ export const buildScanPrefill = (book, isbn) => {
       price: book?.price != null ? String(book.price) : '',
       pages: book?.pages ? String(book.pages) : '',
       release_year: book?.release_year ? String(book.release_year) : '',
-      publisher: book?.publisher || ''
+      publisher: book?.publisher || '',
+      ...scannedVolumeKind(book)
     }
   };
 };
@@ -59,7 +65,9 @@ export const buildScanVolumePayload = (mangaId, vol) => ({
   price: vol.price || null,
   pages: vol.pages || null,
   release_year: vol.release_year || null,
-  publisher: vol.publisher || null
+  publisher: vol.publisher || null,
+  ...(vol.type ? { type: vol.type } : {}),
+  ...(vol.notes ? { notes: vol.notes } : {})
 });
 
 /**
@@ -161,11 +169,12 @@ export const classifyShopScan = (isbn, data, shoppingItems = [], { readOnlySerie
   if (data.matched_manga && book?.volume_number_known === false && !mv) {
     return entry('check', t('{series}: Bandnummer im Katalog unbekannt, bitte selbst prüfen', { series: data.matched_manga.title }));
   }
+  const scanned = { volume_number: book?.volume_number, ...scannedVolumeKind(book) };
   const manga = data.matched_manga;
   const currency = manga?.currency ?? null;
   const viewerOnly = Boolean(manga) && (manga.can_edit === false || Boolean(readOnlySeries?.has(manga.id)));
   if (viewerOnly && (mv || book?.volume_number)) {
-    return entry('check', t(VIEWER_SHELF_TEXT, { volume: volumeLabel(manga.title, mv || { volume_number: book.volume_number }) }));
+    return entry('check', t(VIEWER_SHELF_TEXT, { volume: volumeLabel(manga.title, mv || scanned) }));
   }
   if (manga && mv) {
     // stored but not on the list (ordered, announced, or missing in a paused series): booking adds the user as owner
@@ -176,7 +185,7 @@ export const classifyShopScan = (isbn, data, shoppingItems = [], { readOnlySerie
   if (manga && book?.volume_number) {
     // a known series without this volume: booking creates it as owned; a catalogue price is in euros
     const euro = !currency || currency === 'EUR';
-    return entry('add', t('{volume}: fehlt noch und steht nicht auf der Einkaufsliste', { volume: volumeLabel(manga.title, { volume_number: book.volume_number }) }), {
+    return entry('add', t('{volume}: fehlt noch und steht nicht auf der Einkaufsliste', { volume: volumeLabel(manga.title, scanned) }), {
       mangaId: manga.id ?? null,
       price: euro ? book.price ?? null : null,
       currency,
@@ -185,7 +194,8 @@ export const classifyShopScan = (isbn, data, shoppingItems = [], { readOnlySerie
         isbn: key || null,
         price: euro ? book.price ?? null : null,
         pages: book.pages || null,
-        release_year: book.release_year || null
+        release_year: book.release_year || null,
+        ...scannedVolumeKind(book)
       }
     });
   }

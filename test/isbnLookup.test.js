@@ -91,7 +91,7 @@ test('lookupBookByIsbn: DNB and K10plus together, DNB wins, Google Books only af
     });
     assert.equal(book.title, 'Aus DNB', 'DNB wins although K10plus answered first');
     assert.equal(urls.length, 2, 'both catalogues asked at once');
-    assert.match(urls[0], /dnb\.de.*maximumRecords=1/);
+    assert.match(urls[0], /dnb\.de.*maximumRecords=5/);
     assert.match(urls[1], /k10plus/);
 
     const k10 = await lookupBookByIsbn('9783551745811', { onSettled, fetchText: async (u) => { if (u.includes('dnb.de')) throw new Error('Timeout'); return k10book; } });
@@ -163,10 +163,13 @@ test('matchCollection: best title wins, ambiguous titles give candidates instead
     const exactAmongSimilar = matchCollection(db, { title: 'Vinland Saga', volume_number: '5', volume_number_known: false }, '9780000000001');
     assert.equal(exactAmongSimilar.manga.title, 'Vinland Saga');
 
-    // the plain series is the closest fit for a shorter catalogue title ...
-    assert.equal(matchCollection(db, { title: 'Vinland', volume_number: '1', volume_number_known: false }, '9780000000001').manga.title, 'Vinland Saga');
+    // a title that only partly fits is no match: the closest series are asked about
+    const part = matchCollection(db, { title: 'Vinland', volume_number: '1', volume_number_known: false }, '9780000000001');
+    assert.equal(part.manga, null);
+    assert.equal(part.candidates[0].title, 'Vinland Saga');
+    assert.deepEqual(part.partial, part.candidates.map((c) => c.id));
 
-    // ... but "Tokyo" fits two series about equally: no guess
+    // "Tokyo" fits two series about equally: no guess either
     const ambiguous = matchCollection(db, { title: 'Tokyo', volume_number: '1', volume_number_known: false }, '9780000000001');
     assert.equal(ambiguous.manga, null);
     assert.equal(ambiguous.reason, null);
@@ -682,4 +685,78 @@ test('matchCollection: the German edition is no volume of the Japanese one', () 
     assert.equal(match('Ohne Sprache', EN), loose);
     const english = add('Eigentlich englisch', 'de', '9781569319000');
     assert.equal(match('Eigentlich englisch', EN), english);
+});
+
+test('parseMarc21Xml: a box and the volumes in it (records of the DNB)', () => {
+    const BOX = '9783551809681';
+    const VOLUME = '9783551744401';
+    const inBox = { a: BOX, c: 'Broschur in Beha\u0308ltnis : EUR 111.00 (DE)' };
+    const record = (...fields) => marc(fields.join(''));
+    const seen = (isbn, ...records) => {
+        const book = parseMarc21Xml(records.join(''), isbn, 'DNB');
+        return [book.volume_type, book.volume_number, book.series, book.edition, book.price];
+    };
+    const part = record(field('020', inBox), field('020', { a: VOLUME }), field('245', { a: 'One Piece Sammelschuber 10: Wa No Kuni - 100' }));
+    const plain = record(field('020', { a: VOLUME, c: 'Broschur : EUR 6.50 (DE)' }), field('245', { a: 'Haoshoku' }), field('490', { a: 'One piece', v: '100' }));
+    // the DNB answers the ISBN of volume 100 with the record of the box first
+    assert.deepEqual(seen(VOLUME, part, plain), ['volume', '100', 'One piece', undefined, 6.5]);
+    assert.deepEqual(seen(VOLUME, part).slice(0, 3), ['volume', '100', 'One Piece']);
+    assert.deepEqual(seen(BOX, part), ['schuber', '10', 'One Piece', 'Wa No Kuni Sammelschuber', 111]);
+
+    // the box is only named at its ISBN or in the extent
+    const saga = record(field('020', inBox), field('245', { a: 'Marine Ford' }), field('300', { a: '8 Bände' }), field('490', { a: 'One piece', v: 'Episode 6' }));
+    assert.deepEqual(seen(BOX, saga), ['schuber', '6', 'One piece', 'Marine Ford Sammelschuber', 111]);
+    const range = record(field('020', { a: VOLUME, c: 'Broschur : EUR 7.00 (DE)' }), field('020', { ...inBox, q: 'Bände 16-20' }),
+        field('245', { a: 'Der stärkste Krieger im Universum' }), field('490', { a: 'Dragon ball super', v: '16' }));
+    assert.deepEqual(seen(BOX, range).slice(0, 3), ['schuber', '16-20', 'Dragon ball super']);
+    assert.deepEqual(seen(VOLUME, range), ['volume', '16', 'Dragon ball super', undefined, 7]);
+    // a volume that comes with a box stays the volume
+    const extra = record(field('020', { ...inBox, q: 'Buch mit Sammelschuber' }), field('245', { a: 'Kampf' }), field('300', { a: '196 Seiten' }), field('490', { a: 'Dragon ball super', v: '20' }));
+    assert.deepEqual(seen(BOX, extra).slice(0, 2), ['volume', '20']);
+});
+
+test('describeBook: boxes, special editions and editions of their own (titles of the DNB)', () => {
+    const { describeBook, boxKey } = require('../core/lib/bookEdition');
+    const seen = (title, extra = {}) => {
+        const { volume_type, volume_number, series, edition } = describeBook({ title, ...extra });
+        return [volume_type, volume_number, series, edition];
+    };
+    assert.deepEqual(seen('Blue Lock – Band 26-30 im Sammelschuber'), ['schuber', '26-30', 'Blue Lock', 'Sammelschuber']);
+    assert.deepEqual(seen('One Piece Sammelschuber 10: Wa No Kuni - 100'), ['schuber', '10', 'One Piece', 'Wa No Kuni Sammelschuber']);
+    assert.deepEqual(seen('Haikyu!! Sammelbox 4 – Band 31-40 im Schuber'), ['schuber', '31-40', 'Haikyu!!', 'Sammelbox 4']);
+    assert.deepEqual(seen('One Piece Sammelschuber 9: Whole Cake Island (leer, für die Bände 81-90, limitiert)'), ['schuber', '9', 'One Piece', 'Whole Cake Island Leerschuber']);
+    assert.deepEqual(seen('Spirou & Fantasio Schuber: Leerschuber V'), ['schuber', 'Leerschuber V', 'Spirou & Fantasio', null]);
+    assert.deepEqual(seen('Demon Slayer - Kimetsu no Yaiba 9-16 mit Schuber'), ['schuber', '9-16', 'Demon Slayer - Kimetsu no Yaiba', null]);
+    assert.deepEqual(seen('Tokyo Ghoul:re GIGANTIK – Leerschuber'), ['schuber', 'Leerschuber', 'Tokyo Ghoul:re GIGANTIK', null]);
+    assert.deepEqual(seen('Obsidian: Alle fünf Bände im Schuber').slice(0, 2), ['schuber', 'Schuber']);
+    // one volume that comes with a box stays that volume
+    assert.deepEqual(seen("Bat-Man - Second Knight (Collector's Edition mit Schuber)").slice(0, 2), ['volume', null]);
+    assert.deepEqual(seen('Tokyo Ghoul:re GIGANTIK – Band 1 mit Sammelschuber'), ['volume', '1', 'Tokyo Ghoul:re GIGANTIK', null]);
+    assert.deepEqual(seen('Solo Leveling: Ragnarok Collector’s Edition 03'), ['special_edition', '3', 'Solo Leveling: Ragnarok', "Collector's Edition"]);
+    assert.deepEqual(seen('One Piece Heroes-Edition 1', { series: 'One Piece', volumeNumber: '1' }), ['volume', '1', 'One Piece Heroes-Edition', null]);
+    assert.deepEqual(seen('Berserk Master Edition 09'), ['volume', '9', 'Berserk Master Edition', null]);
+    assert.equal(seen('Detektiv Conan - Doppelpack 1+2')[1], null, 'two volumes in one wrapper: the person says which');
+    assert.deepEqual(seen('Naruto', { volumeNumber: '5' }), ['volume', '5', null, null]);
+    assert.deepEqual(seen('Kaiju No. 8 – Band 8', { volumeNumber: '8' }), ['volume', '8', 'Kaiju No. 8', null]);
+    assert.deepEqual(seen('Eyeshield 21'), ['volume', null, null, null]);
+    assert.deepEqual(['26–30', 'Schuber 26-30', 'Sammelschuber 08', '8', 'Leerschuber'].map(boxKey), ['26-30', '26-30', '8', '8', 'leerschuber']);
+
+    // the DNB sends some umlauts as letter + combining mark
+    const decomposed = parseMarc21Xml(marc(field('245', { a: 'Blue Lock – Ba\u0308nde 26-30 im Sammelschuber' })), null, 'DNB');
+    assert.deepEqual([decomposed.volume_type, decomposed.volume_number, decomposed.series], ['schuber', '26-30', 'Blue Lock']);
+});
+
+test('matchCollection: a box or a special edition is no regular volume of the series', () => {
+    const id = db.prepare("INSERT INTO mangas (title) VALUES ('Schuberreihe')").run().lastInsertRowid;
+    const add = db.prepare("INSERT INTO volumes (manga_id, volume_number, type, notes, status) VALUES (?, ?, ?, ?, 'Vorhanden')");
+    for (const row of [['26', 'volume', null], ['Schuber 26-30', 'schuber', null], ['33', 'volume', null], ['33', 'special_edition', 'Limited Edition'], ['33', 'special_edition', 'Collectors Edition']]) add.run(id, ...row);
+    const found = (book) => {
+        const m = matchCollection(db, { title: 'Schuberreihe', volume_number_known: true, ...book }, '9783000000000');
+        return m.volume && Object.values(db.prepare('SELECT type, volume_number, notes FROM volumes WHERE id = ?').get(m.volume.id));
+    };
+    assert.deepEqual(found({ volume_number: '26' }), ['volume', '26', null]);
+    assert.deepEqual(found({ volume_number: '26-30', volume_type: 'schuber' }), ['schuber', 'Schuber 26-30', null]);
+    assert.equal(found({ volume_number: '1-5', volume_type: 'schuber' }), null);
+    assert.deepEqual(found({ volume_number: '33', volume_type: 'special_edition', edition: 'Collectors Edition' }), ['special_edition', '33', 'Collectors Edition']);
+    assert.equal(found({ volume_number: '26', volume_type: 'special_edition' }), null, 'volume 26 is not its special edition');
 });

@@ -2,7 +2,7 @@
 // batch dialog with the run's range, the shopping import limited to the run and the compact phone filter bar.
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, renderHook, act } from '@testing-library/react';
-import { groupGapRuns, GAP_RUN_MIN } from '../utils/volumeHelpers';
+import { detectGapEntries, groupGapRuns, GAP_RUN_MIN } from '../utils/volumeHelpers';
 import GapRunRow, { gapRunSummary } from '../components/detail/GapRunRow';
 import VolumeGridView from '../components/detail/VolumeGridView';
 import VolumeListView from '../components/detail/VolumeListView';
@@ -19,6 +19,24 @@ afterEach(() => {
 
 const vol = (n) => ({ isGap: false, volume: { id: n, volume_number: String(n), status: 'Vorhanden' } });
 const gap = (n, meta) => ({ isGap: true, gapNumber: n, gapMeta: meta });
+
+describe('boxes among the gaps', () => {
+  const box = (volume_number, title) => ({ volume_number, title, type: 'schuber' });
+  const open = (gaps, ...owned) => detectGapEntries({ matched: true, gaps },
+    owned.map(([volume_number, status, notes = null], id) => ({ id, volume_number, status, notes, type: 'schuber' }))).map((g) => g.label);
+
+  it('a filled box covers the empty one that is listed under its last number', () => {
+    const gaps = [box('5', 'Schuber'), box('10', 'Schuber')];
+    expect(open(gaps, ['1-5', 'Vorhanden'])).toEqual(['10 (Schuber)']);
+    expect(open(gaps, ['1-5', 'Fehlt'])).toHaveLength(2);
+  });
+
+  it('the kind of box in a note covers no named box', () => {
+    const gaps = [box('Special', 'East Blue Sammelschuber'), box('Special', 'Alabasta Sammelschuber')];
+    expect(open(gaps, ['1', 'Vorhanden', 'Sammelschuber'])).toHaveLength(2);
+    expect(open(gaps, ['1', 'Vorhanden', 'East Blue Sammelschuber'])).toEqual(['Alabasta Sammelschuber']);
+  });
+});
 
 describe('groupGapRuns', () => {
   it('folds three or more gaps in a row and keeps shorter runs and volumes as they are', () => {

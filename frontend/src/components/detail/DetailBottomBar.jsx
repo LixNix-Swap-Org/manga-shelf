@@ -7,7 +7,8 @@ import { useIsNarrow } from '../common/BottomNav';
 import { isTypingTarget, useKeyboardOpen } from '../../hooks/useKeyboardOpen';
 import { apiFetch, readJson, TIMEOUTS } from '../../utils/api';
 import { notify } from '../../utils/notify';
-import { scanSeriesTitle, toIsbn13 } from '../../utils/scanHelpers';
+import { scannedVolumeKind, scanSeriesTitle, toIsbn13 } from '../../utils/scanHelpers';
+import { getVolumeDisplayTitle } from '../../utils/volumeHelpers';
 import { t } from '../../i18n/index.js';
 import { payloadText, serverText } from '../../i18n/serverText.js';
 
@@ -45,9 +46,11 @@ export function detailScanAction({ ok, data, mangaId, canEdit }) {
   if (data.found && data.book) {
     if (!canEdit) return { type: 'notice', message: t('Dieser Band ist in der Reihe noch nicht erfasst.') };
     const book = data.book;
+    const number = book.volume_number_known ? String(book.volume_number ?? '').trim() : '';
     return {
       type: 'prefill',
-      number: book.volume_number_known ? String(book.volume_number ?? '').trim() : '',
+      number,
+      volume: number ? getVolumeDisplayTitle({ volume_number: number, ...scannedVolumeKind(book) }) : '',
       price: Number(book.price) > 0 ? String(book.price) : '',
       title: matched ? '' : scanSeriesTitle(book),
       isbn: (typeof data.isbn === 'string' && data.isbn) || (typeof book.isbn === 'string' && book.isbn) || ''
@@ -148,8 +151,8 @@ export default function DetailBottomBar({
       case 'prefill': {
         let text;
         if (!action.number) text = t('Bandnummer unbekannt – bitte eintragen und hinzufügen.');
-        else if (action.title) text = t('Band {number} ({title}) übernommen – bitte prüfen und hinzufügen.', { number: action.number, title: action.title });
-        else text = t('Band {number} übernommen – bitte prüfen und hinzufügen.', { number: action.number });
+        else if (action.title) text = t('{volume} ({title}) übernommen – bitte prüfen und hinzufügen.', { volume: action.volume, title: action.title });
+        else text = t('{volume} übernommen – bitte prüfen und hinzufügen.', { volume: action.volume });
         toast('info', text, { duration: 8000 });
         onPrefill?.({ ...action, isbn: action.isbn || toIsbn13(code) || '', book: data?.book || null });
         break;

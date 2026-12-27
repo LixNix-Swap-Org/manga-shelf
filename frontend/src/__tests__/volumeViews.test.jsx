@@ -9,7 +9,7 @@ import VolumeListView from '../components/detail/VolumeListView';
 import OwnerBadges from '../components/detail/OwnerBadges';
 import VolumeFilterBar from '../components/detail/VolumeFilterBar';
 import useDetailKeyboard from '../hooks/useDetailKeyboard';
-import { inferVolumeType } from '../utils/volumeHelpers';
+import { getBoxName, inferVolumeType } from '../utils/volumeHelpers';
 import {
   getVolumeBadge, formatEuro, formatShortDate, getSpineAriaLabel, countShelfItems, gapLabel, releaseVerb,
   isCollectibleVolume, mpPillText
@@ -53,6 +53,33 @@ describe('volume view helpers', () => {
     expect(getVolumeBadge(fixtures[4]).type).toBe('special');
     expect(getVolumeBadge(fixtures[5])).toMatchObject({ type: 'schuber', text: '3' });
     expect(getVolumeBadge(fixtures[6]).type).toBe('special_edition');
+  });
+
+  it('a box is called what its note says', () => {
+    const named = (notes, volume_number = '10', type = 'schuber') => getBoxName(vol({ type, volume_number, notes }));
+    expect(named('Wa No Kuni Sammelschuber')).toEqual({ name: 'Wa No Kuni', kind: false });
+    expect(named('Sammelbox 4', '31-40')).toEqual({ name: 'Sammelbox 4', kind: false });
+    expect(named('Gefüllter Sammelschuber')).toEqual({ name: 'Gefüllter Sammelschuber', kind: true });
+    for (const notes of [null, '', 'Schuber', 'Schuber hat eine Delle']) expect(named(notes)).toBeNull();
+    expect(named('Leerschuber', 'Leerschuber V')).toBeNull();
+    expect(named('Mit Schuber', '10', 'volume')).toBeNull();
+  });
+
+  it('grid, list and shelf show the name of a box', () => {
+    const boxes = [vol({ type: 'schuber', volume_number: '10', notes: 'Wa No Kuni Sammelschuber' }), vol({ id: 2, type: 'schuber', volume_number: '26-30', notes: 'Sammelschuber' })];
+    const props = viewProps({ displayVolumeItems: boxes.map((volume) => ({ isGap: false, volume })) });
+    const grid = render(<VolumeGridView {...props} />);
+    expect(screen.getByText('Wa No Kuni')).toBeTruthy();
+    expect(screen.getByText('Sammelschuber')).toBeTruthy();
+    grid.unmount();
+    const list = render(<VolumeListView {...props} />);
+    expect(screen.getByText('Wa No Kuni')).toBeTruthy();
+    expect(screen.getByText('Sammelschuber 26-30')).toBeTruthy();
+    expect(screen.queryByText('Sammelschuber')).toBeNull();
+    list.unmount();
+    render(<>{boxes.map((volume) => <ShelfSpine key={volume.id} {...spineProps()} item={{ isGap: false, volume }} />)}</>);
+    expect(screen.getByText('Wa No Kuni')).toBeTruthy();
+    expect(screen.getByText('One Piece')).toBeTruthy();
   });
 
   it('formats prices and dates the German way', () => {

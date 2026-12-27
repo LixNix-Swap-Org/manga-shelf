@@ -534,6 +534,21 @@ test('matchSchuberVolume: a Schuber number without an official Schuber gives nul
     assert.equal(matchSchuberVolume(vols, 'Schuber', 12, '').id, 1);
 });
 
+test('matchSchuberVolume: the own number of a box comes before its place in the list', () => {
+    const box = (number, id, price, title) => ({ ...ov(number), id, price, title, type: 3, specialType: 1 });
+    const vols = [5, 10, 15, 20, 25, 30].flatMap((n) => [box(String(n), n, 12, 'Schuber'), box(`${n - 4}-${n}`, 100 + n, 45, 'Gefüllter Sammelschuber')]);
+    assert.equal(matchSchuberVolume(vols, '26-30', 45, '').id, 130);
+    assert.equal(matchSchuberVolume(vols, 'Schuber 26–30', null, '').id, 130);
+    assert.equal(matchSchuberVolume(vols, 'Schuber 5', 12, '').id, 5);
+    assert.equal(matchSchuberVolume(vols, 'Schuber 2', 12, '').id, 10);
+    assert.equal(matchSchuberVolume(vols, '30', 12, 'Leerschuber').id, 30);
+
+    const sagas = ['East Blue', 'Alabasta', 'Dress Rosa'].flatMap((saga, i) => [
+        { ...box('Special', i + 1, 12, `${saga} Leerschuber`) }, { ...box(`${i * 10 + 1}-${i * 10 + 10}`, 11 + i, 76, `${saga} Sammelschuber`) }]);
+    assert.equal(matchSchuberVolume(sagas, '8', 76, 'Dressrosa Sammelschuber').id, 13, 'by name, whatever its number');
+    assert.equal(matchSchuberVolume(sagas, '8', 12, 'Dressrosa Leerschuber').id, 3);
+});
+
 test('matchSchuberVolume: falls back to the other kind of Schuber before giving up', () => {
     const vols = [
         { ...ov('Special', { id: 1 }), title: 'Leerschuber A', specialType: 1, price: 12, release_date: '2020-01-01' },

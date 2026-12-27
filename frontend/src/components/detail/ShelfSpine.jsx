@@ -1,5 +1,5 @@
 import { Package } from 'lucide-react';
-import { getVolumeDisplayTitle, getSpinePublisherTheme, hasUserRead, getRegularGapMeta } from '../../utils/volumeHelpers';
+import { getBoxName, getVolumeDisplayTitle, getSpinePublisherTheme, hasUserRead, getRegularGapMeta } from '../../utils/volumeHelpers';
 import { formatEuro, formatShortDate, gapLabel, getSpineAriaLabel, getVolumeBadge, volumeStatusKind } from './volumeViewHelpers';
 import { formatMoney } from '../../utils/format';
 import { editionCurrency } from '../../utils/editions';
@@ -110,6 +110,9 @@ export default function ShelfSpine({
   const theme = getSpinePublisherTheme(vol.publisher || manga.publisher);
   const badge = getVolumeBadge(vol);
   const isSchuber = badge.type === 'schuber';
+  // a box with a name of its own carries it instead of the title of the series
+  const box = getBoxName(vol);
+  const spineTitle = box && !box.kind ? box.name : manga.title;
   const isSpecialEd = badge.type === 'special_edition';
   const isSpecial = badge.type === 'special';
 
@@ -191,7 +194,7 @@ export default function ShelfSpine({
         isFocused ? 'ring-2 ring-brand-400 ring-offset-2 ring-offset-slate-950 scale-[1.04] z-20 shadow-xl shadow-brand-500/30' : ''
       } ${selected ? 'outline outline-2 outline-offset-2 outline-emerald-400 -translate-y-2' : ''} ${canEdit || selectionMode ? 'cursor-pointer' : 'cursor-default'} group/spine`}
       data-missing={!isOwned || undefined}
-      title={`${getVolumeDisplayTitle(vol)}${vol.publisher ? ` • ${vol.publisher}` : ''}${formatMoney(vol.price, editionCurrency(manga)) ? ` • ${formatMoney(vol.price, editionCurrency(manga))}` : ''}${isOwned && isRead ? ` • ${t('Gelesen ✓')}` : ''}`}
+      title={`${getVolumeDisplayTitle(vol)}${box && !box.kind ? ` • ${box.name}` : ''}${vol.publisher ? ` • ${vol.publisher}` : ''}${formatMoney(vol.price, editionCurrency(manga)) ? ` • ${formatMoney(vol.price, editionCurrency(manga))}` : ''}${isOwned && isRead ? ` • ${t('Gelesen ✓')}` : ''}`}
     >
       {/* a missing volume dims its background only; badges and numbers keep their contrast */}
       {!isOwned && !selected && (
@@ -211,7 +214,7 @@ export default function ShelfSpine({
         <span className={`spine-vertical-text font-bold select-none truncate ${
           isUltraCompact ? 'text-[8px] sm:text-[9px] max-h-[70px]' : isVeryCompact ? 'text-[9px] sm:text-[10px] max-h-[85px]' : 'text-[11px] sm:text-xs tracking-wider max-h-[110px]'
         } ${theme.text} opacity-90 drop-shadow-sm`}>
-          {manga.title}
+          {spineTitle}
         </span>
       </div>
 

@@ -1,5 +1,6 @@
 // Gap check and gap import of a series against its linked Manga Passion edition.
 const { inferVolumeType, volumeNumberOf } = require('../lib/volumeType');
+const { boxKey } = require('../lib/bookEdition');
 const { canonicalVolumeNumber, volumeNumberOutOfRange } = require('../lib/volumeNumber');
 const { HttpError, msg, msgList, payloadMsg } = require('../errors');
 const { normalizeTags } = require('../lib/tags');
@@ -36,6 +37,9 @@ const SAGA_PATTERN = /(east blue|alabasta|skypia|water seven|water 7|thriller ba
 function schuberKindsConflict(officialText, userText) {
   return (/leer/.test(officialText) && /sammel/.test(userText)) || (/sammel/.test(officialText) && /leer/.test(userText));
 }
+
+// "Sammelschuber" as a note says the kind of box, not which one: it covers no "East Blue Sammelschuber"
+const BOX_KIND = /^(?:gefüllter\s+)?\p{L}*schuber$/u;
 
 const userVolumeKey = (type, volumeNumber) => `${type}:${canonicalVolumeNumber(volumeNumber, type).toLowerCase()}`;
 
@@ -131,6 +135,11 @@ async function reconcileMangaGaps(ctx, mangaId, options = {}) {
     if (!existing && /^\d+$/.test(key)) {
       const wanted = parseInt(key, 10);
       existing = userVolumes.find(uv => inferVolumeType(uv) === inferredType && volumeNumberOf(uv) === wanted);
+      // the box alone ("30") comes with the filled one ("26-30")
+      if (!existing && inferredType === 'schuber') {
+        existing = userVolumes.find(uv => inferVolumeType(uv) === 'schuber' && uv.status !== 'Fehlt'
+          && boxKey(uv.volume_number).endsWith(`-${wanted}`));
+      }
     }
 
     // Named entries (e.g. "East Blue Leerschuber") and titled volumes: check notes/titles and Schuber saga names.
@@ -143,7 +152,7 @@ async function reconcileMangaGaps(ctx, mangaId, options = {}) {
           if (inferVolumeType(uv) !== inferredType) return false;
           const uvNotes = String(uv.notes || '').trim().toLowerCase();
           const uvNum = String(uv.volume_number || '').trim().toLowerCase();
-          if (uvNotes && (uvNotes.includes(titleKey) || titleKey.includes(uvNotes))) return true;
+          if (uvNotes && (uvNotes.includes(titleKey) || (titleKey.includes(uvNotes) && !BOX_KIND.test(uvNotes)))) return true;
           // a bare number ("1") is a substring of many titles ("... Bände 1-5") and must not count as a name match
           if (uvNum && !/^\d+$/.test(uvNum) && (uvNum.includes(titleKey) || titleKey.includes(uvNum))) return true;
           return false;

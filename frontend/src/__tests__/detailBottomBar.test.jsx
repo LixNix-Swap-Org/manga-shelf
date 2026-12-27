@@ -191,10 +191,17 @@ describe('detailScanAction', () => {
 
   it('prefills for editors (number only when the catalogue knew it), tells visitors it is missing', () => {
     expect(detailScanAction({ ok: true, data: { isbn: '9783551000019', found: true, matched_manga: { id: 5 }, book }, mangaId: 5, canEdit: true }))
-      .toEqual({ type: 'prefill', number: '4', price: '7', title: '', isbn: '9783551000019' });
+      .toEqual({ type: 'prefill', number: '4', volume: 'Band 4', price: '7', title: '', isbn: '9783551000019' });
     expect(detailScanAction({ ok: true, data: { found: true, matched_manga: null, matched_candidates: [{ id: 5 }, { id: 8 }], book: { ...book, volume_number_known: false, price: null } }, mangaId: 5, canEdit: true }))
-      .toEqual({ type: 'prefill', number: '', price: '', title: 'Naruto', isbn: '' });
+      .toEqual({ type: 'prefill', number: '', volume: '', price: '', title: 'Naruto', isbn: '' });
     expect(detailScanAction({ ok: true, data: { found: true, matched_manga: { id: 5 }, book }, mangaId: 5, canEdit: false }).type).toBe('notice');
+  });
+
+  it('names a scanned Schuber or special edition as one', () => {
+    const prefill = (book) => detailScanAction({ ok: true, mangaId: 3, canEdit: true, data: { found: true, matched_manga: { id: 3 }, book: { volume_number_known: true, ...book } } }).volume;
+    expect(prefill({ volume_number: '5' })).toBe('Band 5');
+    expect(prefill({ volume_number: '26-30', volume_type: 'schuber' })).toBe('Schuber 26-30');
+    expect(prefill({ volume_number: '33', volume_type: 'special_edition', edition: 'Limited Edition' })).toBe('Band 33 (Limited Edition)');
   });
 
   it('reports errors and unknown ISBNs', () => {

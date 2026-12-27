@@ -109,6 +109,9 @@ export const isGapCovered = (gap, volumes) => {
 
   if (sameType.some(v => String(v.volume_number || '').trim().toLowerCase() === key)) return true;
   if (numeric && sameType.some(v => volumeNumberOf(v) === parseInt(key, 10))) return true;
+  // the box alone ("30") comes with the filled one ("26-30")
+  if (numeric && type === 'schuber' && sameType.some(v => v.status !== 'Fehlt'
+    && Number(/\d+\s*[-–]\s*(\d+)\s*$/.exec(String(v.volume_number || ''))?.[1]) === Number(key))) return true;
 
   // named entries / titled volumes: match by title in notes or number. A special edition's title ("Collectors
   // Edition") is shared by many entries, and numbered schuber are handled above, so neither is matched by name.
@@ -118,7 +121,8 @@ export const isGapCovered = (gap, volumes) => {
     const named = sameType.some(v => {
       const notes = String(v.notes || '').trim().toLowerCase();
       const num = String(v.volume_number || '').trim().toLowerCase();
-      return (notes && (notes.includes(title) || title.includes(notes)))
+      // "Sammelschuber" as a note says the kind of box, not which one
+      return (notes && (notes.includes(title) || (title.includes(notes) && !BOX_KIND.test(notes))))
         || (num && !/^\d+$/.test(num) && (num.includes(title) || title.includes(num)));
     });
     if (named) return true;
@@ -320,6 +324,22 @@ export const getEditionLabel = (vol) => {
     if (pattern.test(text)) return { label: t(label), short };
   }
   return { label: t('Special Edition'), short: 'SE' };
+};
+
+// "Sammelschuber", "Gefüllter Sammelschuber": the kind of box, not which one
+const BOX_KIND = /^(?:(?:gefüllter|leerer|limitierter)\s+)?\p{L}*schuber$/iu;
+
+/**
+ * What a slipcase is called, from its note: { name: "Wa No Kuni", kind: false } of "Wa No Kuni Sammelschuber", with `kind`
+ * when it only says what sort of box it is ("Sammelschuber"). Null for a note about something else and for a number that says it.
+ */
+export const getBoxName = (vol) => {
+  const notes = String(vol.notes || '').trim();
+  if (inferVolumeType(vol) !== 'schuber' || notes.length > 60) return null;
+  if (!/(?:\p{L}*schuber|slipcase|sammelbox(?:\s+\d+)?)$/iu.test(notes) || /^schuber$/i.test(notes)) return null;
+  if (String(vol.volume_number ?? '').toLowerCase().includes(notes.toLowerCase())) return null;
+  const kind = BOX_KIND.test(notes);
+  return { name: kind ? notes : notes.replace(/\s+\p{L}*schuber$/iu, ''), kind };
 };
 
 /** The number of a special edition ("Band 5 Limited Edition" -> "5"), or '' when its name has no number. */
