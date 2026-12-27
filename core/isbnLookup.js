@@ -6,7 +6,7 @@ const { normalizeLanguage, DEFAULT_LANGUAGE } = require('./lib/language');
 const { titleKey } = require('./mangaPassion/classify');
 const { credentialsOf } = require('./sources/credentials');
 const { inShelves } = require('./lib/access');
-const { describeBook, seriesNameIn, namesOf, boxKey } = require('./lib/bookEdition');
+const { describeBook, volumeInBox, seriesNameIn, namesOf, boxKey } = require('./lib/bookEdition');
 const { isNovelTitle, withoutNovelMarker, marcBookFormat, googleBookFormat } = require('./lib/bookFormat');
 
 const log = (ctx) => ctx.log.child('isbn-lookup');
@@ -82,13 +82,33 @@ function parseEuroPrice(raw) {
 /** Open Library answers an unknown ISBN with a 1x1 placeholder unless `default=false` is set; with it a missing cover 404s. */
 const openLibraryCover = (cleanIsbn) => `https://covers.openlibrary.org/b/isbn/${cleanIsbn}-L.jpg?default=false`;
 
+const isbnIn = (text) => {
+    const m = text ? text.match(/\d[\d-]{8,15}[\dXx]/) : null;
+    return m ? normalizeIsbn(m[0].replace(/-/g, '')) : null;
+};
+
 /**
- * Book data from a MARC21-XML answer. Only the first record is read (a search can return several, e.g. paperback and
- * e-book, and mixing their fields would give a Frankenstein book); XML entities are decoded ("&amp;" -> "&").
+ * Whether a record is about a box and only names the scanned volume as a part of it: the DNB lists "One Piece Sammelschuber
+ * 10: Wa No Kuni - 100" under the ISBN of the box and under the one of the plain volume 100.
+ */
+function isPartOfBox(record, cleanIsbn) {
+    const fields = (record.match(/<datafield[^>]*tag="020"[^>]*>[\s\S]*?<\/datafield>/g) || []).map((f) => ({
+        isbn: isbnIn((f.match(/code="[a9]"[^>]*>([^<]+)</) || [])[1]), box: /in Behältnis|Schuber/i.test(f.normalize('NFC'))
+    }));
+    const wanted = normalizeIsbn(cleanIsbn);
+    return fields.some((f) => f.isbn === wanted && !f.box) && fields.some((f) => f.isbn && f.isbn !== wanted && f.box);
+}
+
+/**
+ * Book data from a MARC21-XML answer. Only one record is read (a search can return several, e.g. paperback and e-book,
+ * and mixing their fields would give a Frankenstein book): the first one that is about the scanned book itself. XML
+ * entities are decoded ("&amp;" -> "&").
  */
 function parseMarc21Xml(xml, cleanIsbn, sourceName) {
     if (!xml || !xml.includes('<recordData>') && !xml.includes('<record>') && !/<record\b/.test(xml)) return null;
-    const record = (xml.match(/<record\b[^>]*>[\s\S]*?<\/record>/) || [xml])[0];
+    const records = xml.match(/<record\b[^>]*>[\s\S]*?<\/record>/g) || [xml];
+    const ownRecord = records.find((r) => !isPartOfBox(r, cleanIsbn));
+    const record = ownRecord || records[0];
 
     const getField = (tag, code) => {
         const fieldRegex = new RegExp(`<datafield[^>]*tag="${tag}"[^>]*>[\\s\\S]*?<\\/datafield>`, 'g');
@@ -151,7 +171,14 @@ function parseMarc21Xml(xml, cleanIsbn, sourceName) {
     })), cleanIsbn);
 
     if (!title) return null;
-    const entry = describeBook({ title, subtitle: getField('245', 'b'), statement: getField('250', 'a'), series, volumeNumber });
+    const described = (!ownRecord && volumeInBox(title))
+        || describeBook({ title, subtitle: getField('245', 'b'), statement: getField('250', 'a'), series, volumeNumber });
+    const scanned = fieldsOf('020').find(f => isbnIn(subOf(f, 'a') || subOf(f, '9')) === normalizeIsbn(cleanIsbn));
+    const boxed = scanned && described.volume_type !== 'schuber' ? boxOfIsbn({
+        note: subOf(scanned, 'q'), text: subOf(scanned, 'c') || '', extent: getField('300', 'a'),
+        title, series: described.series || title, number: volumeNumber
+    }) : null;
+    const entry = boxed || described;
     return {
         title,
         ...volumeFields(entry),
@@ -160,7 +187,8 @@ function parseMarc21Xml(xml, cleanIsbn, sourceName) {
         author,
         publisher,
         release_year: releaseYear,
-        pages,
+        // the record may describe one volume of the box
+        pages: boxed ? null : pages,
         price,
         format: marcBookFormat(allOf),
         source: sourceName,
@@ -182,15 +210,25 @@ const volumeFields = (entry) => ({
  */
 function priceForIsbn(fields, cleanIsbn) {
     const wanted = normalizeIsbn(cleanIsbn);
-    const isbnOf = (text) => {
-        const m = text ? text.match(/\d[\d-]{8,15}[\dXx]/) : null;
-        return m ? normalizeIsbn(m[0].replace(/-/g, '')) : null;
-    };
-    const priced = fields.map(f => ({ ...f, key: isbnOf(f.isbn), price: parseEuroPrice(f.text) })).filter(f => f.price !== null);
+    const priced = fields.map(f => ({ ...f, key: isbnIn(f.isbn), price: parseEuroPrice(f.text) })).filter(f => f.price !== null);
     const own = priced.find(f => f.key && f.key === wanted);
     if (own) return own.price;
     const generic = priced.find(f => !f.key && !/B[aä]nde|Behältnis|Schuber/i.test(f.text));
     return generic ? generic.price : null;
+}
+
+/**
+ * The box a scanned ISBN stands for when the title does not say so: the DNB notes it at the ISBN ("Bände 16-20", "Box",
+ * "Gesamtwerk") or in the extent ("Marine Ford", 8 Bände). null: a book of its own, also one that comes with a box.
+ */
+function boxOfIsbn({ note, text, extent, title, series, number }) {
+    if (!/Behältnis|Schuber/i.test(text)) return null;
+    const range = /^Bände\s+(\d+)\s*[-–]\s*(\d+)/i.exec(note || '');
+    const box = (value, edition = null) => ({ volume_type: 'schuber', volume_number: value, series, edition });
+    if (range) return box(`${Number(range[1])}-${Number(range[2])}`);
+    if (/^(?:Box|Gesamtwerk)$/i.test(note || '')) return box('Schuber');
+    if (!(parseInt(/^(\d+)\s+Bände/i.exec(extent || '')?.[1], 10) > 1)) return null;
+    return box(number || 'Schuber', series && title !== series ? `${title.replace(/^Episode of /i, '')} Sammelschuber` : null);
 }
 
 const GOOGLE_BOOKS_SOURCE = 'Google Books';
@@ -258,9 +296,9 @@ async function lookupBookByIsbn(ctx, cleanIsbn, { fetchText = ctx.http.fetchText
         return book;
     };
 
-    const dnb = catalogue(`https://services.dnb.de/sru/dnb?version=1.1&operation=searchRetrieve&query=isbn%3D${isbn}&recordSchema=MARC21-xml&maximumRecords=1`,
+    const dnb = catalogue(`https://services.dnb.de/sru/dnb?version=1.1&operation=searchRetrieve&query=isbn%3D${isbn}&recordSchema=MARC21-xml&maximumRecords=5`,
         'DNB (Deutsche Nationalbibliothek)', 'DNB');
-    const k10plus = catalogue(`https://sru.k10plus.de/opac-de-627?version=1.1&operation=searchRetrieve&recordSchema=marcxml&maximumRecords=1&query=pica.isb%3D${isbn}`,
+    const k10plus = catalogue(`https://sru.k10plus.de/opac-de-627?version=1.1&operation=searchRetrieve&recordSchema=marcxml&maximumRecords=5&query=pica.isb%3D${isbn}`,
         'K10plus (Gemeinsamer Bibliotheksverbund)', 'K10plus');
     const fromDnb = await dnb;
     if (fromDnb) return settle(fromDnb);

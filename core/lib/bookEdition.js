@@ -21,10 +21,13 @@ const TAIL = /[\s,:(–—-]*(?:(?<!\p{L})(?:band|bände|bd\.?|vol\.?)\s*\d|(?<!
 
 const plainNumber = (text) => String(text).replace(/^0+(?=\d)/, '');
 
+const isEmptyBox = (text) => /(?<!\p{L})(?:leer(?!\p{L})|leer(?:er)?[- ]?schuber)/iu.test(text);
+
 /** What a box is called: "Wa No Kuni Sammelschuber", "Sammelbox 4", "Sammelschuber"; null when it is only a "Schuber". */
 function boxName(title, text) {
     const [, compound, plain, count] = BOX_NAME.exec(text) || [];
-    const word = compound || plain || 'Schuber';
+    // "Sammelschuber 9: Whole Cake Island (leer, für die Bände 81-90)"
+    const word = isEmptyBox(text) ? 'Leerschuber' : compound || plain || 'Schuber';
     const own = BOX_TITLE.exec(title)?.[1].trim();
     // "Spirou & Fantasio Schuber: Leerschuber V" and "Haikyu!! Sammelbox 4 – Band 31-40 im Schuber" name no more than the box
     if (own && !BOX.test(own) && !NUMBERED.test(own) && !RANGE.test(own)) return `${own} ${word}`;
@@ -71,6 +74,8 @@ function describeBook({ title, subtitle = null, statement = null, series = null,
     if (PACK.test(text)) return is('volume', null);
     if (BOX.test(text) || WITH_BOX.test(text)) {
         const called = boxName(String(title || '').normalize('NFC'), text);
+        // an empty box holds no volumes: its own number, else the last one it is for, as Manga Passion numbers them
+        if (several && isEmptyBox(text)) return is('schuber', plainNumber(/^\d+$/.exec(BOX_NAME.exec(text)?.[3] || '')?.[0] || range[2]), called);
         if (several) return is('schuber', several, called);
         if (WITH_BOX.test(text) && number !== null) return is('volume', number);
         // "Second Knight (Collector's Edition mit Schuber)": a volume whose number nobody named
@@ -86,6 +91,12 @@ function describeBook({ title, subtitle = null, statement = null, series = null,
     const special = SPECIAL.exec(`${text} ${statement || ''}`);
     if (special && number !== null) return is('special_edition', number, special[0].replace(/[’`]/g, "'"));
     return is('volume', number);
+}
+
+/** The volume a record of its box stands for: "One Piece Sammelschuber 10: Wa No Kuni - 100" -> volume 100 of "One Piece"; null without a number. */
+function volumeInBox(title) {
+    const number = /[-–]\s*(\d+)\s*$/u.exec(title)?.[1];
+    return number ? { volume_type: 'volume', volume_number: plainNumber(number), series: seriesNameIn(title), edition: null } : null;
 }
 
 /** The names a book goes by when it is compared with a series; a "Vagabond 15" of the "Vagabond Master Edition" is no "Vagabond". */
@@ -109,4 +120,4 @@ function boxKey(value) {
     return number ? plainNumber(number[1]) : text;
 }
 
-module.exports = { describeBook, seriesNameIn, namesOf, isOwnLine, boxKey };
+module.exports = { describeBook, volumeInBox, seriesNameIn, namesOf, isOwnLine, boxKey };

@@ -541,6 +541,12 @@ test('matchSchuberVolume: the own number of a box comes before its place in the 
     assert.equal(matchSchuberVolume(vols, 'Schuber 26–30', null, '').id, 130);
     assert.equal(matchSchuberVolume(vols, 'Schuber 5', 12, '').id, 5);
     assert.equal(matchSchuberVolume(vols, 'Schuber 2', 12, '').id, 10);
+    assert.equal(matchSchuberVolume(vols, '30', 12, 'Leerschuber').id, 30);
+
+    const sagas = ['East Blue', 'Alabasta', 'Dress Rosa'].flatMap((saga, i) => [
+        { ...box('Special', i + 1, 12, `${saga} Leerschuber`) }, { ...box(`${i * 10 + 1}-${i * 10 + 10}`, 11 + i, 76, `${saga} Sammelschuber`) }]);
+    assert.equal(matchSchuberVolume(sagas, '8', 76, 'Dressrosa Sammelschuber').id, 13, 'by name, whatever its number');
+    assert.equal(matchSchuberVolume(sagas, '8', 12, 'Dressrosa Leerschuber').id, 3);
 });
 
 test('matchSchuberVolume: falls back to the other kind of Schuber before giving up', () => {
