@@ -439,7 +439,7 @@ function inOtherLanguage(db, { manga, language: seriesLanguage }, language) {
 // A light novel and the manga of the same title are two series: with a book.format the series of the other kind are left
 // out. What a series is says its title or `seriesFormat(id)` ('novel', 'comic', null: unknown). A novel is never put into a
 // series of unknown kind unasked: that one becomes a candidate and is listed in `unsure`. `novel_beside` = a novel next to
-// such a series, so it needs a name of its own.
+// such a series that needs a name of its own; a single novel with a title of its own ("Lycoris Recoil: Ganz normale Tage") has one.
 function matchCollection(db, book, isbn13, shelfIds = null, { seriesFormat = () => null } = {}) {
     // shelfIds limits the match to these shelves (null: the whole database)
     const scope = shelfIds ? inShelves('m.shelf_id', shelfIds) : { sql: '1', params: [] };
@@ -490,6 +490,7 @@ function matchCollection(db, book, isbn13, shelfIds = null, { seriesFormat = () 
             manga: null, volume: null, reason: null, candidates: scored.slice(0, 3).map(s => s.manga), number_in_title: false,
             unsure: isNovel ? scored.filter(s => !s.kind).map(s => s.manga.id) : [],
             novel_beside: isNovel && (Boolean(unsure) || (!top && byTitle.length > 0))
+                && (book.volume_number_known || byTitle.some(s => s.score === 100))
         };
     }
 

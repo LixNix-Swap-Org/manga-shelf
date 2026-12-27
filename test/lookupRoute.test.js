@@ -389,7 +389,7 @@ test('lookup/isbn: a light novel is not put into the manga series of the same ti
     const novel = await scan('9783833245657');
     assert.equal(novel.matched_manga, null);
     assert.deepEqual(novel.matched_candidates, [], 'the first volume of the series says that it is the manga');
-    assert.equal(novel.book.series, 'Lycoris recoil - ganz normale Tage – Light Novel');
+    assert.deepEqual([novel.book.series, novel.book.title], [null, 'Lycoris recoil - ganz normale Tage'], 'its own title is enough, and Manga Passion knows it by that');
 
     const overlord = await series('Overlord');
     await volume(overlord, '7');
