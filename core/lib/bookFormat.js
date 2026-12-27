@@ -1,9 +1,9 @@
 // Light novel or manga: many titles exist as both ("Overlord"), often from the same publisher, and catalogues give the two the
 // same title. `format` of a catalogue book is 'novel', 'comic' or null (the record does not say).
 
-// "Light Novel" anywhere, or "Novel" / "Roman" as a part of its own: "Sword Art Online - Novel 19", "Titel (Roman)".
+// "Light Novel" (Carlsen: "Nippon Novel") anywhere, or "Novel" / "Roman" as a part of its own: "Sword Art Online - Novel 19", "Titel (Roman)".
 // Not "Graphic Novel" and not a title that only contains the word ("Novel Lovers", "Der Roman der Woche").
-const NOVEL_MARKER = /[\s\-–—:,.(|]*(?:\blight[\s-]?novels?\b|(?:[-–—:(|]\s*)(?:novel|roman)\b(?=\s*(?:\d|\)|$)))\)?/i;
+const NOVEL_MARKER = /[\s\-–—:,.(|]*(?:\b(?:light|nippon)[\s-]?novels?\b|(?:[-–—:(|]\s*)(?:novel|roman)\b(?=\s*(?:\d|\)|$)))\)?/i;
 
 const isNovelTitle = (title) => NOVEL_MARKER.test(String(title || ''));
 
@@ -14,16 +14,18 @@ const withoutNovelMarker = (title) => String(title || '').replace(NOVEL_MARKER, 
 const novelTitle = (title) => (isNovelTitle(title) ? title : `${title} – Light Novel`);
 
 /**
- * Format of a MARC 21 record. `values(tag, code)` lists all values of a subfield. A picture content type or the genre
- * "Comic" settle it; the keywords (653) also praise a manga as "Light Novel" (its source), so they count last and never
- * against the subject group 741.5 (comics), where the DNB files some novels too.
+ * Format of a MARC 21 record. `values(tag, code)` lists all values of a subfield. A picture content type settles it, then a
+ * title that says so, then the genre "Comic" (Kazé's novels have it too). The keywords (653) also praise a manga as "Light
+ * Novel" (its source), so they count last and never against the subject group 741.5 (comics), where the DNB files some
+ * novels too.
  */
 function marcBookFormat(values) {
     const content = values('336', 'b');
-    if (content.includes('sti') || values('655', 'a').some((genre) => /^(?:comics?|mangas?)$/i.test(genre))) return 'comic';
+    if (content.includes('sti')) return 'comic';
     if (content.length && !content.includes('txt')) return null; // audio book
     const names = [...values('245', 'a'), ...values('245', 'n'), ...values('245', 'p'), ...values('490', 'a'), ...values('800', 't'), ...values('830', 'a')];
     if (names.some(isNovelTitle) || values('245', 'c').some((text) => /^(?:light novel|roman) von\b/i.test(text))) return 'novel';
+    if (values('655', 'a').some((genre) => /^(?:comics?|mangas?)$/i.test(genre))) return 'comic';
     const subjects = [...values('082', 'a'), ...values('084', 'a')];
     const keywords = values('653', 'a').map((word) => word.toLowerCase());
     // "Solo Leveling Roman 07" with the keyword "Roman"; without it the word may belong to the title

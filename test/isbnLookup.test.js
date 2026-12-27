@@ -480,6 +480,8 @@ test('book format: light novel, manga, or null when the record does not say (rec
     assert.equal(formatOf(comics, ['245', { a: 'Overlord 19' }], text, keyword), null, 'the manga e-book has the keyword too');
     assert.equal(formatOf(youth, ['245', { a: 'Goblin Slayer!' }], text, keyword), 'novel');
     assert.equal(formatOf(youth, ['245', { a: 'Die Tagebücher der Apothekerin' }], text), null);
+    assert.equal(formatOf(comics, ['245', { a: 'Tokyo Ghoul: Alltag' }], text, ['490', { a: 'Tokyo Ghoul: Light novel', v: '1' }], ['655', { a: 'Comic' }]), 'novel');
+    assert.equal(formatOf(comics, ['245', { a: 'My Hero Academia Nippon Novel 3' }], text), 'novel');
     // fiction: a printed novel, but publishers file manga e-books there as well
     const fiction = ['084', { a: 'B' }];
     assert.equal(formatOf(['082', { a: '890' }], fiction, ['245', { a: 'Weathering with you' }], text, ['300', { a: '224 Seiten' }]), 'novel');
