@@ -349,7 +349,7 @@ jobs:
           IOS_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
           IOS_SHARE_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_SHARE_PROVISIONING_PROFILE_BASE64 }}
         run: node scripts/release/notes.js "$TAG" > "$RUNNER_TEMP/notes.md"
-      - uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
+      - uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
         with:
           tag_name: ${{ needs.version.outputs.tag }}
           name: Manga Shelf ${{ needs.version.outputs.tag }}
@@ -410,7 +410,7 @@ jobs:
           done
           node scripts/release/checksums.js dist/release
           node scripts/release/notes.js "$TAG" > "$RUNNER_TEMP/notes.md"
-      - uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+      - uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
         with:
           tag_name: ${{ needs.version.outputs.tag }}
           name: Manga Shelf ${{ needs.version.outputs.tag }}
