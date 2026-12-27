@@ -21,7 +21,8 @@ router.get('/covers', async (req, res) => {
     res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
     res.setHeader('Cache-Control', 'public, max-age=604800');
     res.type(result.contentType);
-    return res.sendFile(result.file);
+    // the data folder may lie below a dot directory (~/.local/share/manga-shelf, ~/.config/…)
+    return res.sendFile(result.file, { dotfiles: 'allow' });
 });
 
 module.exports = router;
