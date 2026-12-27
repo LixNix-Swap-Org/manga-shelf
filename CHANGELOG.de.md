@@ -2,6 +2,17 @@
 
 Die vollständige Liste jeder Version ab 4.0.0 auf Deutsch, für „Was ist neu“ in der App. Versionen, Abschnitte und Punkte entsprechen `CHANGELOG.md`; „Für alle“ und die Hinweise vor dem Update (`### Before updating (de)`) stehen dort.
 
+## Unreleased
+
+### Korrekturen
+- **Die ISBN-Abfrage liest den vollständigen Katalogeintrag:** Die DNB führt oft einen knappen Eintrag ohne Preis („Haikyu!!“, „Bd.45.2024“) vor dem vollständigen. Von den Einträgen, die die gescannte ISBN nennen, zählt der mit Nummer und Preis, „Bd.45.2024“ ist Band 45, und der deutsche Preis geht vor, auch wenn der österreichische zuerst steht (One Piece 81: 5,95 statt 6,20 Euro). Von älteren Versionen gespeicherte Antworten werden einmal neu abgefragt.
+- **Eine ISBN für zwei Bände** („Eyeshield 21“ 2-in-1, „Frieren Collectors Double Pack“): Nennen die Einträge verschiedene Nummern, fragt die Scan-Liste danach, statt eine davon zu nehmen. „Chainsaw Man 12 Limited Edition“ ist eine Sonderausgabe, nach ihrer Nummer wird gefragt.
+- **„×“ zählt beim Vergleich von Titeln wie „x“** (`titleKey`): „Spy × Family“ und „SPY×FAMILY“ finden „Spy x Family“ in den ISBN-Katalogen und bei Manga Passion.
+- **Ein vorhandener Sammelschuber deckt den Leerschuber mit demselben Namen ab** („Alabasta Leerschuber“ bei One Piece), so wie „26-30“ schon „30“ abdeckte; ein leerer Schuber deckt den vollen nicht ab (`reconcileMangaGaps`).
+
+### Entwicklung
+- **Stabilerer Test für „Ansicht anpassen“:** `seriesView.test.jsx` wartet länger als die 1 s, nach der die App ohne das „Zurück“ des Browsers weitermacht.
+
 ## 4.6.1 – 2026-12-27
 
 ### Korrekturen

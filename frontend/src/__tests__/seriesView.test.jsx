@@ -45,7 +45,8 @@ const openMenu = async () => {
 };
 const openView = async () => {
   fireEvent.click(within(await openMenu()).getByRole('button', { name: 'Ansicht anpassen' }));
-  return screen.findByRole('dialog', { name: 'Ansicht anpassen' });
+  // the dialog before closes with history.back(); when that is late, useDialogA11y goes on by itself after 1 s
+  return screen.findByRole('dialog', { name: 'Ansicht anpassen' }, { timeout: 3000 });
 };
 
 const choose = (view, userId = EDITOR.id) => localStorage.setItem(seriesViewKey(userId), JSON.stringify(view));

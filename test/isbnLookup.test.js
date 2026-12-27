@@ -65,7 +65,7 @@ test('parseMarc21Xml: reads the fields, decodes entities and marks an unknown vo
     assert.equal(parseMarc21Xml(marc(field('100', { a: 'Nur, Autor' })), '1', 'DNB'), null);
 });
 
-test('parseMarc21Xml: only the first record is read (no fields mixed in from a second record)', () => {
+test('parseMarc21Xml: records that do not name the scanned ISBN stay unread, no fields are mixed', () => {
     const xml = '<searchRetrieveResponse><records>' +
         '<record><recordData><record>' + field('245', { a: 'Erster Titel' }) + '</record></recordData></record>' +
         '<record><recordData><record>' + field('245', { a: 'Zweiter Titel', n: '9' }) + field('264', { b: 'Carlsen' }) + '</record></recordData></record>' +
@@ -239,6 +239,8 @@ test('parseMarc21Xml: volume number from free text 245$n ("2021,16" = year and v
     assert.equal(num('Band 12.'), '12');
     assert.equal(num('3'), '3');
     assert.equal(num('1-3'), '1');
+    assert.equal(num('Bd.45.2024'), '45');
+    assert.equal(num('10.5'), '10.5');
     assert.equal(parseMarc21Xml(marc(field('245', { a: 'Ajin', n: '99' }) + field('800', { t: 'Ajin', v: '16' })), '1', 'DNB').volume_number, '16');
 });
 
@@ -380,6 +382,33 @@ test('parseMarc21Xml: pages, year and price from the common catalogue forms', ()
     assert.equal(parse(field('020', { a: '9783551745811 (kart.)', c: '7,00 EUR' })).price, 7);
     assert.equal(parse(field('020', { c: 'kart. : DM 9.95, EUR 5.09' })).price, 5.09);
     assert.equal(parse(field('020', { c: 'EUR 1.234,56' })).price, 1234.56);
+    // the Austrian price is listed first (One Piece 81)
+    assert.equal(parse(field('020', { c: 'Broschur : EUR 6.20 (AT), sfr 8.90 (freier Preis), EUR 5.95 (DE)' })).price, 5.95);
+    assert.equal(parse(field('020', { c: 'EUR 6.20 (AT)' })).price, 6.2);
+});
+
+test('parseMarc21Xml: of several records about the scanned book the full one is read, and two volumes under one ISBN leave the number open', () => {
+    const isbn = '9782889514755';
+    const several = (...records) => parseMarc21Xml(`<records>${records.map((r) => `<record>${r}</record>`).join('')}</records>`, isbn, 'DNB');
+    const seen = (b) => [b.title, b.volume_number, b.volume_number_known, b.price];
+
+    // as the DNB lists Haikyu!! 45: a bare entry first
+    const bare = field('020', { a: isbn }) + field('245', { a: 'Haikyu!!', n: 'Bd.45.2024' });
+    const full = field('020', { a: isbn, c: ': EUR 8.00 (DE), EUR 8.30 (AT)' }) + field('245', { a: 'Haikyu!! – Band 45 (Finale)' }) + field('490', { a: 'Haikyu!!', v: '45' });
+    assert.deepEqual(seen(several(bare, full)), ['Haikyu!! – Band 45 (Finale)', '45', true, 8]);
+    assert.deepEqual(seen(several(full, bare)), ['Haikyu!! – Band 45 (Finale)', '45', true, 8]);
+    // a price does not outweigh the number, and of two equal ones the first stays
+    const unnumbered = field('020', { a: isbn, c: 'EUR 8.00 (DE)' }) + field('245', { a: 'Haikyu!!' });
+    assert.deepEqual(seen(several(unnumbered, bare)), ['Haikyu!!', '45', true, null]);
+    assert.equal(several(full, full.replace('(Finale)', '(Ende)')).title, 'Haikyu!! – Band 45 (Finale)');
+
+    // "Chainsaw Man 12 Limited Edition": no volume 12, and the person says the number
+    const limited = parseMarc21Xml(marc(field('245', { a: 'Chainsaw Man 12 Limited Edition' })), '1', 'DNB');
+    assert.deepEqual([limited.volume_type, limited.volume_number_known, limited.edition], ['special_edition', false, 'Limited Edition']);
+
+    // a double pack stands in the records of both its volumes
+    const pack = (n) => field('020', { a: isbn, c: 'EUR 26.00 (DE)' }) + field('245', { a: 'Frieren', n });
+    assert.deepEqual(seen(several(pack('1'), pack('2'))), ['Frieren', '1', false, 26]);
 });
 
 test('Google Books: the volume number is not taken from a series name that ends in a number', async () => {

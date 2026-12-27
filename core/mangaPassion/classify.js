@@ -6,11 +6,13 @@ const { boxKey } = require('../lib/bookEdition');
 
 /**
  * Comparison key of a title: lowercase, apostrophes / dots / ! / ? dropped, dashes, colons and the like turned into
- * spaces ("Hell's Paradise" = "Hells Paradise", "ONE-PUNCH MAN" = "One Punch Man", "Akame ga Kill!" = "Akame ga Kill").
+ * spaces, "×" into "x" ("Hell's Paradise" = "Hells Paradise", "ONE-PUNCH MAN" = "One Punch Man", "Akame ga Kill!" =
+ * "Akame ga Kill", "SPY×FAMILY" = "Spy x Family").
  */
 function titleKey(t) {
   return String(t || '').toLowerCase()
     .replace(/[’'`´.!?]/g, '')
+    .replace(/×/g, ' x ')
     .replace(/[:–—\-_/&,;]/g, ' ')
     .replace(/\s+/g, ' ').trim();
 }
