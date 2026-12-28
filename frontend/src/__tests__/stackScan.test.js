@@ -1,7 +1,8 @@
 // The scan list of "Mehrere Bände scannen": what happens to each entry, the totals, the body of the save, the stored list.
 import { describe, it, expect } from 'vitest';
 import {
-  buildCommit, classifyList, classifyStack, DEFAULT_STACK_OPTIONS, loadStack, numberKey, readPriceInput, saveStack, slimLookup, STACK_TTL_MS, stackTotals, withTypedNumber
+  buildCommit, classifyList, classifyStack, DEFAULT_STACK_OPTIONS, earlierAnswer, freeSeriesNames, loadStack, numberKey, openSiblings, readPriceInput, saveStack,
+  seriesChoices, slimLookup, STACK_TTL_MS, stackTotals, takenSeries, withTypedNumber
 } from '../utils/stackScan';
 import { rememberScanMode, scanMode } from '../utils/scanMode';
 import { matchingHit } from '../hooks/useStackScan';
@@ -174,5 +175,64 @@ describe('stored list and small helpers', () => {
     expect(matchingHit([mp(1, 'Kazé Manga')], 'Blue', 'Crunchyroll').manga_passion_id).toBe(1);
     expect(matchingHit([mp(1, 'Tokyopop', 'Blue Lock')], 'Blue', 'Tokyopop')).toBeNull();
     expect(matchingHit(null, 'Blue', '')).toBeNull();
+  });
+});
+
+describe('series named by hand', () => {
+  const book = (number, extra = {}) => ({ title: `Solo Leveling ${number}`, series: 'Solo Leveling', volume_number: String(number), volume_number_known: true, ...extra });
+  const guess = (number) => slimLookup({ found: true, book: book(number), matched_candidates: [{ id: 47, title: 'Solo Leveling' }] });
+  const answer = { manga: null, title: 'Solo Leveling – Light Novel', number: '1' };
+
+  it('an answer counts for later volumes the lookup is not sure about, not for a certain one', () => {
+    const entries = [{ isbn: 'b', state: 'pending' }, { isbn: 'a', state: 'done', catalogName: 'SOLO LEVELING', answer, data: { found: true, book: book(1, { series: answer.title }) } }];
+    expect(earlierAnswer(entries, 'b', guess(2))).toEqual({ ...answer, number: '2' });
+    expect(earlierAnswer(entries, 'b', { ...guess(2), matched_manga: { id: 47 } })).toBeNull();
+    expect(earlierAnswer(entries, 'b', slimLookup({ found: true, book: book(2) }))).toBeNull();
+    expect(earlierAnswer(entries, 'b', slimLookup({ found: true, book: book(2, { series: 'Solo Leveling: Ragnarok' }), matched_candidates: [{ id: 47 }] }))).toBeNull();
+    expect(earlierAnswer(entries, 'b', slimLookup({ found: true, book: book(2, { volume_number_known: false }), matched_candidates: [{ id: 47 }] }))).toBeNull();
+    entries[1].answer = { ...answer, single: true };
+    expect(earlierAnswer(entries, 'b', guess(2))).toBeNull();
+  });
+
+  it('an entry looked up again keeps its own answer until its ISBN is stored', () => {
+    const entries = [{ isbn: 'a', state: 'pending', catalogName: 'Solo Leveling', answer: { ...answer, single: true } }];
+    expect(earlierAnswer(entries, 'a', { found: false })).toMatchObject(answer);
+    expect(earlierAnswer(entries, 'a', { ...guess(1), matched_manga: { id: 47 } })).toMatchObject(answer);
+    expect(earlierAnswer(entries, 'a', { ...guess(1), matched_volume: { id: 1 } })).toBeNull();
+  });
+
+  it('offers the series of the scan, also after an answer', () => {
+    expect(seriesChoices(guess(1))).toEqual([{ id: 47, title: 'Solo Leveling' }]);
+    expect(seriesChoices({ candidates: [], choices: [{ id: 47 }], matched_manga: { id: 5 } })).toEqual([{ id: 47 }]);
+    expect(seriesChoices({ candidates: [], matched_manga: { id: 5 } })).toEqual([{ id: 5 }]);
+    expect(seriesChoices(undefined)).toEqual([]);
+  });
+
+  it('finds the other open volumes of the series', () => {
+    const items = classifyList([
+      { isbn: 'a', state: 'done', data: guess(1) }, { isbn: 'b', state: 'done', data: guess(2) },
+      { isbn: 'c', state: 'done', data: slimLookup({ found: true, book: book(3, { volume_number_known: false }), matched_candidates: [{ id: 47 }] }) },
+      { isbn: 'd', state: 'done', data: slimLookup({ found: true, book: book(1, { series: 'Overlord' }), matched_candidates: [{ id: 8 }] }) }
+    ], {});
+    expect(openSiblings(items, items[0]).map((x) => x.isbn)).toEqual(['b']);
+    expect(openSiblings(items, items[3])).toEqual([]);
+  });
+
+  it('knows a taken name by shelf and language', () => {
+    const mangas = [{ id: 1, title: 'Solo Leveling', shelf_id: 1, language: 'de' }, { id: 2, title: 'Tower of God', shelf_id: 1, format: 'webtoon' }];
+    expect(takenSeries(mangas, ' solo leveling ', { shelfId: 1 }).id).toBe(1);
+    expect(takenSeries(mangas, 'Solo Leveling', { shelfId: '1', language: 'de' }).id).toBe(1);
+    expect(takenSeries(mangas, 'Solo Leveling', { shelfId: 2 })).toBeNull();
+    expect(takenSeries(mangas, 'Solo Leveling', { shelfId: 1, language: 'ja' })).toBeNull();
+    expect(takenSeries(mangas, 'Tower of God', { shelfId: 1 })).toBeNull();
+    expect(takenSeries(mangas, '', { shelfId: 1 })).toBeNull();
+  });
+
+  it('suggests free names the catalogue supports', () => {
+    const taken = { title: 'Solo Leveling', publisher: 'Altraverse' };
+    expect(freeSeriesNames('Solo Leveling', taken, { format: 'novel', publisher: 'Altraverse' })).toEqual(['Solo Leveling – Light Novel']);
+    expect(freeSeriesNames('Solo Leveling', taken, { format: 'comic', publisher: 'Altraverse' })).toEqual([]);
+    expect(freeSeriesNames('Solo Leveling', taken, { format: 'comic', publisher: 'Carlsen Manga' })).toEqual([expect.stringMatching(/^Solo Leveling \(Carlsen/)]);
+    expect(freeSeriesNames('Solo Leveling Roman', taken, {})).toEqual([]);
   });
 });

@@ -1,9 +1,9 @@
 // "Mehrere Bände scannen": pure helpers of the scan list (components/scan, hooks/useStackScan.js). An entry keeps what was
 // scanned and what the lookup answered; what happens to it (classifyStack) follows from the entry and the choices for the
 // whole list, so changing "Für wen?" sorts the list anew. Nothing is stored before POST /api/scans/commit.
-import { FOR_ME, FOR_NOBODY, getVolumeDisplayTitle, ownerBody } from './volumeHelpers.js';
+import { FOR_ME, FOR_NOBODY, getVolumeDisplayTitle, normalizePubName, ownerBody } from './volumeHelpers.js';
 import { buildScanPrefill, elsewhereText, OWNED_STATUSES, scannedVolumeKind, scanSeriesTitle, toIsbn13 } from './scanHelpers.js';
-import { getDefaultLanguage } from './editions.js';
+import { editionLanguage, getDefaultLanguage } from './editions.js';
 import { foldText } from './search.js';
 import { localToday } from './shoppingQueue.js';
 
@@ -16,7 +16,7 @@ const pick = (obj, keys) => (obj ? Object.fromEntries(keys.filter((key) => obj[k
 /** What the list needs of a lookup answer (it is kept in localStorage). */
 export const slimLookup = (data) => (data?.found ? {
   found: true,
-  book: pick(data.book, ['title', 'series', 'volume_number', 'volume_number_known', 'volume_type', 'edition', 'author', 'publisher', 'price', 'pages', 'release_year', 'cover_url', 'language']) || {},
+  book: pick(data.book, ['title', 'series', 'volume_number', 'volume_number_known', 'volume_type', 'edition', 'author', 'publisher', 'price', 'pages', 'release_year', 'cover_url', 'language', 'format']) || {},
   matched_manga: pick(data.matched_manga, ['id', 'title', 'cover_image', 'currency', 'can_edit']),
   matched_volume: pick(data.matched_volume, ['id', 'volume_number', 'type', 'notes', 'status', 'price', 'cover_image', 'owned_by_me', 'owners', 'owned_elsewhere']),
   candidates: (data.matched_candidates || []).map((c) => pick(c, ['id', 'title']))
@@ -126,6 +126,56 @@ export function classifyList(entries, options) {
 /** Kinds that need the person: a barcode without a volume, or a refused one. */
 export const OPEN_KINDS = ['unknown', 'check', 'offline'];
 export const isOpenKind = (item) => OPEN_KINDS.includes(item.kind) || Boolean(item.entry.error);
+
+/** The series name the catalogue gave a scanned book, also after a person named another one. */
+export const catalogTitle = (entry) => entry.catalogName || scanSeriesTitle(entry.data?.book) || '';
+
+/** The series a book may belong to: what the scan found; after an answer still the same ones, so it can be changed. */
+export const seriesChoices = (data) => {
+  if (data?.candidates?.length) return data.candidates;
+  if (data?.choices?.length) return data.choices;
+  return data?.matched_manga ? [data.matched_manga] : [];
+};
+
+const hasOpenSeries = (item) => item.kind === 'check' && Boolean(item.candidates?.length && item.number);
+
+/** The other entries with the same open question: same series in the catalogue, only the volume differs. */
+export const openSiblings = (items, item) => (item.kind === 'check' && item.candidates?.length
+  ? items.filter((x) => x.isbn !== item.isbn && hasOpenSeries(x) && foldText(catalogTitle(x.entry)) === foldText(catalogTitle(item.entry)))
+  : []);
+
+/**
+ * What a person already said about this book, as `resolve` of useStackScan.js takes it: about the entry itself (it is
+ * looked up again after a lost connection) or, when the lookup is not sure, about another volume of the same book series.
+ */
+export function earlierAnswer(entries, isbn, lookup) {
+  const own = entries.find((e) => e.isbn === isbn)?.answer;
+  if (own) return lookup.matched_volume ? null : own; // stored with this ISBN by now
+  const { book, candidates, matched_manga: manga } = lookup;
+  if (manga || !candidates?.length || !book?.volume_number_known) return null;
+  const name = foldText(scanSeriesTitle(book));
+  const answered = entries.find((e) => e.answer && !e.answer.single && e.isbn !== isbn && foldText(catalogTitle(e)) === name);
+  return answered ? { ...answered.answer, number: String(book.volume_number) } : null;
+}
+
+/** Series of the collection with this title; webtoons have no ISBN. */
+export const seriesNamed = (mangas, title) => (foldText(title) ? mangas.filter((m) => m.format !== 'webtoon' && foldText(m.title) === foldText(title)) : []);
+
+/**
+ * The series that already has the name of a new one, or null. Saving would put the volumes into it: same title, shelf
+ * (`shelfId`, where new series go) and language (core/handlers/scans.js, seriesOf).
+ */
+export const takenSeries = (mangas, title, { shelfId, language }) => seriesNamed(mangas, title)
+  .find((m) => String(m.shelf_id ?? shelfId) === String(shelfId) && (!language || editionLanguage(m) === language)) || null;
+
+/** Other names for a new series whose own name is taken: only what the catalogue supports. */
+export function freeSeriesNames(title, taken, book) {
+  const names = [];
+  if (book?.format !== 'comic' && !/light novel|roman\b/i.test(title)) names.push(`${title} – Light Novel`); // as Manga Passion names them
+  const house = normalizePubName(book?.publisher || '');
+  if (house && house !== normalizePubName(taken.publisher || '')) names.push(`${title} (${house})`);
+  return names;
+}
 
 /** Sum of the ready volumes per currency, euro first. */
 export function stackTotals(items) {

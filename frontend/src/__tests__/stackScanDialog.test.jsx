@@ -190,6 +190,184 @@ describe('StackScanDialog', () => {
   });
 });
 
+/** Books of one series the lookup is not sure about, volumes 1 to 5. */
+const NOVELS = ['9783833245657', '9783833245664', '9783833245671', '9783833245688', '9783833245695'];
+const novel = (number, format = 'novel') => ({
+  found: true, isbn: NOVELS[number - 1], matched_manga: null, matched_volume: null, matched_candidates: [{ id: 6, title: 'Lycoris Recoil' }],
+  book: { title: `Lycoris Recoil ${number}`, series: 'Lycoris Recoil', volume_number: String(number), volume_number_known: true, publisher: 'Panini', format }
+});
+const collection = [manga, { id: 6, title: 'Lycoris Recoil', publisher: 'Egmont', shelf_id: 1 }, { id: 7, title: 'Lycoris Recoil Spin-off', publisher: 'Egmont', shelf_id: 1 }];
+
+describe('series of a scanned book', () => {
+  beforeEach(() => {
+    NOVELS.forEach((isbn, i) => { answers[isbn] = novel(i + 1); });
+    const answer = fetch.getMockImplementation();
+    fetch.mockImplementation(async (url, options) => {
+      if (/\/mangas\/[67]$/.test(String(url))) {
+        calls.push({ path: String(url), method: 'GET' });
+        return json({ id: 6, volumes: [] });
+      }
+      return answer(url, options);
+    });
+  });
+
+  const scanAll = async (...isbns) => {
+    for (const isbn of isbns) await type(isbn);
+    await waitFor(() => expect(screen.queryByText('Wird gesucht…')).toBeNull());
+  };
+  const row = (name) => screen.getByRole('button', { name });
+  const sheet = () => screen.getByRole('dialog', { name: /Lycoris/ });
+  const pick = (name) => fireEvent.click(within(sheet()).getByRole('radio', { name }));
+  const apply = () => within(sheet()).getByRole('button', { name: 'Übernehmen' });
+  const take = async () => { await act(async () => { fireEvent.click(apply()); }); };
+  const save = async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Fertig' }));
+    fireEvent.click(screen.getByRole('button', { name: /speichern$/ }));
+    await waitFor(() => expect(commits()).toHaveLength(1));
+    return commits()[0].body;
+  };
+
+  it('says what is missing, then what "Übernehmen" does with the choice', async () => {
+    open({ mangas: collection });
+    await scanAll(NOVELS[0]);
+    fireEvent.click(row(/Vielleicht „Lycoris Recoil“/));
+    expect(apply().disabled).toBe(true);
+    expect(within(sheet()).getByText('Wähle oben aus, zu welcher Reihe der Band gehört.')).toBeTruthy();
+    expect(within(sheet()).queryByRole('checkbox')).toBeNull();
+    pick(/^Lycoris Recoil/);
+    expect(within(sheet()).getByRole('status').textContent).toContain('Kommt zu „Lycoris Recoil“');
+    fireEvent.change(within(sheet()).getByLabelText('Bandnummer'), { target: { value: '' } });
+    expect(within(sheet()).getByRole('status').textContent).toContain('Bandnummer fehlt');
+    expect(apply().disabled).toBe(true);
+    fireEvent.change(within(sheet()).getByLabelText('Bandnummer'), { target: { value: '1' } });
+    await take();
+    expect(screen.getAllByText('Bereit, neu in der Reihe').length).toBeGreaterThan(0);
+    expect((await save()).items).toEqual([expect.objectContaining({ manga_id: 6, volume_number: '1', save_isbn: true })]);
+  });
+
+  it('a new series needs a name of its own and offers one the catalogue supports', async () => {
+    open({ mangas: collection });
+    await scanAll(NOVELS[0]);
+    fireEvent.click(row(/Vielleicht „Lycoris Recoil“/));
+    pick(/^Neue Reihe anlegen/);
+    expect(within(sheet()).getByLabelText('Name der neuen Reihe').value).toBe('Lycoris Recoil');
+    expect(within(sheet()).getByRole('status').textContent).toContain('Name schon vergeben');
+    expect(within(sheet()).getByRole('alert').textContent).toContain('„Lycoris Recoil“ hast du schon in deiner Sammlung. Wie wäre es mit:');
+    expect(apply().disabled).toBe(true);
+    expect(within(sheet()).getByRole('button', { name: /^Lycoris Recoil \(Panini/ })).toBeTruthy();
+    fireEvent.click(within(sheet()).getByRole('button', { name: 'Lycoris Recoil – Light Novel' }));
+    expect(within(sheet()).queryByRole('alert')).toBeNull();
+    expect(within(sheet()).getByRole('status').textContent).toContain('Neue Reihe, wird mit angelegt');
+    await take();
+    const body = await save();
+    expect(body.series.map((x) => x.title)).toEqual(['Lycoris Recoil – Light Novel']);
+    expect(body.items[0]).toMatchObject({ series_key: body.series[0].key, volume_number: '1' });
+  });
+
+  it('one answer counts for all open volumes of the series, later ones included', async () => {
+    open({ mangas: collection });
+    await scanAll(...NOVELS.slice(0, 3));
+    fireEvent.click(row(/Lycoris Recoil.*Band 3.*Vielleicht/));
+    pick(/^Neue Reihe anlegen/);
+    fireEvent.click(within(sheet()).getByRole('button', { name: 'Lycoris Recoil – Light Novel' }));
+    expect(within(sheet()).getByRole('checkbox', { name: 'Auch für Band 2 und Band 1 dieser Reihe übernehmen' }).checked).toBe(true);
+    await take();
+    expect(screen.queryAllByText(/^Vielleicht/)).toEqual([]);
+    await scanAll(NOVELS[3]);
+    expect(screen.queryAllByText(/^Vielleicht/)).toEqual([]);
+    const body = await save();
+    expect(body.series).toHaveLength(1);
+    expect(body.items.map((x) => [x.isbn, x.volume_number])).toEqual(NOVELS.slice(0, 4).map((isbn, i) => [isbn, String(i + 1)]));
+  });
+
+  it('counts the others from four on, and an answer for one volume stays with it', async () => {
+    open({ mangas: collection });
+    await scanAll(...NOVELS);
+    fireEvent.click(row(/Lycoris Recoil.*Band 1.*Vielleicht/));
+    pick(/^Lycoris Recoil/);
+    fireEvent.click(within(sheet()).getByRole('checkbox', { name: 'Auch für die 4 anderen Bände dieser Reihe übernehmen' }));
+    await take();
+    expect(screen.getByText(/4 offen/)).toBeTruthy();
+    fireEvent.click(row(/Lycoris Recoil.*Band 5.*Vielleicht/));
+    fireEvent.click(within(sheet()).getByRole('button', { name: 'Aus der Liste nehmen' }));
+    await scanAll(NOVELS[4]);
+    expect(screen.getByText(/4 offen/)).toBeTruthy();
+  });
+
+  it('the answer can be changed, also to another series of the collection', async () => {
+    open({ mangas: collection });
+    await scanAll(NOVELS[0]);
+    fireEvent.click(row(/Vielleicht „Lycoris Recoil“/));
+    pick(/^Lycoris Recoil/);
+    await take();
+    fireEvent.click(row(/Lycoris Recoil.*Bereit, neu in der Reihe/));
+    fireEvent.click(within(sheet()).getByRole('button', { name: 'Reihe oder Band ändern' }));
+    expect(within(sheet()).getByRole('radio', { name: /^Lycoris Recoil/ }).checked).toBe(true);
+    pick('Andere Reihe aus der Sammlung');
+    expect(apply().disabled).toBe(true);
+    const field = within(sheet()).getByLabelText('Reihe in der Sammlung suchen');
+    fireEvent.change(field, { target: { value: 'gibt es nicht' } });
+    expect(within(sheet()).getByText('Keine Reihe mit diesem Titel in deiner Sammlung.')).toBeTruthy();
+    fireEvent.change(field, { target: { value: 'spin' } });
+    fireEvent.click(within(sheet()).getByRole('button', { name: /Spin-off/ }));
+    expect(document.activeElement.textContent).toContain('Lycoris Recoil Spin-off');
+    await take();
+    fireEvent.click(row(/Spin-off.*Bereit, neu in der Reihe/));
+    fireEvent.click(within(sheet()).getByRole('button', { name: 'Reihe oder Band ändern' }));
+    // the series of the scan is still on offer
+    expect(within(sheet()).getByRole('radio', { name: /^Lycoris Recoil/ }).checked).toBe(false);
+    expect(within(sheet()).getByRole('radio', { name: 'Andere Reihe aus der Sammlung' }).checked).toBe(true);
+    await take();
+    expect((await save()).items[0].manga_id).toBe(7);
+  });
+
+  it('keeps the answer when the entry is looked up again after a lost connection', async () => {
+    commitAnswer = () => { throw new TypeError('Failed to fetch'); };
+    open({ mangas: collection });
+    await scanAll(NOVELS[0]);
+    fireEvent.click(row(/Vielleicht „Lycoris Recoil“/));
+    pick(/^Neue Reihe anlegen/);
+    fireEvent.change(within(sheet()).getByLabelText('Name der neuen Reihe'), { target: { value: 'Lycoris Roman' } });
+    await take();
+    fireEvent.click(screen.getByRole('button', { name: 'Fertig' }));
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: /speichern$/ })); });
+    await waitFor(() => expect(calls.filter((c) => c.path.includes('/lookup/isbn'))).toHaveLength(2));
+    await waitFor(() => expect(screen.getByText('Neu angelegt werden: Lycoris Roman')).toBeTruthy());
+  });
+
+  it('a new series cannot be renamed to one that is there already', async () => {
+    open({ mangas: collection });
+    await type(B);
+    fireEvent.click(await screen.findByRole('button', { name: /Kaiju No. 8.*Neue Reihe/ }));
+    const dialog = screen.getByRole('dialog', { name: /Kaiju/ });
+    fireEvent.change(within(dialog).getByLabelText('Name der neuen Reihe'), { target: { value: 'lycoris recoil' } });
+    expect(within(dialog).getByRole('alert').textContent).toBe('„Lycoris Recoil“ hast du schon in deiner Sammlung.');
+    expect(within(dialog).getByRole('button', { name: 'Übernehmen' }).disabled).toBe(true);
+    fireEvent.change(within(dialog).getByLabelText('Name der neuen Reihe'), { target: { value: 'Kaiju Nr. 8' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Übernehmen' }));
+    expect((await save()).series[0].title).toBe('Kaiju Nr. 8');
+  });
+
+  it('takes an entry out and puts it back to its place', async () => {
+    const dismissed = [];
+    const stop = subscribe((event) => { if (event.type === 'dismiss') dismissed.push(event.id); });
+    const { unmount } = open({ mangas: collection });
+    await scanAll(...NOVELS.slice(0, 3));
+    const order = () => screen.getAllByRole('listitem').map((x) => x.textContent.match(/Band \d/)?.[0]).filter(Boolean);
+    expect(order()).toEqual(['Band 3', 'Band 2', 'Band 1']);
+    fireEvent.click(row(/Lycoris Recoil.*Band 2/));
+    fireEvent.click(within(sheet()).getByRole('button', { name: 'Aus der Liste nehmen' }));
+    expect(order()).toEqual(['Band 3', 'Band 1']);
+    const toast = toasts.at(-1);
+    expect(toast).toMatchObject({ message: 'Band 2 aus der Liste genommen', duration: 30000 });
+    act(() => toast.action.onClick());
+    expect(order()).toEqual(['Band 3', 'Band 2', 'Band 1']);
+    unmount();
+    expect(dismissed).toContain(toast.id);
+    stop();
+  });
+});
+
 describe('Einzeln / Mehrere on the scan button', () => {
   it('opens the scanner chosen last on this device', async () => {
     vi.stubGlobal('isSecureContext', true);

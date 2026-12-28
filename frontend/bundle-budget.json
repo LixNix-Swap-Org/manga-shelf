@@ -97,7 +97,7 @@
     "src/components/modals/TrashModal.jsx": 2317,
     "src/components/modals/UserManagementModal.jsx": 6881,
     "src/components/modals/WebPushSwitch.jsx": 2841,
-    "src/components/scan/StackScanDialog.jsx": 12471,
+    "src/components/scan/StackScanDialog.jsx": 15592,
     "src/components/whatsNew/WhatsNewDialog.jsx": 3723,
     "src/Dashboard.jsx": 106693,
     "src/i18n/locales/en.json": 112351,

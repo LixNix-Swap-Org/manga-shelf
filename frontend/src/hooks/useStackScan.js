@@ -15,7 +15,8 @@ import { noteCoverFill } from '../utils/coverFill';
 import { foldText } from '../utils/search';
 import { normalizePubName } from '../utils/volumeHelpers';
 import {
-  buildCommit, classifyList, DEFAULT_STACK_OPTIONS, isOpenKind, loadStack, MAX_STACK, numberKey, saveStack, slimLookup, stackTotals, withTypedNumber
+  buildCommit, catalogTitle, classifyList, DEFAULT_STACK_OPTIONS, earlierAnswer, isOpenKind, loadStack, MAX_STACK, numberKey, saveStack, seriesChoices,
+  slimLookup, stackTotals, withTypedNumber
 } from '../utils/stackScan';
 
 const store = () => {
@@ -84,6 +85,41 @@ export default function useStackScan({ user, people = null, readOnlySeries = nul
     setLast((prev) => (prev?.isbn === isbn ? null : prev));
   }, [update]);
 
+  const undoToasts = useRef([]);
+  // the way back ends with this list: later it would write an old list over a new one
+  useEffect(() => () => undoToasts.current.forEach(notify.dismiss), []);
+
+  /** Out of the list by hand, with a way back to the same place. */
+  const takeOut = useCallback((isbn, name) => {
+    const at = entriesRef.current.findIndex((e) => e.isbn === isbn);
+    if (at < 0) return;
+    const entry = entriesRef.current[at];
+    remove(isbn);
+    const putBack = () => update((list) => (list.some((e) => e.isbn === isbn) ? list : [...list.slice(0, at), entry, ...list.slice(at)]));
+    undoToasts.current.push(notify.info(t('{name} aus der Liste genommen', { name }), { action: { onClick: putBack } }));
+  }, [remove, update]);
+
+  /**
+   * Series and number by hand for `targets` ([{ isbn, number }], volumes of one series). A series of the collection is
+   * asked for its volumes, so "Hast du schon" also holds for these; without an answer the server decides when saving.
+   * The entry keeps the answer (later volumes of the same book series follow it, unless it is `single`), the name of the
+   * catalogue and the series that were offered.
+   */
+  const resolve = useCallback(async (targets, { manga, title, single }) => {
+    const detail = manga ? await apiFetch(`/api/mangas/${manga.id}`).then((res) => (res.ok ? readJson(res) : null)).catch(() => null) : null;
+    for (const { isbn, number } of targets) {
+      const old = entriesRef.current.find((e) => e.isbn === isbn);
+      if (!old) continue; // taken out meanwhile
+      const book = withTypedNumber(old.data?.book, number);
+      const volume = (detail?.volumes || []).find((v) => (v.type || 'volume') === (book.volume_type || 'volume') && numberKey(v.volume_number) === numberKey(number)) || null;
+      const data = slimLookup({ found: true, matched_manga: manga || null, matched_volume: volume, book: { ...book, title, series: title } });
+      patch(isbn, {
+        state: 'done', manual: true, seriesTitle: undefined, error: undefined, catalogName: catalogTitle(old), answer: { manga: data.matched_manga, title, number, single },
+        data: { ...data, choices: seriesChoices(old.data).map(({ id, title: name }) => ({ id, title: name })) }
+      });
+    }
+  }, [patch]);
+
   const check = useCallback(async (isbn) => {
     patch(isbn, { state: 'pending', error: undefined });
     const unchecked = () => patch(isbn, { state: 'offline' });
@@ -94,13 +130,18 @@ export default function useStackScan({ user, people = null, readOnlySeries = nul
       return unchecked();
     }
     const data = await readJson(res);
-    if (res.ok && data) return patch(isbn, { state: 'done', data: slimLookup(data) });
+    if (res.ok && data) {
+      const lookup = slimLookup(data);
+      const answer = earlierAnswer(entriesRef.current, isbn, lookup);
+      patch(isbn, { state: answer ? 'pending' : 'done', data: lookup });
+      return answer ? resolve([{ isbn, number: answer.number }], answer) : undefined;
+    }
     if (res.ok || lookupFailureKind(res.status) !== 'error') return unchecked();
     // e.g. a wrong check digit: a misread barcode is no volume, scan it again
     remove(isbn);
     if (aliveRef.current && !sessionEndAnnounced(res)) setLast({ message: serverText(data) || failureText(t('ISBN-Abfrage fehlgeschlagen'), res.status) });
     return undefined;
-  }, [patch, remove]);
+  }, [patch, remove, resolve]);
 
   /** One scanned or typed ISBN; one that is in the list already moves nowhere and is only named. */
   const add = useCallback((code) => {
@@ -151,31 +192,10 @@ export default function useStackScan({ user, people = null, readOnlySeries = nul
     }
   }, [items]);
 
-  /**
-   * Series and number typed by hand. A series of the collection is asked for its volumes, so "Hast du schon" also holds
-   * for these; without an answer the server decides when saving.
-   */
-  const resolve = useCallback(async (isbn, { manga, title, number }) => {
-    const old = entriesRef.current.find((e) => e.isbn === isbn);
-    const book = withTypedNumber(old?.data?.book, number);
-    let volume = null;
-    if (manga) {
-      const detail = await apiFetch(`/api/mangas/${manga.id}`).then((res) => (res.ok ? readJson(res) : null)).catch(() => null);
-      volume = (detail?.volumes || []).find((v) => (v.type || 'volume') === (book.volume_type || 'volume') && numberKey(v.volume_number) === numberKey(number)) || null;
-    }
-    patch(isbn, {
-      state: 'done', manual: true, seriesTitle: undefined, error: undefined,
-      data: slimLookup({
-        found: true, matched_manga: manga || null, matched_volume: volume,
-        book: { ...book, title, series: title }
-      })
-    });
-  }, [patch]);
-
   /** Another title for a new series; it applies to all its volumes in the list. */
   const renameSeries = useCallback((seriesKey, title) => {
     const isbns = new Set(items.filter((item) => item.seriesKey === seriesKey).map((item) => item.isbn));
-    update((list) => list.map((e) => (isbns.has(e.isbn) ? { ...e, seriesTitle: title } : e)));
+    update((list) => list.map((e) => (isbns.has(e.isbn) ? { ...e, seriesTitle: title, ...(e.answer ? { answer: { ...e.answer, title } } : {}) } : e)));
   }, [items, update]);
 
   const clear = useCallback(() => {
@@ -258,5 +278,5 @@ export default function useStackScan({ user, people = null, readOnlySeries = nul
     }
   }, [items, saving, options, seriesHits, userId, check, patch, undo, update, onSaved, fillIn]);
 
-  return { items, last, options, setOptions, add, remove, patch, resolve, renameSeries, recheck, clear, commit, saving, saveError };
+  return { items, last, options, setOptions, add, remove, takeOut, patch, resolve, renameSeries, recheck, clear, commit, saving, saveError };
 }

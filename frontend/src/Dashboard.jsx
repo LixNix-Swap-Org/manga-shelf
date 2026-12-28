@@ -1179,6 +1179,8 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
         <ScanCandidatesDialog
           candidates={scanChoice.candidates}
           bookTitle={scanChoice.book?.title}
+          newTitle={buildScanPrefill(scanChoice.book || {}, scanChoice.isbn).form.title}
+          mangas={mangas}
           canEdit={canEdit}
           onChoose={(manga) => {
             setScanChoice(null);

@@ -8,6 +8,13 @@
 - **„Spy × Family“ wird erkannt:** Reihen mit „×“ im Namen finden beim Scannen ihre Bände, auch wenn der Katalog „x“ schreibt.
 - **Leere Schuber bei One Piece:** Hast du den vollen Schuber, zählt der leere mit demselben Namen nicht mehr als fehlend.
 - **Beim Einzeln-Scannen fragt die App nach:** Ist sie nicht sicher, zu welcher Reihe ein Buch gehört, öffnet sie nicht mehr einfach die ähnlichste. Du wählst sie aus oder legst gleich eine neue Reihe an.
+- **Neue Reihe beim Scannen mehrerer Bände:** Tippst du einen Band in der Liste an, wählst du seine Reihe aus, legst eine neue an oder suchst eine andere aus deiner Sammlung. Die Antwort gilt auf Wunsch gleich für alle Bände der Reihe, und mit „Reihe oder Band ändern“ korrigierst du sie später.
+
+### Changes
+- **Choosing the series in the scan list** (issue 288): an entry that is not certain offers its series, "Neue Reihe anlegen" and "Andere Reihe aus der Sammlung" as radio cards (`StackSeriesForm.jsx`, `SeriesPicker.jsx`). The line under the title says what "Übernehmen" would do, and a locked button says what is missing. One answer can count for all open volumes of the same book series and for those scanned later (`earlierAnswer`). "Reihe oder Band ändern" leads back to the choice, also for a volume the scan was sure about, and "Aus der Liste nehmen" can be undone for 30 seconds.
+- **A new series needs a name of its own:** saving puts a "new" series with the name of one on the same shelf into that one. The scan list now says so before and suggests a free name, "– Light Novel" only when the catalogue does not call the book a comic, or the publisher.
+- **The windows of the scan list are sheets from the bottom edge on phones** (`ScanSheet.jsx`), and their main button stays in view above the on-screen keyboard.
+- **The question after a single scan** shows every way as a row of the same size, the name a new series would get, and "Andere Reihe aus der Sammlung".
 
 ### Fixes
 - **The ISBN lookup reads the full catalogue record:** the DNB often lists a bare entry without a price ("Haikyu!!", "Bd.45.2024") before the complete one. Of the records that name the scanned ISBN the one with number and price is read, "Bd.45.2024" is volume 45, and the German price wins over an Austrian one listed first (One Piece 81: 5.95 instead of 6.20 euros). Answers cached by older versions are asked once more.

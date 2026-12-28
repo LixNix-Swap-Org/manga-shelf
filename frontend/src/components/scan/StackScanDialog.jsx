@@ -328,7 +328,7 @@ export default function StackScanDialog({ user, people, shelves, mangas = [], re
           }}
         />
       )}
-      {sheetItem && <EntrySheet key={sheetItem.isbn} item={sheetItem} scan={scan} mangas={mangas} ownerChoices={ownerChoices} onClose={() => setSheet(null)} />}
+      {sheetItem && <EntrySheet key={sheetItem.isbn} item={sheetItem} scan={scan} mangas={mangas} readOnlySeries={readOnlySeries} shelf={shelf} ownerChoices={ownerChoices} onClose={() => setSheet(null)} />}
     </div>
   );
 }

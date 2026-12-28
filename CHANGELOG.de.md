@@ -4,6 +4,12 @@ Die vollständige Liste jeder Version ab 4.0.0 auf Deutsch, für „Was ist neu�
 
 ## Unreleased
 
+### Änderungen
+- **Die Reihe in der Scan-Liste auswählen** (Issue 288): Ein Eintrag, bei dem die App nicht sicher ist, bietet seine Reihen, „Neue Reihe anlegen“ und „Andere Reihe aus der Sammlung“ als Auswahlkarten an (`StackSeriesForm.jsx`, `SeriesPicker.jsx`). Die Zeile unter dem Titel sagt, was „Übernehmen“ machen würde, und ein gesperrter Knopf sagt, was fehlt. Eine Antwort kann für alle offenen Bände derselben Buchreihe gelten, auch für später gescannte (`earlierAnswer`). „Reihe oder Band ändern“ führt zurück zur Auswahl, auch bei einem Band, bei dem der Scan sicher war, und „Aus der Liste nehmen“ lässt sich 30 Sekunden lang rückgängig machen.
+- **Eine neue Reihe braucht einen eigenen Namen:** Beim Speichern landet eine „neue“ Reihe, die wie eine im selben Regal heißt, in dieser. Die Scan-Liste sagt das jetzt vorher und schlägt einen freien Namen vor, „– Light Novel“ nur, wenn der Katalog das Buch nicht als Comic führt, oder mit dem Verlag.
+- **Die Fenster der Scan-Liste kommen am Handy vom unteren Rand** (`ScanSheet.jsx`), und ihr Hauptknopf bleibt über der Bildschirmtastatur sichtbar.
+- **Die Frage nach einem einzelnen Scan** zeigt jeden Weg als gleich große Zeile, dazu den Namen, den eine neue Reihe bekäme, und „Andere Reihe aus der Sammlung“.
+
 ### Korrekturen
 - **Die ISBN-Abfrage liest den vollständigen Katalogeintrag:** Die DNB führt oft einen knappen Eintrag ohne Preis („Haikyu!!“, „Bd.45.2024“) vor dem vollständigen. Von den Einträgen, die die gescannte ISBN nennen, zählt der mit Nummer und Preis, „Bd.45.2024“ ist Band 45, und der deutsche Preis geht vor, auch wenn der österreichische zuerst steht (One Piece 81: 5,95 statt 6,20 Euro). Von älteren Versionen gespeicherte Antworten werden einmal neu abgefragt.
 - **Eine ISBN für zwei Bände** („Eyeshield 21“ 2-in-1, „Frieren Collectors Double Pack“): Nennen die Einträge verschiedene Nummern, fragt die Scan-Liste danach, statt eine davon zu nehmen. „Chainsaw Man 12 Limited Edition“ ist eine Sonderausgabe, nach ihrer Nummer wird gefragt.
