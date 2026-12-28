@@ -8,11 +8,13 @@ import { subscribe } from '../utils/notify';
 const A = '9783551762931';
 const B = '9783770457557';
 const UNKNOWN = '9783551028457';
+const GUESS = '9783833245657';
 const manga = { id: 5, title: 'Jujutsu Kaisen', currency: 'EUR' };
 const answers = {
   [A]: { found: true, isbn: A, book: {}, matched_manga: manga, matched_volume: { id: 50, volume_number: '9', status: 'Fehlt', price: 7, owned_by_me: false, owners: [] }, matched_candidates: [] },
   [B]: { found: true, isbn: B, book: { title: 'Kaiju No. 8', volume_number: '1', volume_number_known: true, price: 8, publisher: 'Crunchyroll' }, matched_manga: null, matched_volume: null, matched_candidates: [] },
-  [UNKNOWN]: { found: false, isbn: UNKNOWN }
+  [UNKNOWN]: { found: false, isbn: UNKNOWN },
+  [GUESS]: { found: true, isbn: GUESS, book: { title: 'Lycoris recoil - ganz normale Tage', volume_number: '1', volume_number_known: true }, matched_manga: null, matched_volume: null, matched_candidates: [{ id: 6, title: 'Lycoris Recoil' }] }
 };
 const json = (body, status = 200) => ({ ok: status < 400, status, headers: new Headers({ 'content-type': 'application/json' }), json: async () => body });
 
@@ -54,6 +56,14 @@ const type = async (isbn) => {
 const commits = () => calls.filter((c) => c.path.includes('/scans/commit'));
 
 describe('StackScanDialog', () => {
+  it('names the one series a book may belong to and waits for the person', async () => {
+    open();
+    await type(GUESS);
+    expect((await screen.findAllByText('Vielleicht „Lycoris Recoil“, bitte prüfen')).length).toBeGreaterThan(0);
+    expect(screen.queryByText('Passt zu mehreren Reihen')).toBeNull();
+    expect(screen.getByText(/1 offen/)).toBeTruthy();
+  });
+
   it('collects without saving and stores everything with one button', async () => {
     const { onClose, onSaved } = open();
     await type(A);

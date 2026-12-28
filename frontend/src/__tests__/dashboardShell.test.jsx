@@ -143,10 +143,11 @@ describe('scanDashboardAction', () => {
     expect(action.candidates).toEqual(candidates);
   });
 
-  it('opens a single candidate directly', () => {
-    const only = { id: 7, title: 'Kaguya-sama: Love is War' };
-    const action = scanDashboardAction({ ok: true, data: { found: true, book: { title: 'Mein kleiner Bruder!' }, matched_candidates: [only] }, canEdit: false });
-    expect(action).toEqual({ type: 'navigate', manga: only });
+  it('asks about a single candidate too instead of opening it: it is a guess (issue 288)', () => {
+    const only = { id: 7, title: 'Lycoris Recoil' };
+    const novel = { title: 'Lycoris recoil - ganz normale Tage' };
+    const action = scanDashboardAction({ ok: true, data: { found: true, book: novel, matched_manga: null, matched_candidates: [only] }, canEdit: true });
+    expect(action).toEqual({ type: 'choose', candidates: [only], book: novel });
   });
 
   it('prefills the add dialog for editors and names the series for read-only users', () => {

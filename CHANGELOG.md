@@ -7,10 +7,13 @@
 - **Zwei Bände in einem Buch:** Bei „Eyeshield 21“ 2-in-1 oder einem Double Pack trägt die App nicht mehr still einen der beiden Bände ein, sondern fragt nach der Nummer.
 - **„Spy × Family“ wird erkannt:** Reihen mit „×“ im Namen finden beim Scannen ihre Bände, auch wenn der Katalog „x“ schreibt.
 - **Leere Schuber bei One Piece:** Hast du den vollen Schuber, zählt der leere mit demselben Namen nicht mehr als fehlend.
+- **Beim Einzeln-Scannen fragt die App nach:** Ist sie nicht sicher, zu welcher Reihe ein Buch gehört, öffnet sie nicht mehr einfach die ähnlichste. Du wählst sie aus oder legst gleich eine neue Reihe an.
 
 ### Fixes
 - **The ISBN lookup reads the full catalogue record:** the DNB often lists a bare entry without a price ("Haikyu!!", "Bd.45.2024") before the complete one. Of the records that name the scanned ISBN the one with number and price is read, "Bd.45.2024" is volume 45, and the German price wins over an Austrian one listed first (One Piece 81: 5.95 instead of 6.20 euros). Answers cached by older versions are asked once more.
 - **One ISBN for two volumes** ("Eyeshield 21" 2-in-1, "Frieren Collectors Double Pack"): when the records name different numbers, the scan list asks for it instead of taking one of them. "Chainsaw Man 12 Limited Edition" is a special edition, and its number is asked for.
+- **A guess is shown as one when scanning** (issue 288): with a single series that may fit (a light novel next to a manga of unknown kind, a spin-off) a single scan opened that series without a word. It now asks and offers "Neue Reihe anlegen", and the scan list, the store scan and the series page name the series as a guess instead of "Passt zu mehreren Reihen".
+- **Light novels of Altraverse get the name Manga Passion uses:** the DNB calls the series "Solo Leveling: Ragnarok. Roman", a new series is now called "Solo Leveling: Ragnarok Roman" and so finds its cover and volumes there.
 - **"×" equals "x" when titles are compared** (`titleKey`): "Spy × Family" and "SPY×FAMILY" find "Spy x Family" in the ISBN catalogues and at Manga Passion.
 - **An owned Sammelschuber covers the Leerschuber of the same name** ("Alabasta Leerschuber" at One Piece), as "26-30" already covered "30"; an empty box does not cover the filled one (`reconcileMangaGaps`).
 

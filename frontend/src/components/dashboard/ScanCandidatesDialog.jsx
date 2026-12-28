@@ -4,7 +4,7 @@ import CoverImage from '../common/CoverImage';
 import { langFor } from '../common/lang';
 import { t } from '../../i18n/index.js';
 
-/** Barcode scan matched several similar series: the user picks one (or, as an editor, creates a new one). */
+/** Barcode scan with one or more series that may fit: the user picks one (or, as an editor, creates a new one). */
 export default function ScanCandidatesDialog({ candidates, bookTitle, canEdit, onChoose, onCreateNew, onClose }) {
   const open = Boolean(candidates && candidates.length);
   const dialogRef = useDialogA11y(open);
@@ -28,7 +28,7 @@ export default function ScanCandidatesDialog({ candidates, bookTitle, canEdit, o
       <div className="dialog-box glass-panel max-w-md rounded-2xl sm:rounded-3xl p-5 sm:p-6 short:p-4 border border-slate-700/80 shadow-2xl space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 id="scan-candidates-title" className="text-lg font-bold text-white">{t('Mehrere Reihen passen – bitte auswählen')}</h2>
+            <h2 id="scan-candidates-title" className="text-lg font-bold text-white">{candidates.length > 1 ? t('Mehrere Reihen passen – bitte auswählen') : t('Welche Reihe ist es?')}</h2>
             {bookTitle && <p className="text-xs text-slate-400 mt-1 truncate">{t('Gescannt: {bookTitle}', { bookTitle })}</p>}
           </div>
           <button

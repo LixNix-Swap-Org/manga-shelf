@@ -40,7 +40,7 @@ export function detailScanAction({ ok, data, mangaId, canEdit }) {
   const candidates = Array.isArray(data.matched_candidates) ? data.matched_candidates.filter((c) => c && c.id != null) : [];
   if (!matched && candidates.length && !candidates.some((c) => sameId(c.id, mangaId))) {
     return candidates.length === 1
-      ? { type: 'other', manga: candidates[0] }
+      ? { type: 'other', manga: candidates[0], unsure: true }
       : { type: 'notice', message: t('Diese ISBN passt zu einer anderen Reihe der Sammlung.') };
   }
   if (data.found && data.book) {
@@ -143,7 +143,9 @@ export default function DetailBottomBar({
         break;
       }
       case 'other':
-        toast('info', t('Diese ISBN gehört zu „{title}“.', { title: action.manga.title || t('einer anderen Reihe') }), {
+        toast('info', action.unsure && action.manga.title
+          ? t('Diese ISBN gehört vielleicht zu „{title}“.', { title: action.manga.title })
+          : t('Diese ISBN gehört zu „{title}“.', { title: action.manga.title || t('einer anderen Reihe') }), {
           duration: 8000,
           action: { label: t('Reihe öffnen'), onClick: () => onOtherSeries?.(action.manga) }
         });

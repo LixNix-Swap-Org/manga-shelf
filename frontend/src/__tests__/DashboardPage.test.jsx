@@ -283,6 +283,19 @@ describe('Dashboard', () => {
     back.mockRestore();
   });
 
+  it('a scan that may fit one series asks and offers a new one, it does not open it unasked (issue 288)', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => json(200, {
+      found: true, isbn: state.scanCode, book: { title: 'Lycoris recoil - ganz normale Tage' }, matched_manga: null, matched_candidates: [{ id: 1, title: 'Lycoris Recoil' }]
+    })));
+    renderDashboard('/');
+    fireEvent.click(headerScan());
+    expect(await screen.findByText('Welche Reihe ist es?')).toBeTruthy();
+    expect(screen.getByText('Gescannt: Lycoris recoil - ganz normale Tage')).toBeTruthy();
+    expect(currentUrl()).toBe('/');
+    fireEvent.click(screen.getByRole('button', { name: 'Neue Reihe anlegen' }));
+    expect(await screen.findByText(`Anlegen-Dialog mit Lycoris recoil - ganz normale Tage ${state.scanCode}`)).toBeTruthy();
+  });
+
   it('an unknown ISBN shows the server message, keeps the digits out of the search and offers to add', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => json(200, { found: false, isbn: state.scanCode, message: 'Keine Metadaten für diese ISBN gefunden.' })));
     renderDashboard('/');

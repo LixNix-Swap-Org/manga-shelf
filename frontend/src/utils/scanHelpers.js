@@ -200,6 +200,9 @@ export const classifyShopScan = (isbn, data, shoppingItems = [], { readOnlySerie
     });
   }
   if (manga) return entry('check', t('{series}: Bandnummer im Katalog unbekannt, bitte selbst prüfen', { series: manga.title }));
+  if (data.matched_candidates?.length === 1) {
+    return entry('check', t('{name}: vielleicht „{series}“, bitte prüfen', { name, series: data.matched_candidates[0].title }));
+  }
   if (data.matched_candidates?.length > 0) {
     return entry('check', t('{name} passt zu mehreren Reihen ({candidates})', { name, candidates: data.matched_candidates.map((c) => c.title).join(', ') }));
   }
