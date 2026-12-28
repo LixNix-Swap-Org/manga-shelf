@@ -234,9 +234,12 @@ function withOwnership(ctx, volume, userId) {
     };
 }
 
+// goes up when the catalogue records are read differently, so that nobody keeps the old reading for 30 days
+const ISBN_ANSWER = 2;
+
 function cacheIsbn(ctx, key, book, ttlMs) {
     try {
-        cache.write(ctx, key, { book }, ttlMs);
+        cache.write(ctx, key, { book, version: ISBN_ANSWER }, ttlMs);
     } catch (err) {
         log(ctx).debug('ISBN cache write failed:', err && err.message);
     }
@@ -248,8 +251,8 @@ const isbnKey = (isbn13) => `isbn:${isbn13}`;
 async function catalogueBook(ctx, cleanIsbn, isbn13) {
     const key = isbnKey(isbn13);
     const cached = cache.read(ctx, key);
-    // cached by 4.6.0 or older, without `volume_type`: asked once more, the old answer stands in when nobody answers
-    const old = cached?.value?.book && cached.value.book.volume_type === undefined ? cached.value.book : null;
+    // cached by an older version: asked once more, the old answer stands in when nobody answers
+    const old = cached?.value?.book && cached.value.version !== ISBN_ANSWER ? cached.value.book : null;
     if (cached && cached.value && !old) return { book: cached.value.book || null, unavailable: false };
     await ctx.limit('lookup');
     let outcome = null;

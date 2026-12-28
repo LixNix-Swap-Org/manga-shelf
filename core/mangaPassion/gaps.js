@@ -33,9 +33,10 @@ function httpError(status, message) {
 
 const SAGA_PATTERN = /(east blue|alabasta|skypia|water seven|water 7|thriller bark|marine ford|marineford|fischmenschen|dress rosa|whole cake|wa no kuni)/i;
 
-// A Leerschuber (empty box) and a Sammelschuber (filled set) are different products; a neutral name covers either.
-function schuberKindsConflict(officialText, userText) {
-  return (/leer/.test(officialText) && /sammel/.test(userText)) || (/sammel/.test(officialText) && /leer/.test(userText));
+// A Leerschuber (empty box) is no Sammelschuber (filled set), but it comes with the filled one the person has; a neutral
+// name covers either.
+function schuberKindsConflict(officialText, userText, userStatus) {
+  return (/leer/.test(officialText) && /sammel/.test(userText) && userStatus === 'Fehlt') || (/sammel/.test(officialText) && /leer/.test(userText));
 }
 
 // "Sammelschuber" as a note says the kind of box, not which one: it covers no "East Blue Sammelschuber"
@@ -166,7 +167,7 @@ async function reconcileMangaGaps(ctx, mangaId, options = {}) {
           existing = userVolumes.find(uv => {
             if (inferVolumeType(uv) !== inferredType) return false;
             const uvStr = `${uv.volume_number} ${uv.notes || ''}`.toLowerCase();
-            return uvStr.includes(saga) && !schuberKindsConflict(titleKey, uvStr);
+            return uvStr.includes(saga) && !schuberKindsConflict(titleKey, uvStr, uv.status);
           });
         }
       }

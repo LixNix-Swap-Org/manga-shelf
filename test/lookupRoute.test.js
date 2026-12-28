@@ -411,8 +411,8 @@ test('lookup/isbn: a light novel is not put into the manga series of the same ti
     await admin('DELETE', `/mangas/${overlord}`);
     assert.equal((await scan('9783551750600')).matched_manga, null, 'the manga is no volume of the novel');
 
-    // an answer cached by 4.6.0 has no volume_type: asked again, and kept when no catalogue answers
-    const stale = () => db.prepare('UPDATE api_cache SET json_data = json_remove(json_data, \'$.book.volume_type\') WHERE cache_key = ?').run('isbn:9783833245657');
+    // an answer cached by an older version is read differently now: asked again, and kept when no catalogue answers
+    const stale = () => db.prepare('UPDATE api_cache SET json_data = json_remove(json_data, \'$.version\') WHERE cache_key = ?').run('isbn:9783833245657');
     stale();
     assert.equal((await scan('9783833245657')).matched_manga, null);
     stale();

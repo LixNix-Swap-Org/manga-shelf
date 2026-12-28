@@ -385,6 +385,8 @@ test('titleKey: apostrophes, dots and punctuation do not make two spellings diff
     assert.equal(titleKey('ONE-PUNCH MAN'), titleKey('One Punch Man'));
     assert.equal(titleKey('Akame ga Kill!'), 'akame ga kill');
     assert.equal(titleKey("Komi can't communicate"), titleKey('Komi can´t communicate'));
+    assert.equal(titleKey('SPY×FAMILY'), titleKey('Spy x Family'));
+    assert.equal(titleKey('Spy × Family'), titleKey('Spy x Family'));
 });
 
 test('titleRelation: exact / candidate-longer / target-longer / fuzzy', () => {

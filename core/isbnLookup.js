@@ -63,10 +63,10 @@ function parseYear(raw) {
     return m ? parseInt(m[0], 10) : null;
 }
 
-/** "EUR 9,99", "kart. : DM 9.95, EUR 5.09", "7,00 EUR", "EUR 1.234,56" -> number. */
+/** "EUR 9,99", "kart. : DM 9.95, EUR 5.09", "7,00 EUR", "EUR 1.234,56" -> number; "EUR 6.20 (AT), EUR 5.95 (DE)" -> the German one. */
 function parseEuroPrice(raw) {
     if (!raw) return null;
-    const m = raw.match(/EUR\s*(\d[\d.,]*)/i) || raw.match(/(\d[\d.,]*)\s*(?:EUR|€)/i);
+    const m = raw.match(/EUR\s*(\d[\d.,]*)\s*\(DE\)/i) || raw.match(/EUR\s*(\d[\d.,]*)/i) || raw.match(/(\d[\d.,]*)\s*(?:EUR|€)/i);
     if (!m) return null;
     let n = m[1].replace(/[.,]+$/, '');
     if (n.includes(',') && n.includes('.')) {
@@ -87,29 +87,46 @@ const isbnIn = (text) => {
     return m ? normalizeIsbn(m[0].replace(/-/g, '')) : null;
 };
 
+const isbnFields = (record) => (record.match(/<datafield[^>]*tag="020"[^>]*>[\s\S]*?<\/datafield>/g) || []).map((f) => ({
+    isbn: isbnIn((f.match(/code="[a9]"[^>]*>([^<]+)</) || [])[1]), box: /in Behältnis|Schuber/i.test(f.normalize('NFC'))
+}));
+
+const namesIsbn = (record, cleanIsbn) => isbnFields(record).some((f) => f.isbn && f.isbn === normalizeIsbn(cleanIsbn));
+
 /**
  * Whether a record is about a box and only names the scanned volume as a part of it: the DNB lists "One Piece Sammelschuber
  * 10: Wa No Kuni - 100" under the ISBN of the box and under the one of the plain volume 100.
  */
 function isPartOfBox(record, cleanIsbn) {
-    const fields = (record.match(/<datafield[^>]*tag="020"[^>]*>[\s\S]*?<\/datafield>/g) || []).map((f) => ({
-        isbn: isbnIn((f.match(/code="[a9]"[^>]*>([^<]+)</) || [])[1]), box: /in Behältnis|Schuber/i.test(f.normalize('NFC'))
-    }));
+    const fields = isbnFields(record);
     const wanted = normalizeIsbn(cleanIsbn);
     return fields.some((f) => f.isbn === wanted && !f.box) && fields.some((f) => f.isbn && f.isbn !== wanted && f.box);
 }
 
 /**
  * Book data from a MARC21-XML answer. Only one record is read (a search can return several, e.g. paperback and e-book,
- * and mixing their fields would give a Frankenstein book): the first one that is about the scanned book itself. XML
- * entities are decoded ("&amp;" -> "&").
+ * and mixing their fields would give a Frankenstein book): of those about the scanned book itself the one that knows its
+ * number and price, because the DNB often lists a bare entry ("Haikyu!!", "Bd.45.2024") before the full one. XML entities
+ * are decoded ("&amp;" -> "&").
  */
 function parseMarc21Xml(xml, cleanIsbn, sourceName) {
     if (!xml || !xml.includes('<recordData>') && !xml.includes('<record>') && !/<record\b/.test(xml)) return null;
     const records = xml.match(/<record\b[^>]*>[\s\S]*?<\/record>/g) || [xml];
-    const ownRecord = records.find((r) => !isPartOfBox(r, cleanIsbn));
-    const record = ownRecord || records[0];
+    const own = records.filter((r) => !isPartOfBox(r, cleanIsbn));
+    if (!own.length) return parseRecord(records[0], cleanIsbn, sourceName, { partOfBox: true });
 
+    // a later record counts only when it names the scanned ISBN itself
+    const books = own.filter((r, i) => i === 0 || namesIsbn(r, cleanIsbn)).map((r) => parseRecord(r, cleanIsbn, sourceName)).filter(Boolean);
+    const completeness = (b) => (b.volume_number_known ? 2 : 0) + (b.price !== null ? 1 : 0);
+    const book = books.reduce((best, b) => (completeness(b) > completeness(best) ? b : best), books[0]);
+    if (!book) return null;
+    // one ISBN for volumes 1 and 2 (a double pack, two volumes in one book): the person says what it is
+    const numbers = new Set(books.filter((b) => b.volume_type === 'volume' && b.volume_number_known).map((b) => b.volume_number));
+    return book.volume_type === 'volume' && numbers.size > 1 ? { ...book, volume_number: '1', volume_number_known: false } : book;
+}
+
+/** The book of one MARC21 record; `partOfBox`: it is about a box and only names the scanned volume as a part of it. */
+function parseRecord(record, cleanIsbn, sourceName, { partOfBox = false } = {}) {
     const getField = (tag, code) => {
         const fieldRegex = new RegExp(`<datafield[^>]*tag="${tag}"[^>]*>[\\s\\S]*?<\\/datafield>`, 'g');
         const matches = record.match(fieldRegex) || [];
@@ -143,13 +160,13 @@ function parseMarc21Xml(xml, cleanIsbn, sourceName) {
     let title = getField('245', 'a');
     if (title) title = title.replace(/\s*[/:]\s*$/, '').trim();
 
-    // the structured series number (800/830/490 $v) wins; 245$n is free text ("Band 12.", "2021,16" = year, volume)
+    // the structured series number (800/830/490 $v) wins; 245$n is free text ("Band 12.", "2021,16" = year, volume; "Bd.45.2024" = volume, year)
     let volumeNumber = seriesNumberOnly;
     if (!volumeNumber) {
         const raw = getField('245', 'n');
         if (raw) {
             const yearAndNumber = raw.match(/^\s*(?:19|20)\d{2}\s*[,;.]\s*(\d+(?:\.\d+)?)/);
-            volumeNumber = yearAndNumber ? normalizeVolumeNumber(yearAndNumber[1]) : numberIn(raw);
+            volumeNumber = yearAndNumber ? normalizeVolumeNumber(yearAndNumber[1]) : numberIn(raw.replace(/(\d)\.(?:19|20)\d{2}\s*$/, '$1'));
         }
     }
 
@@ -171,7 +188,7 @@ function parseMarc21Xml(xml, cleanIsbn, sourceName) {
     })), cleanIsbn);
 
     if (!title) return null;
-    const described = (!ownRecord && volumeInBox(title))
+    const described = (partOfBox && volumeInBox(title))
         || describeBook({ title, subtitle: getField('245', 'b'), statement: getField('250', 'a'), series, volumeNumber });
     const scanned = fieldsOf('020').find(f => isbnIn(subOf(f, 'a') || subOf(f, '9')) === normalizeIsbn(cleanIsbn));
     const boxed = scanned && described.volume_type !== 'schuber' ? boxOfIsbn({

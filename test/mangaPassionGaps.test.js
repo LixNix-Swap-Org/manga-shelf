@@ -87,7 +87,7 @@ test('gaps: notes of a Collectors Edition do not cover the regular volume with t
     assert.deepEqual(gapNames(res), ['volume:1']);
 });
 
-test('gaps: Schuber saga names only match Schuber, and Leer- and Sammelschuber stay apart', async () => {
+test('gaps: Schuber saga names only match Schuber, and an owned Sammelschuber covers its Leerschuber, not the other way round', async () => {
     const edition = seedEdition([
         ov('1'),
         { ...ov('Special'), title: 'East Blue Leerschuber', specialType: 1 },
@@ -99,7 +99,14 @@ test('gaps: Schuber saga names only match Schuber, and Leer- and Sammelschuber s
     addVolume(id, 'Schuber 2', 'schuber', 'Alabasta Sammelschuber');
     addVolume(id, 'Schuber 3', 'schuber', 'Skypia');
     const res = await reconcileMangaGaps(id);
-    assert.deepEqual(gapNames(res), ['schuber:East Blue Leerschuber', 'schuber:Alabasta Leerschuber']);
+    assert.deepEqual(gapNames(res), ['schuber:East Blue Leerschuber']);
+
+    const wishing = createManga(edition);
+    addVolume(wishing, '1');
+    addVolume(wishing, 'Schuber 1', 'schuber', 'East Blue Leerschuber');
+    addVolume(wishing, 'Schuber 2', 'schuber', 'Alabasta Sammelschuber', 'Fehlt');
+    addVolume(wishing, 'Schuber 3', 'schuber', 'Skypia Leerschuber');
+    assert.deepEqual(gapNames(await reconcileMangaGaps(wishing)), ['schuber:Alabasta Leerschuber', 'schuber:Skypia Sammelschuber']);
 
     const owner = createManga(edition);
     addVolume(owner, '1');

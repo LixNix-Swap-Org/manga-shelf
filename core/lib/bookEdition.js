@@ -89,7 +89,8 @@ function describeBook({ title, subtitle = null, statement = null, series = null,
         return is('schuber', label, called === word ? null : called);
     }
     const special = SPECIAL.exec(`${text} ${statement || ''}`);
-    if (special && number !== null) return is('special_edition', number, special[0].replace(/[’`]/g, "'"));
+    // "Chainsaw Man 12 Limited Edition": nobody named the 12 as its number, so the person is asked for it
+    if (special) return is('special_edition', number, special[0].replace(/[’`]/g, "'"));
     return is('volume', number);
 }
 
