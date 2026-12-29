@@ -30,7 +30,7 @@ export default function OthersOwnSection({ pages, claiming, claimErrors, canEdit
                   onClick={() => onClaim(item)}
                   disabled={busy || isOfflineMode}
                   aria-busy={busy || undefined}
-                  className="shrink-0 px-2.5 py-1 rounded-lg border border-emerald-500/40 text-emerald-300 hover:bg-emerald-700 hover:text-white font-semibold disabled:opacity-50 disabled:hover:bg-transparent flex items-center gap-1"
+                  className="hit-44 shrink-0 px-2.5 py-1 rounded-lg border border-emerald-500/40 text-emerald-300 hover:bg-emerald-700 hover:text-white font-semibold disabled:opacity-50 disabled:hover:bg-transparent flex items-center gap-1"
                   title={isOfflineMode ? t('Nur online möglich') : t('Ich besitze diesen Band auch')}
                 >
                   {busy && <RefreshCw className="w-3 h-3 animate-spin" aria-hidden="true" />}

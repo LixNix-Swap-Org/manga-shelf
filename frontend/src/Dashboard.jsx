@@ -469,16 +469,21 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
   const onlineFocusRef = useRef(false);
 
   const shelfQuery = deferredSearch.trim();
-  // the header search also names matching entries of the anime list; the list loads once for it (cached copy first)
-  const animeHits = useMemo(() => (activeMainView === 'shelf' ? animeSearchHits(anime.list, shelfQuery) : []), [activeMainView, anime.list, shelfQuery]);
+  // the header search also names matching entries of the anime list (null: a hidden module or nothing loaded yet), in its
+  // panel on every view and under the shelf toolbar; the list loads once for it (cached copy first)
+  const searchableAnime = useMemo(() => {
+    if ((!animeShown && !filmsShown) || (!anime.loaded && !anime.list.length)) return null;
+    return anime.list.filter((a) => animeShown || kindOf(a) !== 'anime');
+  }, [anime.list, anime.loaded, animeShown, filmsShown]);
+  const animeHits = useMemo(() => (activeMainView === 'shelf' ? animeSearchHits(searchableAnime, shelfQuery) : []), [activeMainView, searchableAnime, shelfQuery]);
   const animeLoadAsked = useRef(false);
   useEffect(() => {
-    if (activeMainView !== 'shelf' || shelfQuery.length < ANIME_SEARCH_MIN_CHARS || !user || isOfflineMode) return;
+    if (shelfQuery.length < ANIME_SEARCH_MIN_CHARS || !user || isOfflineMode) return;
     if (anime.loaded || anime.loading || animeLoadAsked.current) return;
     animeLoadAsked.current = true;
     anime.fetchAnime();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- fetchAnime is stable; one load per page
-  }, [activeMainView, shelfQuery, user, isOfflineMode, anime.loaded, anime.loading]);
+  }, [shelfQuery, user, isOfflineMode, anime.loaded, anime.loading]);
   // the count on the Anime tab starts from this device's cached copy: entries added elsewhere since would only show once
   // the tab opens, so the list loads once in the background after the page's own requests (Gemini audit BUG-09)
   const animeNow = useRef(anime);
@@ -675,6 +680,8 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
         searchInputRef={searchInputRef}
         searchScope={searchScope}
         quickOnline={quickOnline}
+        animeList={searchableAnime}
+        onOpenAnime={handleOpenAnime}
         setMobileMenuOpen={setMobileMenuOpen}
         setSearch={setSearch}
         setView={setView}

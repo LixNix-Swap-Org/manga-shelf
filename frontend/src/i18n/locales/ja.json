@@ -114,7 +114,6 @@
   "Aktuell verknüpfte Edition": "現在リンクされている版",
   "Aktuelle Auswahl merken": "現在の選択を保存",
   "Aktuelle Gesamtsicherung als ZIP herunterladen": "現在の状態をZIPでフルバックアップとしてダウンロード",
-  "Aktueller Monat": "今月",
   "Aktuelles Cover": "現在のカバー",
   "Aktuelles Passwort": "現在のパスワード",
   "Akzeptabel": "可",
@@ -195,6 +194,7 @@
     "other": "読者として：この本棚の{n}シリーズを見られます。メンバーにはあなたの読書状況が見えるようになります。"
   },
   "Als Leser: du siehst die Reihen dieses Regals, sobald es welche hat. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": "読者として：シリーズが入るとこの本棚のシリーズが見えます。メンバーはそれらのシリーズでのあなたの読書状況を見られます。",
+  "Als Manga hast du „{q}“ noch nicht in der Sammlung.": "「{q}」はマンガとしてはまだコレクションにありません。",
   "Als Verwalter: du kannst Reihen in dieses noch leere Regal legen und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei seinen Reihen.": "管理者として：まだ空のこの本棚にシリーズを追加し、人を招待できます。メンバーはその本棚のシリーズでのあなたの読書状況を見られます。",
   "Als Verwalter: du kannst die Reihe ändern und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei dieser Reihe.|Als Verwalter: du kannst die {n} Reihen ändern und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": {
     "other": "管理者として：{n}シリーズを変更し、人を招待できます。メンバーにはあなたの読書状況が見えるようになります。"
@@ -653,6 +653,8 @@
   "Bis Band": "終了巻",
   "Bis Band X als gelesen": "X巻まで既読にする",
   "Bis einschließlich Band-Nummer": "この巻数まで(含む)",
+  "Bis zum Monatsende kommt mit diesen Filtern nichts mehr.": "このフィルターでは、月末まで他に発売はありません。",
+  "Bis zum Monatsende kommt nichts mehr.": "月末まで他に発売はありません。",
   "Bisher ist {n} Folge ausgestrahlt – mehr geht noch nicht.|Bisher sind {n} Folgen ausgestrahlt – mehr geht noch nicht.": {
     "other": "これまでに放送されたのは{n}話です。今はそれ以上入力できません。"
   },
@@ -839,6 +841,7 @@
   "Daten konnten nicht gespeichert werden": "データを保存できませんでした",
   "Daten neu laden": "データを再読み込み",
   "Daten von TMDB. Termine für Deutschland, sonst für die USA.": "データはTMDBより。ドイツの日付、なければ米国の日付。",
+  "Daten von {source}": "データ提供: {source}",
   "Daten: TMDB": "データ: TMDB",
   "Datenbank": "データベース",
   "Datenbank ist beschädigt ({result})": "データベースが破損しています({result})",
@@ -1447,6 +1450,7 @@
   "Filme und Serien in der Suche des Anime-Tabs, mit Postern, Staffeln und IMDb-Link. Ohne Schlüssel gibt es keine TMDB-Treffer.": "アニメタブの検索で、映画とTVシリーズを探せます。ポスター、シーズン、IMDbへのリンク付きです。キーがないと、TMDBの検索結果は表示されません。",
   "Filter": "フィルター",
   "Filter & Suche zurücksetzen": "フィルターと検索をリセット",
+  "Filter ({n} aktiv)": "フィルター（{n}件適用中）",
   "Filter ({n} geändert)": "フィルター（{n}件変更）",
   "Filter und Suche zurücksetzen": "フィルターと検索をリセット",
   "Filter zurücksetzen": "フィルターをリセット",
@@ -1939,10 +1943,10 @@
   "Keine Termine in den nächsten 60 Tagen.": "今後60日間の予定はありません。",
   "Keine Treffer für diese Auswahl.": "この条件に一致するものはありません。",
   "Keine Treffer für diese Filter": "これらのフィルターに一致するものはありません",
+  "Keine Treffer für „{q}“": "「{q}」に一致するものはありません",
   "Keine Treffer gefunden": "一致するものが見つかりません",
   "Keine Treffer gefunden.": "一致するものが見つかりません。",
   "Keine Treffer in deiner Sammlung.": "コレクションに一致するものはありません。",
-  "Keine Treffer – Enter durchsucht weiter die Sammlung.": "該当なし – Enter でコレクションを検索します。",
   "Keine Treffer. Ein Eintrag lässt sich auch unter „Manuell“ anlegen.": "一致するものがありません。項目は「手動」でも作成できます。",
   "Keine Verbindung zum Server.": "サーバーに接続できません。",
   "Keine Verbindung zum Server. Bei großen Backups kann auch das Upload-Limit eines Proxys die Ursache sein.": "サーバーに接続できません。大きなバックアップの場合、プロキシのアップロード上限が原因のこともあります。",
@@ -2625,6 +2629,7 @@
   "Preis pro Band ({symbol}, optional)": "1巻あたりの価格({symbol}、任意)",
   "Preis unbekannt": "価格未定",
   "Preis ändern": "価格を変更",
+  "Preis ändern: {title} {volume}, {price}": "価格を変更: {title} {volume}、{price}",
   "Preise & Detailangaben": "価格と詳細情報",
   "Preise, Termine und Cover kommen aus der Manga-Passion-Edition „{edition}“.": "価格、日程、カバーはManga Passionの版「{edition}」から取得されます。",
   "Preis{hint}": "価格{hint}",
@@ -2761,6 +2766,7 @@
   "Rückgängig machen": "元に戻す",
   "Rückgängig machen fehlgeschlagen": "元に戻せませんでした",
   "Rückgängig: Snapshot „{snapshot}“ (Vor Wiederherstellung) – in den nächsten 30 Minuten über „Rückgängig machen“ in diesem Dialog.": "元に戻す: スナップショット「{snapshot}」(復元前) – 今後30分以内に、このダイアログの「元に戻す」から可能です。",
+  "Rückgängig: {title} {volume}": "元に戻す: {title} {volume}",
   "Sammelbearbeitung": "一括編集",
   "Sammelbearbeitung fehlgeschlagen": "一括編集に失敗しました",
   "Sammelstand filtern": "収集状況で絞り込み",
@@ -2832,6 +2838,7 @@
   "Schnellzugriff": "クイックアクセス",
   "Schon angekommen?": "もう届きましたか?",
   "Schon bestellt in: {places}": "注文済み: {places}",
+  "Schon erschienen": "発売済み",
   "Schon gescannt": "スキャン済みです",
   "Schon gesehen: {names}": "視聴済み：{names}",
   "Schon im Haushalt, wird übersprungen": "家庭にすでにあり、スキップします",
@@ -3501,12 +3508,14 @@
   "Webtoon": "Webtoon",
   "Webtoon (Kapitel)": "Webtoon(話)",
   "Webtoons": "Webtoon",
+  "Weder in deiner Sammlung noch in deiner Anime-Liste.": "コレクションにもアニメリストにもありません。",
   "Weg zurück (README)": "元に戻す方法(README)",
   "Weil du {titles} mochtest": "{titles}が気に入ったので",
   "Weiter": "次へ",
   "Weiter auf Crunchyroll": "Crunchyrollで続きを見る",
   "Weiter mit Band {volume}": "{volume}巻から続ける",
   "Weiter mit Band {volume} · {unread} ungelesen": "{volume}巻から続ける · 未読{unread}",
+  "Weiter mit {month}": "{month}へ進む",
   "Weiter mit {volume}": "{volume}から続ける",
   "Weiter scannen": "スキャンを続ける",
   "Weiter sind: {names} – bei Spoilern aufpassen.": "先に進んでいる人：{names} – ネタバレに注意。",
@@ -3820,6 +3829,7 @@
   "läuft": "今月",
   "manuell": "手動",
   "max. Preis": "最高価格",
+  "max. {price}": "最大{price}",
   "maximal {max}": "最大{max}",
   "maximal {max} Zeichen": "最大{max}文字",
   "maximal {max} Zeichen je Bild": "画像1枚あたり最大{max}文字",
@@ -4133,6 +4143,9 @@
   "{n} Band gehört dir nicht oder ist schon verliehen und wird übersprungen.|{n} Bände gehören dir nicht oder sind schon verliehen und werden übersprungen.": {
     "other": "{n}巻はあなたのものでないか貸出中のため、スキップされます。"
   },
+  "{n} Band gekauft|{n} Bände gekauft": {
+    "other": "{n}巻を購入しました"
+  },
   "{n} Band gespeichert|{n} Bände gespeichert": {
     "other": "{n} 巻を保存しました"
   },
@@ -4338,6 +4351,9 @@
   "{n} vorgemerkter Kauf wurde vom Server abgelehnt.|{n} vorgemerkte Käufe wurden vom Server abgelehnt.": {
     "other": "保留中の購入{n}件がサーバーに拒否されました。"
   },
+  "{n} weiteren Band zeigen|{n} weitere Bände zeigen": {
+    "other": "さらに{n}巻を表示"
+  },
   "{n} weiteres Exemplar|{n} weitere Exemplare": {
     "other": "追加 {n} 冊"
   },
@@ -4450,6 +4466,7 @@
   "{volumes} ({total}) hat nur ein Kaufjahr und fehlt im Monatsdiagramm.|{volumes} ({total}) haben nur ein Kaufjahr und fehlen im Monatsdiagramm.": {
     "other": "{volumes}({total})は、購入年しかないため、月別グラフに含まれません。"
   },
+  "{volumes} bis {date}": "{date}までに{volumes}",
   "{volumes} im Besitz (Ø {price}/Band)": "所持: {volumes}(平均 {price}/巻)",
   "{volumes} im Besitz (Ø {price}/Band, {unpriced} ohne Preis)": "所持: {volumes}(平均 {price}/巻、価格なし{unpriced}巻)",
   "{volumes} importieren": "{volumes}をインポート",
@@ -4467,6 +4484,7 @@
   "{volume} an {name} verliehen": "{volume}を{name}に貸しました",
   "{volume} auswählen": "{volume}を選択",
   "{volume} bearbeiten": "{volume}を編集",
+  "{volume} gekauft": "{volume} 購入済み",
   "{volume} löschen": "{volume}を削除",
   "{volume} steht auch normal auf der Liste": "{volume}も通常版でリストに載っています",
   "{volume} verleihen": "{volume}を貸す",

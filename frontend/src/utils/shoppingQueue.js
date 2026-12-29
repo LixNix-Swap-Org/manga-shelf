@@ -72,3 +72,21 @@ export function withoutVolumes(data, volumeIds) {
     items
   };
 }
+
+/** The reverse for purchases taken back: the volumes `volumeIds` of `source` (the list as it was) return to their places. */
+export function withVolumesBack(data, source, volumeIds) {
+  if (!data || !Array.isArray(data.items) || !Array.isArray(source?.items) || !volumeIds?.size) return data;
+  const listed = new Set(data.items.map((item) => item.id));
+  const back = source.items.filter((item) => volumeIds.has(item.id) && !listed.has(item.id));
+  if (!back.length) return data;
+  const place = new Map(source.items.map((item, i) => [item.id, i]));
+  const placeOf = (item) => place.get(item.id) ?? source.items.length;
+  const items = [...data.items, ...back].sort((a, b) => placeOf(a) - placeOf(b));
+  const cost = back.reduce((sum, item) => sum + (Number(item.price) || 0), 0);
+  return {
+    ...data,
+    total_missing: items.length,
+    total_cost: Math.round(((Number(data.total_cost) || 0) + cost) * 100) / 100,
+    items
+  };
+}

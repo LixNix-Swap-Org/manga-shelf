@@ -114,7 +114,6 @@
   "Aktuell verknüpfte Edition": "현재 연결된 판",
   "Aktuelle Auswahl merken": "현재 선택 저장",
   "Aktuelle Gesamtsicherung als ZIP herunterladen": "현재 상태의 전체 백업을 ZIP으로 다운로드",
-  "Aktueller Monat": "이번 달",
   "Aktuelles Cover": "현재 표지",
   "Aktuelles Passwort": "현재 비밀번호",
   "Akzeptabel": "보통",
@@ -195,6 +194,7 @@
     "other": "독자로서: 이 책장의 시리즈 {n}개를 볼 수 있습니다. 멤버들은 그 시리즈에서 내 읽기 현황을 보게 됩니다."
   },
   "Als Leser: du siehst die Reihen dieses Regals, sobald es welche hat. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": "독자로서: 시리즈가 생기면 이 책장의 시리즈를 볼 수 있습니다. 멤버들은 그 시리즈의 내 읽기 상태를 보게 됩니다.",
+  "Als Manga hast du „{q}“ noch nicht in der Sammlung.": "“{q}”은(는) 아직 만화로 컬렉션에 없습니다.",
   "Als Verwalter: du kannst Reihen in dieses noch leere Regal legen und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei seinen Reihen.": "관리자로서: 아직 비어 있는 이 책장에 시리즈를 넣고 사람을 초대할 수 있습니다. 멤버들은 이 책장 시리즈의 내 읽기 상태를 보게 됩니다.",
   "Als Verwalter: du kannst die Reihe ändern und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei dieser Reihe.|Als Verwalter: du kannst die {n} Reihen ändern und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": {
     "other": "관리자로서: 시리즈 {n}개를 변경하고 사람을 초대할 수 있습니다. 멤버들은 그 시리즈에서 내 읽기 현황을 보게 됩니다."
@@ -653,6 +653,8 @@
   "Bis Band": "마지막 권",
   "Bis Band X als gelesen": "X권까지 읽음으로",
   "Bis einschließlich Band-Nummer": "이 권 번호까지",
+  "Bis zum Monatsende kommt mit diesen Filtern nichts mehr.": "이 필터로는 월말까지 더 나올 것이 없습니다.",
+  "Bis zum Monatsende kommt nichts mehr.": "월말까지 더 나올 것이 없습니다.",
   "Bisher ist {n} Folge ausgestrahlt – mehr geht noch nicht.|Bisher sind {n} Folgen ausgestrahlt – mehr geht noch nicht.": {
     "other": "지금까지 {n}화가 방영되었습니다. 아직 더 입력할 수 없습니다."
   },
@@ -839,6 +841,7 @@
   "Daten konnten nicht gespeichert werden": "데이터를 저장하지 못했어요",
   "Daten neu laden": "데이터 다시 불러오기",
   "Daten von TMDB. Termine für Deutschland, sonst für die USA.": "TMDB 데이터. 독일 날짜, 없으면 미국 날짜.",
+  "Daten von {source}": "데이터 제공: {source}",
   "Daten: TMDB": "데이터: TMDB",
   "Datenbank": "데이터베이스",
   "Datenbank ist beschädigt ({result})": "데이터베이스가 손상되었어요 ({result})",
@@ -1447,6 +1450,7 @@
   "Filme und Serien in der Suche des Anime-Tabs, mit Postern, Staffeln und IMDb-Link. Ohne Schlüssel gibt es keine TMDB-Treffer.": "애니메이션 탭 검색에서 영화와 TV 시리즈를 찾을 수 있어요. 포스터, 시즌, IMDb 링크도 함께 나와요. 키가 없으면 TMDB 결과가 나오지 않아요.",
   "Filter": "필터",
   "Filter & Suche zurücksetzen": "필터 및 검색 초기화",
+  "Filter ({n} aktiv)": "필터 ({n}개 적용 중)",
   "Filter ({n} geändert)": "필터({n}개 변경됨)",
   "Filter und Suche zurücksetzen": "필터와 검색 초기화",
   "Filter zurücksetzen": "필터 초기화",
@@ -1939,10 +1943,10 @@
   "Keine Termine in den nächsten 60 Tagen.": "앞으로 60일 동안 일정이 없습니다.",
   "Keine Treffer für diese Auswahl.": "이 선택에 해당하는 결과가 없어요.",
   "Keine Treffer für diese Filter": "이 필터에 해당하는 결과가 없어요",
+  "Keine Treffer für „{q}“": "“{q}”에 대한 결과 없음",
   "Keine Treffer gefunden": "검색 결과가 없어요",
   "Keine Treffer gefunden.": "검색 결과가 없어요.",
   "Keine Treffer in deiner Sammlung.": "컬렉션에 일치하는 항목이 없습니다.",
-  "Keine Treffer – Enter durchsucht weiter die Sammlung.": "결과 없음 – Enter를 누르면 컬렉션을 계속 검색합니다.",
   "Keine Treffer. Ein Eintrag lässt sich auch unter „Manuell“ anlegen.": "검색 결과가 없어요. “직접 입력”에서 항목을 만들 수도 있어요.",
   "Keine Verbindung zum Server.": "서버에 연결되어 있지 않아요.",
   "Keine Verbindung zum Server. Bei großen Backups kann auch das Upload-Limit eines Proxys die Ursache sein.": "서버에 연결되어 있지 않아요. 큰 백업이라면 프록시의 업로드 제한이 원인일 수도 있어요.",
@@ -2625,6 +2629,7 @@
   "Preis pro Band ({symbol}, optional)": "권당 가격 ({symbol}, 선택)",
   "Preis unbekannt": "가격 미정",
   "Preis ändern": "가격 변경",
+  "Preis ändern: {title} {volume}, {price}": "가격 변경: {title} {volume}, {price}",
   "Preise & Detailangaben": "가격 & 상세 정보",
   "Preise, Termine und Cover kommen aus der Manga-Passion-Edition „{edition}“.": "가격, 일정, 표지는 Manga Passion 판 “{edition}”에서 가져와요.",
   "Preis{hint}": "가격{hint}",
@@ -2761,6 +2766,7 @@
   "Rückgängig machen": "되돌리기",
   "Rückgängig machen fehlgeschlagen": "되돌리지 못했어요",
   "Rückgängig: Snapshot „{snapshot}“ (Vor Wiederherstellung) – in den nächsten 30 Minuten über „Rückgängig machen“ in diesem Dialog.": "되돌리기: 스냅샷 “{snapshot}”(복원 전) – 앞으로 30분 안에 이 대화상자의 “되돌리기”로 가능해요.",
+  "Rückgängig: {title} {volume}": "실행 취소: {title} {volume}",
   "Sammelbearbeitung": "일괄 편집",
   "Sammelbearbeitung fehlgeschlagen": "일괄 편집에 실패했어요",
   "Sammelstand filtern": "수집 현황 필터",
@@ -2832,6 +2838,7 @@
   "Schnellzugriff": "빠른 이동",
   "Schon angekommen?": "벌써 도착했나요?",
   "Schon bestellt in: {places}": "이미 주문함: {places}",
+  "Schon erschienen": "이미 발매됨",
   "Schon gescannt": "이미 스캔함",
   "Schon gesehen: {names}": "이미 봄: {names}",
   "Schon im Haushalt, wird übersprungen": "가정에 이미 있어서 건너뛰어요",
@@ -3501,12 +3508,14 @@
   "Webtoon": "웹툰",
   "Webtoon (Kapitel)": "웹툰(화)",
   "Webtoons": "웹툰",
+  "Weder in deiner Sammlung noch in deiner Anime-Liste.": "컬렉션에도 애니 목록에도 없습니다.",
   "Weg zurück (README)": "되돌리는 방법 (README)",
   "Weil du {titles} mochtest": "{titles}을(를) 좋아하셔서",
   "Weiter": "다음",
   "Weiter auf Crunchyroll": "Crunchyroll에서 이어보기",
   "Weiter mit Band {volume}": "{volume}권부터 계속",
   "Weiter mit Band {volume} · {unread} ungelesen": "{volume}권부터 계속 · 안 읽음 {unread}권",
+  "Weiter mit {month}": "{month}(으)로 계속",
   "Weiter mit {volume}": "{volume}부터 계속",
   "Weiter scannen": "계속 스캔",
   "Weiter sind: {names} – bei Spoilern aufpassen.": "앞서 있는 사람: {names} – 스포일러에 주의하세요.",
@@ -3820,6 +3829,7 @@
   "läuft": "진행 중",
   "manuell": "직접 입력",
   "max. Preis": "최대 가격",
+  "max. {price}": "최대 {price}",
   "maximal {max}": "최대 {max}",
   "maximal {max} Zeichen": "최대 {max}자",
   "maximal {max} Zeichen je Bild": "이미지당 최대 {max}자",
@@ -4133,6 +4143,9 @@
   "{n} Band gehört dir nicht oder ist schon verliehen und wird übersprungen.|{n} Bände gehören dir nicht oder sind schon verliehen und werden übersprungen.": {
     "other": "{n}권은 내 것이 아니거나 이미 빌려줘서 건너뛰어요."
   },
+  "{n} Band gekauft|{n} Bände gekauft": {
+    "other": "{n}권을 구매했습니다"
+  },
   "{n} Band gespeichert|{n} Bände gespeichert": {
     "other": "{n}권 저장됨"
   },
@@ -4338,6 +4351,9 @@
   "{n} vorgemerkter Kauf wurde vom Server abgelehnt.|{n} vorgemerkte Käufe wurden vom Server abgelehnt.": {
     "other": "대기 중이던 구매 {n}건이 서버에서 거부되었어요."
   },
+  "{n} weiteren Band zeigen|{n} weitere Bände zeigen": {
+    "other": "{n}권 더 보기"
+  },
   "{n} weiteres Exemplar|{n} weitere Exemplare": {
     "other": "추가 사본 {n}권"
   },
@@ -4450,6 +4466,7 @@
   "{volumes} ({total}) hat nur ein Kaufjahr und fehlt im Monatsdiagramm.|{volumes} ({total}) haben nur ein Kaufjahr und fehlen im Monatsdiagramm.": {
     "other": "{volumes} ({total})에 구매 연도만 있어 월별 차트에 포함되지 않아요."
   },
+  "{volumes} bis {date}": "{date}까지 {volumes}",
   "{volumes} im Besitz (Ø {price}/Band)": "보유 {volumes} (권당 평균 {price})",
   "{volumes} im Besitz (Ø {price}/Band, {unpriced} ohne Preis)": "보유 {volumes} (권당 평균 {price}, 가격 없음 {unpriced})",
   "{volumes} importieren": "{volumes} 가져오기",
@@ -4467,6 +4484,7 @@
   "{volume} an {name} verliehen": "{volume}을(를) {name}에게 빌려줬어요",
   "{volume} auswählen": "{volume} 선택",
   "{volume} bearbeiten": "{volume} 편집",
+  "{volume} gekauft": "{volume} 구매함",
   "{volume} löschen": "{volume} 삭제",
   "{volume} steht auch normal auf der Liste": "{volume}도 일반판으로 목록에 있어요",
   "{volume} verleihen": "{volume} 빌려주기",

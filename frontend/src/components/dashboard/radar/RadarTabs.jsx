@@ -1,17 +1,33 @@
 import { Globe, Package, ExternalLink } from 'lucide-react';
 import { t, tc } from '../../../i18n/index.js';
 
-const TAB_BASE = 'min-w-0 flex-1 sm:flex-initial flex items-center justify-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs font-semibold transition-all';
+const TAB_BASE = 'min-w-0 min-h-[36px] flex-1 sm:flex-initial flex items-center justify-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs font-semibold transition-all';
 const TAB_ACTIVE = 'bg-gradient-to-r from-brand-800 to-brand-700 text-white shadow-md shadow-sky-600/30';
 const TAB_IDLE = 'text-slate-400 hover:text-slate-200';
 const SUB_VIEWS = ['passion', 'personal'];
 export const RADAR_PANEL_ID = 'radar-tabpanel';
 export const radarTabId = (view) => `radar-tab-${view}`;
 
+/** Source of the calendar: the month on manga-passion.de. */
+export function MangaPassionLink({ year, month, children = 'manga-passion.de', className = '' }) {
+  return (
+    <a
+      href={`https://www.manga-passion.de/manga?year=${year}&month=${month}`}
+      target="_blank"
+      rel="noreferrer"
+      className={`text-sky-400 hover:text-sky-300 flex items-center gap-1 hover:underline font-medium ${className}`}
+    >
+      {children} <ExternalLink className="w-3 h-3" />
+      <span className="sr-only">{t('(öffnet in neuem Tab)')}</span>
+    </a>
+  );
+}
+
 /**
  * Switch between the Manga-Passion calendar and the personal pre-order radar. Short labels below lg, where the
- * full ones would wrap. `mpCount` is null while the selected month is not loaded. `scope` (the shelf chip) stands at the
- * right end in the personal radar, where the calendar names its source, so the tabs keep their place on a switch.
+ * full ones would wrap. `mpCount` is null while the selected month is not loaded; phones show it below the month instead.
+ * `scope` (the shelf chip) stands at the right end in the personal radar, where the calendar names its source, so the tabs
+ * keep their place on a switch. On phones the source stands below the list (MangaPassionLink).
  */
 export default function RadarTabs({
   radarSubView,
@@ -20,7 +36,8 @@ export default function RadarTabs({
   mpCount,
   mpYear,
   mpMonth,
-  scope = null
+  scope = null,
+  narrow = false
 }) {
   const tabProps = (view) => ({
     id: radarTabId(view),
@@ -44,7 +61,7 @@ export default function RadarTabs({
   };
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-1.5 bg-slate-900/90 rounded-2xl border border-slate-800 shadow-inner">
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 sm:p-1.5 sm:bg-slate-900/90 sm:rounded-2xl sm:border sm:border-slate-800 sm:shadow-inner">
       <div role="tablist" aria-label={t('Release-Radar')} onKeyDown={onKeyDown} className="flex items-stretch gap-1.5 p-1 bg-slate-950/80 rounded-xl border border-slate-800/80 w-full sm:w-auto">
         <button
           {...tabProps('passion')}
@@ -53,7 +70,7 @@ export default function RadarTabs({
           <Globe className="w-3.5 h-3.5 text-sky-400 shrink-0" />
           <span className="lg:hidden whitespace-nowrap truncate">{tc('short', 'Neuheiten')}</span>
           <span className="hidden lg:inline whitespace-nowrap">{t('Deutsche Neuheiten (Manga Passion)')}</span>
-          {mpCount != null && (
+          {mpCount != null && !narrow && (
             <span className="shrink-0 bg-sky-500/20 text-sky-200 text-[10px] px-2 py-0.5 rounded-full font-mono font-bold">
               {mpCount}
             </span>
@@ -74,18 +91,10 @@ export default function RadarTabs({
         </button>
       </div>
 
-      {radarSubView === 'passion' && (
+      {radarSubView === 'passion' && !narrow && (
         <div className="flex items-center gap-2 px-2 text-xs text-slate-400">
           <span className="hidden md:inline">{t('Live-Daten via:')}</span>
-          <a
-            href={`https://www.manga-passion.de/manga?year=${mpYear}&month=${mpMonth}`}
-            target="_blank"
-            rel="noreferrer"
-            className="text-sky-400 hover:text-sky-300 flex items-center gap-1 hover:underline font-medium"
-          >
-            manga-passion.de <ExternalLink className="w-3 h-3" />
-            <span className="sr-only">{t('(öffnet in neuem Tab)')}</span>
-          </a>
+          <MangaPassionLink year={mpYear} month={mpMonth} />
         </div>
       )}
       {radarSubView === 'personal' && scope && <div className="flex items-center gap-2 px-2 min-w-0 text-xs">{scope}</div>}

@@ -17,6 +17,8 @@ const CHUNK_RELOAD_GUARD_MS = 30000;
 export const STARTUP_TIMEOUT_MS = TIMEOUTS.auth;
 export const BEFORE_LOGOUT_EVENT = 'mangashelf:before-logout';
 export const PURCHASE_RECORDED_EVENT = 'mangashelf:purchase-recorded';
+// "Rückgängig" after the shopping list was left (utils/purchaseUndo.js): { volumeIds, list }
+export const PURCHASE_UNDONE_EVENT = 'mangashelf:purchase-undone';
 const BEFORE_LOGOUT_TIMEOUT_MS = 10000;
 
 // i18n

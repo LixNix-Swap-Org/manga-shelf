@@ -114,6 +114,28 @@ export const groupMpItemsByDate = (items) => {
     }));
 };
 
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * Splits the day groups of the current month: `past` are the days before today, `next` starts at the next date (month-only
+ * and undated entries included). `current` false (another month was chosen): everything stays in `next`.
+ */
+export const splitMpGroups = (groups, { current, today = localISODate() }) => {
+  if (!current) return { past: [], next: groups };
+  const isPast = (group) => DAY_RE.test(group.dateKey) && isReleasedDate(group.dateKey, today);
+  return { past: groups.filter(isPast), next: groups.filter((group) => !isPast(group)) };
+};
+
+/** 'heute' | 'morgen' for a release day (YYYY-MM-DD), else ''. */
+export const relativeDayTag = (dateKey, now = new Date()) => {
+  if (dateKey === localISODate(now)) return t('heute');
+  if (dateKey === localISODate(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1))) return t('morgen');
+  return '';
+};
+
+/** Heading of a day group without the year ('Dienstag, 29. Dezember'); month-only and undated groups keep their label. */
+export const mpDayLabel = (group) => (DAY_RE.test(group.dateKey) ? formatDate(group.dateKey, { long: true, year: false }) : group.dateLabel);
+
 const radarSearchIndex = createSearch(item => ({
   primary: [item.manga_title],
   secondary: [item.volume_number, item.effective_publisher]

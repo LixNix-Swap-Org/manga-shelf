@@ -119,7 +119,6 @@
   "Aktuell verknüpfte Edition": "Currently linked edition",
   "Aktuelle Auswahl merken": "Save current selection",
   "Aktuelle Gesamtsicherung als ZIP herunterladen": "Download a full backup of the current state as ZIP",
-  "Aktueller Monat": "Current month",
   "Aktuelles Cover": "Current cover",
   "Aktuelles Passwort": "Current password",
   "Akzeptabel": "Acceptable",
@@ -202,6 +201,7 @@
     "other": "As a reader: you see the {n} series on this shelf. The members then see your reading progress on them."
   },
   "Als Leser: du siehst die Reihen dieses Regals, sobald es welche hat. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": "As a reader: you see the series of this shelf once it has some. The members then see your reading status for these series.",
+  "Als Manga hast du „{q}“ noch nicht in der Sammlung.": "“{q}” is not in your collection as a manga yet.",
   "Als Verwalter: du kannst Reihen in dieses noch leere Regal legen und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei seinen Reihen.": "As a manager: you can put series on this still empty shelf and invite people. The members then see your reading status for its series.",
   "Als Verwalter: du kannst die Reihe ändern und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei dieser Reihe.|Als Verwalter: du kannst die {n} Reihen ändern und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": {
     "one": "As a manager: you can change the series and invite people. The members then see your reading progress on it.",
@@ -675,6 +675,8 @@
   "Bis Band": "To volume",
   "Bis Band X als gelesen": "Read up to volume X",
   "Bis einschließlich Band-Nummer": "Up to and including volume number",
+  "Bis zum Monatsende kommt mit diesen Filtern nichts mehr.": "Nothing else comes out by the end of the month with these filters.",
+  "Bis zum Monatsende kommt nichts mehr.": "Nothing else comes out by the end of the month.",
   "Bisher ist {n} Folge ausgestrahlt – mehr geht noch nicht.|Bisher sind {n} Folgen ausgestrahlt – mehr geht noch nicht.": {
     "one": "{n} episode has aired so far – no more yet.",
     "other": "{n} episodes have aired so far – no more yet."
@@ -866,6 +868,7 @@
   "Daten konnten nicht gespeichert werden": "Data could not be saved",
   "Daten neu laden": "Reload data",
   "Daten von TMDB. Termine für Deutschland, sonst für die USA.": "Data from TMDB. Dates for Germany, otherwise for the USA.",
+  "Daten von {source}": "Data from {source}",
   "Daten: TMDB": "Data: TMDB",
   "Datenbank": "Database",
   "Datenbank ist beschädigt ({result})": "Database is damaged ({result})",
@@ -1482,6 +1485,7 @@
   "Filme und Serien in der Suche des Anime-Tabs, mit Postern, Staffeln und IMDb-Link. Ohne Schlüssel gibt es keine TMDB-Treffer.": "Movies and TV series in the anime tab's search, with posters, seasons and an IMDb link. Without a key there are no TMDB results.",
   "Filter": "Filters",
   "Filter & Suche zurücksetzen": "Reset filters & search",
+  "Filter ({n} aktiv)": "Filters ({n} active)",
   "Filter ({n} geändert)": "Filters ({n} changed)",
   "Filter und Suche zurücksetzen": "Reset filters and search",
   "Filter zurücksetzen": "Reset filters",
@@ -1981,10 +1985,10 @@
   "Keine Termine in den nächsten 60 Tagen.": "No dates in the next 60 days.",
   "Keine Treffer für diese Auswahl.": "No matches for this selection.",
   "Keine Treffer für diese Filter": "No matches for these filters",
+  "Keine Treffer für „{q}“": "No matches for “{q}”",
   "Keine Treffer gefunden": "No matches found",
   "Keine Treffer gefunden.": "No matches found.",
   "Keine Treffer in deiner Sammlung.": "No matches in your collection.",
-  "Keine Treffer – Enter durchsucht weiter die Sammlung.": "No matches – Enter still searches the collection.",
   "Keine Treffer. Ein Eintrag lässt sich auch unter „Manuell“ anlegen.": "No matches. You can also create an entry under “Manual”.",
   "Keine Verbindung zum Server.": "No connection to the server.",
   "Keine Verbindung zum Server. Bei großen Backups kann auch das Upload-Limit eines Proxys die Ursache sein.": "No connection to the server. With large backups, a proxy's upload limit can also be the cause.",
@@ -2676,6 +2680,7 @@
   "Preis pro Band ({symbol}, optional)": "Price per volume ({symbol}, optional)",
   "Preis unbekannt": "Price unknown",
   "Preis ändern": "Change price",
+  "Preis ändern: {title} {volume}, {price}": "Change price: {title} {volume}, {price}",
   "Preise & Detailangaben": "prices & details",
   "Preise, Termine und Cover kommen aus der Manga-Passion-Edition „{edition}“.": "Prices, dates and covers come from the Manga Passion edition “{edition}”.",
   "Preis{hint}": "Price{hint}",
@@ -2814,6 +2819,7 @@
   "Rückgängig machen": "Undo",
   "Rückgängig machen fehlgeschlagen": "Undo failed",
   "Rückgängig: Snapshot „{snapshot}“ (Vor Wiederherstellung) – in den nächsten 30 Minuten über „Rückgängig machen“ in diesem Dialog.": "Undo: snapshot “{snapshot}” (Before restore) – within the next 30 minutes via “Undo” in this dialog.",
+  "Rückgängig: {title} {volume}": "Undo: {title} {volume}",
   "Sammelbearbeitung": "Bulk edit",
   "Sammelbearbeitung fehlgeschlagen": "Bulk edit failed",
   "Sammelstand filtern": "Filter by collection status",
@@ -2885,6 +2891,7 @@
   "Schnellzugriff": "Quick access",
   "Schon angekommen?": "Arrived yet?",
   "Schon bestellt in: {places}": "Already ordered in: {places}",
+  "Schon erschienen": "Already released",
   "Schon gescannt": "Already scanned",
   "Schon gesehen: {names}": "Already seen: {names}",
   "Schon im Haushalt, wird übersprungen": "Already in the household, will be skipped",
@@ -3562,12 +3569,14 @@
   "Webtoon": "Webtoon",
   "Webtoon (Kapitel)": "Webtoon (chapters)",
   "Webtoons": "Webtoons",
+  "Weder in deiner Sammlung noch in deiner Anime-Liste.": "Neither in your collection nor in your anime list.",
   "Weg zurück (README)": "How to go back (README)",
   "Weil du {titles} mochtest": "Because you liked {titles}",
   "Weiter": "Next",
   "Weiter auf Crunchyroll": "Continue on Crunchyroll",
   "Weiter mit Band {volume}": "Continue with volume {volume}",
   "Weiter mit Band {volume} · {unread} ungelesen": "Continue with volume {volume} · {unread} unread",
+  "Weiter mit {month}": "Continue with {month}",
   "Weiter mit {volume}": "Continue with {volume}",
   "Weiter scannen": "Continue scanning",
   "Weiter sind: {names} – bei Spoilern aufpassen.": "Further along: {names} – watch out for spoilers.",
@@ -3887,6 +3896,7 @@
   "läuft": "current",
   "manuell": "manual",
   "max. Preis": "max. price",
+  "max. {price}": "max. {price}",
   "maximal {max}": "at most {max}",
   "maximal {max} Zeichen": "at most {max} characters",
   "maximal {max} Zeichen je Bild": "at most {max} characters per image",
@@ -4217,6 +4227,10 @@
     "one": "{n} volume is not yours or is already lent out and will be skipped.",
     "other": "{n} volumes are not yours or are already lent out and will be skipped."
   },
+  "{n} Band gekauft|{n} Bände gekauft": {
+    "one": "{n} volume bought",
+    "other": "{n} volumes bought"
+  },
   "{n} Band gespeichert|{n} Bände gespeichert": {
     "one": "{n} volume saved",
     "other": "{n} volumes saved"
@@ -4490,6 +4504,10 @@
     "one": "{n} queued purchase was rejected by the server.",
     "other": "{n} queued purchases were rejected by the server."
   },
+  "{n} weiteren Band zeigen|{n} weitere Bände zeigen": {
+    "one": "Show {n} more volume",
+    "other": "Show {n} more volumes"
+  },
   "{n} weiteres Exemplar|{n} weitere Exemplare": {
     "one": "{n} extra copy",
     "other": "{n} extra copies"
@@ -4618,6 +4636,7 @@
     "one": "{volumes} ({total}) has only a purchase year and is missing from the monthly chart.",
     "other": "{volumes} ({total}) have only a purchase year and are missing from the monthly chart."
   },
+  "{volumes} bis {date}": "{volumes} up to {date}",
   "{volumes} im Besitz (Ø {price}/Band)": "{volumes} owned (Ø {price}/volume)",
   "{volumes} im Besitz (Ø {price}/Band, {unpriced} ohne Preis)": "{volumes} owned (Ø {price}/volume, {unpriced} without price)",
   "{volumes} importieren": "Import {volumes}",
@@ -4637,6 +4656,7 @@
   "{volume} an {name} verliehen": "{volume} lent to {name}",
   "{volume} auswählen": "Select {volume}",
   "{volume} bearbeiten": "Edit {volume}",
+  "{volume} gekauft": "{volume} bought",
   "{volume} löschen": "Delete {volume}",
   "{volume} steht auch normal auf der Liste": "{volume} is on the list in the regular edition too",
   "{volume} verleihen": "Lend {volume}",

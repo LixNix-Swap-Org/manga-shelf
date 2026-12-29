@@ -6,28 +6,30 @@ import { t } from '../../../i18n/index.js';
 const LightboxGallery = lazy(() => import('../../detail/LightboxGallery'));
 
 const SIZE = 'w-24 h-36 sm:w-28 sm:h-[10.5rem]';
+const SMALL = 'w-[66px] h-[95px]';
 
-const COVER_FALLBACK = (
-  <div aria-hidden="true" className={`${SIZE} bg-slate-800 rounded-xl flex items-center justify-center text-slate-400`}>
+const coverFallback = (size) => (
+  <div aria-hidden="true" className={`${size} bg-slate-800 rounded-xl flex items-center justify-center text-slate-400`}>
     <BookOpen className="w-7 h-7" />
   </div>
 );
 
-/** Radar cover; a tap opens it full size in the gallery (only while an image could be loaded). */
-export default function RadarCover({ src, title, subtitle }) {
+/** Radar cover (`small`: the flat phone card); a tap opens it full size in the gallery (only while an image could be loaded). */
+export default function RadarCover({ src, title, subtitle, small = false }) {
+  const size = small ? SMALL : SIZE;
   const [failed, setFailed] = useState(() => new Set());
   const [lightbox, setLightbox] = useState(null);
   // failures live here, not in CoverImage: switching from button to plain frame remounts the image
   const candidates = (Array.isArray(src) ? src : [src]).filter((url) => typeof url === 'string' && url && !failed.has(url));
   const current = candidates[0];
-  const frame = 'shrink-0 relative overflow-hidden rounded-xl border border-slate-800 bg-slate-950 shadow-md';
+  const frame = 'shrink-0 self-start relative overflow-hidden rounded-xl border border-slate-800 bg-slate-950 shadow-md';
   const image = (
     <CoverImage
       src={candidates}
       alt={title}
-      fallback={COVER_FALLBACK}
+      fallback={coverFallback(size)}
       onFail={(url) => setFailed((prev) => new Set(prev).add(url))}
-      className={`${SIZE} object-cover group-hover/thumb:scale-105 transition-transform duration-300`}
+      className={`${size} object-cover group-hover/thumb:scale-105 transition-transform duration-300`}
     />
   );
 

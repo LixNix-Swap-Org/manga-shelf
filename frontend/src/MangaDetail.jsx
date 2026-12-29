@@ -33,7 +33,7 @@ import useAccountDefaults from './hooks/useAccountDefaults';
 import useVolumeGallery from './hooks/useVolumeGallery';
 import useShelfLayout from './hooks/useShelfLayout';
 import useDetailKeyboard from './hooks/useDetailKeyboard';
-import { PURCHASE_RECORDED_EVENT } from './appShell';
+import { PURCHASE_RECORDED_EVENT, PURCHASE_UNDONE_EVENT } from './appShell';
 import { apiFetch, readJson, TIMEOUTS } from './utils/api';
 import { readCache, cacheOwner, LIST_KEY } from './utils/dataCache';
 import { OUTBOX_SYNCED_EVENT } from './utils/outbox';
@@ -188,13 +188,18 @@ export default function MangaDetail({ user, onUnauthorized }) {
 
   // A quick buy from the shopping list can land after this page loaded (sent when the list view closed)
   const purchaseRefetchRef = useRef(null);
-  purchaseRefetchRef.current = (volumeId) => {
-    if (!manga || volumes.some((v) => String(v.id) === String(volumeId))) fetchManga();
+  purchaseRefetchRef.current = (...volumeIds) => {
+    if (!manga || volumes.some((v) => volumeIds.some((volumeId) => String(v.id) === String(volumeId)))) fetchManga();
   };
   useEffect(() => {
     const onPurchase = (event) => purchaseRefetchRef.current(event.detail?.volumeId);
+    const onUndone = (event) => purchaseRefetchRef.current(...(event.detail?.volumeIds || []));
     window.addEventListener(PURCHASE_RECORDED_EVENT, onPurchase);
-    return () => window.removeEventListener(PURCHASE_RECORDED_EVENT, onPurchase);
+    window.addEventListener(PURCHASE_UNDONE_EVENT, onUndone);
+    return () => {
+      window.removeEventListener(PURCHASE_RECORDED_EVENT, onPurchase);
+      window.removeEventListener(PURCHASE_UNDONE_EVENT, onUndone);
+    };
   }, []);
 
   // queued changes replayed by the outbox can belong to this series

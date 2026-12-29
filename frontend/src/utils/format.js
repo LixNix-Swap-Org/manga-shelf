@@ -93,15 +93,17 @@ const localDate = (y, m, d = 1) => {
 
 /**
  * Release-style dates: 'YYYY-MM-DD' -> '12.11.2026', 'YYYY-MM' -> '11/2026', 'YYYY' -> '2026'.
- * With { long: true }: 'Donnerstag, 12. November 2026' / 'November 2026'. Other text is returned trimmed, null as ''.
+ * With { long: true }: 'Donnerstag, 12. November 2026' / 'November 2026'; a day with { long: true, year: false }:
+ * 'Donnerstag, 12. November'. Other text is returned trimmed, null as ''.
  */
-export function formatDate(value, { long = false } = {}) {
+export function formatDate(value, { long = false, year = true } = {}) {
   if (value === null || value === undefined) return '';
   const s = String(value).trim();
   let m = ISO_DAY.exec(s);
   if (m) {
     const date = localDate(m[1], m[2], m[3]);
     if (!date) return s;
+    if (long && !year) return dateFormat({ weekday: 'long', day: 'numeric', month: 'long' }).format(date);
     return dateFormat(long
       ? { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' }
       : { day: '2-digit', month: '2-digit', year: 'numeric' }).format(date);
@@ -121,6 +123,13 @@ export function formatDayMonth(date, now = new Date()) {
   if (Number.isNaN(d.getTime())) return '';
   const withYear = d.getFullYear() !== now.getFullYear();
   return dateFormat(withYear ? { day: '2-digit', month: '2-digit', year: 'numeric' } : { day: '2-digit', month: '2-digit' }).format(d);
+}
+
+/** 'YYYY-MM-DD' -> '23. Dez.'; other text unchanged. */
+export function formatShortDay(value) {
+  const m = ISO_DAY.exec(String(value ?? '').trim());
+  const date = m && localDate(m[1], m[2], m[3]);
+  return date ? dateFormat({ day: 'numeric', month: 'short' }).format(date) : String(value ?? '');
 }
 
 /** '14:05'. */

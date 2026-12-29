@@ -3,12 +3,12 @@ import {
   loadUser, getClearGeneration, readShoppingCache, readShoppingCacheTimestamp, writeShoppingCache, updateShoppingCache,
   invalidateIsbnIndex
 } from '../utils/offlineStore';
-import { discardLegacyQueue, withoutVolumes, localToday } from '../utils/shoppingQueue';
+import { discardLegacyQueue, withoutVolumes, withVolumesBack, localToday } from '../utils/shoppingQueue';
 import {
   getOutbox, outboxScope, submitChange, isPurchaseEntry, applyChangeToCaches, OUTBOX_SYNCED_EVENT
 } from '../utils/outbox';
 import { useOutboxPending } from '../app/useOutbox';
-import { PURCHASE_RECORDED_EVENT } from '../appShell';
+import { PURCHASE_RECORDED_EVENT, PURCHASE_UNDONE_EVENT } from '../appShell';
 import { apiFetch, readJson, MESSAGES, sessionEndAnnounced } from '../utils/api';
 import { notify } from '../utils/notify';
 import { haptic } from '../utils/haptics';
@@ -142,6 +142,18 @@ export default function useShoppingList({ user, setNetworkOffline, fetchMangas, 
     return () => window.removeEventListener(OUTBOX_SYNCED_EVENT, onSynced);
   });
 
+  // "Rückgängig" after the list was left: the volumes are missing again, also while the server cannot be asked
+  useEffect(() => {
+    const onUndone = (event) => {
+      const { volumeIds, list } = event.detail || {};
+      setShoppingData((prev) => withVolumesBack(prev, list, volumeIds));
+      fetchShoppingList();
+      fetchMangas();
+    };
+    window.addEventListener(PURCHASE_UNDONE_EVENT, onUndone);
+    return () => window.removeEventListener(PURCHASE_UNDONE_EVENT, onUndone);
+  });
+
   const fallBackToCache = (unreachable) => {
     const cached = readShoppingCache();
     if (cached) setShoppingData((prev) => prev ?? cached);
@@ -223,8 +235,9 @@ export default function useShoppingList({ user, setNetworkOffline, fetchMangas, 
    * { batch: true } nothing is alerted or refetched and the result is batchResult(); a 404 drops the volume.
    * `price`: what was really paid (own copy), else the volume's list price counts.
    * `mangaId` names the series of a volume that is not on the list (a scanned volume), so the stored copies follow too.
+   * `onAnswer` gets the server's answer of a purchase that was sent (what an undo needs, utils/purchaseUndo.js).
    */
-  const handleQuickBuy = async (volumeId, { batch = false, mangaId = null, targetUserId, price } = {}) => {
+  const handleQuickBuy = async (volumeId, { batch = false, mangaId = null, targetUserId, price, onAnswer } = {}) => {
     const done = (status, error = '', httpStatus = null, code = null) => {
       if (!batch) {
         if (status === 'failed' && error) notify.error(error);
@@ -266,6 +279,7 @@ export default function useShoppingList({ user, setNetworkOffline, fetchMangas, 
         const recorded = recordPurchaseLocally(volumeId, change, id, false, mangaId);
         markBought(volumeId);
         await recorded;
+        if (onAnswer) onAnswer(await readJson(res));
         if (!batch) {
           fetchMangas();
           fetchShoppingList();

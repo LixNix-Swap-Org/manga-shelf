@@ -193,6 +193,8 @@ export default function DashboardHeader({
   searchInputRef,
   searchScope = null,
   quickOnline = null,
+  animeList = null,
+  onOpenAnime,
   setMobileMenuOpen,
   setSearch,
   setView,
@@ -330,6 +332,7 @@ export default function DashboardHeader({
         id: 'search-shelf',
         label: t('„{query}“ in der Sammlung zeigen', { query: typed }),
         hint: t('Suche'),
+        needsSeries: true,
         run: () => { setView('shelf'); setSearch(search); }
       });
     }
@@ -366,8 +369,8 @@ export default function DashboardHeader({
     }))
   }));
   const quick = useMemo(
-    () => (quickOpen ? quickAccessEntries({ query: search, mangas, recentIds: getRecentSeries(user?.id), actions: quickActions }) : { sections: [], items: [] }),
-    [quickOpen, search, mangas, user?.id, quickActions]
+    () => (quickOpen ? quickAccessEntries({ query: search, mangas, recentIds: getRecentSeries(user?.id), actions: quickActions, animeList, onAllAnime: () => setView('anime') }) : { sections: [], items: [] }),
+    [quickOpen, search, mangas, user?.id, quickActions, animeList, setView]
   );
   const activeQuick = quickIndex >= 0 && quickIndex < quick.items.length ? quickIndex : -1;
   useEffect(() => { setQuickIndex(-1); }, [search, quickOpen]);
@@ -377,6 +380,7 @@ export default function DashboardHeader({
     searchInputRef.current?.blur();
     if (search) setSearch('');
     if (item.kind === 'series') onOpenSeries?.(item.manga.id);
+    else if (item.kind === 'anime') onOpenAnime?.(item.anime);
     else item.run?.();
   };
 
@@ -558,12 +562,15 @@ export default function DashboardHeader({
                 chooseQuick(quick.items[activeQuick]);
                 return;
               }
-              // "Enter öffnen" without a chosen entry: exactly one matching series opens at once
+              // "Enter öffnen" without a chosen entry: exactly one matching series opens at once, without a series the only
+              // anime hit
               if (e.key === 'Enter' && quickOpen && !searchOnline && search.trim()) {
-                const series = quick.items.filter((item) => item.kind === 'series');
-                if (series.length === 1) {
+                const ofKind = (kind) => quick.items.filter((item) => item.kind === kind);
+                const series = ofKind('series');
+                const single = series.length ? series : ofKind('anime');
+                if (single.length === 1) {
                   e.preventDefault();
-                  chooseQuick(series[0]);
+                  chooseQuick(single[0]);
                   return;
                 }
               }
@@ -626,6 +633,8 @@ export default function DashboardHeader({
                 onHover={setQuickIndex}
                 onClose={() => searchInputRef.current?.blur()}
                 narrow={narrow}
+                query={String(search || '').trim()}
+                animeSearched={Array.isArray(animeList)}
                 anchorRef={searchInputRef}
                 showAll={String(search || '').trim() ? {
                   count: matchCount,

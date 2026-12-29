@@ -442,7 +442,7 @@ describe('DashboardHeader', () => {
   });
 
   it('typing in the header search on another view stays there; the list or Enter shows the shelf with the search', () => {
-    const { props, rerender } = renderHeader({ activeMainView: 'shopping' });
+    const { props, rerender } = renderHeader({ activeMainView: 'shopping', mangas: [{ id: 1, title: 'Berserk' }, { id: 2, title: 'Berserk Deluxe' }] });
     const input = document.getElementById('main-search-input');
     fireEvent.focus(input);
     fireEvent.change(input, { target: { value: 'Berserk' } });
@@ -459,6 +459,14 @@ describe('DashboardHeader', () => {
     props.setView.mockClear();
     fireEvent.keyDown(input, { key: 'Enter' });
     expect(props.setView).toHaveBeenCalledWith('shelf');
+  });
+
+  it('on another view a search without a matching series offers no way to an empty shelf', () => {
+    const { props, rerender } = renderHeader({ activeMainView: 'shopping', mangas: [{ id: 1, title: 'Berserk' }], animeList: [] });
+    fireEvent.focus(document.getElementById('main-search-input'));
+    rerender(<DashboardHeader {...props} search="kaiju nr 8" />);
+    expect(screen.queryByText('„kaiju nr 8“ in der Sammlung zeigen')).toBeNull();
+    expect(screen.getByText('Keine Treffer für „kaiju nr 8“')).toBeTruthy();
   });
 
   it('on the shelf the list offers no „in der Sammlung zeigen“', () => {

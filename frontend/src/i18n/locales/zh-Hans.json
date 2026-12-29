@@ -114,7 +114,6 @@
   "Aktuell verknüpfte Edition": "当前关联的版本",
   "Aktuelle Auswahl merken": "保存当前选择",
   "Aktuelle Gesamtsicherung als ZIP herunterladen": "将当前状态的完整备份下载为 ZIP",
-  "Aktueller Monat": "本月",
   "Aktuelles Cover": "当前封面",
   "Aktuelles Passwort": "当前密码",
   "Akzeptabel": "尚可",
@@ -195,6 +194,7 @@
     "other": "作为读者：你可以看到这个书架的 {n} 个系列。成员随后会看到你在这些系列中的阅读进度。"
   },
   "Als Leser: du siehst die Reihen dieses Regals, sobald es welche hat. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": "作为读者：书架有系列后你就能看到。成员随后会看到你在这些系列上的阅读进度。",
+  "Als Manga hast du „{q}“ noch nicht in der Sammlung.": "你的收藏中还没有漫画“{q}”。",
   "Als Verwalter: du kannst Reihen in dieses noch leere Regal legen und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei seinen Reihen.": "作为管理者：你可以把系列放到这个还空着的书架上并邀请他人。成员随后会看到你在其系列上的阅读进度。",
   "Als Verwalter: du kannst die Reihe ändern und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei dieser Reihe.|Als Verwalter: du kannst die {n} Reihen ändern und Leute einladen. Die Mitglieder sehen dann deinen Lesestand bei diesen Reihen.": {
     "other": "作为管理者：你可以更改 {n} 个系列并邀请他人。成员随后会看到你在这些系列中的阅读进度。"
@@ -653,6 +653,8 @@
   "Bis Band": "到第几卷",
   "Bis Band X als gelesen": "读到第 X 卷为止标记为已读",
   "Bis einschließlich Band-Nummer": "截至（含）该卷号",
+  "Bis zum Monatsende kommt mit diesen Filtern nichts mehr.": "按这些筛选条件，本月底前不再有新书。",
+  "Bis zum Monatsende kommt nichts mehr.": "本月底前不再有新书。",
   "Bisher ist {n} Folge ausgestrahlt – mehr geht noch nicht.|Bisher sind {n} Folgen ausgestrahlt – mehr geht noch nicht.": {
     "other": "目前已播出 {n} 集，暂时不能再多。"
   },
@@ -839,6 +841,7 @@
   "Daten konnten nicht gespeichert werden": "无法保存数据",
   "Daten neu laden": "重新加载数据",
   "Daten von TMDB. Termine für Deutschland, sonst für die USA.": "数据来自 TMDB。显示德国的日期，没有时显示美国的。",
+  "Daten von {source}": "数据来源：{source}",
   "Daten: TMDB": "数据：TMDB",
   "Datenbank": "数据库",
   "Datenbank ist beschädigt ({result})": "数据库已损坏（{result}）",
@@ -1447,6 +1450,7 @@
   "Filme und Serien in der Suche des Anime-Tabs, mit Postern, Staffeln und IMDb-Link. Ohne Schlüssel gibt es keine TMDB-Treffer.": "在动画标签页的搜索中提供电影和剧集，附带海报、季数和 IMDb 链接。没有密钥就不会有 TMDB 结果。",
   "Filter": "筛选",
   "Filter & Suche zurücksetzen": "重置筛选和搜索",
+  "Filter ({n} aktiv)": "筛选（{n} 项生效）",
   "Filter ({n} geändert)": "筛选（已更改 {n} 项）",
   "Filter und Suche zurücksetzen": "重置筛选和搜索",
   "Filter zurücksetzen": "重置筛选",
@@ -1939,10 +1943,10 @@
   "Keine Termine in den nächsten 60 Tagen.": "未来 60 天内没有日期。",
   "Keine Treffer für diese Auswahl.": "此选择下没有结果。",
   "Keine Treffer für diese Filter": "没有符合这些筛选条件的结果",
+  "Keine Treffer für „{q}“": "没有找到“{q}”",
   "Keine Treffer gefunden": "未找到结果",
   "Keine Treffer gefunden.": "未找到结果。",
   "Keine Treffer in deiner Sammlung.": "你的收藏中没有匹配项。",
-  "Keine Treffer – Enter durchsucht weiter die Sammlung.": "没有结果 – 按 Enter 仍会搜索收藏。",
   "Keine Treffer. Ein Eintrag lässt sich auch unter „Manuell“ anlegen.": "没有结果。也可以在“手动”下创建条目。",
   "Keine Verbindung zum Server.": "无法连接到服务器。",
   "Keine Verbindung zum Server. Bei großen Backups kann auch das Upload-Limit eines Proxys die Ursache sein.": "无法连接到服务器。备份较大时，也可能是代理的上传限制所致。",
@@ -2625,6 +2629,7 @@
   "Preis pro Band ({symbol}, optional)": "每卷价格（{symbol}，可选）",
   "Preis unbekannt": "价格未知",
   "Preis ändern": "修改价格",
+  "Preis ändern: {title} {volume}, {price}": "修改价格：{title} {volume}，{price}",
   "Preise & Detailangaben": "价格和详细信息",
   "Preise, Termine und Cover kommen aus der Manga-Passion-Edition „{edition}“.": "价格、日期和封面来自 Manga Passion 版本“{edition}”。",
   "Preis{hint}": "价格{hint}",
@@ -2761,6 +2766,7 @@
   "Rückgängig machen": "撤销",
   "Rückgängig machen fehlgeschlagen": "撤销失败",
   "Rückgängig: Snapshot „{snapshot}“ (Vor Wiederherstellung) – in den nächsten 30 Minuten über „Rückgängig machen“ in diesem Dialog.": "撤销：快照“{snapshot}”（恢复前）——30 分钟内可通过此对话框中的“撤销”操作。",
+  "Rückgängig: {title} {volume}": "撤销：{title} {volume}",
   "Sammelbearbeitung": "批量编辑",
   "Sammelbearbeitung fehlgeschlagen": "批量编辑失败",
   "Sammelstand filtern": "按收藏状态筛选",
@@ -2832,6 +2838,7 @@
   "Schnellzugriff": "快速访问",
   "Schon angekommen?": "到货了吗?",
   "Schon bestellt in: {places}": "已订购于：{places}",
+  "Schon erschienen": "已发售",
   "Schon gescannt": "已扫描过",
   "Schon gesehen: {names}": "已看过：{names}",
   "Schon im Haushalt, wird übersprungen": "家庭中已有，将跳过",
@@ -3501,12 +3508,14 @@
   "Webtoon": "条漫",
   "Webtoon (Kapitel)": "条漫（话）",
   "Webtoons": "条漫",
+  "Weder in deiner Sammlung noch in deiner Anime-Liste.": "你的收藏和动画列表中都没有。",
   "Weg zurück (README)": "如何回退（README）",
   "Weil du {titles} mochtest": "因为你喜欢 {titles}",
   "Weiter": "下一步",
   "Weiter auf Crunchyroll": "在 Crunchyroll 上继续",
   "Weiter mit Band {volume}": "继续阅读第 {volume} 卷",
   "Weiter mit Band {volume} · {unread} ungelesen": "继续阅读第 {volume} 卷 · 未读 {unread} 卷",
+  "Weiter mit {month}": "继续查看{month}",
   "Weiter mit {volume}": "继续阅读{volume}",
   "Weiter scannen": "继续扫描",
   "Weiter sind: {names} – bei Spoilern aufpassen.": "进度更靠前：{names}，注意剧透。",
@@ -3820,6 +3829,7 @@
   "läuft": "进行中",
   "manuell": "手动",
   "max. Preis": "最高价格",
+  "max. {price}": "最高 {price}",
   "maximal {max}": "最多 {max}",
   "maximal {max} Zeichen": "最多 {max} 个字符",
   "maximal {max} Zeichen je Bild": "每张图片最多 {max} 个字符",
@@ -4133,6 +4143,9 @@
   "{n} Band gehört dir nicht oder ist schon verliehen und wird übersprungen.|{n} Bände gehören dir nicht oder sind schon verliehen und werden übersprungen.": {
     "other": "{n} 卷不是你的或已借出,将被跳过。"
   },
+  "{n} Band gekauft|{n} Bände gekauft": {
+    "other": "已购买 {n} 卷"
+  },
   "{n} Band gespeichert|{n} Bände gespeichert": {
     "other": "已保存 {n} 卷"
   },
@@ -4338,6 +4351,9 @@
   "{n} vorgemerkter Kauf wurde vom Server abgelehnt.|{n} vorgemerkte Käufe wurden vom Server abgelehnt.": {
     "other": "{n} 笔已暂存的购买被服务器拒绝。"
   },
+  "{n} weiteren Band zeigen|{n} weitere Bände zeigen": {
+    "other": "再显示 {n} 卷"
+  },
   "{n} weiteres Exemplar|{n} weitere Exemplare": {
     "other": "另有 {n} 本"
   },
@@ -4450,6 +4466,7 @@
   "{volumes} ({total}) hat nur ein Kaufjahr und fehlt im Monatsdiagramm.|{volumes} ({total}) haben nur ein Kaufjahr und fehlen im Monatsdiagramm.": {
     "other": "{volumes}（{total}）只有购买年份，因此未出现在月度图表中。"
   },
+  "{volumes} bis {date}": "截至{date}共 {volumes}",
   "{volumes} im Besitz (Ø {price}/Band)": "已拥有 {volumes}（均价 {price}/卷）",
   "{volumes} im Besitz (Ø {price}/Band, {unpriced} ohne Preis)": "已拥有 {volumes}（均价 {price}/卷，{unpriced} 无价格）",
   "{volumes} importieren": "导入 {volumes}",
@@ -4467,6 +4484,7 @@
   "{volume} an {name} verliehen": "{volume} 已借给 {name}",
   "{volume} auswählen": "选择{volume}",
   "{volume} bearbeiten": "编辑{volume}",
+  "{volume} gekauft": "已购买 {volume}",
   "{volume} löschen": "删除{volume}",
   "{volume} steht auch normal auf der Liste": "{volume}的普通版也在清单上",
   "{volume} verleihen": "借出{volume}",

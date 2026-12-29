@@ -248,7 +248,7 @@ export function MoreKindSwitch({ activeMainView, onSelectView, parts, top = fals
 export function RadarKindSwitch({ activeMainView, onSelectView, top = false, showAnime = true, showFilms = false }) {
   if (!showAnime && !showFilms) return null;
   return (
-    <div role="group" aria-label={t('Was der Radar zeigt')} className={`${top ? 'mb-4' : '-mt-3 mb-6'} inline-flex items-center gap-1 bg-slate-900/90 border border-slate-800 p-1 rounded-xl`}>
+    <div role="group" aria-label={t('Was der Radar zeigt')} className={`${top ? '-mt-4 mb-2.5 flex [&>*]:flex-auto [&>*]:px-1.5' : '-mt-3 mb-6 inline-flex'} items-center gap-1 bg-slate-900/90 border border-slate-800 p-1 rounded-xl`}>
       <button id="btn-radar-manga" type="button" aria-pressed={activeMainView === 'radar'} onClick={() => onSelectView('radar')} className={kindClass(activeMainView === 'radar')}>
         {t('Manga-Termine')}
       </button>

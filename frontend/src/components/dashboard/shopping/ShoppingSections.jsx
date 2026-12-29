@@ -156,7 +156,7 @@ export function WishedSeriesSection({ series: allSeries, canRemove, removing, on
                 <Link
                   to={`/manga/${s.id}`}
                   state={FROM_SHOPPING}
-                  className="px-2.5 py-1.5 rounded-xl border border-brand-500/40 text-brand-300 hover:bg-brand-700 hover:text-white text-xs font-semibold"
+                  className="hit-44 inline-flex items-center max-sm:min-h-[36px] px-2.5 py-1.5 rounded-xl border border-brand-500/40 text-brand-300 hover:bg-brand-700 hover:text-white text-xs font-semibold"
                   aria-label={t('Zur Reihe {title}', { title: s.title })}
                 >
                   {t('Zur Reihe')}
@@ -170,7 +170,7 @@ export function WishedSeriesSection({ series: allSeries, canRemove, removing, on
                     aria-label={droppableWish(s) === 'household'
                       ? t('Haushalts-Wunsch für {title} entfernen', { title: s.title })
                       : t('{title} von meiner Wunschliste nehmen', { title: s.title })}
-                    className="px-2.5 py-1.5 rounded-xl border border-slate-700 text-slate-300 hover:text-white hover:border-rose-500/50 text-xs font-semibold disabled:opacity-50"
+                    className="hit-44 max-sm:min-h-[36px] px-2.5 py-1.5 rounded-xl border border-slate-700 text-slate-300 hover:text-white hover:border-rose-500/50 text-xs font-semibold disabled:opacity-50"
                   >
                     {droppableWish(s) === 'household' ? t('Haushalts-Wunsch entfernen') : t('Von meiner Wunschliste')}
                   </button>
