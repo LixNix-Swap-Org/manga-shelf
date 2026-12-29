@@ -299,11 +299,11 @@ async function runTestSuite() {
     await page.waitForFunction(() => document.querySelector('#bulk-action-bar')?.innerText.includes('2 Bände ausgewählt'), { timeout: 5000 });
     const bulkOwned = waitForApi(page, 'POST', '/api/volumes/bulk');
     await clickSelector(page, '#btn-bulk-owned');
-    assert.ok((await bulkOwned).ok(), 'bulk "Als vorhanden (mir)" failed');
+    assert.ok((await bulkOwned).ok(), 'bulk "Im Besitz" failed');
     volumes = await getVolumes(page, mangaId);
     assert.deepEqual(['2', '3', '4'].map(n => byNumber(volumes, n).status), ['Vorhanden', 'Vorhanden', 'Fehlt'], 'bulk owned changed the wrong volumes');
     await snap('test6b_bulk_owned');
-    const bulkToast = await waitForToast(page, '2 Bände als vorhanden (mir) markiert', { kind: 'success' });
+    const bulkToast = await waitForToast(page, '2 Bände als „Im Besitz“ (du) markiert', { kind: 'success' });
     const bulkUndo = waitForApi(page, 'POST', '/api/volumes/bulk');
     await clickText(page, 'Rückgängig', { within: bulkToast });
     const bulkUndoRes = await bulkUndo;

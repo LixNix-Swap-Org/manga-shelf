@@ -147,7 +147,7 @@ describe('icons that replaced emoji', () => {
 
     it.each([
       [404, 'Manga nicht gefunden'],
-      [500, 'Server nicht erreichbar']
+      [500, 'Der Server meldet einen Fehler']
     ])('%s shows the Library icon instead of an emoji', async (status, title) => {
       vi.stubGlobal('fetch', vi.fn(async () => fakeResponse(status, { error: 'x' })));
       renderPage();

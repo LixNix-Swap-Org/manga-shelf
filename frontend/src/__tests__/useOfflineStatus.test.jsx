@@ -9,7 +9,7 @@ vi.mock('../utils/offlineStore', () => ({
 }));
 
 const { loadMeta, syncOfflineCopy, OFFLINE_SYNCED_EVENT } = await import('../utils/offlineStore');
-const { default: useOfflineStatus } = await import('../hooks/useOfflineStatus');
+const { default: useOfflineStatus, SERVER_FAULT } = await import('../hooks/useOfflineStatus');
 
 const synced = (at) => act(() => { window.dispatchEvent(new CustomEvent(OFFLINE_SYNCED_EVENT, { detail: { synced_at: at } })); });
 const render = () => renderHook(() => useOfflineStatus({ user: { id: 1 }, onOnlineRef: { current: () => {} } }));
@@ -60,5 +60,15 @@ describe('useOfflineStatus', () => {
     syncOfflineCopy.mockResolvedValue(true);
     await act(() => result.current.handleRefreshOfflineCopy());
     expect(result.current.refreshError).toBeNull();
+  });
+
+  it('an error of the server works from the copies too, but is told apart from being offline', () => {
+    loadMeta.mockResolvedValue(null);
+    const { result } = render();
+    expect([result.current.isOfflineMode, result.current.serverFault]).toEqual([false, false]);
+    act(() => result.current.setNetworkOffline(SERVER_FAULT));
+    expect([result.current.isOfflineMode, result.current.serverFault]).toEqual([true, true]);
+    act(() => result.current.setNetworkOffline(true));
+    expect([result.current.isOfflineMode, result.current.serverFault]).toEqual([true, false]);
   });
 });

@@ -153,7 +153,7 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
   // Points at the functions below once they exist; called when the browser comes back online
   const onOnlineRef = useRef(() => {});
   const {
-    networkOffline, setNetworkOffline, isOfflineMode, offlineCopyAt, refreshingCopy, refreshError, handleRefreshOfflineCopy
+    networkOffline, setNetworkOffline, isOfflineMode, serverFault, offlineCopyAt, refreshingCopy, refreshError, handleRefreshOfflineCopy
   } = useOfflineStatus({ user, onOnlineRef });
   // "Zu erledigen" can be switched off per account (Einstellungen, Allgemein); unknown counts as on
   const accountDefaults = useAccountDefaults({ enabled: !isOfflineMode && Boolean(user) });
@@ -170,6 +170,8 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
   const showNewVolumes = accountDefaults.showNewVolumes !== false;
 
   const { mangas, loading, refreshing, dataAt, error: mangasError, fetchMangas } = useMangaList({ user });
+  // false while nothing is loaded or the load failed: the figures then show a dash instead of a 0
+  const collectionKnown = mangas.length > 0 || (!loading && !mangasError && !isOfflineMode);
 
   // the shelf filters are mirrored into the query string (replacing the entry), next to ?view=
   const filterUrl = {
@@ -207,8 +209,9 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
   }, [setShelfFilter]);
 
   const lookupAvailable = Boolean(user) && !user.offline && !isOfflineMode;
-  // the statistics page needs the server: offline, /statistik shows the shelf
-  const statsTab = isOfflineMode ? null : statsRoute;
+  // the statistics page needs the server: offline, /statistik shows the shelf (an error of the server: the page says so)
+  const noStats = isOfflineMode && !serverFault;
+  const statsTab = noStats ? null : statsRoute;
   const shownView = statsTab ? null : activeMainView;
   const leaveStats = useCallback(() => {
     // back where the page was opened from, past the tabs looked at since (statsDepth); a page opened from outside (a link,
@@ -222,8 +225,8 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
     if (tab !== statsTab) navigate(statsPath(tab), { state: { statsDepth: (Number(location.state?.statsDepth) || 0) + 1 } });
   };
   useEffect(() => {
-    if (statsRoute && isOfflineMode) navigate('/', { replace: true });
-  }, [statsRoute, isOfflineMode, navigate]);
+    if (statsRoute && noStats) navigate('/', { replace: true });
+  }, [statsRoute, noStats, navigate]);
   const statsShown = Boolean(statsTab);
   useEffect(() => {
     if (!statsShown) return;
@@ -667,6 +670,7 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
         isInstallable={isInstallable}
         isInstalledApp={isInstalledApp}
         isOfflineMode={isOfflineMode}
+        serverFault={serverFault}
         isVisitor={isVisitor}
         mangas={mangas}
         matchCount={filtered.length}
@@ -732,7 +736,7 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
         {!statsTab && <MainViewSwitcher
           activeMainView={activeMainView}
           onSelectView={setView}
-          mangaCount={mangas.length}
+          mangaCount={collectionKnown ? mangas.length : null}
           animeCount={animeOnly.length}
           filmCount={filmList.length}
           showAnime={animeShown}
@@ -757,6 +761,7 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
               completedSeries={completedSeries}
               handleOpenStats={handleOpenStats}
               isOfflineMode={isOfflineMode}
+              known={collectionKnown}
             />
             <ShelfInvitesBanner
               enabled={!isOfflineMode && Boolean(user)}
@@ -803,6 +808,7 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
           personFilter={personFilter}
           setPersonFilter={setPersonFilter}
           userId={user?.id}
+          known={collectionKnown}
           saved={{
             userId: user?.id,
             offline: isOfflineMode,
@@ -887,6 +893,7 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
         handleAddBought={handleAddBought}
         buyingIds={buyingIds}
         shoppingError={shoppingError}
+        serverFault={serverFault}
         user={user}
         fetchMangas={fetchMangas}
         pendingPurchases={pendingPurchases}
@@ -906,6 +913,7 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
         loaded={anime.loaded}
         loading={anime.loading}
         error={anime.error}
+        serverFault={anime.serverFault}
         fromCache={anime.fromCache}
         cacheAt={anime.cacheAt}
         sources={anime.sources}
@@ -944,6 +952,7 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
             loaded: anime.loaded,
             loading: anime.loading,
             error: anime.error,
+            serverFault: anime.serverFault,
             fromCache: anime.fromCache,
             cacheAt: anime.cacheAt,
             sources: anime.sources,
@@ -979,7 +988,7 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
 
     {shownView === 'filmdates' && filmsShown && (
       <Suspense fallback={null}>
-        <FilmReleasesView onOpenTitle={setAnimeDetailId} />
+        <FilmReleasesView onOpenTitle={setAnimeDetailId} onOpenKeys={user?.offline ? null : openApiKeys} />
       </Suspense>
     )}
 
@@ -1061,6 +1070,7 @@ export default function Dashboard({ user, onLogout, onLocalReplaced }) {
       <DashboardFooter
         user={user}
         isOfflineMode={isOfflineMode}
+        serverFault={serverFault}
         networkOffline={networkOffline}
         offlineCopyAt={offlineCopyAt}
         refreshingCopy={refreshingCopy}

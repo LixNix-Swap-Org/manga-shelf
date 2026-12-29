@@ -553,6 +553,19 @@ describe('Login', () => {
     expect(pass.getAttribute('autocomplete')).toBe('current-password');
   });
 
+  it('the eye shows the typed password and hides it again', () => {
+    render(<Login onLogin={vi.fn()} />);
+    const pass = screen.getByLabelText('Passwort');
+    const eye = screen.getByRole('button', { name: 'Passwort anzeigen' });
+    expect(eye.getAttribute('aria-controls')).toBe(pass.id);
+    expect(eye.getAttribute('aria-pressed')).toBe('false');
+    fireEvent.click(eye);
+    expect(pass.getAttribute('type')).toBe('text');
+    expect(eye.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(eye);
+    expect(pass.getAttribute('type')).toBe('password');
+  });
+
   it('announces a wrong password', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => json(401, { error: 'Ungültige Anmeldedaten' })));
     const onLogin = vi.fn();

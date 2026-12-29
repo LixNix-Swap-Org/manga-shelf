@@ -1,4 +1,4 @@
-import { BookCheck, BookOpen, BuildingComplex, Calendar, Camera, Check, CircleExclamationPoint, Coins, FileText, Package, PenLine, Plus, ShoppingCart, Sparkles, Truck, X } from 'lucide-react';
+import { BookCheck, BookOpen, BuildingComplex, Calendar, Camera, Check, CircleExclamationPoint, Coins, FileText, Package, PenLine, Plus, ShoppingCart, Sparkles, Trash, Truck } from 'lucide-react';
 import { getBoxName, getVolumeDisplayTitle, getRegularGapMeta, hasUserRead } from '../../utils/volumeHelpers';
 import { READ_OTHERS_ADMIN_ONLY } from '../../hooks/useVolumeActions';
 import OwnerBadges, { LentBadge, SoloLendButton, ownerColor, readerInitials, soloLendKind } from './OwnerBadges';
@@ -308,7 +308,7 @@ export default function VolumeGridView({
                     title={t('Band löschen')}
                     aria-label={t('{volume} löschen', { volume: getVolumeDisplayTitle(vol) })}
                   >
-                    <X className="w-3.5 h-3.5" aria-hidden="true" />
+                    <Trash className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
                 </div>
               )}

@@ -39,11 +39,16 @@ export function watchLastText(watch, now = Date.now()) {
 }
 
 /** Offline / unreachable note above the cached list, with the age of the copy when known. */
-function cachedListText(offline, age) {
+function cachedListText(offline, age, serverFault) {
   if (offline) {
     return age
       ? t('Offline: gespeicherte Liste ({age}), Änderungen erst wieder mit Verbindung.', { age })
       : t('Offline: gespeicherte Liste, Änderungen erst wieder mit Verbindung.');
+  }
+  if (serverFault) {
+    return age
+      ? t('Der Server meldet einen Fehler: gespeicherte Liste ({age}), Änderungen gehen gerade nicht.', { age })
+      : t('Der Server meldet einen Fehler: gespeicherte Liste, Änderungen gehen gerade nicht.');
   }
   return age
     ? t('Server nicht erreichbar: gespeicherte Liste ({age}), Änderungen erst wieder mit Verbindung.', { age })
@@ -119,7 +124,7 @@ const FILM_KIND_KEY = `${KIND_FILTER_KEY}:films`;
  * no anime-only notices (new seasons, Crunchyroll).
  */
 export default function AnimeView({
-  list, loaded, loading, error, fromCache, cacheAt, sources, listSync, canEdit, user, onAdd, onPasteLink, onOpen, onPlusOne, onStatusChange, onRetry,
+  list, loaded, loading, error, serverFault = false, fromCache, cacheAt, sources, listSync, canEdit, user, onAdd, onPasteLink, onOpen, onPlusOne, onStatusChange, onRetry,
   onOpenAccount, onRefresh, watchLast, onSearchAnime, onAddEntry, onOpenId, mode = 'anime'
 }) {
   const films = mode === 'films';
@@ -143,6 +148,8 @@ export default function AnimeView({
     setLanguageChoice(next);
     writeSetting(LANGUAGE_FILTER_KEY, next);
   };
+  // no counts before the first answer or after a failed load: a 0 would say that the list is empty
+  const known = list.length > 0 || (loaded && !loading && !error);
   const kinds = useMemo(() => kindCounts(list), [list]);
   const counts = useMemo(() => filterCounts(filterKindLanguage(list, { kind, language })), [list, kind, language]);
   const tags = useMemo(() => tagCounts(list), [list]);
@@ -239,7 +246,7 @@ export default function AnimeView({
       {(showKinds || languages.length > 0) && (
         <div className="flex flex-wrap items-center gap-2 mb-2">
           {showKinds && (
-            <div role="group" aria-label={t('Nach Art filtern')} className="flex gap-1.5 overflow-x-auto pb-1">
+            <div role="group" aria-label={t('Nach Art filtern')} className="tap-group flex gap-1.5 overflow-x-auto pt-0.5 pb-1">
               {kindFilters.map((k) => (
                 <button
                   key={k}
@@ -265,7 +272,7 @@ export default function AnimeView({
         </div>
       )}
 
-      <div role="group" aria-label={t('Nach meinem Status filtern')} className="flex gap-1.5 overflow-x-auto pb-1 mb-4">
+      <div role="group" aria-label={t('Nach meinem Status filtern')} className="tap-group flex gap-1.5 overflow-x-auto pt-0.5 pb-1 mb-4">
         {ANIME_FILTERS.map((f) => (
           <button
             key={f}
@@ -274,13 +281,13 @@ export default function AnimeView({
             onClick={() => setFilter(f)}
             className={`text-xs px-3 py-1.5 rounded-full border whitespace-nowrap shrink-0 ${filter === f ? 'bg-brand-600/30 border-brand-500/60 text-white' : 'border-slate-700 text-slate-300 hover:text-white'}`}
           >
-            {filterLabel(f)} <span className="font-mono text-slate-400">{counts[f] || 0}</span>
+            {filterLabel(f)}{known && <> <span className="font-mono text-slate-400">{counts[f] || 0}</span></>}
           </button>
         ))}
       </div>
 
       {tags.length > 0 && (
-        <div role="group" aria-label={t('Nach Tag filtern')} className="flex gap-1.5 overflow-x-auto pb-1 mb-4" id="anime-tag-filter">
+        <div role="group" aria-label={t('Nach Tag filtern')} className="tap-group flex gap-1.5 overflow-x-auto pt-0.5 pb-1 mb-4" id="anime-tag-filter">
           <button type="button" aria-pressed={tag === ALL_FILTER} onClick={() => setTagChoice(ALL_FILTER)}
             className={`text-xs px-3 py-1.5 rounded-full border whitespace-nowrap shrink-0 ${tag === ALL_FILTER ? 'bg-fuchsia-600/30 border-fuchsia-500/60 text-white' : 'border-slate-700 text-slate-300 hover:text-white'}`}>
             {t('Alle Tags')}
@@ -313,7 +320,7 @@ export default function AnimeView({
       )}
       {(offline || fromCache) && (
         <p className="text-xs text-amber-300 mb-4" role="status">
-          {cachedListText(offline, cacheAt ? formatRelative(cacheAt) : null)}
+          {cachedListText(offline, cacheAt ? formatRelative(cacheAt) : null, serverFault)}
         </p>
       )}
       {error && !fromCache && (
@@ -323,7 +330,7 @@ export default function AnimeView({
         </div>
       )}
 
-      {loading && !list.length && <p className="text-sm text-slate-400" role="status">{t('Anime-Liste wird geladen…')}</p>}
+      {loading && !list.length && <p className="text-sm text-slate-400" role="status">{films ? t('Filme und Serien werden geladen…') : t('Anime-Liste wird geladen…')}</p>}
 
       {loaded && !list.length && !loading && !error && (
         <div id="anime-empty" className="text-center py-16 px-6 border border-dashed border-slate-700 rounded-3xl">

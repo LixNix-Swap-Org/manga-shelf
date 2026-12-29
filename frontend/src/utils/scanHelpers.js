@@ -493,6 +493,13 @@ export const isIsbnBarcode = (value) => ISBN_BARCODE.test(String(value || ''));
 
 const isValidIsbn13 = (d) => /^\d{13}$/.test(d) && ean13CheckDigit(d.slice(0, 12)) === d[12];
 
+/** ISBN-13 of a typed ISBN-13/10 with a valid check digit (hyphens and spaces allowed), else ''. */
+export const typedIsbn = (value) => {
+  const digits = isbnDigits(value);
+  if (isValidIsbn13(digits) && isIsbnBarcode(digits)) return digits;
+  return isValidIsbn10(digits) ? toIsbn13(digits) : '';
+};
+
 /**
  * What another app shared to MangaShelf (share target ?share_text=&share_url=): { isbn } for the first ISBN-13/10 with
  * a valid check digit, { mpUrl } for a manga-passion.de link, else null.

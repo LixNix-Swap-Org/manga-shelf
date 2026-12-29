@@ -3,9 +3,17 @@ import { Library, Layers, Coins, CircleCheck } from 'lucide-react';
 import { formatEuro, formatMoney } from '../../utils/format';
 import { t } from '../../i18n/index.js';
 
+/** A figure of the bar; while the collection is not known (loading, failed) a dash, since a 0 would say that it is empty. */
+const Figure = ({ known, children }) => (known ? children : (
+  <>
+    <span aria-hidden="true" className="text-slate-400">–</span>
+    <span className="sr-only">{t('noch nicht geladen')}</span>
+  </>
+));
+
 /** Quick stats bar: series, owned volumes, collection value (euro; other currencies as a hint below), completed series. */
 // four columns from md: the icon tiles return at xl, below they would push the value past the card edge
-export default function CollectionStats({ totalSeries, totalOwnedVolumes, totalCollectionValue, otherCurrencyTotals = [], completedSeries, handleOpenStats, isOfflineMode = false }) {
+export default function CollectionStats({ totalSeries, totalOwnedVolumes, totalCollectionValue, otherCurrencyTotals = [], completedSeries, handleOpenStats, isOfflineMode = false, known = true }) {
   const valueText = formatEuro(totalCollectionValue ?? 0);
   // the separator stays with the next amount when the line wraps
   const otherText = otherCurrencyTotals.map((o) => formatMoney(o.value, o.currency)).join(' ·\u00a0');
@@ -18,7 +26,7 @@ export default function CollectionStats({ totalSeries, totalOwnedVolumes, totalC
       </div>
       <div className="min-w-0">
         <p className="text-[10px] sm:text-[11px] text-slate-400 uppercase tracking-wider font-medium leading-tight break-words hyphens-auto">{t('Reihen')}</p>
-        <p className="text-lg sm:text-2xl font-extrabold text-white">{totalSeries}</p>
+        <p className="text-lg sm:text-2xl font-extrabold text-white"><Figure known={known}>{totalSeries}</Figure></p>
       </div>
     </div>
 
@@ -28,7 +36,7 @@ export default function CollectionStats({ totalSeries, totalOwnedVolumes, totalC
       </div>
       <div className="min-w-0">
         <p className="text-[10px] sm:text-[11px] text-slate-400 uppercase tracking-wider font-medium leading-tight break-words hyphens-auto">{t('Bände im Besitz')}</p>
-        <p className="text-lg sm:text-2xl font-extrabold text-white">{totalOwnedVolumes}</p>
+        <p className="text-lg sm:text-2xl font-extrabold text-white"><Figure known={known}>{totalOwnedVolumes}</Figure></p>
       </div>
     </div>
 
@@ -51,7 +59,7 @@ export default function CollectionStats({ totalSeries, totalOwnedVolumes, totalC
           )}
         </div>
         <p id={`${tileId}-value`} className="text-sm sm:text-xl lg:text-2xl font-extrabold text-emerald-400 font-mono tracking-tight whitespace-nowrap">
-          {valueText}
+          <Figure known={known}>{valueText}</Figure>
         </p>
         {otherText && (
           // wraps between the currencies: a truncated line hides amounts on phones (no tooltip on touch)
@@ -69,7 +77,7 @@ export default function CollectionStats({ totalSeries, totalOwnedVolumes, totalC
       </div>
       <div className="min-w-0">
         <p className="text-[10px] sm:text-[11px] text-slate-400 uppercase tracking-wider font-medium leading-tight break-words hyphens-auto">{t('Komplett')}</p>
-        <p className="text-lg sm:text-2xl font-extrabold text-white">{completedSeries}</p>
+        <p className="text-lg sm:text-2xl font-extrabold text-white"><Figure known={known}>{completedSeries}</Figure></p>
       </div>
     </div>
   </section>

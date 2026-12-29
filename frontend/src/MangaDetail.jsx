@@ -59,6 +59,7 @@ const PHONE_PADDING_OFFLINE = 'max-sm:pb-[calc(8rem+env(safe-area-inset-bottom))
 // i18n
 const LOAD_ERRORS = {
   server: { title: 'Server nicht erreichbar', text: 'Die Reihe konnte gerade nicht geladen werden.' },
+  fault: { title: 'Der Server meldet einen Fehler', text: 'Die Reihe konnte gerade nicht geladen werden. An deiner Verbindung liegt es nicht.' },
   'offline-missing': { title: 'Nicht in der Offline-Kopie', text: 'Diese Reihe war beim letzten Abgleich noch nicht gespeichert. Mit Verbindung erneut öffnen.' },
   unauthorized: { title: 'Sitzung abgelaufen', text: 'Bitte melde dich neu an.' }
 };
@@ -574,7 +575,7 @@ export default function MangaDetail({ user, onUnauthorized }) {
           <p className="text-slate-400 text-sm">{t(info.text)}</p>
         </div>
         <div className="flex flex-wrap items-center justify-center gap-3">
-          {loadError === 'server' && (
+          {(loadError === 'server' || loadError === 'fault') && (
             <button type="button" onClick={() => fetchManga()} className="btn-secondary flex items-center gap-2 px-5 py-2.5">
               <RotateCcw className="w-4 h-4" aria-hidden="true" />
               {t('Erneut versuchen')}

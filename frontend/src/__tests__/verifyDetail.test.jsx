@@ -200,11 +200,13 @@ describe('BulkActionBar on phones', () => {
     vi.restoreAllMocks();
   });
 
-  it('puts the actions in one scrolling row below sm and on short screens, and shortens the header buttons below sm', () => {
+  it('shows all nine actions at once as tiles below sm, one row on short screens, and shortens the header buttons below sm', () => {
     render(<BulkActionBar {...props()} />);
     const actions = document.querySelector('[data-bulk-actions]');
-    expect(classesOf(actions)).toEqual(expect.arrayContaining(['max-sm:flex-nowrap', 'max-sm:overflow-x-auto', 'short:flex-nowrap', 'short:overflow-x-auto']));
-    for (const button of actions.querySelectorAll('button')) expect(classesOf(button)).toEqual(expect.arrayContaining(['shrink-0', 'whitespace-nowrap']));
+    expect(classesOf(actions)).toEqual(expect.arrayContaining(['max-sm:grid', 'max-sm:grid-cols-5', 'short:grid', 'short:grid-flow-col', 'short:auto-cols-fr']));
+    expect(classesOf(actions).some((name) => name.includes('overflow-x'))).toBe(false);
+    // a long word breaks inside its tile instead of pushing the others out
+    for (const button of actions.querySelectorAll('button')) expect(classesOf(button)).toEqual(expect.arrayContaining(['max-sm:flex-col', 'max-sm:min-w-0', 'max-sm:whitespace-normal', 'max-sm:hyphens-auto']));
     const count = screen.getByText('2 Bände ausgewählt');
     expect(classesOf(count)).toContain('min-w-0');
     expect(classesOf(count.parentElement)).toContain('max-sm:flex-nowrap');

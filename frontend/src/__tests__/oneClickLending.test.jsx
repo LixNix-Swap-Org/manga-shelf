@@ -1,5 +1,5 @@
 // 1-click lending: "An <last person> verleihen" at the top of the owner menu, the people list in the order of the last
-// lendings, "Verleihen…" in the selection bar, and the 30 s undo of a lending.
+// lendings, "Verleihen" in the selection bar, and the 30 s undo of a lending.
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, renderHook, act, within, waitFor } from '@testing-library/react';
 import OwnerBadges, { lendEntries } from '../components/detail/OwnerBadges';
@@ -102,7 +102,7 @@ describe('the owner menu', () => {
   });
 });
 
-describe('"Verleihen…" in the selection bar', () => {
+describe('"Verleihen" in the selection bar', () => {
   const props = (over = {}) => ({
     count: 3, visibleCount: 5, allVisibleSelected: false, onSelectAllVisible: vi.fn(), onClear: vi.fn(), onClose: vi.fn(),
     onApply: vi.fn(async () => true), userId: 1, readerId: 1, people, user: { id: 1, role: 'editor' }, ...over
@@ -113,7 +113,7 @@ describe('"Verleihen…" in the selection bar', () => {
     const refresh = vi.fn();
     const p = props({ selectedVolumes: selected, lendRecent: { last: { user_id: 2, name: 'lena' }, names: ['Tom'], refresh } });
     render(<BulkActionBar {...p} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Verleihen…' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Verleihen' }));
     const form = document.querySelector('[data-bulk-lend]');
     expect(within(form).getByRole('button', { name: /lena/, pressed: true })).toBeTruthy();
     expect(form.querySelector('[data-bulk-lend-skipped]').textContent).toBe('1 Band gehört dir nicht oder ist schon verliehen und wird übersprungen.');
@@ -122,23 +122,23 @@ describe('"Verleihen…" in the selection bar', () => {
     expect(refresh).toHaveBeenCalled();
     expect(document.querySelector('[data-bulk-lend]')).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Verleihen…' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Verleihen' }));
     fireEvent.click(screen.getByRole('button', { name: 'Andere …' }));
-    const submit = screen.getByRole('button', { name: 'Verleihen' });
+    const submit = within(document.querySelector('[data-bulk-lend]')).getByRole('button', { name: 'Verleihen' });
     expect(submit.disabled).toBe(true);
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: ' Oma Helga ' } });
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: '2 Bände an Oma Helga verleihen' })); });
     expect(p.onApply).toHaveBeenLastCalledWith({ lend: { name: 'Oma Helga' } }, 'an Oma Helga verliehen');
   });
 
-  it('nothing to lend: the button stays off; without the lending data there is no "Verleihen…"', () => {
+  it('nothing to lend: the button stays off; without the lending data there is no "Verleihen"', () => {
     const { unmount } = render(<BulkActionBar {...props({ count: 1, selectedVolumes: [vol([lenas], 4)], lendRecent: { last: null, names: [], refresh: vi.fn() } })} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Verleihen…' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Verleihen' }));
     expect(screen.getByText('Keiner der ausgewählten Bände hat ein freies Exemplar von dir.')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Verleihen' }).disabled).toBe(true);
+    expect(within(document.querySelector('[data-bulk-lend]')).getByRole('button', { name: 'Verleihen' }).disabled).toBe(true);
     unmount();
     render(<BulkActionBar {...props({ selectedVolumes: selected })} />);
-    expect(screen.queryByRole('button', { name: 'Verleihen…' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Verleihen' })).toBeNull();
   });
 });
 

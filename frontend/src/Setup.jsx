@@ -6,6 +6,7 @@ import ApiKeyCard from './components/modals/ApiKeyCard';
 import { useApiKeys } from './components/modals/AccountModal';
 import TmdbAttribution from './components/TmdbAttribution';
 import LanguageSelect from './components/common/LanguageSelect';
+import PasswordEye from './components/common/PasswordEye';
 import { t as tr } from './i18n/index.js';
 import { serverText } from './i18n/serverText.js';
 
@@ -69,6 +70,7 @@ export default function Setup({ onComplete }) {
   const [step, setStep] = useState('account');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [setupToken, setSetupToken] = useState('');
   // the desktop app sets the code itself and hands it over the bridge
   useEffect(() => {
@@ -209,8 +211,10 @@ export default function Setup({ onComplete }) {
               <input 
                 id={passwordId}
                 name="password"
-                type="password" 
+                type={showPassword ? 'text' : 'password'}
                 autoComplete="new-password"
+                autoCapitalize="none"
+                spellCheck={false}
                 minLength={MIN_PASSWORD_LENGTH}
                 aria-describedby={hintId}
                 className="w-full bg-transparent border-0 p-0 text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-0 text-base sm:text-sm" 
@@ -219,6 +223,7 @@ export default function Setup({ onComplete }) {
                 value={password} 
                 onChange={e => setPassword(e.target.value)} 
               />
+              <PasswordEye shown={showPassword} onToggle={() => setShowPassword((v) => !v)} controls={passwordId} className="-my-1 -mr-1.5" />
             </div>
             <p id={hintId} className="mt-1.5 text-xs text-slate-400">{tr('Mindestens {minPasswordLength} Zeichen.', { minPasswordLength: MIN_PASSWORD_LENGTH })}</p>
           </div>

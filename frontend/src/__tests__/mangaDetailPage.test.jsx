@@ -58,7 +58,7 @@ describe('MangaDetail page', () => {
     let answer = () => json(500, { error: 'kaputt' });
     const fetchMock = stubFetch(() => answer());
     renderPage({ state: { from: '/?view=shopping' } });
-    expect(await screen.findByText('Server nicht erreichbar')).toBeTruthy();
+    expect(await screen.findByText('Der Server meldet einen Fehler')).toBeTruthy();
     expect(screen.getByRole('link', { name: /Zurück zur Übersicht/ }).getAttribute('href')).toBe('/?view=shopping');
 
     answer = () => json(200, MANGA);
@@ -165,8 +165,8 @@ describe('MangaDetail: title, cached copy and scroll', () => {
   it('a load error names the error in the tab', async () => {
     stubFetch(() => json(500, { error: 'kaputt' }));
     renderPage();
-    await screen.findByText('Server nicht erreichbar');
-    expect(document.title).toBe('Server nicht erreichbar – Manga Shelf');
+    await screen.findByText('Der Server meldet einen Fehler');
+    expect(document.title).toBe('Der Server meldet einen Fehler – Manga Shelf');
   });
 
   it('a series seen before renders at once and is revalidated with its ETag; a 304 keeps it', async () => {

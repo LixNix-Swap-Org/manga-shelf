@@ -60,7 +60,7 @@ export default function KpiCards({ summary, canEditStartDate, editingStartDate, 
               type="button"
               aria-expanded={editingStartDate}
               onClick={onToggleStartDate}
-              className="text-amber-400 hover:text-amber-300 underline font-medium text-[10px]"
+              className="hit-44 text-amber-400 hover:text-amber-300 underline font-medium text-[11px]"
             >
               {editingStartDate ? t('Schließen') : t('Datum ändern')}
             </button>

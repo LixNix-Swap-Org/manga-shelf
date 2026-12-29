@@ -20,7 +20,7 @@ const FILL_OPTIONS = {
   },
   Vorhanden: {
     title: 'Direkt als im Besitz eintragen',
-    hint: 'Status: Vorhanden (steht bereits im Regal)',
+    hint: 'Status: Im Besitz (steht bereits im Regal)',
     Icon: CircleCheck,
     tone: 'emerald'
   },

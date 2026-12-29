@@ -74,7 +74,7 @@ export default function BarcodeScannerButton({
           else setLiveOpen(true);
         }}
         title={t('ISBN / EAN-Barcode per Kamera scannen (funktioniert auch ohne HTTPS)')}
-        className={className || `flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600/80 hover:bg-indigo-600 active:bg-indigo-700 text-white transition shadow-sm active:scale-95 disabled:opacity-50`}
+        className={className || `hit-44 flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600/80 hover:bg-indigo-600 active:bg-indigo-700 text-white transition shadow-sm active:scale-95 disabled:opacity-50`}
       >
         {children || (scanning ? (
           <>

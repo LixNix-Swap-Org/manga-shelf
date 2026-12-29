@@ -50,7 +50,7 @@ describe('AddMangaModal: lookup status and publisher', () => {
     });
     const { onSuccess } = renderModal();
     fireEvent.change(titleInput(), { target: { value: 'Shaman King' } });
-    fireEvent.click(screen.getByRole('button', { name: /Auto-Fill/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Suchen' }));
     await waitFor(() => expect(titleInput().value).toBe('Shaman King Flowers'));
     expect(screen.getByLabelText('Status').value).toBe('Abgebrochen');
     fireEvent.click(submitButton());
@@ -67,7 +67,7 @@ describe('AddMangaModal: lookup status and publisher', () => {
     fireEvent.change(titleInput(), { target: { value: 'Blame' } });
     fireEvent.change(screen.getByPlaceholderText(/Carlsen/), { target: { value: 'Carlsen Manga' } });
     fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'Pausiert' } });
-    fireEvent.click(screen.getByRole('button', { name: /Auto-Fill/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Suchen' }));
     await waitFor(() => expect(titleInput().value).toBe('Blame!'));
     expect(screen.getByLabelText('Status').value).toBe('Pausiert');
     fireEvent.click(submitButton());
@@ -85,7 +85,7 @@ describe('AddMangaModal: lookup status and publisher', () => {
     });
     const picked = renderModal();
     fireEvent.change(titleInput(), { target: { value: 'Chainsaw' } });
-    fireEvent.click(screen.getByRole('button', { name: /Auto-Fill/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Suchen' }));
     await waitFor(() => expect(titleInput().value).toBe('Chainsaw Man'));
     fireEvent.click(submitButton());
     await waitFor(() => expect(picked.onSuccess).toHaveBeenCalled());
@@ -110,20 +110,20 @@ describe('AddMangaModal: lookup status and publisher', () => {
     const total = screen.getByLabelText('Geplante / Gesamtbände');
     expect(total.placeholder).toBe('z.B. 108');
     fireEvent.change(titleInput(), { target: { value: 'Chainsaw' } });
-    fireEvent.click(screen.getByRole('button', { name: /Auto-Fill/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Suchen' }));
     await waitFor(() => expect(total.placeholder).toBe('bisher 22 erschienen'));
     expect(total.value).toBe('');
     // a picked hit moves on to "Edition & Regal"; back in "Finden" the next search runs
     fireEvent.click(screen.getByRole('button', { name: /Finden/ }));
     fireEvent.change(titleInput(), { target: { value: 'Monster' } });
-    fireEvent.click(screen.getByRole('button', { name: /Auto-Fill/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Suchen' }));
     await waitFor(() => expect(total.value).toBe('9'));
     expect(total.placeholder).toBe('z.B. 108');
   });
 
-  it('names every lookup source in the Auto-Fill tooltip', () => {
+  it('names every lookup source in the tooltip of "Suchen"', () => {
     renderModal();
-    expect(screen.getByRole('button', { name: /Auto-Fill/ }).title).toBe('Sucht in Manga Passion (deutsche Ausgaben), AniList und MyAnimeList');
+    expect(screen.getByRole('button', { name: 'Suchen' }).title).toBe('Sucht in Manga Passion (deutsche Ausgaben), AniList und MyAnimeList');
   });
 });
 
@@ -148,7 +148,7 @@ describe('AddMangaModal: series created, scanned volume failed', () => {
     expect(onSeriesCreated.mock.calls[0][0].id).toBe(43);
     expect(titleInput().matches(':disabled')).toBe(true);
     // the step "Bände" shows the scanned volume; the series fields of "Finden" stay locked
-    expect(screen.getByRole('button', { name: /Auto-Fill/, hidden: true }).matches(':disabled')).toBe(true);
+    expect(screen.getByRole('button', { name: 'Suchen', hidden: true }).matches(':disabled')).toBe(true);
     expect(screen.getByRole('button', { name: /Bände/ }).getAttribute('aria-current')).toBe('step');
 
     fireEvent.click(submitButton());
@@ -260,7 +260,7 @@ describe('AddMangaModal: closing', () => {
     });
     renderModal();
     fireEvent.change(titleInput(), { target: { value: 'Berserk' } });
-    fireEvent.click(screen.getByRole('button', { name: /Auto-Fill/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Suchen' }));
     const badges = async (title) => {
       const hit = (await screen.findByText(title)).closest('button');
       return [...hit.querySelectorAll('span')]
@@ -296,7 +296,7 @@ describe('AddMangaModal: closing', () => {
     render(<ConfirmHost />);
     const { onClose } = renderModal();
     fireEvent.change(titleInput(), { target: { value: 'Monster' } });
-    fireEvent.click(screen.getByRole('button', { name: /Auto-Fill/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Suchen' }));
     await screen.findByText('Monster (AniList)');
     const escape = fireEvent.keyDown(titleInput(), { key: 'Escape' });
     expect(escape).toBe(false);
@@ -348,7 +348,7 @@ describe('AddMangaModal: closing', () => {
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
   });
 
-  it('an online search hit opens at "Edition & Regal", like an applied Auto-Fill result', async () => {
+  it('an online search hit opens at "Edition & Regal", like a picked hit', async () => {
     const hit = { source: 'manga_passion', title: 'Baki The Grappler', publisher: 'Manga Cult', status: 'Laufend' };
     renderModal({ prefill: { form: { title: 'Baki The Grappler', publisher: 'Manga Cult' }, volume: null, hit } });
     await waitFor(() => expect(document.querySelector('[data-step="2"]').hidden).toBe(false));
@@ -437,7 +437,7 @@ describe('AddMangaModal: choosing a lookup result', () => {
     });
     renderModal();
     fireEvent.change(titleInput(), { target: { value: 'Result' } });
-    fireEvent.click(screen.getByRole('button', { name: /Auto-Fill/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Suchen' }));
     const buttonA = (await screen.findByText('Result A')).closest('button');
     const buttonB = screen.getByText('Result B').closest('button');
     fireEvent.click(buttonA);
@@ -461,7 +461,7 @@ describe('AddMangaModal: choosing a lookup result', () => {
     const props = { onClose: vi.fn(), onSuccess: vi.fn() };
     const { rerender } = render(<AddMangaModal isOpen {...props} />);
     fireEvent.change(titleInput(), { target: { value: 'Result' } });
-    fireEvent.click(screen.getByRole('button', { name: /Auto-Fill/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Suchen' }));
     fireEvent.click((await screen.findByText('Result A')).closest('button'));
     fireEvent.click(document.getElementById('btn-close-add-modal'));
     rerender(<AddMangaModal isOpen={false} {...props} />);
@@ -605,11 +605,31 @@ describe('AddMangaModal: three steps', () => {
     expect(submitButton().textContent).toContain('Manga anlegen');
   });
 
+  it('"Suchen" without a title asks for one and puts the cursor there; typing takes the message away', () => {
+    renderModal();
+    fireEvent.click(screen.getByRole('button', { name: 'Suchen' }));
+    expect(screen.getByRole('alert').textContent).toMatch(/Titel/);
+    expect(document.activeElement).toBe(titleInput());
+    fireEvent.change(titleInput(), { target: { value: 'M' } });
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('no hit says what to do next; the message does not follow into step 2', async () => {
+    mockFetch({ 'GET /api/lookup/manga': () => json(200, []) });
+    renderModal();
+    fireEvent.change(titleInput(), { target: { value: 'Mosnter' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Suchen' }));
+    const message = 'Keine Treffer gefunden. Prüfe die Schreibweise oder mach ohne Vorlage weiter.';
+    expect(await screen.findByText(message)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Ohne Vorlage weiter' }));
+    expect(screen.getByText(message).closest('[hidden]')).toBeTruthy();
+  });
+
   it('a picked hit moves on to "Edition & Regal"', async () => {
     mockFetch({ 'GET /api/lookup/manga': () => json(200, [{ id: 'mp_9', source: 'manga_passion', title: 'Monster', status: 'Abgeschlossen', total_volumes: 9, manga_passion_id: 9 }]) });
     renderModal();
     fireEvent.change(titleInput(), { target: { value: 'Monster' } });
-    fireEvent.click(screen.getByRole('button', { name: /Auto-Fill/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Suchen' }));
     await waitFor(() => expect(stepButton('Edition & Regal').getAttribute('aria-current')).toBe('step'));
     fireEvent.click(stepButton('Finden'));
     expect(screen.getByRole('button', { name: 'Weiter' })).toBeTruthy();
@@ -624,12 +644,12 @@ describe('AddMangaModal: three steps', () => {
     fireEvent.change(titleInput(), { target: { value: 'Blame!' } });
     fireEvent.change(screen.getByLabelText('Geplante / Gesamtbände'), { target: { value: '5' } });
     fireEvent.click(stepButton('Bände'));
-    expect(screen.getByText('Ohne Auswahl werden keine Bände angelegt.')).toBeTruthy();
+    expect(screen.getByText('Noch kein Band angetippt: Die Reihe wird ohne Bände angelegt.')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Band 2' }));
     fireEvent.click(screen.getByRole('button', { name: 'Band 4' }), { shiftKey: true });
     expect(['Band 1', 'Band 2', 'Band 3', 'Band 4', 'Band 5'].map((name) => screen.getByRole('button', { name }).getAttribute('aria-pressed')))
       .toEqual(['false', 'true', 'true', 'true', 'false']);
-    expect(screen.getByText('3 Bände vorhanden · 2 Bände als „Fehlt“')).toBeTruthy();
+    expect(screen.getByText('3 Bände im Besitz · 2 Bände als „Fehlt“')).toBeTruthy();
     fireEvent.click(submitButton());
     await waitFor(() => expect(onSuccess).toHaveBeenCalledTimes(1));
     expect(callsTo(fetchFn, 'POST /api/volumes/batch').map((call) => {
@@ -713,7 +733,7 @@ describe('AddMangaModal: three steps', () => {
 });
 
 describe('AddMangaModal: Enter in the title field', () => {
-  it('starts the lookup like Auto-Fill and never creates a bare series', async () => {
+  it('starts the lookup like "Suchen" and never creates a bare series', async () => {
     const fetchFn = mockFetch({
       'GET /api/lookup/manga': () => json(200, [{ id: 'mp_1', source: 'manga_passion', title: 'Blue Period', cover_image: '' }]),
       'POST /api/mangas': () => json(200, { success: true, id: 7 })

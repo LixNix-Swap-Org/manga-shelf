@@ -52,7 +52,7 @@ export default function MpFilters({
       type="button"
       aria-pressed={mpPrintOnly}
       onClick={() => setMpPrintOnly(!mpPrintOnly)}
-      className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-all flex items-center gap-1.5 shrink-0 ${
+      className={`tap px-3 py-1.5 rounded-xl text-xs font-medium border transition-all flex items-center gap-1.5 shrink-0 ${
         mpPrintOnly
           ? 'bg-sky-500/20 text-sky-300 border-sky-500/40 shadow-sm font-semibold'
           : 'bg-slate-900/80 text-slate-400 border-slate-800 hover:text-slate-200'

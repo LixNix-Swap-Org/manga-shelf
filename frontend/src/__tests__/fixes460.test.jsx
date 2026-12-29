@@ -1,8 +1,6 @@
 // Small rules behind the fixes after the 4.5.0 user test: per-shelf rights of list entries, the shopping totals without
 // pending buys, keeping a dropdown panel on screen, the editor's price text and "Weiter"/"Ansehen" on Crunchyroll.
-import { describe, it, expect, vi } from 'vitest';
-import { render, fireEvent } from '@testing-library/react';
-import BulkActionBar from '../components/detail/BulkActionBar';
+import { describe, it, expect } from 'vitest';
 import { canEditAccount, canEditEntry } from '../utils/shelfRights';
 import { withoutPendingBuys } from '../utils/shoppingPending';
 import { clampShift } from '../hooks/useViewportClamp';
@@ -61,28 +59,5 @@ describe('Crunchyroll button', () => {
   it('says "Auf Crunchyroll ansehen" before the first watched episode, "Weiter auf Crunchyroll" after', () => {
     expect(continueTarget(anime(0)).label).toBe('Auf Crunchyroll ansehen');
     expect(continueTarget(anime(3)).label).toBe('Weiter auf Crunchyroll');
-  });
-});
-
-describe('bulk bar: the action row shows that it scrolls on', () => {
-  const layout = (el, { scrollWidth, clientWidth, scrollLeft }) => {
-    Object.defineProperty(el, 'scrollWidth', { configurable: true, value: scrollWidth });
-    Object.defineProperty(el, 'clientWidth', { configurable: true, value: clientWidth });
-    el.scrollLeft = scrollLeft;
-    fireEvent.scroll(el);
-  };
-  it('marks the side with hidden buttons in data-more, none when everything fits', () => {
-    const { container } = render(<BulkActionBar count={2} visibleCount={4} allVisibleSelected={false} onSelectAllVisible={vi.fn()}
-      onClear={vi.fn()} onClose={vi.fn()} onApply={vi.fn(async () => true)} userId={4} readerId={4} />);
-    const row = container.querySelector('[data-bulk-actions]');
-    expect(row.getAttribute('data-more')).toBeNull();
-    layout(row, { scrollWidth: 900, clientWidth: 360, scrollLeft: 0 });
-    expect(row.getAttribute('data-more')).toBe('end');
-    layout(row, { scrollWidth: 900, clientWidth: 360, scrollLeft: 200 });
-    expect(row.getAttribute('data-more')).toBe('both');
-    layout(row, { scrollWidth: 900, clientWidth: 360, scrollLeft: 540 });
-    expect(row.getAttribute('data-more')).toBe('start');
-    layout(row, { scrollWidth: 360, clientWidth: 360, scrollLeft: 0 });
-    expect(row.getAttribute('data-more')).toBeNull();
   });
 });

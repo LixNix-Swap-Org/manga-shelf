@@ -38,7 +38,7 @@ const MORE_ICONS = { films: [Clapperboard, 'text-rose-300'], cards: [GalleryHori
 /**
  * Tabs Sammlung / Einkaufsliste / Anime / Radar plus the mode hint next to them. Radar holds both calendars: the manga
  * releases (view `radar`) and the anime episodes (view `episodes`), switched by RadarKindSwitch. `onSelectView` is
- * Dashboard's setView (state, ?view= and the view's data in one place).
+ * Dashboard's setView (state, ?view= and the view's data in one place). `mangaCount` is null while the collection is not known.
  */
 export default function MainViewSwitcher({
   activeMainView, onSelectView, mangaCount, animeCount = 0, filmCount = 0, shoppingData, radarData, showAnime = true, showFilms = false, showCards = false, showBoardgames = false
@@ -80,7 +80,7 @@ export default function MainViewSwitcher({
             className={tabClass(activeMainView === 'shelf')}
           >
             <Library className="w-4 h-4 hidden sm:block" aria-hidden="true" />
-            <span>{t('Sammlung ({mangaCount})', { mangaCount })}</span>
+            <span>{mangaCount === null ? t('Sammlung') : t('Sammlung ({mangaCount})', { mangaCount })}</span>
           </button>
           <button
             id="btn-nav-shopping"

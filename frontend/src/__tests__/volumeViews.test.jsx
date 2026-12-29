@@ -359,7 +359,7 @@ describe('VolumeGridView', () => {
   it('canToggle without canEdit (offline editor): status and own read toggles work, editing stays hidden', () => {
     const p = viewProps({ canEdit: false, canToggle: true, canToggleOthers: false, displayVolumeItems: [{ isGap: false, volume: vol({ id: 4 }) }] });
     render(<VolumeGridView {...p} />);
-    const status = screen.getByRole('button', { name: /^Status: Vorhanden/ });
+    const status = screen.getByRole('button', { name: /^Status: Im Besitz/ });
     expect(status.disabled).toBe(false);
     fireEvent.click(status);
     expect(p.handleToggleVolume).toHaveBeenCalledWith(expect.objectContaining({ id: 4 }));

@@ -1,7 +1,7 @@
 import { Globe, Package, ExternalLink } from 'lucide-react';
 import { t, tc } from '../../../i18n/index.js';
 
-const TAB_BASE = 'min-w-0 min-h-[36px] flex-1 sm:flex-initial flex items-center justify-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs font-semibold transition-all';
+const TAB_BASE = 'tap min-w-0 min-h-[36px] flex-1 sm:flex-initial flex items-center justify-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs font-semibold transition-all';
 const TAB_ACTIVE = 'bg-gradient-to-r from-brand-800 to-brand-700 text-white shadow-md shadow-sky-600/30';
 const TAB_IDLE = 'text-slate-400 hover:text-slate-200';
 const SUB_VIEWS = ['passion', 'personal'];

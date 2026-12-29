@@ -49,8 +49,8 @@ describe('CleanupModal', () => {
     render(ui({ onChanged }));
     fireEvent.click(await screen.findByRole('button', { name: 'Jetzt umstellen' }));
     await waitFor(() => expect(onChanged).toHaveBeenCalledTimes(1));
-    fireEvent.click(await screen.findByRole('button', { name: 'Als vorhanden markieren…' }));
-    fireEvent.click(screen.getByRole('button', { name: '2 Bände wirklich als vorhanden markieren?' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Als „Im Besitz“ markieren…' }));
+    fireEvent.click(screen.getByRole('button', { name: '2 Bände wirklich als „Im Besitz“ markieren?' }));
     await waitFor(() => expect(onChanged).toHaveBeenCalledTimes(2));
     expect(posted()).toEqual([
       ['/api/maintenance/fix', { check: 'legacy_read' }],

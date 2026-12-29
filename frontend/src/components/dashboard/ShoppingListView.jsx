@@ -42,7 +42,7 @@ import useBudget from '../../hooks/useBudget';
 import PaidPriceDialog from '../budget/PaidPriceDialog';
 import { freeAfter, storePaidPrice } from '../budget/paidPrice';
 import { PhoneListFilters, PhoneListHead, PhoneSeriesList } from './shopping/PhoneShoppingList';
-import { FROM_SHOPPING, COVER_FALLBACK, PrintSheet, ListProgress, WishedSeriesSection } from './shopping/ShoppingSections';
+import { FROM_SHOPPING, COVER_FALLBACK, PrintSheet, ListProgress, ReadOnlyNote, WishedSeriesSection } from './shopping/ShoppingSections';
 
 const PAGE_STEP = 50;
 // content-visibility skips layout and paint of off-screen cards
@@ -77,6 +77,7 @@ export default function ShoppingListView({
   shoppingData,
   loadingShopping,
   shoppingError = null,
+  serverFault = false,
   fetchShoppingList,
   fetchMangas,
   isOfflineMode,
@@ -808,26 +809,26 @@ export default function ShoppingListView({
           onClose={closePriceEdit}
         />
       )}
-      {/* Offline Banner when offline or using cached shopping list */}
-      {isOfflineMode && (
+      {/* offline or with an error of the server; without a stored list the load error below says it all */}
+      {isOfflineMode && !loadFailed && (
         <div className="bg-amber-500/15 border border-amber-500/30 text-amber-300 p-3.5 rounded-2xl text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-fade-in shadow-lg">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center shrink-0">
-              <WifiOff className="w-4 h-4 text-amber-400" aria-hidden="true" />
+              {serverFault ? <TriangleExclamationPoint className="w-4 h-4 text-amber-400" aria-hidden="true" /> : <WifiOff className="w-4 h-4 text-amber-400" aria-hidden="true" />}
             </div>
             <div>
               <p className="font-bold text-amber-200 text-sm flex items-center gap-2">
-                <span>{t('Offline-Einkaufsmodus aktiv')}</span>
+                <span>{serverFault ? t('Der Server meldet einen Fehler') : t('Offline-Einkaufsmodus aktiv')}</span>
                 <span aria-hidden="true" className="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
               </p>
               <p className="text-amber-300/90 text-xs mt-0.5">
-                {connectionText}{' '}
+                {serverFault ? t('An deiner Verbindung liegt es nicht.') : connectionText}{' '}
                 {shoppingData
                   ? (stand
                     ? t('Die Liste wird aus dem lokalen Speicher dieses Geräts bereitgestellt (Stand: {stand}).', { stand })
                     : t('Die Liste wird aus dem lokalen Speicher dieses Geräts bereitgestellt.'))
                   : t('Auf diesem Gerät ist keine Offline-Kopie der Einkaufsliste gespeichert.')}
-                {' '}{t('Im Laden getätigte Käufe werden vorgemerkt und automatisch synchronisiert.')}
+                {!serverFault && <>{' '}{t('Im Laden getätigte Käufe werden vorgemerkt und automatisch synchronisiert.')}</>}
               </p>
             </div>
           </div>
@@ -837,7 +838,7 @@ export default function ShoppingListView({
             className="px-3 py-1.5 bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 rounded-xl text-amber-200 text-xs font-semibold transition-all shrink-0 flex items-center justify-center gap-1.5 self-stretch sm:self-auto cursor-pointer"
           >
             <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>{t('Verbindung prüfen')}</span>
+            <span>{serverFault ? t('Erneut versuchen') : t('Verbindung prüfen')}</span>
           </button>
         </div>
       )}
@@ -974,7 +975,7 @@ export default function ShoppingListView({
             <div className="bg-slate-950/70 border border-slate-800 px-4 py-2 rounded-xl text-right flex-1 sm:flex-initial">
               <p className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">{t('Geschätzter Gesamtpreis')}</p>
               <p className="text-lg font-extrabold text-emerald-400 font-mono">
-                {formatEuro(shownTotals?.total_cost ?? 0)}
+                {shoppingData ? formatEuro(shownTotals?.total_cost ?? 0) : <span className="text-slate-400">–</span>}
               </p>
               <OtherCurrencies list={shoppingData?.other_currencies} />
             </div>
@@ -1156,9 +1157,11 @@ export default function ShoppingListView({
           <p className="text-xs text-slate-400 mt-2 leading-relaxed">
             {shoppingError === 'auth'
               ? t(SESSION_EXPIRED_TEXT)
-              : t('Der Server hat nicht geantwortet und auf diesem Gerät ist noch keine Offline-Kopie gespeichert.')}
+              : shoppingError === 'fault'
+                ? t('Der Server meldet einen Fehler und auf diesem Gerät ist noch keine Offline-Kopie gespeichert.')
+                : t('Der Server hat nicht geantwortet und auf diesem Gerät ist noch keine Offline-Kopie gespeichert.')}
           </p>
-          <button type="button" onClick={fetchShoppingList} className="btn-primary text-xs px-4 py-2 mt-6">
+          <button type="button" onClick={isOfflineMode ? checkConnection : fetchShoppingList} className="btn-primary text-xs px-4 py-2 mt-6">
             {t('Erneut versuchen')}
           </button>
         </div>
@@ -1300,6 +1303,7 @@ export default function ShoppingListView({
                   </div>
 
                   {/* Quick Buy and "Nicht kaufen": one row, 36 px high on touch screens; the ⊘ takes 50×48 px around it (its ::before reaches 7 px past the padding box, inside the 1 px border) */}
+                  {canEdit && !canEditEntry(canEdit, item) && <ReadOnlyNote className="mt-2.5" />}
                   {canEditEntry(canEdit, item) && (
                     <div className="mt-2.5 flex items-stretch gap-2.5">
                       <button

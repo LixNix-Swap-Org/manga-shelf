@@ -44,7 +44,7 @@ function useDeviceSaveState(active) {
 
 /** Footer with app version, connection state, offline copy refresh, PWA install and the QR code for the apps. */
 export default function DashboardFooter({
-  user, isOfflineMode, networkOffline, offlineCopyAt, refreshingCopy, refreshError, handleRefreshOfflineCopy,
+  user, isOfflineMode, serverFault = false, networkOffline, offlineCopyAt, refreshingCopy, refreshError, handleRefreshOfflineCopy,
   pendingPurchases = 0, isInstallable, isInstalledApp, handleInstallClick, onOpenWhatsNew = null
 }) {
   // formatAge depends on the clock, not only on props
@@ -119,8 +119,8 @@ export default function DashboardFooter({
       </>
     ) : isOfflineMode ? (
       <span className="inline-flex items-center gap-1.5 text-amber-400 font-medium bg-amber-500/10 px-2.5 py-1 rounded-full border border-amber-500/20">
-        <WifiOff className="w-3.5 h-3.5" />
-        {tr('Offline-Modus aktiv')}
+        {serverFault ? <TriangleExclamationPoint className="w-3.5 h-3.5" aria-hidden="true" /> : <WifiOff className="w-3.5 h-3.5" aria-hidden="true" />}
+        {serverFault ? tr('Der Server meldet einen Fehler') : tr('Offline-Modus aktiv')}
       </span>
     ) : pendingTotal > 0 ? (
       <span className="inline-flex items-center gap-1.5 text-amber-300 font-medium bg-amber-500/10 px-2.5 py-1 rounded-full border border-amber-500/20">

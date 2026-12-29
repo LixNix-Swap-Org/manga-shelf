@@ -166,7 +166,7 @@ describe('the volume views on a shelf with one person', () => {
     expect(screen.queryByRole('button', { name: /verleihen|verliehen an/ })).toBeNull();
   });
 
-  it('"Verleihen…" of the selection offers the same people', () => {
+  it('"Verleihen" of the selection offers the same people', () => {
     render(
       <BulkActionBar
         count={1} visibleCount={2} onApply={vi.fn()} userId={1} user={me} people={manga.reader_stats}
@@ -174,7 +174,7 @@ describe('the volume views on a shelf with one person', () => {
         onSelectAllVisible={vi.fn()} onClear={vi.fn()} onClose={vi.fn()}
       />
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Verleihen…' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Verleihen' }));
     const form = document.querySelector('[data-bulk-lend]');
     expect(within(form).getByRole('button', { name: 'lena' })).toBeTruthy();
     expect(within(form).getByRole('button', { name: 'nachbar' })).toBeTruthy();

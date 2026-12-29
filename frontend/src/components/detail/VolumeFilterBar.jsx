@@ -76,7 +76,7 @@ export default function VolumeFilterBar({
   const hiddenSet = [volumePublisherFilter !== 'ALL', volumeConditionFilter !== 'ALL', volumeSort !== 'number_asc',
     Boolean(String(volumeSearch ?? '').trim()), volumeTypeFilter !== 'ALL'].filter(Boolean).length;
   const viewSwitch = (
-    <div role="group" aria-label={t('Ansicht')} className="flex items-center gap-1 p-1 bg-slate-900 rounded-xl border border-slate-800 text-xs">
+    <div role="group" aria-label={t('Ansicht')} className="tap-group flex items-center gap-1 max-sm:gap-0.5 p-1 max-sm:p-0.5 bg-slate-900 rounded-xl border border-slate-800 text-xs">
       <button
         type="button"
         aria-pressed={volumeViewMode === 'grid'}
@@ -128,7 +128,7 @@ export default function VolumeFilterBar({
       aria-pressed={selectionMode}
       aria-label={t('Auswählen')}
       onClick={onToggleSelectionMode}
-      className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 border ${
+      className={`tap px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 border ${
         selectionMode
           ? 'bg-brand-600/30 text-white border-brand-400/70 shadow-sm'
           : 'bg-slate-900 text-slate-300 border-slate-800 hover:text-white'
@@ -147,7 +147,7 @@ export default function VolumeFilterBar({
       aria-controls={`${panelId}-a ${panelId}-b`}
       aria-label={hiddenSet ? t('Filter ({n} geändert)', { n: hiddenSet }) : t('Filter')}
       onClick={() => setPanelOpen((v) => !v)}
-      className={`${compact ? 'min-h-[34px]' : 'sm:hidden ml-auto'} shrink-0 flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-semibold ${panelOpen || hiddenSet ? 'border-brand-500/50 bg-brand-500/15 text-brand-100' : 'border-slate-700 bg-slate-900/90 text-slate-200 hover:border-slate-600'}`}
+      className={`${compact ? 'min-h-[34px]' : 'sm:hidden ml-auto'} tap shrink-0 flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-semibold ${panelOpen || hiddenSet ? 'border-brand-500/50 bg-brand-500/15 text-brand-100' : 'border-slate-700 bg-slate-900/90 text-slate-200 hover:border-slate-600'}`}
     >
       <SlidersHorizontal className="w-3.5 h-3.5 text-brand-400 shrink-0" aria-hidden="true" />
       <span>{t('Filter')}</span>
@@ -164,7 +164,7 @@ export default function VolumeFilterBar({
           type="button"
           aria-pressed={showGaps}
           onClick={handleToggleShowGaps}
-          className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 border ${
+          className={`tap px-3 py-1.5 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 border ${
             showGaps
               ? 'bg-amber-500/20 text-amber-300 border-amber-500/50 shadow-sm shadow-amber-950/40'
               : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-slate-300'
@@ -189,7 +189,7 @@ export default function VolumeFilterBar({
           onClick={() => {
             setShowMpEditionModal(true);
           }}
-          className={`px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 border ${
+          className={`tap px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 border ${
             mpGapData?.discrepancy 
               ? 'bg-amber-500/15 border-amber-500/50 text-amber-300 hover:bg-amber-500/25 shadow-sm' 
               : mpGapData?.matched
@@ -215,7 +215,7 @@ export default function VolumeFilterBar({
     </>
   );
   const statusTabs = (
-    <div role="group" aria-label={t('Status-Filter')} className="w-full sm:w-auto flex flex-wrap items-center gap-1 p-1 bg-slate-900 rounded-xl border border-slate-800 text-xs [&>button]:whitespace-nowrap">
+    <div role="group" aria-label={t('Status-Filter')} className="tap-group w-full sm:w-auto flex flex-wrap items-center gap-1 p-1 bg-slate-900 rounded-xl border border-slate-800 text-xs [&>button]:whitespace-nowrap">
       <button
         type="button"
         aria-pressed={volumeFilter === 'ALL'}
@@ -397,7 +397,7 @@ export default function VolumeFilterBar({
         <button
           type="button"
           onClick={handleResetFilters}
-          className="inline-flex items-center gap-1.5 bg-slate-900/90 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-800 hover:border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-medium transition-all shadow-sm cursor-pointer"
+          className="tap inline-flex items-center gap-1.5 bg-slate-900/90 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-800 hover:border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-medium transition-all shadow-sm cursor-pointer"
           title={t('Alle Filter zurücksetzen')}
           aria-label={t('Alle Filter zurücksetzen')}
         >
@@ -502,16 +502,16 @@ export default function VolumeFilterBar({
           </div>
         )}
         {showTypeRow && (panelOpen || volumeTypeFilter !== 'ALL') && (
-          <div id={`${panelId}-b`} role="group" aria-label={t('Typ-Filter')} className="mt-2.5 flex flex-wrap items-center gap-1.5 text-xs">{typeChips}</div>
+          <div id={`${panelId}-b`} role="group" aria-label={t('Typ-Filter')} className="tap-group mt-2.5 flex flex-wrap items-center gap-1.5 text-xs">{typeChips}</div>
         )}
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-3 mb-6 p-3.5 bg-slate-950/70 rounded-2xl border border-slate-800/80 shadow-lg">
+    <div className="flex flex-col gap-3 max-sm:gap-2 mb-6 p-3.5 max-sm:p-2 bg-slate-950/70 rounded-2xl border border-slate-800/80 shadow-lg">
       {/* Top Bar: View Mode Switcher + Gap Indicator */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800/60">
+      <div className="flex flex-wrap items-center justify-between gap-3 max-sm:gap-2 pb-3 max-sm:pb-2 border-b border-slate-800/60">
         {/* phones: views, "Auswählen" and "Filter" share one line from 375 px; narrower screens wrap "Filter" instead of
             letting it stick out of the card */}
         <div className="w-full sm:w-auto flex flex-wrap items-center gap-2">
@@ -543,7 +543,7 @@ export default function VolumeFilterBar({
 
       {/* Optional Type Filter Chips (if manga contains Special Editions, Schuber or Specials) */}
       {showTypeRow && (
-        <div id={`${panelId}-b`} role="group" aria-label={t('Typ-Filter')} className={`${panelOpen || volumeTypeFilter !== 'ALL' ? 'flex' : 'hidden'} sm:flex flex-wrap items-center gap-1.5 pt-2.5 border-t border-slate-800/60 text-xs`}>
+        <div id={`${panelId}-b`} role="group" aria-label={t('Typ-Filter')} className={`${panelOpen || volumeTypeFilter !== 'ALL' ? 'flex' : 'hidden'} sm:flex flex-wrap items-center gap-1.5 pt-2.5 border-t border-slate-800/60 text-xs tap-group`}>
           {typeChips}
         </div>
       )}

@@ -553,7 +553,10 @@ export default function UpdateSection({ update, instanceId = null, platform = ''
               <button type="button" className="btn-secondary text-xs" disabled={checking} onClick={checkNow}>{t('Erneut versuchen')}</button>
             </div>
           )}
-          {upToDate && <p className="text-xs text-slate-300">{t('Du hast die neueste Version (v{version}).', { version: current })}</p>}
+          {upToDate && (nextTry || update?.releases_error
+            // the check did not work: nothing newer is known, which is not the same as "up to date"
+            ? update?.checked_at && <p className="text-xs text-slate-300">{t('Zuletzt geprüft am {date}: v{version} war die neueste Version.', { date: formatDateTime(update.checked_at), version: current })}</p>
+            : <p className="text-xs text-slate-300">{t('Du hast die neueste Version (v{version}).', { version: current })}</p>)}
           {sorted.length > 0 && (
             <VersionPicker
               releases={sorted}

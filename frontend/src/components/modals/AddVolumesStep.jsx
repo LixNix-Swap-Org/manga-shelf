@@ -81,8 +81,12 @@ export default function AddVolumesStep({ ids, count, typedCount, onTypedCount, o
 
       {count > 0 ? (
         <>
-          <p className="text-[11px] text-slate-400">{t('Tippe die Bände an, die du hast. Mit gedrückter Umschalttaste markiert ein Klick alle Bände seit dem letzten.')}</p>
-          <div role="group" aria-label={t('Vorhandene Bände')} className="grid grid-cols-6 sm:grid-cols-10 gap-1.5 max-h-56 overflow-y-auto custom-scrollbar pr-1">
+          <p className="text-xs text-slate-400">
+            {t('Tippe die Bände an, die du hast.')}
+            {/* only where there is a keyboard */}
+            <span className="hidden [@media(hover:hover)_and_(pointer:fine)]:inline"> {t('Mit gedrückter Umschalttaste markiert ein Klick alle Bände seit dem letzten.')}</span>
+          </p>
+          <div role="group" aria-label={t('Bände im Besitz')} className="grid grid-cols-6 sm:grid-cols-10 gap-1.5 max-h-56 overflow-y-auto custom-scrollbar pr-1">
             {numbers.map((n) => {
               const on = owned.has(n);
               return (
@@ -106,8 +110,8 @@ export default function AddVolumesStep({ ids, count, typedCount, onTypedCount, o
           </label>
           <p id={`${ids}-volume-summary`} role="status" className="text-xs text-slate-300">
             {pickedCount === 0
-              ? t('Ohne Auswahl werden keine Bände angelegt.')
-              : `${tn('{n} Band vorhanden', '{n} Bände vorhanden', pickedCount)}${missingCount > 0 ? ` · ${tn('{n} Band als „Fehlt“', '{n} Bände als „Fehlt“', missingCount)}` : ''}`}
+              ? t('Noch kein Band angetippt: Die Reihe wird ohne Bände angelegt.')
+              : `${tn('{n} Band im Besitz', '{n} Bände im Besitz', pickedCount)}${missingCount > 0 ? ` · ${tn('{n} Band als „Fehlt“', '{n} Bände als „Fehlt“', missingCount)}` : ''}`}
           </p>
         </>
       ) : (

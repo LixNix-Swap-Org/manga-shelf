@@ -10,7 +10,7 @@ export function MySeriesButton({ mpData, mpCurrent, mpPrintOnly, mpMySeriesOnly,
       type="button"
       aria-pressed={mpMySeriesOnly}
       onClick={() => setMpMySeriesOnly(!mpMySeriesOnly)}
-      className={`${pill ? 'hit-44 min-h-[32px] rounded-full' : 'py-1.5 rounded-xl shrink-0'} px-3 text-xs font-medium border transition-all flex items-center gap-1.5 ${
+      className={`${pill ? 'hit-44 min-h-[32px] rounded-full' : 'tap py-1.5 rounded-xl shrink-0'} px-3 text-xs font-medium border transition-all flex items-center gap-1.5 ${
         mpMySeriesOnly
           ? 'bg-amber-500/20 text-amber-300 border-amber-500/40 shadow-sm font-semibold'
           : pill ? 'bg-slate-900/80 text-slate-300 border-slate-700 hover:text-white' : 'bg-slate-900/80 text-slate-400 border-slate-800 hover:text-slate-200'
@@ -72,7 +72,7 @@ export default function MpMonthNav({
     </button>
   );
   const picker = (
-    <div className="flex flex-1 xl:flex-initial min-w-0 justify-center items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1.5 bg-slate-950/80 border border-slate-800 rounded-xl shadow-inner">
+    <div className="flex flex-1 xl:flex-initial min-w-0 justify-center items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1.5 [@media(pointer:coarse)]:py-0.5 bg-slate-950/80 border border-slate-800 rounded-xl shadow-inner">
       {!narrow && <Calendar className="w-4 h-4 text-sky-400 shrink-0" aria-hidden="true" />}
 
       <label className="relative inline-flex items-center cursor-pointer group">
@@ -85,7 +85,7 @@ export default function MpMonthNav({
             setMpMonth(m);
             fetchMangaPassionReleases(mpYear, m);
           }}
-          className="seamless-select text-base font-bold text-white group-hover:text-sky-300 pr-4 py-0.5 cursor-pointer transition-colors"
+          className="seamless-select text-base font-bold text-white group-hover:text-sky-300 pr-4 py-0.5 cursor-pointer transition-colors [@media(pointer:coarse)]:min-h-[40px]"
         >
           {GERMAN_MONTHS.map((name, idx) => (
             <option key={idx + 1} value={idx + 1} className="bg-slate-900 text-white">
@@ -106,7 +106,7 @@ export default function MpMonthNav({
             setMpYear(y);
             fetchMangaPassionReleases(y, mpMonth);
           }}
-          className="seamless-select text-base font-bold text-sky-400 group-hover:text-sky-300 pr-4 py-0.5 cursor-pointer transition-colors"
+          className="seamless-select text-base font-bold text-sky-400 group-hover:text-sky-300 pr-4 py-0.5 cursor-pointer transition-colors [@media(pointer:coarse)]:min-h-[40px]"
         >
           {yearOptions.map(y => (
             <option key={y} value={y} className="bg-slate-900 text-white">

@@ -8,6 +8,7 @@ import useConnection from './app/useConnection';
 import { hostLabel, isSecureEnough, INSECURE_URL_TEXT } from './app/serverStore';
 import { PROBE_ERRORS, needsLoginAtAddress, getActiveBase } from './app/connection';
 import LanguageSelect from './components/common/LanguageSelect';
+import PasswordEye from './components/common/PasswordEye';
 import { t } from './i18n/index.js';
 import { serverText } from './i18n/serverText.js';
 
@@ -68,6 +69,7 @@ export default function Login({ onLogin, notice, onRetry }) {
   useDocumentTitle(t('Anmelden'));
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [fieldsInvalid, setFieldsInvalid] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -177,16 +179,19 @@ export default function Login({ onLogin, notice, onRetry }) {
               <input
                 id={passwordId}
                 name="password"
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 autoComplete="current-password"
-                className="block w-full bg-transparent border-0 rounded-xl pl-11 pr-4 py-2.5 text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-0 text-base sm:text-sm"
+                className="block w-full bg-transparent border-0 rounded-xl pl-11 pr-12 py-2.5 text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-0 text-base sm:text-sm"
                 aria-invalid={fieldsInvalid || undefined}
                 aria-describedby={fieldsInvalid && error ? errorId : undefined}
+                autoCapitalize="none"
+                spellCheck={false}
                 required
                 placeholder={t('Dein Passwort')}
                 value={password}
                 onChange={e => setPassword(e.target.value)}
               />
+              <PasswordEye shown={showPassword} onToggle={() => setShowPassword((v) => !v)} controls={passwordId} className="absolute right-2 top-1/2 -translate-y-1/2" />
             </div>
           </div>
 

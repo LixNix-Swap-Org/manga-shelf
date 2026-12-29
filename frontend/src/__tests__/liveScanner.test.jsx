@@ -171,6 +171,35 @@ describe('LiveScanner', () => {
     expect(onPhotoFallback).toHaveBeenCalled();
   });
 
+  it('without a camera the ISBN field stands ready; a wrong number stays and says so, a right one counts like a scan', async () => {
+    const mediaDevices = { getUserMedia: vi.fn(async () => { throw Object.assign(new Error('none'), { name: 'NotFoundError' }); }) };
+    const onDetected = vi.fn();
+    const onClose = vi.fn();
+    render(<LiveScanner onDetected={onDetected} onClose={onClose} mediaDevices={mediaDevices} Detector={undefined} />);
+    await screen.findByText(/Keine passende Kamera gefunden/);
+    const field = screen.getByRole('textbox', { name: 'ISBN eintippen' });
+    fireEvent.change(field, { target: { value: '9783551762932' } });
+    fireEvent.submit(field.closest('form'));
+    expect(screen.getByText('Diese ISBN stimmt nicht. Prüfe die Ziffern.')).toBeTruthy();
+    expect(field.getAttribute('aria-invalid')).toBe('true');
+    expect(field.value).toBe('9783551762932');
+    expect(onDetected).not.toHaveBeenCalled();
+    fireEvent.change(field, { target: { value: '978-3-551-76293-1' } });
+    expect(field.getAttribute('aria-invalid')).toBeNull();
+    fireEvent.submit(field.closest('form'));
+    expect(onDetected).toHaveBeenCalledWith(ISBN);
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it('while the camera runs the field opens on request', async () => {
+    const camera = fakeCamera();
+    render(<LiveScanner continuous onDetected={vi.fn()} onClose={vi.fn()} mediaDevices={camera.mediaDevices} Detector={fakeDetector([])} />);
+    const toggle = await screen.findByRole('button', { name: 'ISBN eintippen' });
+    expect(screen.queryByRole('textbox', { name: 'ISBN eintippen' })).toBeNull();
+    fireEvent.click(toggle);
+    expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'ISBN eintippen' }));
+  });
+
   it('closed before the camera answered: the late stream is stopped at once', async () => {
     const camera = fakeCamera();
     let grant;

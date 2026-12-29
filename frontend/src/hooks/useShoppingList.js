@@ -9,7 +9,8 @@ import {
 } from '../utils/outbox';
 import { useOutboxPending } from '../app/useOutbox';
 import { PURCHASE_RECORDED_EVENT, PURCHASE_UNDONE_EVENT } from '../appShell';
-import { apiFetch, readJson, MESSAGES, sessionEndAnnounced } from '../utils/api';
+import { apiFetch, readJson, MESSAGES, sessionEndAnnounced, isServerFault } from '../utils/api';
+import { SERVER_FAULT } from './useOfflineStatus';
 import { notify } from '../utils/notify';
 import { haptic } from '../utils/haptics';
 import { t } from '../i18n/index.js';
@@ -35,10 +36,11 @@ const QUEUE_FAILED = 'Der Kauf konnte nicht vorgemerkt werden (Speicher voll ode
 // i18n
 const ADD_OFFLINE = 'Neue Bände lassen sich nur mit Verbindung anlegen.';
 
-/** Why the list could not be loaded: 'offline' (no answer), 'auth' (401), 'server' (5xx/429) or 'error' (other 4xx). */
+/** Why the list could not be loaded: 'offline' (no answer), 'auth' (401), 'fault' (500), 'server' (502-504/429) or 'error' (other 4xx). */
 export function shoppingErrorKind(status) {
   if (status === null || status === undefined) return 'offline';
   if (status === 401) return 'auth';
+  if (isServerFault(status)) return 'fault';
   if (status === 429 || status >= 500) return 'server';
   return 'error';
 }
@@ -154,12 +156,13 @@ export default function useShoppingList({ user, setNetworkOffline, fetchMangas, 
     return () => window.removeEventListener(PURCHASE_UNDONE_EVENT, onUndone);
   });
 
+  /** `unreachable`: true (no answer) or SERVER_FAULT (the server answers with an error); both switch to the stored list. */
   const fallBackToCache = (unreachable) => {
     const cached = readShoppingCache();
     if (cached) setShoppingData((prev) => prev ?? cached);
     if (unreachable) {
       syncDueRef.current = true;
-      setNetworkOffline(true);
+      setNetworkOffline(unreachable);
     }
   };
 
@@ -177,7 +180,7 @@ export default function useShoppingList({ user, setNetworkOffline, fetchMangas, 
       if (!res.ok) {
         if (generation === getClearGeneration()) {
           setShoppingError(shoppingErrorKind(res.status));
-          fallBackToCache(res.status >= 500);
+          fallBackToCache(isServerFault(res.status) ? SERVER_FAULT : res.status >= 500);
         }
         return;
       }

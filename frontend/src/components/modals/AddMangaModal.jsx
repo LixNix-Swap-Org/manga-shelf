@@ -1,6 +1,6 @@
 // Add-series dialog: lookup search, manual form and cover; also creates a volume scanned by ISBN.
 import { useState, useEffect, useRef, useId, useMemo } from 'react';
-import { Plus, X, Sparkles, RefreshCw, TriangleExclamationPoint, Upload, ScanBarcode } from 'lucide-react';
+import { Plus, X, RefreshCw, Search, TriangleExclamationPoint, Upload, ScanBarcode } from 'lucide-react';
 import { buildScanVolumePayload } from '../../utils/scanHelpers';
 import { FOR_ME, ownerOptions, ownerBody } from '../../utils/volumeHelpers';
 import { MANGA_STATUSES, lookupMangaUrl } from '../../hooks/useMangaData';
@@ -33,7 +33,7 @@ import { noteCoverFill } from '../../utils/coverFill';
 export { sameTitleSeries };
 
 // prefill: { form, volume } from an ISBN scan (utils/scanHelpers.js buildScanPrefill); also creates the scanned volume.
-// With `hit` (an online search hit, OnlineResults.jsx) the dialog opens at step 2 like after Auto-Fill.
+// With `hit` (an online search hit, OnlineResults.jsx) the dialog opens at step 2 like after a search hit was taken.
 // onSeriesCreated(manga) fires when the series exists but the dialog stays open because the scanned volume failed.
 
 export default function AddMangaModal({ isOpen, onClose, onSuccess, onSeriesCreated, prefill = null, mangas = null, onOpenExisting = null, user = null, people = null }) {
@@ -112,7 +112,7 @@ export default function AddMangaModal({ isOpen, onClose, onSuccess, onSeriesCrea
     setOwnedVolumes(new Set());
     setMissingRest(true);
     setForWhom(FOR_ME);
-    // a hit of the online search is a template like an applied Auto-Fill result: start at "Edition & Regal"
+    // a hit of the online search is a template like one taken in step 1: start at "Edition & Regal"
     if (prefill?.hit) {
       setUsedTemplate(true);
       setReleasedHint(releasedSoFar(prefill.hit));
@@ -174,22 +174,26 @@ export default function AddMangaModal({ isOpen, onClose, onSuccess, onSeriesCrea
   };
 
   // a step change moves focus to the step's heading, so a screen reader hears where it is
+  // (a message belongs to the step it came up in, so it goes too)
   const goToStep = (next) => {
     stepMovedRef.current = true;
+    setErrorMessage('');
     setStep(next);
   };
+  const titleInput = () => document.getElementById(`${ids}-title`);
   const nextStep = () => {
     if (step === 1 && !form.title.trim()) {
       setErrorMessage(t('Bitte gib einen Titel ein.'));
+      titleInput()?.focus();
       return;
     }
-    setErrorMessage('');
     goToStep(Math.min(step + 1, 3));
   };
 
   const handleLookupMetadata = async () => {
     if (!form.title.trim()) {
       setLookupError(t('Bitte gib zuerst einen Titel ein.'));
+      titleInput()?.focus();
       return;
     }
     const session = sessionRef.current;
@@ -203,7 +207,7 @@ export default function AddMangaModal({ isOpen, onClose, onSuccess, onSeriesCrea
       if (!res.ok) {
         setLookupError(serverText(data) || t('Fehler bei der Suche'));
       } else if (!Array.isArray(data) || data.length === 0) {
-        setLookupError(t('Keine Treffer gefunden.'));
+        setLookupError(t('Keine Treffer gefunden. Prüfe die Schreibweise oder mach ohne Vorlage weiter.'));
       } else if (data.length === 1) {
         await applyLookupResult(data[0]);
       } else {
@@ -364,8 +368,9 @@ export default function AddMangaModal({ isOpen, onClose, onSuccess, onSeriesCrea
     e.preventDefault();
     if (submitting || applyingId !== null) return;
     if (!createdManga && !form.title.trim()) {
+      if (step !== 1) goToStep(1);
       setErrorMessage(t('Bitte gib einen Titel ein.'));
-      goToStep(1);
+      if (step === 1) titleInput()?.focus();
       return;
     }
     const withVolume = Boolean(scanVolume?.enabled);
@@ -518,6 +523,8 @@ export default function AddMangaModal({ isOpen, onClose, onSuccess, onSeriesCrea
     onOpenExisting(manga);
   };
   const applying = applyingId !== null;
+  // until a template is taken, searching is the main step: only one button of the dialog stands out
+  const searchFirst = step === 1 && !usedTemplate && !seriesLocked;
   const submitLabel = seriesLocked
     ? (pickedRuns.length > 0 ? t('Bände anlegen') : scanVolume?.enabled ? t('Band anlegen') : t('Fertig'))
     : t('Manga anlegen');
@@ -600,7 +607,7 @@ export default function AddMangaModal({ isOpen, onClose, onSuccess, onSeriesCrea
                     className={`w-full h-full text-left rounded-xl border px-2.5 py-2 flex items-center gap-2 ${current ? 'bg-brand-500/15 border-brand-500/50 text-white' : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:text-white'}`}
                   >
                     <span aria-hidden="true" className={`w-5 h-5 shrink-0 rounded-full flex items-center justify-center text-[11px] font-bold ${current ? 'bg-brand-700 text-white' : step > n ? 'bg-emerald-500/30 text-emerald-200' : 'bg-slate-800 text-slate-300'}`}>{n}</span>
-                    <span className="font-semibold leading-tight">{t(label)}</span>
+                    <span className="min-w-0 font-semibold leading-tight hyphens-auto [overflow-wrap:anywhere]">{t(label)}</span>
                   </button>
                 </li>
               );
@@ -611,12 +618,9 @@ export default function AddMangaModal({ isOpen, onClose, onSuccess, onSeriesCrea
           <div data-step="1" hidden={step !== 1} className="space-y-4">
             <h3 ref={step === 1 ? stepHeadingRef : undefined} tabIndex={-1} className="sr-only">{t('Schritt {n}: {title}', { n: 1, title: t('Finden') })}</h3>
             <div>
-              <div className="mb-1.5 flex justify-between items-center gap-2">
-                <label htmlFor={`${ids}-title`} className="block text-xs font-semibold text-slate-300 uppercase tracking-wider">
-                  {t('Titel')} <span className="text-red-400">*</span>
-                </label>
-                <span className="text-[11px] text-brand-400 font-normal">{t('Tipp: Titel eingeben & auf „Auto-Fill“ klicken')}</span>
-              </div>
+              <label htmlFor={`${ids}-title`} className="mb-1.5 block text-xs font-semibold text-slate-300 uppercase tracking-wider">
+                {t('Titel')} <span className="text-red-400">*</span>
+              </label>
               <div className="flex flex-col sm:flex-row gap-2">
                 <input
                   id={`${ids}-title`}
@@ -625,10 +629,17 @@ export default function AddMangaModal({ isOpen, onClose, onSuccess, onSeriesCrea
                   className="input-field flex-1"
                   required
                   data-autofocus
+                  aria-describedby={`${ids}-title-hint`}
                   value={form.title}
-                  onChange={e => { const value = e.target.value; setForm(prev => ({ ...prev, title: value })); }}
+                  onChange={e => {
+                    const value = e.target.value;
+                    setForm(prev => ({ ...prev, title: value }));
+                    // "enter a title", "nothing found": answered by typing on
+                    setErrorMessage('');
+                    setLookupError('');
+                  }}
                   onKeyDown={e => {
-                    // Enter in the title searches (like "Auto-Fill") instead of submitting the form: that created a
+                    // Enter in the title searches (like the button "Suchen") instead of submitting the form: that created a
                     // bare series without volumes, cover or publisher before the hits were even shown
                     if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
                     e.preventDefault();
@@ -637,24 +648,26 @@ export default function AddMangaModal({ isOpen, onClose, onSuccess, onSeriesCrea
                 />
                 <button
                   type="button"
+                  id="btn-add-search"
                   onClick={handleLookupMetadata}
-                  disabled={lookingUp || applying || !form.title.trim()}
-                  className="btn-secondary text-xs flex items-center gap-1.5 whitespace-nowrap px-3.5 py-2.5 bg-gradient-to-r hover:from-emerald-600/30 hover:to-sky-600/30 border-brand-500/40 text-brand-300 hover:text-white"
+                  disabled={lookingUp || applying}
+                  className={`${searchFirst ? 'btn-primary' : 'btn-secondary'} text-sm flex items-center justify-center gap-2 whitespace-nowrap px-5 min-h-[44px] sm:min-h-0`}
                   title={t(isMpEdition(form) ? LOOKUP_SOURCES_HINT : LOOKUP_SOURCES_HINT_OTHER)}
                 >
                   {lookingUp ? (
                     <>
-                      <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                      <RefreshCw className="w-4 h-4 animate-spin" aria-hidden="true" />
                       <span>{t('Suche...')}</span>
                     </>
                   ) : (
                     <>
-                      <Sparkles className="w-3.5 h-3.5 text-brand-400" />
-                      <span>{t('Auto-Fill')}</span>
+                      <Search className="w-4 h-4" aria-hidden="true" />
+                      <span>{t('Suchen')}</span>
                     </>
                   )}
                 </button>
               </div>
+              <p id={`${ids}-title-hint`} className="mt-1.5 text-xs text-slate-400">{t('Die Suche füllt Cover, Autor, Verlag und Bandzahl für dich aus.')}</p>
             </div>
 
             {/* same title, language and format already in the collection: a hint with a way to it, creating stays allowed */}
@@ -687,8 +700,8 @@ export default function AddMangaModal({ isOpen, onClose, onSuccess, onSeriesCrea
 
             {/* Lookup Error Banner */}
             {lookupError && (
-              <div className="bg-amber-500/15 border border-amber-500/30 text-amber-300 p-2.5 rounded-xl text-xs flex items-center gap-2">
-                <TriangleExclamationPoint className="w-4 h-4 shrink-0 text-amber-400" />
+              <div role="alert" className="bg-amber-500/15 border border-amber-500/30 text-amber-300 p-2.5 rounded-xl text-xs flex items-center gap-2">
+                <TriangleExclamationPoint className="w-4 h-4 shrink-0 text-amber-400" aria-hidden="true" />
                 <span>{lookupError}</span>
               </div>
             )}
@@ -931,8 +944,8 @@ export default function AddMangaModal({ isOpen, onClose, onSuccess, onSeriesCrea
                         value={scanVolume.status}
                         onChange={e => { const value = e.target.value; setScanVolume(prev => ({ ...prev, status: value })); }}
                       >
-                        <option value="Vorhanden">{t('Vorhanden')}</option>
-                        <option value="Fehlt">{t('Fehlt (Einkaufsliste)')}</option>
+                        <option value="Vorhanden">{t('Im Besitz')}</option>
+                        <option value="Fehlt">{t('Fehlt noch (Einkaufsliste)')}</option>
                       </select>
                     </div>
                     {volumeCount === 0 && scanVolume.status === 'Vorhanden' && ownerChoices.length > 0 && (
@@ -993,7 +1006,8 @@ export default function AddMangaModal({ isOpen, onClose, onSuccess, onSeriesCrea
             )}
             <button
               type="submit"
-              className="btn-primary text-sm flex items-center gap-2"
+              id="btn-add-submit"
+              className={`${searchFirst ? 'btn-secondary' : 'btn-primary'} text-sm flex items-center gap-2`}
               disabled={submitting || applying}
             >
               {submitting ? (

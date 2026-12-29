@@ -24,7 +24,7 @@ export default function FilmsView({ tab, onTab, listProps, entries, user, canEdi
     <div data-testid="films-view">
       {/* the name stands in the switch above (MainViewSwitcher) and not again here */}
       <div className="mb-4">
-        <div role="tablist" aria-label={t('Bereich von Filme & Serien')} className="inline-flex items-center gap-1 bg-slate-900/90 border border-slate-800 p-1 rounded-xl max-w-full overflow-x-auto">
+        <div role="tablist" aria-label={t('Bereich von Filme & Serien')} className="inline-flex items-center gap-1 bg-slate-900/90 border border-slate-800 p-1 rounded-xl max-w-full overflow-x-auto tap-group">
           {FILM_TABS.map((id) => {
             const Icon = TAB_ICONS[id];
             return (

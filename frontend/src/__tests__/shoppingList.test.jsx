@@ -328,7 +328,7 @@ describe('ShoppingListView scan list', () => {
     await scan('9783551762931');
     let [entry] = scanEntries();
     expect(entry.dataset.kind).toBe('claim');
-    expect(entry.textContent).toContain('Naruto Band 3 (Status Fehlt) (Stand Offline-Kopie vor 3 Min.)');
+    expect(entry.textContent).toContain('Naruto Band 3 (Status Fehlt noch) (Stand Offline-Kopie vor 3 Min.)');
     expect(fetchMock).toHaveBeenCalledTimes(1);
 
     await scan('9783551762931');
@@ -672,12 +672,25 @@ describe('ShoppingListView quick buy', () => {
 
 describe('ShoppingListView "Ich habe ihn auch"', () => {
   const others = [{ id: 50, manga_id: 9, manga_title: 'Berserk', volume_number: '5', type: 'volume', notes: null, owned_by_others: 'ed' }];
+  const unfold = () => fireEvent.click(screen.getByRole('button', { name: /Bei anderen vorhanden/ }));
+
+  it('is folded, names its count and unfolds on a tap', () => {
+    renderView(props({ shoppingData: list(undefined, { others }) }));
+    const toggle = screen.getByRole('button', { name: /Bei anderen vorhanden/ });
+    expect(toggle.textContent).toContain('1');
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(screen.queryByRole('button', { name: 'Ich habe ihn auch' })).toBeNull();
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByRole('button', { name: 'Ich habe ihn auch' })).toBeTruthy();
+  });
 
   it('shows the server error and stays usable', async () => {
     const fetchMock = vi.fn(async () => response(409, { error: 'Band wurde geändert' }));
     vi.stubGlobal('fetch', fetchMock);
     const p = props({ shoppingData: list(undefined, { others }) });
     renderView(p);
+    unfold();
     const button = screen.getByRole('button', { name: 'Ich habe ihn auch' });
     fireEvent.click(button);
     expect(button.disabled).toBe(true);
@@ -691,6 +704,7 @@ describe('ShoppingListView "Ich habe ihn auch"', () => {
     vi.stubGlobal('fetch', vi.fn(async () => response(200, { success: true })));
     const p = props({ shoppingData: list(undefined, { others }) });
     renderView(p);
+    unfold();
     fireEvent.click(screen.getByRole('button', { name: 'Ich habe ihn auch' }));
     await flush();
     expect(p.fetchShoppingList).toHaveBeenCalled();
@@ -700,6 +714,7 @@ describe('ShoppingListView "Ich habe ihn auch"', () => {
 
   it('is disabled offline', () => {
     renderView(props({ isOfflineMode: true, shoppingData: list(undefined, { others }) }));
+    unfold();
     expect(screen.getByRole('button', { name: 'Ich habe ihn auch' }).disabled).toBe(true);
   });
 });
@@ -1335,6 +1350,8 @@ describe('ShoppingListView on a shelf the user only views', () => {
     expect(screen.getAllByRole('button', { name: /^Gekauft/ })).toHaveLength(1);
     expect(screen.getAllByRole('button', { name: /Nicht kaufen/ })).toHaveLength(1);
     expect(screen.getByText(/Band 2/)).toBeTruthy();
+    // the missing buttons are explained
+    expect(screen.getAllByText('Nur Leserecht in diesem Regal')).toHaveLength(1);
   });
 });
 

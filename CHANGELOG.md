@@ -12,6 +12,12 @@
 - **Der Radar öffnet beim nächsten Termin:** Was in diesem Monat schon erschienen ist, steht eingeklappt darüber. Am Handy sind die Karten nur noch halb so hoch, die Filter liegen hinter einem Knopf, und „Heute“ bringt dich aus jedem Monat zurück. [Zum Radar](app:radar)
 - **Die Suche oben findet auch deine Anime:** Treffer aus deiner Anime-Liste stehen direkt unter dem Suchfeld. „Keine Treffer“ kommt nur noch, wenn wirklich nichts passt.
 - **Einkaufsliste am Handy:** „Gekauft“ siehst du ohne Scrollen, und die Bände einer Reihe stehen in einem Kasten. Ein gekaufter Band bleibt 30 Sekunden mit „Rückgängig“ an seinem Platz, statt dass Meldungen die Liste verdecken. [Zur Einkaufsliste](app:einkauf)
+- **„Neuer Manga“ beginnt mit der Suche:** Titel eintippen, „Suchen“, Treffer antippen, und Cover, Autor, Verlag und Bandzahl sind ausgefüllt. Treffer stehen mit ganzem Titel da, und wer nichts findet, liest gleich, wie es ohne Vorlage weitergeht.
+- **Mehrere Bände auf einmal ändern am Handy:** Alle Aktionen stehen als Kacheln nebeneinander, keine versteckt sich mehr hinter dem Rand.
+- **Ein Suchfeld statt zwei am Handy:** In Einkauf, Radar und Anime steckt die Suche in der Sammlung hinter der Lupe oben, darunter bleibt nur das Feld der Seite.
+- **Größere Knöpfe am Handy:** Filter, Reiter und kleine Symbole triffst du jetzt auch mit dem Daumen.
+- **Keine falschen Nullen mehr:** Solange deine Sammlung lädt oder der Server einen Fehler hat, stehen Striche statt „0 Reihen“. Die App sagt dann auch, dass es nicht an deiner Verbindung liegt.
+- **ISBN eintippen statt scannen:** Lässt sich ein Barcode nicht lesen, tippst du die Nummer im Scanner ein.
 
 ### Changes
 - **Choosing the series in the scan list** (issue 288): an entry that is not certain offers its series, "Neue Reihe anlegen" and "Andere Reihe aus der Sammlung" as radio cards (`StackSeriesForm.jsx`, `SeriesPicker.jsx`). The line under the title says what "Übernehmen" would do, and a locked button says what is missing. One answer can count for all open volumes of the same book series and for those scanned later (`earlierAnswer`). "Reihe oder Band ändern" leads back to the choice, also for a volume the scan was sure about, and "Aus der Liste nehmen" can be undone for 30 seconds.
@@ -21,6 +27,13 @@
 - **The release calendar opens at the next date:** days of the current month that are over are folded into "Schon erschienen" (`splitMpGroups`, `PastDays` in `MpTimeline.jsx`), today and tomorrow carry a tag, and after the last date of the month a button goes on with the next one. "Heute" replaces "Aktueller Monat" and leads back from every month. On phones the month, "Nur meine Reihen" and a "Filter" button (print, publisher; it says how many are active) take three rows, and the cards (`radar/MpCard.jsx`) are about half as high.
 - **The search in the header covers the anime list too:** its matches stand in the list under the field on every view, with their status ("Alle im Anime-Tab" from the seventh), and Enter opens the only one. "Keine Treffer" appears only when neither the collection nor the anime list has the title; when only an anime fits, a line says that the manga is missing from the collection.
 - **The shopping list on phones** (`shopping/PhoneShoppingList.jsx`): the head is one row, sorting and publishers are one row to swipe, the volumes of a series share a box, and the wished series follow the volumes. "Gekauft" leaves the volume in its place for its 30 seconds, with "Rückgängig" and, with "Mein Budget", the price to tap; no message covers the list. Leaving the list earlier books the purchases and shows one message for all of them, whose "Rückgängig" works on every page and offline (`utils/purchaseUndo.js`).
+- **"Neuer Manga" leads with the search:** "Suchen" (before "Auto-Fill") is the main button of the first step until a hit is taken, a line says what it fills in, and without a match the message names the way on. Hits show their whole title, so "Frieren … Präludium" and "… Artworks" can be told apart. A message goes away with the next key, and a missing title gets the focus. The series form calls the same search "Daten suchen".
+- **The bar for several volumes shows all nine actions at once** (`BulkActionBar.jsx`): tiles in rows of five on phones and one row on short screens instead of a row to swipe. Without a selection a phone reads what to tap.
+- **One search field on phones:** outside the collection the header folds its field behind a magnifier (`#btn-header-search`); Ctrl+K still opens it.
+- **Touch targets:** `.tap` and `.tap-group` (`index.css`) give small buttons, tabs and chips at least 40 px plus a 2 px margin on touch screens; a PC keeps its sizes.
+- **Typing an ISBN in both scanners** (`scan/IsbnInput.jsx`): behind "ISBN eintippen", at once when there is no camera. A wrong number stays in the field and says so.
+- **One wording for the state of a volume:** "Im Besitz" and "Fehlt noch" everywhere (`statusLabel`); the CSV columns and the API keep "Vorhanden" and "Fehlt".
+- **Smaller things:** "Bei anderen vorhanden" in the shopping list is folded and names its count, entries of a shelf one may only read say so, sign-in and setup have an eye for the password (`common/PasswordEye.jsx`), a volume card has a trash icon instead of "✕", "Mehr" is marked while one of its views is open, and "Film-Termine" without a TMDB key leads to the keys.
 
 ### Fixes
 - **The ISBN lookup reads the full catalogue record:** the DNB often lists a bare entry without a price ("Haikyu!!", "Bd.45.2024") before the complete one. Of the records that name the scanned ISBN the one with number and price is read, "Bd.45.2024" is volume 45, and the German price wins over an Austrian one listed first (One Piece 81: 5.95 instead of 6.20 euros). Answers cached by older versions are asked once more.
@@ -29,6 +42,10 @@
 - **Light novels of Altraverse get the name Manga Passion uses:** the DNB calls the series "Solo Leveling: Ragnarok. Roman", a new series is now called "Solo Leveling: Ragnarok Roman" and so finds its cover and volumes there.
 - **"×" equals "x" when titles are compared** (`titleKey`): "Spy × Family" and "SPY×FAMILY" find "Spy x Family" in the ISBN catalogues and at Manga Passion.
 - **An owned Sammelschuber covers the Leerschuber of the same name** ("Alabasta Leerschuber" at One Piece), as "26-30" already covered "30"; an empty box does not cover the filled one (`reconcileMangaGaps`).
+- **No zeros for what is not known:** while the collection loads or could not be loaded, the start page, its filters and the tabs show a dash or no number, and shopping list, anime list and episode calendar no longer call themselves empty.
+- **An error of the server is not called "offline":** for an answer with status 500 the header, the footer, the shopping list, the anime list and the series page say that the server reports an error (`SERVER_FAULT` in `useOfflineStatus.js`, `isServerFault` in `utils/api.js`); 502 to 504 still count as not reachable.
+- **The daily check of Manga Passion is nobody's edit:** it set the date of the last change and left the last editor in place, so "Aktivität" and "Zuletzt geändert von" named a person who had done nothing.
+- **System → Updates** keeps the last successful check when the next one fails, and the account menu no longer lets the page shine through.
 
 ### Development
 - **Steadier test for "Ansicht anpassen":** `seriesView.test.jsx` waits longer than the 1 s after which the app goes on without the browser's "back".

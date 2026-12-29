@@ -163,7 +163,7 @@ export function TopPublishersCard({ publishers, onShowAll }) {
         <h3 className="text-xs uppercase font-bold text-slate-400 tracking-wider flex items-center gap-2">
           <BuildingComplex className="w-4 h-4 text-sky-400" aria-hidden="true" /> {t('Größte Verlage im Regal')}
         </h3>
-        <button type="button" onClick={onShowAll} className="text-sky-400 hover:text-sky-300 font-medium text-xs">
+        <button type="button" onClick={onShowAll} className="hit-44 text-sky-400 hover:text-sky-300 font-medium text-xs">
           {t('Alle anzeigen ↗')}
         </button>
       </div>

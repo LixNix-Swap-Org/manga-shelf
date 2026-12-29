@@ -7,7 +7,7 @@ import { editionCurrency } from '../../../utils/editions';
 import { groupByPublisher, itemText, publisherLabel } from '../../../utils/shareList';
 import { PRIORITY_LABELS, priorityBadgeClass, wishersText, droppableWish } from '../../../utils/priority';
 import CoverImage from '../../common/CoverImage';
-import { BookOpen, BuildingComplex, Heart, Share2 } from 'lucide-react';
+import { BookOpen, BuildingComplex, Eye, Heart, Share2 } from 'lucide-react';
 import { isLocalMode } from '../../../utils/api';
 import WishlistSharePanel from './WishlistSharePanel';
 import { t } from '../../../i18n/index.js';
@@ -21,6 +21,16 @@ export const COVER_FALLBACK = (
     <BookOpen className="w-6 h-6" aria-hidden="true" />
   </div>
 );
+
+/** Why an entry has no buttons: its shelf is shared with this account for looking only. */
+export function ReadOnlyNote({ className = '' }) {
+  return (
+    <p data-read-only-note className={`flex items-start gap-1 text-[11px] leading-snug text-slate-400 ${className}`} title={t('In diesem Regal darfst du nur lesen. Schreibrecht gibt dir, wer das Regal verwaltet.')}>
+      <Eye className="mt-px w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+      <span>{t('Nur Leserecht in diesem Regal')}</span>
+    </p>
+  );
+}
 
 export const PRINT_SHEET_ID = 'shopping-print-sheet';
 export const PRINT_CSS = `

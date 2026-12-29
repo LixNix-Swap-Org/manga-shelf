@@ -95,7 +95,7 @@ export default function LanguageSelect({ className = '', beforeChange, showLabel
     <select
       ref={selectRef}
       id={id}
-      className={stacked ? 'input-field bg-slate-950' : 'input-field py-1 text-sm w-auto'}
+      className={stacked ? 'input-field bg-slate-950' : 'input-field py-1 text-sm w-auto max-sm:!px-3 text-ellipsis'}
       value={value}
       disabled={busy}
       aria-busy={busy || undefined}
@@ -125,7 +125,7 @@ export default function LanguageSelect({ className = '', beforeChange, showLabel
   return (
     <div className={`flex items-center gap-2 text-xs text-slate-300 ${failed ? 'flex-wrap' : ''} ${className}`}>
       <Languages className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
-      <label htmlFor={id} className={showLabel ? 'font-semibold' : 'sr-only'}>{label || t('Sprache')}</label>
+      <label htmlFor={id} className={showLabel ? 'font-semibold max-sm:sr-only' : 'sr-only'}>{label || t('Sprache')}</label>
       {select}
       {offline}
     </div>

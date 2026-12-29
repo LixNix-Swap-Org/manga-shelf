@@ -433,7 +433,7 @@ describe('detail page controls', () => {
         setFillingGapNumber={vi.fn()} user={{ id: 1, role: 'editor' }}
       />
     );
-    const toggle = screen.getByRole('button', { name: 'Status: Fehlt – Band 4' });
+    const toggle = screen.getByRole('button', { name: 'Status: Fehlt noch – Band 4' });
     expect(toggle.className).toMatch(/\bw-6 h-6\b/);
     fireEvent.click(screen.getByRole('button', { name: 'Fotogalerie öffnen: Band 4' }));
     expect(openVolumeGallery).toHaveBeenCalledTimes(1);

@@ -384,7 +384,7 @@ export default function useVolumeActions({
           action: { label: t('Rückgängig'), onClick: () => undoUnown(vol, data) }
         });
       } else if (change.kind === 'owned' && change.value === true && losesOnSecondTick(data)) {
-        notify.success(t('„{title}“ als vorhanden markiert', { title: getVolumeDisplayTitle(vol) }), {
+        notify.success(t('„{title}“ als „Im Besitz“ markiert', { title: getVolumeDisplayTitle(vol) }), {
           action: { label: t('Rückgängig'), onClick: () => undoOwn(vol, data, targetUserId) }
         });
       }

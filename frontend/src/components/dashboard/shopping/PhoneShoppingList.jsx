@@ -18,7 +18,7 @@ import LanguagePill from '../../common/LanguagePill';
 import OtherCurrencies from '../../common/OtherCurrencies';
 import ShelfScopeBadge from '../../common/ShelfScopeBadge';
 import BarcodeScannerButton from '../../common/BarcodeScannerButton';
-import { FROM_SHOPPING } from './ShoppingSections';
+import { FROM_SHOPPING, ReadOnlyNote } from './ShoppingSections';
 import { t } from '../../../i18n/index.js';
 
 const HEAD_BUTTON = 'btn-secondary !p-0 w-10 h-11 shrink-0 flex items-center justify-center text-slate-200 disabled:opacity-40';
@@ -183,7 +183,7 @@ function Facts({ item, show }) {
   );
 }
 
-function MissingRow({ item, shared, twin, busy, editable, isOfflineMode, onBuy, onSkip, buyRef }) {
+function MissingRow({ item, shared, twin, busy, editable, readOnly, isOfflineMode, onBuy, onSkip, buyRef }) {
   const names = { title: item.manga_title, volume: getVolumeDisplayTitle(item) };
   const maxPrice = item.target_price > 0 ? formatMoney(item.target_price, editionCurrency(item)) : null;
   return (
@@ -204,6 +204,7 @@ function MissingRow({ item, shared, twin, busy, editable, isOfflineMode, onBuy, 
           </p>
           {item.isbn && <p className="truncate font-mono text-[10px] leading-[13px] text-slate-400">ISBN: {item.isbn}</p>}
         </div>
+        {readOnly && <ReadOnlyNote className="max-w-[6.5rem] shrink-0" />}
         {editable && (
           <div className="flex shrink-0 items-center">
             <button
@@ -346,6 +347,7 @@ export function PhoneSeriesList({ items, bought, isBusy, twinOf, canEdit, isOffl
                 twin={twinOf(item)}
                 busy={isBusy(item)}
                 editable={canEditEntry(canEdit, item)}
+                readOnly={canEdit && !canEditEntry(canEdit, item)}
                 isOfflineMode={isOfflineMode}
                 onBuy={buy}
                 onSkip={onSkip}

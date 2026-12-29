@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
-import api, { isAbortError, TIMEOUTS } from '../utils/api';
+import api, { isAbortError, isServerFault, TIMEOUTS } from '../utils/api';
 import { notify } from '../utils/notify';
 import { getClearGeneration } from '../utils/offlineStore';
 import { formatCount } from '../utils/format';
@@ -48,6 +48,7 @@ export default function useAnimeList({ user }) {
   const [error, setError] = useState(null);
   const [cacheAt, setCacheAt] = useState(() => readAnimeCache(userId)?.timestamp || null);
   const [fromCache, setFromCache] = useState(false);
+  const [serverFault, setServerFault] = useState(false); // the last load failed with an error of the server, not on the way to it
   const [sources, setSources] = useState(null);
   const [listSync, setListSync] = useState(null);
   const [watchLast, setWatchLast] = useState(() => readAnimeCache(userId)?.watch || null);
@@ -95,6 +96,7 @@ export default function useAnimeList({ user }) {
     const generation = getClearGeneration();
     setLoading(true);
     setError(null);
+    setServerFault(false);
     try {
       const data = await api.get('/api/anime', { signal, fallback: t('Anime-Liste konnte nicht geladen werden') });
       if (!isCurrent()) return;
@@ -111,6 +113,7 @@ export default function useAnimeList({ user }) {
         setFromCache(true);
       }
       setError(err.message || t('Anime-Liste konnte nicht geladen werden'));
+      setServerFault(isServerFault(err.status));
       return false;
     } finally {
       if (isCurrent()) {
@@ -383,7 +386,7 @@ export default function useAnimeList({ user }) {
   }, [replaceEntry, fetchSources]);
 
   return {
-    list, loaded, loading, error, cacheAt, fromCache, sources, listSync, watchLast,
+    list, loaded, loading, error, serverFault, cacheAt, fromCache, sources, listSync, watchLast,
     fetchAnime, fetchSources, syncList, refreshList, search, adaptations, add, update, fetchDetail, seasonSuggestion, updateProgress, markWatched, undoWatched,
     undoCreated, removeFromMyList, remove, refresh
   };

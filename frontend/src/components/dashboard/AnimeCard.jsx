@@ -157,7 +157,7 @@ function AnimeCard({ anime, canEdit, onOpen, onPlusOne, onStatusChange, userId, 
                 type="button"
                 onClick={() => onPlusOne(anime)}
                 disabled={disabled}
-                className="btn-primary text-xs max-sm:text-sm py-1.5 px-2.5 max-sm:h-10 max-sm:px-3.5 flex items-center justify-center gap-1 shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
+                className="btn-primary text-xs max-sm:text-sm py-1.5 px-2.5 max-sm:h-11 max-sm:px-3.5 flex items-center justify-center gap-1 shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
                 aria-label={t('{title}: eine Folge mehr gesehen', { title })}
                 title={t('Eine Folge mehr gesehen')}
               >
@@ -184,7 +184,7 @@ function AnimeCard({ anime, canEdit, onOpen, onPlusOne, onStatusChange, userId, 
               <span
                 aria-hidden="true"
                 data-status-button
-                className="xl:hidden flex items-center justify-center gap-1 h-10 sm:h-8 rounded-lg bg-slate-950/70 border border-slate-700/80 text-sm sm:text-xs text-slate-200 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-400 peer-hover:border-slate-600"
+                className="xl:hidden flex items-center justify-center gap-1 h-11 sm:h-8 rounded-lg bg-slate-950/70 border border-slate-700/80 text-sm sm:text-xs text-slate-200 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-400 peer-hover:border-slate-600"
               >
                 {t('Status')}
                 <ChevronDown className="w-3.5 h-3.5 text-slate-400" />

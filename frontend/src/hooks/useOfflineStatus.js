@@ -2,13 +2,18 @@ import { useState, useEffect } from 'react';
 import { loadMeta, syncOfflineCopy, OFFLINE_SYNCED_EVENT } from '../utils/offlineStore';
 import { t } from '../i18n/index.js';
 
+/** `networkOffline` while the server answers with an error (500): the app works from its copies then, but it is not offline. */
+export const SERVER_FAULT = 'fault';
+
 /**
  * Network state and the offline copy. `onOnlineRef.current()` runs when the browser comes back online (a ref, so it
  * can point at functions defined after this hook). `offlineCopyAt` follows every stored snapshot and a logout.
+ * `serverFault`: the offline mode comes from an error of the server, so the texts do not blame the connection.
  */
 export default function useOfflineStatus({ user, onOnlineRef }) {
   const [networkOffline, setNetworkOffline] = useState(!navigator.onLine);
-  const isOfflineMode = networkOffline || Boolean(user?.offline);
+  const isOfflineMode = Boolean(networkOffline) || Boolean(user?.offline);
+  const serverFault = networkOffline === SERVER_FAULT && !user?.offline;
   const [offlineCopyAt, setOfflineCopyAt] = useState(null);
   const [refreshingCopy, setRefreshingCopy] = useState(false);
   const [refreshError, setRefreshError] = useState(null);
@@ -58,6 +63,6 @@ export default function useOfflineStatus({ user, onOnlineRef }) {
   };
 
   return {
-    networkOffline, setNetworkOffline, isOfflineMode, offlineCopyAt, refreshingCopy, refreshError, handleRefreshOfflineCopy
+    networkOffline, setNetworkOffline, isOfflineMode, serverFault, offlineCopyAt, refreshingCopy, refreshError, handleRefreshOfflineCopy
   };
 }
