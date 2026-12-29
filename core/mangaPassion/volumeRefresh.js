@@ -192,7 +192,8 @@ async function refreshSeries(ctx, mangaId, details, { today, highestUser = 0, hi
     const sFields = Object.keys(seriesSet);
     if (sFields.length) {
       catalogWrite.track(ctx, 'series', mangaId, () => ctx.db.prepare(
-        `UPDATE mangas SET ${sFields.map(f => `${f} = ?`).join(', ')}, updated_at = CURRENT_TIMESTAMP WHERE id = ?`
+        // no updated_at: it belongs to updated_by, so "Aktivität" and "Zuletzt geändert von" would name the last editor
+        `UPDATE mangas SET ${sFields.map(f => `${f} = ?`).join(', ')} WHERE id = ?`
       ).run(...sFields.map(f => seriesSet[f]), mangaId), { source: true });
       result.series = seriesSet;
     }
