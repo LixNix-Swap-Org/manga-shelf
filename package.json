@@ -67,13 +67,16 @@
       "eslint": "$eslint"
     },
     "@tufjs/models": {
-      "minimatch": "^11.0.8"
+      "minimatch": "^11.0.31"
     },
     "readdir-glob": {
-      "minimatch": "^11.0.8"
+      "minimatch": "^11.0.31"
     },
     "eslint": {
-      "minimatch": "^11.0.8"
+      "minimatch": "^11.0.31"
+    },
+    "cacache": {
+      "glob": "^15.0.20"
     }
   }
 }
