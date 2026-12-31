@@ -12,6 +12,7 @@ Die vollständige Liste jeder Version ab 4.0.0 auf Deutsch, für „Was ist neu�
 
 ### Entwicklung
 - **Stabilerer Test für „Ansicht anpassen“:** `seriesView.test.jsx` wartet länger als die 1 s, nach der die App ohne das „Zurück“ des Browsers weitermacht.
+- **Aktualisierte Bibliotheken:** `minimatch`, `glob`, `tar`, `ws` und `js-yaml` haben keine bekannten Sicherheitslücken mehr. Nur `minimatch` und `glob` stecken im Server, und das einzige Muster von außen kommt dort aus den signierten Metadaten von Sigstore, wenn ein Update geprüft wird; die anderen sind Werkzeuge für Build und Tests.
 
 ## 4.6.1 – 2026-12-27
 
