@@ -306,7 +306,7 @@ describe('undo for quick actions', () => {
       </>
     );
     fireEvent.click(screen.getByRole('button', { name: /Auf Einkaufsliste setzen/ }));
-    expect(await screen.findByText('Band 5 als „Fehlt“ erfasst')).toBeTruthy();
+    expect(await screen.findByText('Band 5 als „Fehlt noch“ erfasst')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Rückgängig' }));
     await waitFor(() => expect(fetchMock.mock.calls.some((c) => methodOf(c) === 'DELETE')).toBe(true));
     const del = fetchMock.mock.calls.find((c) => methodOf(c) === 'DELETE');

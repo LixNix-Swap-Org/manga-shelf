@@ -57,6 +57,8 @@ test('classifyShopScan: Einkaufsliste, vorhanden, prüfen, neu, unbekannt', () =
   assert.deepStrictEqual([add.kind, add.label], ['add', 'X Band 4: fehlt noch und steht nicht auf der Einkaufsliste']);
   const candidates = c({ found: true, book: { title: 'Mein kleiner Bruder!', series: 'Kaguya-sama' }, matched_candidates: [{ title: 'A' }, { title: 'B' }] });
   assert.deepStrictEqual([candidates.kind, candidates.label], ['check', 'Kaguya-sama passt zu mehreren Reihen (A, B)']);
+  assert.strictEqual(c({ found: true, book: { title: 'Lycoris recoil - ganz normale Tage' }, matched_candidates: [{ title: 'Lycoris Recoil' }] }).label,
+    'Lycoris recoil - ganz normale Tage: vielleicht „Lycoris Recoil“, bitte prüfen');
   assert.strictEqual(c({ found: true, book: { title: 'Neu' } }).kind, 'new');
   const unknown = c({ found: false });
   assert.deepStrictEqual([unknown.kind, unknown.label], ['unknown', '9780000000002']);

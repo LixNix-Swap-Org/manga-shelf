@@ -214,8 +214,69 @@ describe('quick access panel with online search', () => {
     expect(onSearchOnline).toHaveBeenCalledTimes(1);
   });
 
-  it('without online lookup the old hint stays', () => {
-    render(<QuickAccessPanel sections={sections} activeIndex={-1} onChoose={() => {}} onHover={() => {}} onClose={() => {}} narrow />);
-    expect(screen.getByText('Keine Treffer – Enter durchsucht weiter die Sammlung.')).toBeTruthy();
+  it('says that nothing matches anywhere only when the anime list was searched too', () => {
+    const panel = (over) => <QuickAccessPanel sections={sections} activeIndex={-1} onChoose={() => {}} onHover={() => {}} onClose={() => {}} narrow query="Baki" {...over} />;
+    const { rerender } = render(panel({}));
+    expect(screen.getByText('Keine Treffer in deiner Sammlung.')).toBeTruthy();
+    rerender(panel({ animeSearched: true }));
+    expect(screen.getByText('Keine Treffer für „Baki“')).toBeTruthy();
+    expect(screen.getByText('Weder in deiner Sammlung noch in deiner Anime-Liste.')).toBeTruthy();
+    // globe on: one line, the online hits follow right below
+    rerender(panel({ animeSearched: true, online: { section: <section aria-label="online-hits">Treffer</section>, query: 'Baki', onSearchOnline: null } }));
+    expect(screen.queryByText('Keine Treffer für „Baki“')).toBeNull();
+    expect(screen.getByText('Weder in deiner Sammlung noch in deiner Anime-Liste.')).toBeTruthy();
+  });
+});
+
+describe('quick access: hits of the own anime list', () => {
+  const entry = (id, title, over = {}) => ({ id, title, kind: 'anime', season_year: 2020 + id, my_progress: null, ...over });
+  const animeList = [
+    entry(2, 'BLUE LOCK', { my_progress: { status: 'Gesehen' } }), entry(4, 'BLUE LOCK Season 2', { my_progress: { status: 'Schaue' } }),
+    entry(3, 'Frieren: Beyond Journey’s End'), entry(5, 'Heat', { kind: 'movie', season_year: 1995 })
+  ];
+
+  it('stand between the series and the actions, with kind, year and my status', () => {
+    const { sections, items } = quickAccessEntries({ query: 'blue lock', mangas: [], animeList });
+    expect(sections.map((s) => s.title)).toEqual(['In deiner Anime-Liste']);
+    expect(items.map((i) => [i.kind, i.label, i.sub, i.hint])).toEqual([
+      ['anime', 'BLUE LOCK', 'Anime · 2022', 'Gesehen'], ['anime', 'BLUE LOCK Season 2', 'Anime · 2024', 'Schaue']
+    ]);
+    const both = quickAccessEntries({ query: 'frieren', mangas: [{ id: 1, title: 'Frieren' }], animeList, actions: [{ id: 'x', label: 'Frieren öffnen', run: () => {} }] });
+    expect(both.sections.map((s) => s.id)).toEqual(['series', 'anime', 'actions']);
+    expect(quickAccessEntries({ query: 'heat', animeList }).items[0].sub).toBe('Film · 1995');
+    // without a query and from an unloaded list there is no such section
+    expect(quickAccessEntries({ query: '', animeList }).sections).toEqual([]);
+    expect(quickAccessEntries({ query: 'blue lock', animeList: null }).sections).toEqual([]);
+  });
+
+  it('more than six hits end with "Alle im Anime-Tab"', () => {
+    const onAllAnime = vi.fn();
+    const many = Array.from({ length: 8 }, (_, i) => entry(i + 1, `Naruto ${i + 1}`));
+    const { items } = quickAccessEntries({ query: 'naruto', animeList: many, onAllAnime });
+    expect(items).toHaveLength(7);
+    expect([items[6].label, items[6].hint]).toEqual(['Alle im Anime-Tab', '8 Treffer']);
+    items[6].run();
+    expect(onAllAnime).toHaveBeenCalledTimes(1);
+  });
+
+  it('only anime hits: the panel names what is missing, a tap or Enter on the only hit opens the anime', () => {
+    const p = props({ search: 'blue lock', mangas: [], animeList, onOpenAnime: vi.fn() });
+    const { unmount } = render(<DashboardHeader {...p} />);
+    const input = document.getElementById('main-search-input');
+    fireEvent.focus(input);
+    expect(screen.getByText('Als Manga hast du „blue lock“ noch nicht in der Sammlung.')).toBeTruthy();
+    expect(screen.queryByText(/Keine Treffer/)).toBeNull();
+    // two hits: Enter opens none of them
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(p.onOpenAnime).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('option', { name: /BLUE LOCK Season 2/ }));
+    expect(p.onOpenAnime).toHaveBeenCalledWith(animeList[1]);
+    unmount();
+
+    const one = props({ search: 'heat', mangas: [], animeList, onOpenAnime: vi.fn() });
+    render(<DashboardHeader {...one} />);
+    fireEvent.focus(document.getElementById('main-search-input'));
+    fireEvent.keyDown(document.getElementById('main-search-input'), { key: 'Enter' });
+    expect(one.onOpenAnime).toHaveBeenCalledWith(animeList[3]);
   });
 });

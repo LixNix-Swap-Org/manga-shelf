@@ -1,18 +1,36 @@
 // "Bei anderen vorhanden": volumes other users own in series I also collect, with "Ich habe ihn auch" (split from
-// ShoppingListView.jsx).
+// ShoppingListView.jsx). Folded by default like "Nicht kaufen" below it: nothing in it has to be bought.
+import { useId, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { RefreshCw } from 'lucide-react';
+import { ChevronDown, RefreshCw, Users } from 'lucide-react';
+import { formatNumber } from '../../../utils/format';
 import { getVolumeDisplayTitle } from '../../../utils/volumeHelpers';
 import { FROM_SHOPPING, ListProgress } from './ShoppingSections';
 import { t } from '../../../i18n/index.js';
 import { canEditEntry } from '../../../utils/shelfRights';
 
 export default function OthersOwnSection({ pages, claiming, claimErrors, canEdit, isOfflineMode, onClaim }) {
+  const id = useId();
+  const [open, setOpen] = useState(false);
   return (
-    <div className="mt-8">
-      <h3 className="text-sm font-bold text-slate-200 mb-1">{t('Bei anderen vorhanden')}</h3>
-      <p className="text-xs text-slate-400 mb-3">{t('Diese Bände besitzen andere Nutzer in Reihen, die du auch sammelst.')}</p>
-      <ul className="divide-y divide-slate-800/80 rounded-2xl border border-slate-800 bg-slate-950/60">
+    <section id="shop-others-own" className="mt-8">
+      <h3 className="text-sm font-bold text-slate-200">
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          aria-controls={`${id}-list`}
+          className="hit-44 inline-flex items-center gap-2 rounded-lg text-left hover:text-white"
+        >
+          <Users className="w-4 h-4 shrink-0 text-slate-400" aria-hidden="true" />
+          {t('Bei anderen vorhanden')}
+          <span className="text-xs font-normal text-slate-400">({formatNumber(pages.total)})</span>
+          <ChevronDown className={`w-4 h-4 shrink-0 text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+        </button>
+      </h3>
+      {open && <>
+      <p className="text-xs text-slate-400 mt-1 mb-3">{t('Diese Bände besitzen andere Nutzer in Reihen, die du auch sammelst.')}</p>
+      <ul id={`${id}-list`} className="divide-y divide-slate-800/80 rounded-2xl border border-slate-800 bg-slate-950/60">
         {pages.visible.map(item => {
           const busy = claiming.has(item.id);
           return (
@@ -30,7 +48,7 @@ export default function OthersOwnSection({ pages, claiming, claimErrors, canEdit
                   onClick={() => onClaim(item)}
                   disabled={busy || isOfflineMode}
                   aria-busy={busy || undefined}
-                  className="shrink-0 px-2.5 py-1 rounded-lg border border-emerald-500/40 text-emerald-300 hover:bg-emerald-700 hover:text-white font-semibold disabled:opacity-50 disabled:hover:bg-transparent flex items-center gap-1"
+                  className="hit-44 shrink-0 px-2.5 py-1 rounded-lg border border-emerald-500/40 text-emerald-300 hover:bg-emerald-700 hover:text-white font-semibold disabled:opacity-50 disabled:hover:bg-transparent flex items-center gap-1"
                   title={isOfflineMode ? t('Nur online möglich') : t('Ich besitze diesen Band auch')}
                 >
                   {busy && <RefreshCw className="w-3 h-3 animate-spin" aria-hidden="true" />}
@@ -44,6 +62,7 @@ export default function OthersOwnSection({ pages, claiming, claimErrors, canEdit
       {pages.hasMore && (
         <ListProgress shown={pages.shown} total={pages.total} onMore={pages.showMore} sentinelRef={pages.sentinelRef} />
       )}
-    </div>
+      </>}
+    </section>
   );
 }

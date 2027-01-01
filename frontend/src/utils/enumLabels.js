@@ -41,8 +41,11 @@ const known = (values, contextual = {}) => {
 const WATCH_CONTEXT = { Pausiert: () => tc('watch', 'Pausiert') };
 const collectingPaused = () => tc('collecting', 'Pausiert');
 
+// one word per status everywhere: the filter, the editor and the lists say "Im Besitz" and "Fehlt noch" (AGENTS.md, terms)
+const VOLUME_STATUS_CONTEXT = { Vorhanden: () => t('Im Besitz'), Fehlt: () => t('Fehlt noch') };
+
 /** Volume status ('Vorhanden' …) as shown in chips and lists; unknown values pass through. */
-export const statusLabel = known(VOLUME_STATUS_VALUES);
+export const statusLabel = known(VOLUME_STATUS_VALUES, VOLUME_STATUS_CONTEXT);
 /** Release status of a series (mangas.status). */
 export const mangaStatusLabel = known(MANGA_STATUS_VALUES);
 /** Condition presets; free text passes through. */

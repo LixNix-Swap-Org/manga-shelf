@@ -62,21 +62,21 @@ describe('BulkActionBar', () => {
     render(<BulkActionBar {...p} />);
     expect(screen.getByText('3 Bände ausgewählt')).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Als vorhanden (mir)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Im Besitz' }));
     expect(p.onApply.mock.calls[0][0]).toEqual({ owners: { add: [4] }, set: { purchase_date: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/) } });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Status…' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Status' }));
     fireEvent.change(screen.getByLabelText('Neuer Status'), { target: { value: 'Vorbestellt' } });
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Übernehmen' })); });
     expect(p.onApply).toHaveBeenLastCalledWith({ set: { status: 'Vorbestellt' } }, 'auf „Vorbestellt“ gesetzt');
     expect(screen.queryByLabelText('Neuer Status')).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Preis…' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Preis' }));
     fireEvent.change(screen.getByLabelText('Preis in €'), { target: { value: ' 7,50 ' } });
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Übernehmen' })); });
     expect(p.onApply).toHaveBeenLastCalledWith({ set: { price: '7,50' } }, 'mit Preis 7,50 € gespeichert');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Kaufdatum…' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Kaufdatum' }));
     fireEvent.change(screen.getByLabelText('Kaufdatum'), { target: { value: '2024-05-01' } });
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Übernehmen' })); });
     expect(p.onApply).toHaveBeenLastCalledWith({ set: { purchase_date: '2024-05-01' } }, 'mit neuem Kaufdatum gespeichert');
@@ -87,7 +87,7 @@ describe('BulkActionBar', () => {
     expect(p.onApply).toHaveBeenLastCalledWith({ read: { read: false, user_id: 9 } }, 'als ungelesen markiert');
   });
 
-  it('a status change that takes owned volumes out of "Vorhanden" asks first; no answer, no change', async () => {
+  it('a status change that takes owned volumes out of "Im Besitz" asks first; no answer, no change', async () => {
     const owned = { id: 1, status: 'Vorhanden', copies: [{ id: 7, owner_user_id: null, price: 9.5, lent_to: 'Tom' }] };
     const placeholder = { id: 2, status: 'Vorhanden', copies: [{ id: 8, owner_user_id: null, price: null }] };
     const missing = { id: 3, status: 'Fehlt', copies: [] };
@@ -99,13 +99,13 @@ describe('BulkActionBar', () => {
     const confirmStatus = vi.fn().mockResolvedValueOnce(false).mockResolvedValueOnce(true);
     const p = props({ confirmStatus, selectedVolumes: [owned, missing] });
     render(<BulkActionBar {...p} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Status…' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Status' }));
     fireEvent.change(screen.getByLabelText('Neuer Status'), { target: { value: 'Fehlt' } });
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Übernehmen' })); });
     expect(confirmStatus).toHaveBeenCalledWith(bulkStatusLossText('Fehlt', [owned]));
     expect(p.onApply).not.toHaveBeenCalled();
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Übernehmen' })); });
-    expect(p.onApply).toHaveBeenCalledWith({ set: { status: 'Fehlt' } }, 'auf „Fehlt“ gesetzt');
+    expect(p.onApply).toHaveBeenCalledWith({ set: { status: 'Fehlt' } }, 'auf „Fehlt noch“ gesetzt');
   });
 
   it('delete asks first; the visible-selection button switches to clearing', async () => {
@@ -130,8 +130,18 @@ describe('BulkActionBar', () => {
   it('actions are disabled without a selection', () => {
     render(<BulkActionBar {...props({ count: 0 })} />);
     expect(screen.getByText('Keine Bände ausgewählt')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Als vorhanden (mir)' }).disabled).toBe(true);
+    expect(screen.getByRole('button', { name: 'Im Besitz' }).disabled).toBe(true);
     expect(screen.getByRole('button', { name: 'Löschen' }).disabled).toBe(true);
+  });
+
+  it('without a selection a phone reads what to tap instead of nine dead tiles', () => {
+    const { rerender } = render(<BulkActionBar {...props({ count: 0 })} />);
+    const hint = screen.getByText('Tippe die Bände an, die du ändern willst.');
+    expect(hint.className).toContain('sm:hidden');
+    expect(document.querySelector('[data-bulk-actions]').className).toContain('max-sm:!hidden');
+    rerender(<BulkActionBar {...props({ count: 1 })} />);
+    expect(screen.queryByText('Tippe die Bände an, die du ändern willst.')).toBeNull();
+    expect(document.querySelector('[data-bulk-actions]').className).not.toContain('max-sm:!hidden');
   });
 
   it('offers the Besitzer panel to admins when other shelf members can own volumes', async () => {
@@ -317,7 +327,7 @@ describe('MangaDetail selection wiring', () => {
 
     const loads = () => calls.filter(([url]) => url === '/api/mangas/5').length;
     const before = loads();
-    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Als vorhanden (mir)' })); });
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Im Besitz' })); });
     const bulk = calls.filter(([url]) => url === '/api/volumes/bulk');
     expect(bulk).toHaveLength(1);
     expect(bulk[0][2]).toMatchObject({ ids: [51, 52, 53], owners: { add: [2] } });

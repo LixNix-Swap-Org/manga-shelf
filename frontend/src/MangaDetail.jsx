@@ -33,7 +33,7 @@ import useAccountDefaults from './hooks/useAccountDefaults';
 import useVolumeGallery from './hooks/useVolumeGallery';
 import useShelfLayout from './hooks/useShelfLayout';
 import useDetailKeyboard from './hooks/useDetailKeyboard';
-import { PURCHASE_RECORDED_EVENT } from './appShell';
+import { PURCHASE_RECORDED_EVENT, PURCHASE_UNDONE_EVENT } from './appShell';
 import { apiFetch, readJson, TIMEOUTS } from './utils/api';
 import { readCache, cacheOwner, LIST_KEY } from './utils/dataCache';
 import { OUTBOX_SYNCED_EVENT } from './utils/outbox';
@@ -59,6 +59,7 @@ const PHONE_PADDING_OFFLINE = 'max-sm:pb-[calc(8rem+env(safe-area-inset-bottom))
 // i18n
 const LOAD_ERRORS = {
   server: { title: 'Server nicht erreichbar', text: 'Die Reihe konnte gerade nicht geladen werden.' },
+  fault: { title: 'Der Server meldet einen Fehler', text: 'Die Reihe konnte gerade nicht geladen werden. An deiner Verbindung liegt es nicht.' },
   'offline-missing': { title: 'Nicht in der Offline-Kopie', text: 'Diese Reihe war beim letzten Abgleich noch nicht gespeichert. Mit Verbindung erneut öffnen.' },
   unauthorized: { title: 'Sitzung abgelaufen', text: 'Bitte melde dich neu an.' }
 };
@@ -188,13 +189,18 @@ export default function MangaDetail({ user, onUnauthorized }) {
 
   // A quick buy from the shopping list can land after this page loaded (sent when the list view closed)
   const purchaseRefetchRef = useRef(null);
-  purchaseRefetchRef.current = (volumeId) => {
-    if (!manga || volumes.some((v) => String(v.id) === String(volumeId))) fetchManga();
+  purchaseRefetchRef.current = (...volumeIds) => {
+    if (!manga || volumes.some((v) => volumeIds.some((volumeId) => String(v.id) === String(volumeId)))) fetchManga();
   };
   useEffect(() => {
     const onPurchase = (event) => purchaseRefetchRef.current(event.detail?.volumeId);
+    const onUndone = (event) => purchaseRefetchRef.current(...(event.detail?.volumeIds || []));
     window.addEventListener(PURCHASE_RECORDED_EVENT, onPurchase);
-    return () => window.removeEventListener(PURCHASE_RECORDED_EVENT, onPurchase);
+    window.addEventListener(PURCHASE_UNDONE_EVENT, onUndone);
+    return () => {
+      window.removeEventListener(PURCHASE_RECORDED_EVENT, onPurchase);
+      window.removeEventListener(PURCHASE_UNDONE_EVENT, onUndone);
+    };
   }, []);
 
   // queued changes replayed by the outbox can belong to this series
@@ -569,7 +575,7 @@ export default function MangaDetail({ user, onUnauthorized }) {
           <p className="text-slate-400 text-sm">{t(info.text)}</p>
         </div>
         <div className="flex flex-wrap items-center justify-center gap-3">
-          {loadError === 'server' && (
+          {(loadError === 'server' || loadError === 'fault') && (
             <button type="button" onClick={() => fetchManga()} className="btn-secondary flex items-center gap-2 px-5 py-2.5">
               <RotateCcw className="w-4 h-4" aria-hidden="true" />
               {t('Erneut versuchen')}

@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { WifiOff, Info, X } from 'lucide-react';
-import RadarTabs, { RADAR_PANEL_ID, radarTabId } from './radar/RadarTabs';
+import RadarTabs, { MangaPassionLink, RADAR_PANEL_ID, radarTabId } from './radar/RadarTabs';
 import MpMonthNav from './radar/MpMonthNav';
 import MpFilters from './radar/MpFilters';
 import MpTimeline from './radar/MpTimeline';
@@ -16,6 +16,7 @@ import BudgetPanel from '../budget/BudgetPanel';
 import PaidPriceDialog from '../budget/PaidPriceDialog';
 import { storePaidPrice } from '../budget/paidPrice';
 import useBudget from '../../hooks/useBudget';
+import { useIsNarrow } from '../common/BottomNav';
 import { notify, UNDO_MS } from '../../utils/notify';
 import { formatMoney } from '../../utils/format';
 import { getVolumeDisplayTitle } from '../../utils/volumeHelpers';
@@ -84,6 +85,8 @@ export default function ReleaseRadarView({
   const priceToast = useRef(null);
   useEffect(() => () => notify.dismiss(priceToast.current), []);
   const listRef = useRef(null);
+  const narrow = useIsNarrow();
+  const monthRef = useRef(null);
 
   useEffect(() => {
     if (!notice) return undefined;
@@ -108,6 +111,12 @@ export default function ReleaseRadarView({
   const mpCurrent = !loadingMp && mpMatchesSelection(mpData, mpYear, mpMonth);
   const mpDateGroups = groupMpItemsByDate(filterMpItems(mpData?.items || [], { mpPrintOnly, mpMySeriesOnly, mpPublisherFilter, mpSearch }));
   const mpFiltersActive = Boolean(mpSearch) || mpPublisherFilter !== 'ALL' || !mpPrintOnly || mpMySeriesOnly;
+  // from the end of the list the next month starts at its top
+  const continueWithNextMonth = () => {
+    handleNextMonth();
+    monthRef.current?.scrollIntoView({ block: 'start' });
+    monthRef.current?.focus({ preventScroll: true });
+  };
   const resetMpFilters = () => {
     setMpSearch('');
     setMpPublisherFilter('ALL');
@@ -164,7 +173,7 @@ export default function ReleaseRadarView({
     : shelfName && <ShelfScopeBadge name={shelfName} onClear={onClearShelf} />;
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="space-y-2.5 sm:space-y-6 animate-fade-in">
       <RadarTabs
         radarSubView={radarSubView}
         setRadarSubView={setRadarSubView}
@@ -173,10 +182,11 @@ export default function ReleaseRadarView({
         mpYear={mpYear}
         mpMonth={mpMonth}
         scope={scope}
+        narrow={narrow}
       />
 
       {radarSubView === 'passion' && (
-        <div id={RADAR_PANEL_ID} role="tabpanel" aria-labelledby={radarTabId('passion')} className="space-y-6">
+        <div id={RADAR_PANEL_ID} role="tabpanel" aria-labelledby={radarTabId('passion')} className="space-y-2.5 sm:space-y-6">
           <h2 className="sr-only">{t('Deutsche Neuheiten')}</h2>
           {foreignEditions && (
             <p id="radar-mp-market-note" className="flex items-start gap-2 text-xs text-slate-300 bg-slate-900/70 border border-slate-800 rounded-xl px-3 py-2">
@@ -184,21 +194,26 @@ export default function ReleaseRadarView({
               <span>{t('Nur deutscher Markt (Manga Passion): Ausgaben in anderen Sprachen erscheinen nur unter „Meine Vorbestellungen & Budget“, mit den Terminen, die du selbst einträgst.')}</span>
             </p>
           )}
-          <MpMonthNav
-            mpData={mpData}
-            mpCurrent={mpCurrent}
-            loadingMp={loadingMp}
-            fetchMangaPassionReleases={fetchMangaPassionReleases}
-            mpYear={mpYear}
-            setMpYear={setMpYear}
-            mpMonth={mpMonth}
-            setMpMonth={setMpMonth}
-            handlePrevMonth={handlePrevMonth}
-            handleNextMonth={handleNextMonth}
-            handleCurrentMonth={handleCurrentMonth}
-            mpPrintOnly={mpPrintOnly}
-            GERMAN_MONTHS={GERMAN_MONTHS}
-          />
+          <div ref={monthRef} id="mp-month" role="group" aria-label={t('Monat')} tabIndex={-1} className="outline-none">
+            <MpMonthNav
+              mpData={mpData}
+              mpCurrent={mpCurrent}
+              loadingMp={loadingMp}
+              fetchMangaPassionReleases={fetchMangaPassionReleases}
+              mpYear={mpYear}
+              setMpYear={setMpYear}
+              mpMonth={mpMonth}
+              setMpMonth={setMpMonth}
+              handlePrevMonth={handlePrevMonth}
+              handleNextMonth={handleNextMonth}
+              handleCurrentMonth={handleCurrentMonth}
+              mpPrintOnly={mpPrintOnly}
+              mpMySeriesOnly={mpMySeriesOnly}
+              setMpMySeriesOnly={setMpMySeriesOnly}
+              narrow={narrow}
+              GERMAN_MONTHS={GERMAN_MONTHS}
+            />
+          </div>
           <MpFilters
             mpData={mpData}
             mpCurrent={mpCurrent}
@@ -212,6 +227,7 @@ export default function ReleaseRadarView({
             setMpSearch={setMpSearch}
             filtersActive={mpFiltersActive}
             onResetFilters={resetMpFilters}
+            narrow={narrow}
           />
           {notice && (
             <div className="p-3 rounded-xl border border-sky-500/40 bg-sky-500/10 text-xs text-sky-200 flex items-start justify-between gap-2">
@@ -235,7 +251,15 @@ export default function ReleaseRadarView({
             mpDateGroups={mpDateGroups}
             filtersActive={mpFiltersActive}
             onResetFilters={resetMpFilters}
+            narrow={narrow}
+            searching={Boolean(mpSearch.trim())}
+            onNextMonth={continueWithNextMonth}
           />
+          {narrow && (
+            <MangaPassionLink year={mpYear} month={mpMonth} className="min-h-[44px] justify-center text-xs">
+              {t('Daten von {source}', { source: 'manga-passion.de' })}
+            </MangaPassionLink>
+          )}
         </div>
       )}
 

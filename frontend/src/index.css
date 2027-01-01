@@ -393,7 +393,17 @@
      middle and a tap never lands on the next one */
   .hit-44-row:not(.absolute):not(.fixed):not(.sticky) { position: relative; }
   .hit-44-row::before { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, min(44px, calc(100% + var(--hit-gap, 4px)))); height: max(100%, 44px); transform: translate(-50%, -50%); }
+  /* groups of small buttons standing 4 px apart (filters, tabs, view switches) and single ones without room around them:
+     40 px high, and with half of the gap on every side a thumb gets 44 px without reaching a neighbour */
+  .tap-group > button, .tap { min-height: 40px; min-width: 38px; justify-content: center; }
+  .tap-group > button:not(.absolute), .tap:not(.absolute) { position: relative; }
+  .tap-group > button::before, .tap::before { content: ''; position: absolute; inset: -2px; }
+  /* a chip around a select: the select fills it, so the whole chip opens the list */
+  :where(label):has(> .filter-chip-select) { padding-block: 0; }
+  label > .filter-chip-select { min-height: 40px; }
   input:not([type='checkbox']):not([type='radio']):not([type='range']), select, textarea { font-size: max(1rem, 1em) !important; }
+  /* the larger text needs its line: `text-xs` sets 16 px, which cuts off the letters below the baseline (g, p) */
+  select { line-height: 1.5rem !important; }
 }
 
 /* Fixed bottom bars and the sticky dashboard header: keyboard focus and anchor jumps scroll clear of them. The bottom
@@ -407,19 +417,4 @@ html:has(header[data-sticky-header]) { scroll-padding-top: calc(var(--sticky-hea
 /* "Hinweise (n)" folded: the notices stay mounted (they are counted and load on their own), only hidden */
 .notices-folded [data-notice] {
   display: none;
-}
-
-/* The bulk bar's actions scroll sideways on phones and short screens: fade the side that holds more buttons
-   (data-more of BulkActionBar), so the row shows that it goes on. */
-[data-bulk-actions][data-more='end'] {
-  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
-  mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
-}
-[data-bulk-actions][data-more='start'] {
-  -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 2.5rem), transparent);
-  mask-image: linear-gradient(to left, #000 calc(100% - 2.5rem), transparent);
-}
-[data-bulk-actions][data-more='both'] {
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);
-  mask-image: linear-gradient(to right, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);
 }

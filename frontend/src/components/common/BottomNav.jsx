@@ -66,6 +66,8 @@ export default function BottomNav({
   if (typeof document === 'undefined') return null;
   const id = (name) => (narrow ? name : undefined);
   // the Radar tab holds the manga releases, the anime episodes and the film dates
+  // everything without an item of its own is reached through "Mehr" (the anime tab also marks the button in the header)
+  const moreActive = ['films', 'cards', 'boardgames', 'stats'].includes(activeMainView);
   const radarActive = activeMainView === 'radar' || activeMainView === 'episodes' || activeMainView === 'filmdates';
   const go = (view) => {
     setMobileMenuOpen?.(false);
@@ -140,9 +142,10 @@ export default function BottomNav({
           aria-controls="mobile-menu-drawer"
           aria-label={mobileMenuOpen ? t('Mehr – Menü schließen') : t('Mehr – Menü öffnen')}
           onClick={() => setMobileMenuOpen?.(!mobileMenuOpen)}
-          className={itemClass(mobileMenuOpen)}
+          aria-current={moreActive ? 'true' : undefined}
+          className={itemClass(mobileMenuOpen || moreActive)}
         >
-          {mobileMenuOpen ? <X className="w-5 h-5" aria-hidden="true" /> : <Ellipsis className="w-5 h-5" aria-hidden="true" />}
+          {mobileMenuOpen ? <X className="w-5 h-5" aria-hidden="true" /> : <Ellipsis className={`w-5 h-5 ${moreActive ? 'text-brand-300' : ''}`} aria-hidden="true" />}
           <span aria-hidden="true">{t('Mehr')}</span>
           {menuDot && !mobileMenuOpen && (
             <span aria-hidden="true" className="pointer-events-none absolute top-1.5 left-1/2 ml-2 w-2.5 h-2.5 rounded-full bg-brand-400 border-2 border-slate-950" />

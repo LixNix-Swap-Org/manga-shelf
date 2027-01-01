@@ -76,7 +76,7 @@ export default function LookupResultsPanel({ results, mpFirst, applying, applyin
                   </span>
                 )}
               </div>
-              <p className="text-xs font-semibold text-white truncate group-hover:text-brand-300" title={item.title}>
+              <p className="text-xs font-semibold text-white leading-snug line-clamp-3 break-words group-hover:text-brand-300" title={item.title}>
                 {item.title}
               </p>
               <p className="text-[11px] text-slate-400 truncate" title={item.author || item.alt_title || undefined}>

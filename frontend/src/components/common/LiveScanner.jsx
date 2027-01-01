@@ -1,13 +1,37 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Camera, LoaderCircle, ScanBarcode, ScanQrCode, X } from 'lucide-react';
-import { isIsbnBarcode, pickIsbnBarcode } from '../../utils/scanHelpers';
+import { Camera, Keyboard, LoaderCircle, ScanBarcode, ScanQrCode, X } from 'lucide-react';
+import { isIsbnBarcode, pickIsbnBarcode, typedIsbn } from '../../utils/scanHelpers';
 import { haptic } from '../../utils/haptics';
 import useDialogA11y from '../../hooks/useDialogA11y';
 import useCameraScan, { createScanDebounce, firstBarcodeValue } from '../../hooks/useCameraScan';
 import CameraView, { pageDetector, pageMediaDevices, ROUND_BUTTON, ScanError, TorchButton } from './CameraView';
+import IsbnInput from '../scan/IsbnInput';
 import { t as tr } from '../../i18n/index.js';
 
 export { cameraErrorText, createScanDebounce, SAME_ISBN_PAUSE_MS, SCAN_INTERVAL_MS } from '../../hooks/useCameraScan';
+
+/**
+ * The way without a readable barcode: a button for the field, which shows at once when the camera does not start. A typed
+ * ISBN goes the way of a scanned one.
+ */
+function useTypedIsbn({ off, failed, onDetected, onClose, continuous }) {
+  const [open, setOpen] = useState(false);
+  const submit = (value) => {
+    const isbn = typedIsbn(value);
+    if (!isbn) return tr('Diese ISBN stimmt nicht. Prüfe die Ziffern.');
+    onDetected?.(isbn);
+    if (!continuous) onClose?.();
+    return undefined;
+  };
+  return {
+    button: !off && !failed && (
+      <button type="button" onClick={() => setOpen((v) => !v)} aria-pressed={open} className={ROUND_BUTTON}>
+        <Keyboard className="w-4 h-4" aria-hidden="true" /> {tr('ISBN eintippen')}
+      </button>
+    ),
+    field: !off && (open || failed) && <IsbnInput onSubmit={submit} autoFocus={open} className="mx-auto w-full max-w-md" />
+  };
+}
 
 /** Rear camera in the page (hooks/useCameraScan.js). */
 function CameraScanner({
@@ -18,6 +42,7 @@ function CameraScanner({
   const qr = formats === 'qr';
   const camera = useCameraScan({ onDetected, onClose, continuous, qr, mediaDevices, Detector });
   const { phase, lastIsbn } = camera;
+  const typed = useTypedIsbn({ off: qr, failed: phase === 'error', onDetected, onClose, continuous });
   const dialogRef = useDialogA11y(true, { onClose });
 
   const switchToPhoto = () => {
@@ -41,10 +66,12 @@ function CameraScanner({
               <Camera className="w-4 h-4" aria-hidden="true" /> {tr('Foto statt Live-Bild')}
             </button>
           )}
+          {typed.button}
         </>
       )}
       view={<CameraView camera={camera} qr={qr} onPhoto={onPhotoFallback && switchToPhoto} />}
     >
+      {typed.field}
       {children}
     </ScannerFrame>
   );
@@ -162,6 +189,7 @@ function NativeScanner({
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [lastIsbn, setLastIsbn] = useState('');
+  const typed = useTypedIsbn({ off: qr, failed: phase === 'error', onDetected, onClose, continuous });
   const handlersRef = useRef({ onDetected, onClose, continuous });
   handlersRef.current = { onDetected, onClose, continuous };
   const aliveRef = useRef(true);
@@ -236,6 +264,7 @@ function NativeScanner({
               <Camera className="w-4 h-4" aria-hidden="true" /> {tr('Foto aufnehmen')}
             </button>
           )}
+          {typed.button}
         </>
       )}
       view={phase === 'error'
@@ -248,6 +277,7 @@ function NativeScanner({
           </div>
         )}
     >
+      {typed.field}
       {children}
     </ScannerFrame>
   );

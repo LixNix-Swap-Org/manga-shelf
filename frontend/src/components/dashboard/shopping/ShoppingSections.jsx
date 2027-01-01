@@ -7,7 +7,7 @@ import { editionCurrency } from '../../../utils/editions';
 import { groupByPublisher, itemText, publisherLabel } from '../../../utils/shareList';
 import { PRIORITY_LABELS, priorityBadgeClass, wishersText, droppableWish } from '../../../utils/priority';
 import CoverImage from '../../common/CoverImage';
-import { BookOpen, BuildingComplex, Heart, Share2 } from 'lucide-react';
+import { BookOpen, BuildingComplex, Eye, Heart, Share2 } from 'lucide-react';
 import { isLocalMode } from '../../../utils/api';
 import WishlistSharePanel from './WishlistSharePanel';
 import { t } from '../../../i18n/index.js';
@@ -21,6 +21,16 @@ export const COVER_FALLBACK = (
     <BookOpen className="w-6 h-6" aria-hidden="true" />
   </div>
 );
+
+/** Why an entry has no buttons: its shelf is shared with this account for looking only. */
+export function ReadOnlyNote({ className = '' }) {
+  return (
+    <p data-read-only-note className={`flex items-start gap-1 text-[11px] leading-snug text-slate-400 ${className}`} title={t('In diesem Regal darfst du nur lesen. Schreibrecht gibt dir, wer das Regal verwaltet.')}>
+      <Eye className="mt-px w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+      <span>{t('Nur Leserecht in diesem Regal')}</span>
+    </p>
+  );
+}
 
 export const PRINT_SHEET_ID = 'shopping-print-sheet';
 export const PRINT_CSS = `
@@ -156,7 +166,7 @@ export function WishedSeriesSection({ series: allSeries, canRemove, removing, on
                 <Link
                   to={`/manga/${s.id}`}
                   state={FROM_SHOPPING}
-                  className="px-2.5 py-1.5 rounded-xl border border-brand-500/40 text-brand-300 hover:bg-brand-700 hover:text-white text-xs font-semibold"
+                  className="hit-44 inline-flex items-center max-sm:min-h-[36px] px-2.5 py-1.5 rounded-xl border border-brand-500/40 text-brand-300 hover:bg-brand-700 hover:text-white text-xs font-semibold"
                   aria-label={t('Zur Reihe {title}', { title: s.title })}
                 >
                   {t('Zur Reihe')}
@@ -170,7 +180,7 @@ export function WishedSeriesSection({ series: allSeries, canRemove, removing, on
                     aria-label={droppableWish(s) === 'household'
                       ? t('Haushalts-Wunsch für {title} entfernen', { title: s.title })
                       : t('{title} von meiner Wunschliste nehmen', { title: s.title })}
-                    className="px-2.5 py-1.5 rounded-xl border border-slate-700 text-slate-300 hover:text-white hover:border-rose-500/50 text-xs font-semibold disabled:opacity-50"
+                    className="hit-44 max-sm:min-h-[36px] px-2.5 py-1.5 rounded-xl border border-slate-700 text-slate-300 hover:text-white hover:border-rose-500/50 text-xs font-semibold disabled:opacity-50"
                   >
                     {droppableWish(s) === 'household' ? t('Haushalts-Wunsch entfernen') : t('Von meiner Wunschliste')}
                   </button>

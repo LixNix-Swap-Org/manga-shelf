@@ -21,7 +21,8 @@ const VIEW_TOGGLE = 'hit-44 p-1.5 rounded-lg transition-all [@media(pointer:coar
 // filter (AND over tags) shows when `setTagFilter` is given (`availableTags` [{ tag, count }]); the edition language chip when
 // `availableLanguages` [{ code, count }] holds more than one language. On phones the status tabs, the shelf/person chip, the
 // view toggle and the chips of active filters stay in view; publisher, series state, genre, language, sort and grouping
-// open behind "Filter" (its badge counts the ones set apart from the default).
+// open behind "Filter" (its badge counts the ones set apart from the default). Without `known` (the collection is loading or
+// could not be loaded) no count is shown.
 export default function CollectionToolbar({
   availablePublishers,
   filterCounts,
@@ -57,7 +58,8 @@ export default function CollectionToolbar({
   personFilter = 'ALL',
   setPersonFilter,
   userId = null,
-  saved = null
+  saved = null,
+  known = true
 }) {
   const tabs = statusTabs || getStatusTabs(filterCounts || {}, statusFilter);
   const chosenTags = Array.isArray(tagFilter) ? tagFilter : [];
@@ -74,25 +76,27 @@ export default function CollectionToolbar({
   return (
     <div className="flex flex-col xl:flex-row flex-wrap items-stretch xl:items-center justify-between gap-3 mb-6 p-2.5 sm:p-3 bg-slate-950/70 rounded-2xl border border-slate-800/80">
       {/* Status Tabs with Count Badges */}
-      <div role="group" aria-label={tr('Status-Filter')} className="w-full xl:w-auto flex items-center gap-1.5 p-1 bg-slate-900/90 rounded-xl border border-slate-800 text-xs overflow-x-auto no-scrollbar">
+      <div role="group" aria-label={tr('Status-Filter')} className="w-full xl:w-auto flex items-center gap-1.5 p-1 bg-slate-900/90 rounded-xl border border-slate-800 text-xs overflow-x-auto no-scrollbar tap-group">
         {tabs.map(tab => (
           <button
             key={tab.id}
             type="button"
             aria-pressed={statusFilter === tab.id}
             onClick={() => setStatusFilter(tab.id)}
-            className={`hit-44-row px-2.5 sm:px-3 py-1.5 rounded-lg font-medium transition-all whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
+            className={`px-2.5 sm:px-3 py-1.5 rounded-lg font-medium transition-all whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
               statusFilter === tab.id 
                 ? 'bg-brand-700 text-white shadow-sm' 
                 : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
             }`}
           >
             <span>{tr(tab.label)}</span>
-            <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono font-bold leading-none ${
-              statusFilter === tab.id ? 'bg-brand-900/90 text-white' : 'bg-slate-800 text-slate-400'
-            }`}>
-              {tab.count}
-            </span>
+            {known && (
+              <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono font-bold leading-none ${
+                statusFilter === tab.id ? 'bg-brand-900/90 text-white' : 'bg-slate-800 text-slate-400'
+              }`}>
+                {tab.count}
+              </span>
+            )}
           </button>
         ))}
       </div>
@@ -119,7 +123,7 @@ export default function CollectionToolbar({
           aria-controls={`${panelId}-a ${panelId}-b`}
           aria-label={hiddenSet ? tr('Filter ({n} geändert)', { n: hiddenSet }) : tr('Filter')}
           onClick={() => setPanelOpen((v) => !v)}
-          className={`sm:hidden shrink-0 flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold ${panelOpen || hiddenSet ? 'border-brand-500/50 bg-brand-500/15 text-brand-100' : 'border-slate-700 bg-slate-900/90 text-slate-200 hover:border-slate-600'}`}
+          className={`hit-44 sm:hidden shrink-0 flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold ${panelOpen || hiddenSet ? 'border-brand-500/50 bg-brand-500/15 text-brand-100' : 'border-slate-700 bg-slate-900/90 text-slate-200 hover:border-slate-600'}`}
         >
           <SlidersHorizontal className="w-3.5 h-3.5 text-brand-400 shrink-0" aria-hidden="true" />
           <span>{tr('Filter')}</span>
@@ -332,7 +336,7 @@ export default function CollectionToolbar({
           </div>
 
           <div className="text-xs text-slate-400 ml-1 hidden sm:inline">
-            {formatCount(filtered.length, 'Manga', 'Mangas')}
+            {known && formatCount(filtered.length, 'Manga', 'Mangas')}
           </div>
         </div>
       </div>

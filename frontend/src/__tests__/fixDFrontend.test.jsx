@@ -154,7 +154,7 @@ describe('money typed and shown in the edition currency', () => {
 
     const onApply = vi.fn(async () => true);
     render(<BulkActionBar count={2} visibleCount={2} allVisibleSelected onSelectAllVisible={vi.fn()} onClear={vi.fn()} onClose={vi.fn()} onApply={onApply} userId={1} currency="USD" />);
-    fireEvent.click(screen.getByRole('button', { name: 'Preis…' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Preis' }));
     fireEvent.change(screen.getByLabelText('Preis in $'), { target: { value: '9,99' } });
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Übernehmen' })); });
     expect(onApply).toHaveBeenLastCalledWith({ set: { price: '9,99' } }, 'mit Preis 9,99 $ gespeichert');
@@ -209,7 +209,7 @@ describe('Manga Passion only for German editions', () => {
     });
     const pickMpHit = async () => {
       const view = render(<AddMangaModal isOpen onClose={vi.fn()} onSuccess={vi.fn()} />);
-      const button = screen.getByRole('button', { name: /Auto-Fill/ });
+      const button = screen.getByRole('button', { name: 'Suchen' });
       expect(button.getAttribute('title')).toBe('Sucht in Manga Passion (deutsche Ausgaben), AniList und MyAnimeList');
       fireEvent.change(screen.getByPlaceholderText(/One Piece/), { target: { value: 'Frieren' } });
       fireEvent.click(button);

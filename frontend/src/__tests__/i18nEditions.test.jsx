@@ -287,7 +287,7 @@ describe('add and edit forms', () => {
     fireEvent.change(screen.getByLabelText('Region'), { target: { value: 'US' } });
     expect(screen.getByLabelText('Währung').value).toBe('USD');
     fireEvent.change(screen.getByPlaceholderText(/One Piece/), { target: { value: 'Dungeon Meshi' } });
-    fireEvent.click(screen.getByRole('button', { name: /Auto-Fill/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Suchen' }));
     await waitFor(() => expect(callsTo(fetchFn, 'GET /api/lookup/manga')).toHaveLength(1));
     expect(callsTo(fetchFn, 'GET /api/lookup/manga')[0][0]).toContain('language=en');
     await waitFor(() => expect(screen.getByPlaceholderText(/One Piece/).value).toBe('Dungeon Meshi'));

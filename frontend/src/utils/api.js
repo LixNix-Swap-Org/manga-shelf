@@ -163,6 +163,9 @@ export function statusReason(status) {
   return status >= 500 ? t(MESSAGES.server) : null;
 }
 
+/** The server answered, but with an error of its own (500); 502-504 and a proxy's 520-530 mean that it was not reached. */
+export const isServerFault = (status) => status >= 500 && !GATEWAY.has(status) && !(status >= 520 && status <= 530);
+
 /** A text for a failed status alone; only an unusual status keeps its number, for whoever has to look into it. */
 export function statusMessage(status) {
   return statusReason(status) || t('Anfrage fehlgeschlagen (HTTP {status})', { status });

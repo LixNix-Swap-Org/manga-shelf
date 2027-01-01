@@ -184,7 +184,7 @@ describe('detailScanAction', () => {
     expect(detailScanAction({ ok: true, data: { found: true, matched_manga: { id: 6, title: 'B' }, matched_volume: { id: 1 } }, mangaId: 5 }).type)
       .toBe('other');
     expect(detailScanAction({ ok: true, data: { found: true, matched_manga: null, matched_candidates: [{ id: 7 }], book }, mangaId: 5, canEdit: true }))
-      .toEqual({ type: 'other', manga: { id: 7 } });
+      .toEqual({ type: 'other', manga: { id: 7 }, unsure: true });
     expect(detailScanAction({ ok: true, data: { found: true, matched_manga: null, matched_candidates: [{ id: 7 }, { id: 8 }], book }, mangaId: 5 }).type)
       .toBe('notice');
   });

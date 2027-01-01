@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useRef, useCallback, useDeferredValue } from 'react';
 import { flushSync } from 'react-dom';
 import { Link, useSearchParams } from 'react-router-dom';
-import { getVolumeDisplayTitle, FOR_ME, ownerOptions, ownerBody } from '../../utils/volumeHelpers';
+import { getVolumeDisplayTitle, keepNumberWithWord, FOR_ME, ownerOptions, ownerBody } from '../../utils/volumeHelpers';
 import {
   classifyShopScan, classifyShopScanOffline, classifyLocalHit, localSourceNote, lookupFailureKind, canStartLookup,
   mergeScanEntry, normalizeBuyOutcome, shouldStopBooking, applyBookingResults, markScanBooking, bookingSummary, isBookable,
@@ -24,6 +24,7 @@ import { createSearch, naturalCollator } from '../../utils/search';
 import { buildShareText, canShareText, publisherLabel, shareText, summaryText } from '../../utils/shareList';
 import { PRIORITY_LABELS, filterWishedSeries, mergeWishedPublisherChips } from '../../utils/priority';
 import useProgressiveList from '../../hooks/useProgressiveList';
+import { useIsNarrow } from '../common/BottomNav';
 import BarcodeScannerButton from '../common/BarcodeScannerButton';
 import CoverImage from '../common/CoverImage';
 import { ShoppingCart, RefreshCw, Search, X, CircleCheck, CircleExclamationPoint, SearchX, BuildingComplex, Check, WifiOff, ScanBarcode, Share2, Copy, Printer, TriangleExclamationPoint, Ban } from 'lucide-react';
@@ -36,10 +37,12 @@ import { useHelpTexts } from '../../utils/helpTexts';
 import { canEditEntry } from '../../utils/shelfRights';
 import { swallowSecondTap } from '../../utils/doubleTap';
 import { withoutPendingBuys } from '../../utils/shoppingPending';
+import { offerPurchaseUndo } from '../../utils/purchaseUndo';
 import useBudget from '../../hooks/useBudget';
 import PaidPriceDialog from '../budget/PaidPriceDialog';
 import { freeAfter, storePaidPrice } from '../budget/paidPrice';
-import { FROM_SHOPPING, COVER_FALLBACK, PrintSheet, ListProgress, WishedSeriesSection } from './shopping/ShoppingSections';
+import { PhoneListFilters, PhoneListHead, PhoneSeriesList } from './shopping/PhoneShoppingList';
+import { FROM_SHOPPING, COVER_FALLBACK, PrintSheet, ListProgress, ReadOnlyNote, WishedSeriesSection } from './shopping/ShoppingSections';
 
 const PAGE_STEP = 50;
 // content-visibility skips layout and paint of off-screen cards
@@ -49,9 +52,6 @@ const byTitle = (a, b) => naturalCollator.compare(a.title || '', b.title || '');
 const LOAD_SETTLE_MS = 400;
 // i18n
 const SESSION_EXPIRED_TEXT = 'Sitzung abgelaufen – bitte neu anmelden.';
-// "Band 14" never breaks; longer names ("Band 1 (Special Edition)", "Special Fanbook") still wrap at their other spaces
-export const keepNumberWithWord = (text) => String(text ?? '').replace(/ (?=\d)/, '\u00a0');
-
 
 const scanStore = () => {
   try { return window.localStorage; } catch (_) { return null; }
@@ -77,6 +77,7 @@ export default function ShoppingListView({
   shoppingData,
   loadingShopping,
   shoppingError = null,
+  serverFault = false,
   fetchShoppingList,
   fetchMangas,
   isOfflineMode,
@@ -106,6 +107,10 @@ export default function ShoppingListView({
   budgetOn = false
 }) {
   const userId = user?.id ?? null;
+  // phones: the compact list, where a bought volume keeps its place with "Rückgängig" instead of a message
+  const narrow = useIsNarrow();
+  const narrowRef = useRef(narrow);
+  narrowRef.current = narrow;
   const ownerChoices = useMemo(() => ownerOptions(people, user), [people, user]);
   const [forWhom, setForWhom] = useState(FOR_ME);
   const forWhomRef = useRef(FOR_ME);
@@ -233,7 +238,7 @@ export default function ShoppingListView({
   }, [scanRef]);
 
   // Quick buy with a short undo window: the PUT is sent when the window ends, the page is hidden or the view closes
-  const [deferred, setDeferred] = useState([]);
+  const [deferred, setDeferred] = useState([]); // [{ id, item }]
   const deferredTimers = useRef(new Map());
   const deferredToasts = useRef(new Map());
   const deferredOwners = useRef(new Map());
@@ -266,7 +271,7 @@ export default function ShoppingListView({
 
   // id -> running single quick buy, so a batch booking waits for it instead of buying twice
   const commitsRef = useRef(new Map());
-  const commitBuy = useCallback((id) => {
+  const commitBuy = useCallback((id, { onAnswer } = {}) => {
     const choice = deferredOwners.current.get(id) || FOR_ME;
     const price = deferredPrices.current.get(id);
     if (!dropDeferred(id)) return commitsRef.current.get(id) || null;
@@ -275,7 +280,7 @@ export default function ShoppingListView({
       try {
         const extra = ownerBody(choice);
         const hasOwner = Object.prototype.hasOwnProperty.call(extra, 'owner_user_id');
-        const options = { ...(hasOwner ? { targetUserId: extra.owner_user_id } : {}), ...(price !== undefined ? { price } : {}) };
+        const options = { ...(hasOwner ? { targetUserId: extra.owner_user_id } : {}), ...(price !== undefined ? { price } : {}), ...(onAnswer ? { onAnswer } : {}) };
         const status = Object.keys(options).length ? await quickBuyRef.current(id, options) : await quickBuyRef.current(id);
         if (status === 'failed') forgetUnbooked(id);
         return status;
@@ -306,27 +311,59 @@ export default function ShoppingListView({
   const startBuy = (item) => {
     if (deferredTimers.current.has(item.id) || inFlight.has(item.id)) return;
     deferredOwners.current.set(item.id, forWhomRef.current);
-    setDeferred((prev) => [...prev, { id: item.id }]);
+    setDeferred((prev) => [...prev, { id: item.id, item }]);
     armBuy(item);
+  };
+  const undoBuy = (item) => {
+    dropDeferred(item.id);
+    forgetUnbooked(item.id);
+  };
+  /** Who buys (null = the household) and for how much: the price typed in "Preis ändern", else the list price. */
+  const buyOf = (item) => {
+    const extra = ownerBody(deferredOwners.current.get(item.id) || FOR_ME);
+    return {
+      owner: Object.prototype.hasOwnProperty.call(extra, 'owner_user_id') ? extra.owner_user_id : userId,
+      price: deferredPrices.current.get(item.id) ?? item.price ?? null
+    };
+  };
+  // module "Mein Budget"; the household's copy has no price of its own here: its purchase goes through the volume
+  const changePriceOf = (item) => {
+    const { owner, price } = buyOf(item);
+    return budgetOn && owner !== null ? () => editPrice(item, price, String(owner) === String(userId) ? null : owner) : null;
   };
   /** Starts the undo time of a buy (again, after "Preis ändern") with its message. */
   const armBuy = (item) => {
-    const extra = ownerBody(deferredOwners.current.get(item.id) || FOR_ME);
-    const owner = Object.prototype.hasOwnProperty.call(extra, 'owner_user_id') ? extra.owner_user_id : userId;
-    const price = deferredPrices.current.get(item.id) ?? item.price ?? null;
-    const name = { title: item.manga_title, volume: getVolumeDisplayTitle(item) };
+    const { owner, price } = buyOf(item);
     deferredTimers.current.set(item.id, setTimeout(() => commitBuy(item.id), UNDO_MS));
     if (String(owner) === String(userId) && (item.currency || 'EUR') === 'EUR') setUnbooked((prev) => new Map(prev).set(item.id, price || 0));
+    if (!narrow) announceBuy(item);
+  };
+  /** The message of a buy with "Rückgängig"; on phones the row itself offers it. */
+  const announceBuy = (item) => {
+    const { price } = buyOf(item);
+    const changePrice = changePriceOf(item);
+    const name = { title: item.manga_title, volume: getVolumeDisplayTitle(item) };
     const toastId = notify.success(budgetOn && price !== null
       ? t('„{title} {volume}“ für {price} als gekauft markiert', { ...name, price: formatMoney(price, item.currency || 'EUR') })
       : t('„{title} {volume}“ als gekauft markiert', name), {
       duration: UNDO_MS,
-      action: { label: t('Rückgängig'), onClick: () => { dropDeferred(item.id); forgetUnbooked(item.id); } },
-      // the household's copy has no price of its own here: its purchase goes through the volume
-      ...(budgetOn && owner !== null ? { secondary: { label: t('Preis ändern'), onClick: () => editPrice(item, price, String(owner) === String(userId) ? null : owner) } } : {})
+      action: { label: t('Rückgängig'), onClick: () => undoBuy(item) },
+      ...(changePrice ? { secondary: { label: t('Preis ändern'), onClick: changePrice } } : {})
     });
     deferredToasts.current.set(item.id, toastId);
   };
+  // a phone turned to landscape (or back) while buys can be undone: the undo moves between the rows and the messages
+  const wasNarrow = useRef(narrow);
+  useEffect(() => {
+    if (wasNarrow.current === narrow) return;
+    wasNarrow.current = narrow;
+    for (const { id, item } of deferred) {
+      const toastId = deferredToasts.current.get(id);
+      deferredToasts.current.delete(id);
+      if (narrow) notify.dismiss(toastId);
+      else if (priceEdit?.item.id !== id) announceBuy(item);
+    }
+  });
 
   // "Preis ändern": the undo time stands still while the dialog is open; leaving the page still books the purchase
   const [priceEdit, setPriceEdit] = useState(null); // { item, price, buyerId }: null = the own copy
@@ -356,6 +393,20 @@ export default function ShoppingListView({
     if (await storePaidPrice(item.id, price, buyerId)) reloadBudget();
   };
 
+  // phones: leaving the list books what can still be undone, and one message for all of it keeps "Rückgängig"
+  const leaveRef = useRef(null);
+  leaveRef.current = () => {
+    offerPurchaseUndo(deferred.filter(({ id }) => deferredTimers.current.has(id)).map(({ id, item }) => {
+      const { owner } = buyOf(item);
+      const buy = {
+        volumeId: id, mangaId: item.manga_id, title: item.manga_title, volume: getVolumeDisplayTitle(item),
+        targetUserId: String(owner) === String(userId) ? undefined : owner, answer: null
+      };
+      buy.run = commitBuy(id, { onAnswer: (answer) => { buy.answer = answer; } });
+      return buy;
+    }), { user, list: shoppingData });
+  };
+
   useEffect(() => {
     const flush = () => { for (const id of [...deferredTimers.current.keys()]) commitBuy(id); };
     const onVisibility = () => { if (document.visibilityState === 'hidden') flush(); };
@@ -375,6 +426,7 @@ export default function ShoppingListView({
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('pagehide', onPageHide);
       window.removeEventListener(BEFORE_LOGOUT_EVENT, onBeforeLogout);
+      if (narrowRef.current) leaveRef.current();
       flush();
     };
   }, [commitBuy]);
@@ -587,8 +639,13 @@ export default function ShoppingListView({
   useEffect(() => { pendingRef.current?.(pendingBuys); }, [pendingBuys]);
   useEffect(() => () => pendingRef.current?.(new Set()), []);
   const visibleItems = useMemo(() => filteredItems.filter((item) => !hiddenIds.has(item.id)), [filteredItems, hiddenIds]);
+  // phones keep a bought volume in its place until its undo time is over
+  const listItems = useMemo(
+    () => (narrow ? filteredItems.filter((item) => !inFlight.has(item.id) && !skipHidden.has(item.id)) : visibleItems),
+    [narrow, filteredItems, inFlight, skipHidden, visibleItems]
+  );
   const resetKey = JSON.stringify([searchTerm, activePublisher, prioritySort]);
-  const itemPages = useProgressiveList(visibleItems, { step: PAGE_STEP, resetKey });
+  const itemPages = useProgressiveList(listItems, { step: PAGE_STEP, resetKey });
 
   const [removingWish, setRemovingWish] = useState(() => new Set());
   const visibleWished = useMemo(() => {
@@ -725,9 +782,20 @@ export default function ShoppingListView({
   const budgetMonth = budget ? formatMonth(budget.months[0].month, { year: false }) : '';
   const liveScan = liveScanSupported();
   const helpTexts = useHelpTexts();
+  const isBusy = (item) => buyingId === item.id || Boolean(buyingIds?.has?.(item.id)) || inFlight.has(item.id);
+  const allCount = (shownTotals?.items?.length || 0) + wishedSeries.length;
+  const wishedSection = visibleWished.length > 0 && (
+    <WishedSeriesSection
+      series={visibleWished}
+      canRemove={canEdit && !isOfflineMode}
+      removing={removingWish}
+      onRemove={removeWish}
+    />
+  );
+  const lastBought = deferred[deferred.length - 1]?.item;
 
   return (
-    <div className="space-y-3.5 sm:space-y-6 animate-fade-in">
+    <div className="max-sm:-mt-4 space-y-2.5 sm:space-y-6 animate-fade-in">
       {printSheet && (
         <PrintSheet items={visibleItems} wished={visibleWished} normalizePubName={normalizePubName} filtered={filtersActive} summary={printSummary} />
       )}
@@ -741,26 +809,26 @@ export default function ShoppingListView({
           onClose={closePriceEdit}
         />
       )}
-      {/* Offline Banner when offline or using cached shopping list */}
-      {isOfflineMode && (
+      {/* offline or with an error of the server; without a stored list the load error below says it all */}
+      {isOfflineMode && !loadFailed && (
         <div className="bg-amber-500/15 border border-amber-500/30 text-amber-300 p-3.5 rounded-2xl text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-fade-in shadow-lg">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center shrink-0">
-              <WifiOff className="w-4 h-4 text-amber-400" aria-hidden="true" />
+              {serverFault ? <TriangleExclamationPoint className="w-4 h-4 text-amber-400" aria-hidden="true" /> : <WifiOff className="w-4 h-4 text-amber-400" aria-hidden="true" />}
             </div>
             <div>
               <p className="font-bold text-amber-200 text-sm flex items-center gap-2">
-                <span>{t('Offline-Einkaufsmodus aktiv')}</span>
+                <span>{serverFault ? t('Der Server meldet einen Fehler') : t('Offline-Einkaufsmodus aktiv')}</span>
                 <span aria-hidden="true" className="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
               </p>
               <p className="text-amber-300/90 text-xs mt-0.5">
-                {connectionText}{' '}
+                {serverFault ? t('An deiner Verbindung liegt es nicht.') : connectionText}{' '}
                 {shoppingData
                   ? (stand
                     ? t('Die Liste wird aus dem lokalen Speicher dieses Geräts bereitgestellt (Stand: {stand}).', { stand })
                     : t('Die Liste wird aus dem lokalen Speicher dieses Geräts bereitgestellt.'))
                   : t('Auf diesem Gerät ist keine Offline-Kopie der Einkaufsliste gespeichert.')}
-                {' '}{t('Im Laden getätigte Käufe werden vorgemerkt und automatisch synchronisiert.')}
+                {!serverFault && <>{' '}{t('Im Laden getätigte Käufe werden vorgemerkt und automatisch synchronisiert.')}</>}
               </p>
             </div>
           </div>
@@ -770,7 +838,7 @@ export default function ShoppingListView({
             className="px-3 py-1.5 bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 rounded-xl text-amber-200 text-xs font-semibold transition-all shrink-0 flex items-center justify-center gap-1.5 self-stretch sm:self-auto cursor-pointer"
           >
             <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>{t('Verbindung prüfen')}</span>
+            <span>{serverFault ? t('Erneut versuchen') : t('Verbindung prüfen')}</span>
           </button>
         </div>
       )}
@@ -841,192 +909,235 @@ export default function ShoppingListView({
         />
       )}
 
+      {narrow && (
+        <>
+          <PhoneListHead
+            totals={shoppingData ? shownTotals : null}
+            otherCurrencies={shoppingData?.other_currencies}
+            freeNow={freeNow}
+            budgetMonth={budgetMonth}
+            shelfName={shelfName}
+            onClearShelf={onClearShelf}
+            canHandOn={canHandOn}
+            onShare={() => handOn(true)}
+            onCopy={() => handOn(false)}
+            onPrint={() => setPrintSheet('button')}
+            onRefresh={fetchShoppingList}
+            loading={loadingShopping}
+          />
+          <PhoneListFilters
+            search={shoppingSearch}
+            onSearch={setShoppingSearch}
+            onScan={handleBarcodeScan}
+            scanFeed={scanFeed}
+            ownerChoices={canEdit ? ownerChoices : []}
+            forWhom={forWhom}
+            onForWhom={selectOwner}
+            prioritySort={prioritySort}
+            onPrioritySort={() => setPrioritySort((v) => !v)}
+            chips={publisherChips}
+            activePublisher={activePublisher}
+            onPublisher={setShoppingPublisherFilter}
+            allCount={allCount}
+          />
+          <p role="status" className="sr-only">
+            {lastBought && t('„{title} {volume}“ als gekauft markiert', { title: lastBought.manga_title, volume: getVolumeDisplayTitle(lastBought) })}
+          </p>
+        </>
+      )}
+
       {/* Shopping Summary Card */}
-      <div className={`glass-panel p-3.5 sm:p-6 rounded-2xl border border-slate-800/80 flex flex-col justify-between items-start gap-4 ${freeNow === null ? 'md:flex-row md:items-center' : 'xl:flex-row xl:items-center'} bg-gradient-to-r from-slate-900/90 via-slate-900/70 to-emerald-950/20`}>
-        <div className="flex items-center gap-4 min-w-0">
-          <div className="hidden sm:flex w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 items-center justify-center shrink-0">
-            <ShoppingCart className="w-6 h-6 text-emerald-400" aria-hidden="true" />
-          </div>
-          <div className="min-w-0">
-            <h2 className="text-lg font-bold text-white flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span>{t('Einkaufsliste & Wunschbände')}</span>
-              {shoppingData && (
-                <span id="shop-total-pill" className="whitespace-nowrap bg-emerald-500/20 text-emerald-300 text-xs px-2.5 py-0.5 rounded-full border border-emerald-500/30">
-                  {formatCount(shownTotals.total_missing, 'Band', 'Bände')}{wishedCount > 0 && ` · ${tn('{n} Wunschreihe', '{n} Wunschreihen', wishedCount)}`}
-                </span>
+      {!narrow && (
+        <div className={`glass-panel p-3.5 sm:p-6 rounded-2xl border border-slate-800/80 flex flex-col justify-between items-start gap-4 ${freeNow === null ? 'md:flex-row md:items-center' : 'xl:flex-row xl:items-center'} bg-gradient-to-r from-slate-900/90 via-slate-900/70 to-emerald-950/20`}>
+          <div className="flex items-center gap-4 min-w-0">
+            <div className="hidden sm:flex w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 items-center justify-center shrink-0">
+              <ShoppingCart className="w-6 h-6 text-emerald-400" aria-hidden="true" />
+            </div>
+            <div className="min-w-0">
+              <h2 className="text-lg font-bold text-white flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span>{t('Einkaufsliste & Wunschbände')}</span>
+                {shoppingData && (
+                  <span id="shop-total-pill" className="whitespace-nowrap bg-emerald-500/20 text-emerald-300 text-xs px-2.5 py-0.5 rounded-full border border-emerald-500/30">
+                    {formatCount(shownTotals.total_missing, 'Band', 'Bände')}{wishedCount > 0 && ` · ${tn('{n} Wunschreihe', '{n} Wunschreihen', wishedCount)}`}
+                  </span>
+                )}
+              </h2>
+              {helpTexts && (
+                <p className="text-xs text-slate-400 mt-0.5">
+                  {t('Alle Bände mit Status „Fehlt“, sortiert nach Verlag zum schnellen Finden und Abhaken im Laden')}
+                </p>
               )}
-            </h2>
-            {helpTexts && (
-              <p className="text-xs text-slate-400 mt-0.5">
-                {t('Alle Bände mit Status „Fehlt“, sortiert nach Verlag zum schnellen Finden und Abhaken im Laden')}
+              <ShelfScopeBadge name={shelfName} onClear={onClearShelf} className="mt-2" />
+            </div>
+          </div>
+
+          <div className={`flex flex-wrap items-center gap-3 w-full ${freeNow === null ? 'md:w-auto' : 'xl:w-auto xl:flex-nowrap xl:shrink-0'}`}>
+            <div className="bg-slate-950/70 border border-slate-800 px-4 py-2 rounded-xl text-right flex-1 sm:flex-initial">
+              <p className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">{t('Geschätzter Gesamtpreis')}</p>
+              <p className="text-lg font-extrabold text-emerald-400 font-mono">
+                {shoppingData ? formatEuro(shownTotals?.total_cost ?? 0) : <span className="text-slate-400">–</span>}
               </p>
+              <OtherCurrencies list={shoppingData?.other_currencies} />
+            </div>
+            {freeNow !== null && (
+              <div id="shop-budget-free" className="bg-slate-950/70 border border-slate-800 px-4 py-2 rounded-xl text-right flex-1 sm:flex-initial">
+                <p className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">
+                  {freeNow < 0 ? t('Im {month} über dem Limit', { month: budgetMonth }) : t('Im {month} noch frei', { month: budgetMonth })}
+                </p>
+                <p className={`text-lg font-extrabold font-mono ${freeNow < 0 ? 'text-amber-400' : 'text-sky-300'}`}>{formatEuro(Math.abs(freeNow))}</p>
+              </div>
             )}
-            <ShelfScopeBadge name={shelfName} onClear={onClearShelf} className="mt-2" />
+            <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1.5" role="group" aria-label={t('Liste weitergeben')}>
+                {canShareText() && (
+                  <button
+                    type="button"
+                    id="btn-shop-share"
+                    onClick={() => handOn(true)}
+                    disabled={!canHandOn}
+                    className="btn-secondary text-xs p-2.5 text-slate-300 flex items-center gap-1.5 disabled:opacity-40"
+                    title={t('Liste teilen (z. B. per Messenger)')}
+                    aria-label={t('Liste teilen')}
+                  >
+                    <Share2 className="w-4 h-4" aria-hidden="true" />
+                    <span className="hidden sm:inline">{t('Teilen')}</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  id="btn-shop-copy"
+                  onClick={() => handOn(false)}
+                  disabled={!canHandOn}
+                  className="btn-secondary text-xs p-2.5 text-slate-300 flex items-center gap-1.5 disabled:opacity-40"
+                  title={t('Liste als Text kopieren')}
+                  aria-label={t('Liste als Text kopieren')}
+                >
+                  <Copy className="w-4 h-4" aria-hidden="true" />
+                  <span className="hidden sm:inline">{t('Kopieren')}</span>
+                </button>
+                <button
+                  type="button"
+                  id="btn-shop-print"
+                  onClick={() => setPrintSheet('button')}
+                  disabled={!canHandOn}
+                  className="btn-secondary text-xs p-2.5 text-slate-300 flex items-center gap-1.5 disabled:opacity-40"
+                  title={t('Liste drucken')}
+                  aria-label={t('Liste drucken')}
+                >
+                  <Printer className="w-4 h-4" aria-hidden="true" />
+                  <span className="hidden sm:inline">{t('Drucken')}</span>
+                </button>
+              </div>
+              <button
+                type="button"
+                onClick={fetchShoppingList}
+                disabled={loadingShopping}
+                className="btn-secondary text-xs p-2.5 text-slate-300 flex items-center gap-1.5"
+                title={t('Liste aktualisieren')}
+                aria-label={t('Liste aktualisieren')}
+              >
+                <RefreshCw className={`w-4 h-4 ${loadingShopping ? 'animate-spin' : ''}`} aria-hidden="true" />
+                <span className="hidden sm:inline">{t('Aktualisieren')}</span>
+              </button>
+            </div>
           </div>
         </div>
 
-        <div className={`flex flex-wrap items-center gap-3 w-full ${freeNow === null ? 'md:w-auto' : 'xl:w-auto xl:flex-nowrap xl:shrink-0'}`}>
-          <div className="bg-slate-950/70 border border-slate-800 px-4 py-2 rounded-xl text-right flex-1 sm:flex-initial">
-            <p className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">{t('Geschätzter Gesamtpreis')}</p>
-            <p className="text-lg font-extrabold text-emerald-400 font-mono">
-              {formatEuro(shownTotals?.total_cost ?? 0)}
-            </p>
-            <OtherCurrencies list={shoppingData?.other_currencies} />
-          </div>
-          {freeNow !== null && (
-            <div id="shop-budget-free" className="bg-slate-950/70 border border-slate-800 px-4 py-2 rounded-xl text-right flex-1 sm:flex-initial">
-              <p className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">
-                {freeNow < 0 ? t('Im {month} über dem Limit', { month: budgetMonth }) : t('Im {month} noch frei', { month: budgetMonth })}
-              </p>
-              <p className={`text-lg font-extrabold font-mono ${freeNow < 0 ? 'text-amber-400' : 'text-sky-300'}`}>{formatEuro(Math.abs(freeNow))}</p>
-            </div>
-          )}
-          <div className="flex items-center gap-1.5">
-            <div className="flex items-center gap-1.5" role="group" aria-label={t('Liste weitergeben')}>
-              {canShareText() && (
-                <button
-                  type="button"
-                  id="btn-shop-share"
-                  onClick={() => handOn(true)}
-                  disabled={!canHandOn}
-                  className="btn-secondary text-xs p-2.5 text-slate-300 flex items-center gap-1.5 disabled:opacity-40"
-                  title={t('Liste teilen (z. B. per Messenger)')}
-                  aria-label={t('Liste teilen')}
-                >
-                  <Share2 className="w-4 h-4" aria-hidden="true" />
-                  <span className="hidden sm:inline">{t('Teilen')}</span>
-                </button>
-              )}
-              <button
-                type="button"
-                id="btn-shop-copy"
-                onClick={() => handOn(false)}
-                disabled={!canHandOn}
-                className="btn-secondary text-xs p-2.5 text-slate-300 flex items-center gap-1.5 disabled:opacity-40"
-                title={t('Liste als Text kopieren')}
-                aria-label={t('Liste als Text kopieren')}
-              >
-                <Copy className="w-4 h-4" aria-hidden="true" />
-                <span className="hidden sm:inline">{t('Kopieren')}</span>
-              </button>
-              <button
-                type="button"
-                id="btn-shop-print"
-                onClick={() => setPrintSheet('button')}
-                disabled={!canHandOn}
-                className="btn-secondary text-xs p-2.5 text-slate-300 flex items-center gap-1.5 disabled:opacity-40"
-                title={t('Liste drucken')}
-                aria-label={t('Liste drucken')}
-              >
-                <Printer className="w-4 h-4" aria-hidden="true" />
-                <span className="hidden sm:inline">{t('Drucken')}</span>
-              </button>
-            </div>
-            <button
-              type="button"
-              onClick={fetchShoppingList}
-              disabled={loadingShopping}
-              className="btn-secondary text-xs p-2.5 text-slate-300 flex items-center gap-1.5"
-              title={t('Liste aktualisieren')}
-              aria-label={t('Liste aktualisieren')}
-            >
-              <RefreshCw className={`w-4 h-4 ${loadingShopping ? 'animate-spin' : ''}`} aria-hidden="true" />
-              <span className="hidden sm:inline">{t('Aktualisieren')}</span>
-            </button>
-          </div>
-        </div>
-      </div>
+      )}
 
       {/* Shopping Filters Bar */}
       {/* tablets and small PCs: the publisher chips get a row of their own (with "Für wen?" the first row is full) */}
-      <div className="glass-panel p-3 sm:p-4 rounded-2xl border border-slate-800/80 flex flex-col sm:flex-row sm:flex-wrap xl:flex-nowrap justify-between items-center gap-3">
-        {/* Search */}
-        <div className="relative flex items-center gap-2 bg-slate-950/70 border border-slate-800 rounded-xl pr-3 w-full sm:w-72 sm:shrink-0 focus-within:ring-2 focus-within:ring-brand-400 focus-within:border-brand-400">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" aria-hidden="true" />
-          <input
-            type="text"
-            placeholder={t('Titel oder Band filtern...')}
-            aria-label={t('Einkaufsliste filtern')}
-            className="w-full min-w-0 bg-transparent border-0 rounded-xl pl-[2.125rem] pr-0 py-2 text-base sm:text-xs text-white placeholder-slate-400 focus:outline-none focus:ring-0"
-            value={shoppingSearch}
-            onChange={e => setShoppingSearch(e.target.value)}
-          />
-          <div className="flex items-center gap-1 shrink-0">
-            <BarcodeScannerButton compact continuous onDetected={handleBarcodeScan} buttonText={t('Laden-Scan')} scannerChildren={scanFeed} />
-            {shoppingSearch && (
-              <button type="button" onClick={() => setShoppingSearch('')} className="text-slate-400 hover:text-white p-1.5 -m-1 rounded" aria-label={t('Suche leeren')}>
-                <X className="w-3.5 h-3.5" aria-hidden="true" />
-              </button>
-            )}
+      {!narrow && (
+        <div className="glass-panel p-3 sm:p-4 rounded-2xl border border-slate-800/80 flex flex-col sm:flex-row sm:flex-wrap xl:flex-nowrap justify-between items-center gap-3">
+          {/* Search */}
+          <div className="relative flex items-center gap-2 bg-slate-950/70 border border-slate-800 rounded-xl pr-3 w-full sm:w-72 sm:shrink-0 focus-within:ring-2 focus-within:ring-brand-400 focus-within:border-brand-400">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" aria-hidden="true" />
+            <input
+              type="text"
+              placeholder={t('Titel oder Band filtern...')}
+              aria-label={t('Einkaufsliste filtern')}
+              className="w-full min-w-0 bg-transparent border-0 rounded-xl pl-[2.125rem] pr-0 py-2 text-base sm:text-xs text-white placeholder-slate-400 focus:outline-none focus:ring-0"
+              value={shoppingSearch}
+              onChange={e => setShoppingSearch(e.target.value)}
+            />
+            <div className="flex items-center gap-1 shrink-0">
+              <BarcodeScannerButton compact continuous onDetected={handleBarcodeScan} buttonText={t('Laden-Scan')} scannerChildren={scanFeed} />
+              {shoppingSearch && (
+                <button type="button" onClick={() => setShoppingSearch('')} className="text-slate-400 hover:text-white p-1.5 -m-1 rounded" aria-label={t('Suche leeren')}>
+                  <X className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+              )}
+            </div>
           </div>
+
+          {canEdit && ownerChoices.length > 0 && (
+            <label htmlFor="shop-for-whom" className="inline-flex items-center gap-2 text-xs font-semibold text-slate-400 shrink-0">
+              {t('Für wen?')}
+              <select
+                id="shop-for-whom"
+                value={forWhom}
+                onChange={(e) => selectOwner(e.target.value)}
+                className="input-field !w-auto !py-1.5 text-xs font-normal"
+              >
+                {ownerChoices.map((o) => <option key={o.value} value={o.value}>{o.text}</option>)}{/* i18n-ignore: ownerOptions() translates the texts */}
+              </select>
+            </label>
+          )}
+
+          <button
+            type="button"
+            id="btn-shop-priority-sort"
+            onClick={() => setPrioritySort(v => !v)}
+            aria-pressed={prioritySort}
+            className={`text-xs px-3 py-1.5 rounded-xl border font-semibold shrink-0 transition-colors ${
+              prioritySort ? 'bg-amber-500/20 text-amber-200 border-amber-500/50' : 'text-slate-400 border-slate-700 hover:text-slate-200'
+            }`}
+            title={t('Bände mit hoher Wunsch-Priorität zuerst zeigen')}
+          >
+            {t('★ Wichtigste zuerst')}
+          </button>
+
+          {/* Publisher Filter Chips */}
+          {publisherChips.length > 0 && (
+            <div className="flex items-center gap-1.5 overflow-x-auto w-full xl:w-auto xl:min-w-0 xl:flex-initial p-1 -my-1 no-scrollbar">
+              <button
+                type="button"
+                onClick={() => setShoppingPublisherFilter('ALL')}
+                aria-pressed={activePublisher === 'ALL'}
+                className={`px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-all ${
+                  activePublisher === 'ALL'
+                    ? 'bg-brand-700 text-white shadow'
+                    : 'bg-slate-800/60 text-slate-400 hover:text-white border border-slate-700/50'
+                }`}
+              >
+                {t('Alle Verlage ({count})', { count: allCount })}
+              </button>
+              {publisherChips.map(p => {
+                const active = activePublisher !== 'ALL' && activePublisher.toLowerCase() === String(p.publisher).toLowerCase();
+                return (
+                  <button
+                    type="button"
+                    key={p.publisher}
+                    onClick={() => setShoppingPublisherFilter(p.publisher)}
+                    aria-pressed={active}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-all flex items-center gap-1.5 ${
+                      active
+                        ? 'bg-brand-700 text-white shadow'
+                        : 'bg-slate-800/60 text-slate-400 hover:text-white border border-slate-700/50'
+                    }`}
+                  >
+                    <span>{publisherLabel(p.publisher)}</span>
+                    <span className="text-[10px] bg-slate-900/80 px-1.5 py-0.5 rounded-full font-mono">
+                      {p.count + (p.wished_count || 0)}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
-        {canEdit && ownerChoices.length > 0 && (
-          <label htmlFor="shop-for-whom" className="inline-flex items-center gap-2 text-xs font-semibold text-slate-400 shrink-0">
-            {t('Für wen?')}
-            <select
-              id="shop-for-whom"
-              value={forWhom}
-              onChange={(e) => selectOwner(e.target.value)}
-              className="input-field !w-auto !py-1.5 text-xs font-normal"
-            >
-              {ownerChoices.map((o) => <option key={o.value} value={o.value}>{o.text}</option>)}{/* i18n-ignore: ownerOptions() translates the texts */}
-            </select>
-          </label>
-        )}
-
-        <button
-          type="button"
-          id="btn-shop-priority-sort"
-          onClick={() => setPrioritySort(v => !v)}
-          aria-pressed={prioritySort}
-          className={`text-xs px-3 py-1.5 rounded-xl border font-semibold shrink-0 transition-colors ${
-            prioritySort ? 'bg-amber-500/20 text-amber-200 border-amber-500/50' : 'text-slate-400 border-slate-700 hover:text-slate-200'
-          }`}
-          title={t('Bände mit hoher Wunsch-Priorität zuerst zeigen')}
-        >
-          {t('★ Wichtigste zuerst')}
-        </button>
-
-        {/* Publisher Filter Chips */}
-        {publisherChips.length > 0 && (
-          <div className="flex items-center gap-1.5 overflow-x-auto w-full xl:w-auto xl:min-w-0 xl:flex-initial p-1 -my-1 no-scrollbar">
-            <button
-              type="button"
-              onClick={() => setShoppingPublisherFilter('ALL')}
-              aria-pressed={activePublisher === 'ALL'}
-              className={`px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-all ${
-                activePublisher === 'ALL'
-                  ? 'bg-brand-700 text-white shadow'
-                  : 'bg-slate-800/60 text-slate-400 hover:text-white border border-slate-700/50'
-              }`}
-            >
-              {t('Alle Verlage ({count})', { count: (shownTotals.items?.length || 0) + wishedSeries.length })}
-            </button>
-            {publisherChips.map(p => {
-              const active = activePublisher !== 'ALL' && activePublisher.toLowerCase() === String(p.publisher).toLowerCase();
-              return (
-                <button
-                  type="button"
-                  key={p.publisher}
-                  onClick={() => setShoppingPublisherFilter(p.publisher)}
-                  aria-pressed={active}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-all flex items-center gap-1.5 ${
-                    active
-                      ? 'bg-brand-700 text-white shadow'
-                      : 'bg-slate-800/60 text-slate-400 hover:text-white border border-slate-700/50'
-                  }`}
-                >
-                  <span>{publisherLabel(p.publisher)}</span>
-                  <span className="text-[10px] bg-slate-900/80 px-1.5 py-0.5 rounded-full font-mono">
-                    {p.count + (p.wished_count || 0)}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </div>
+      )}
 
       {/* Loading State */}
       {!shoppingData && !loadFailed && (
@@ -1046,9 +1157,11 @@ export default function ShoppingListView({
           <p className="text-xs text-slate-400 mt-2 leading-relaxed">
             {shoppingError === 'auth'
               ? t(SESSION_EXPIRED_TEXT)
-              : t('Der Server hat nicht geantwortet und auf diesem Gerät ist noch keine Offline-Kopie gespeichert.')}
+              : shoppingError === 'fault'
+                ? t('Der Server meldet einen Fehler und auf diesem Gerät ist noch keine Offline-Kopie gespeichert.')
+                : t('Der Server hat nicht geantwortet und auf diesem Gerät ist noch keine Offline-Kopie gespeichert.')}
           </p>
-          <button type="button" onClick={fetchShoppingList} className="btn-primary text-xs px-4 py-2 mt-6">
+          <button type="button" onClick={isOfflineMode ? checkConnection : fetchShoppingList} className="btn-primary text-xs px-4 py-2 mt-6">
             {t('Erneut versuchen')}
           </button>
         </div>
@@ -1094,20 +1207,27 @@ export default function ShoppingListView({
         </div>
       )}
 
-      {visibleWished.length > 0 && (
-        <WishedSeriesSection
-          series={visibleWished}
-          canRemove={canEdit && !isOfflineMode}
-          removing={removingWish}
-          onRemove={removeWish}
+      {!narrow && wishedSection}
+
+      {narrow && listItems.length > 0 && (
+        <PhoneSeriesList
+          items={itemPages.visible}
+          bought={new Map(deferred.map(({ id, item }) => [id, { price: buyOf(item).price, onPrice: changePriceOf(item) }]))}
+          isBusy={isBusy}
+          twinOf={regularTwin}
+          canEdit={canEdit}
+          isOfflineMode={isOfflineMode}
+          onBuy={startBuy}
+          onSkip={skipItem}
+          onUndo={undoBuy}
         />
       )}
 
       {/* Shopping List Items Grid */}
-      {visibleItems.length > 0 && (
+      {!narrow && visibleItems.length > 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3.5 sm:gap-4">
           {itemPages.visible.map(item => {
-            const busy = buyingId === item.id || Boolean(buyingIds?.has?.(item.id)) || inFlight.has(item.id);
+            const busy = isBusy(item);
             const twin = regularTwin(item);
             return (
               <div key={item.id} className={ITEM_WRAPPER_CLASS}>
@@ -1183,6 +1303,7 @@ export default function ShoppingListView({
                   </div>
 
                   {/* Quick Buy and "Nicht kaufen": one row, 36 px high on touch screens; the ⊘ takes 50×48 px around it (its ::before reaches 7 px past the padding box, inside the 1 px border) */}
+                  {canEdit && !canEditEntry(canEdit, item) && <ReadOnlyNote className="mt-2.5" />}
                   {canEditEntry(canEdit, item) && (
                     <div className="mt-2.5 flex items-stretch gap-2.5">
                       <button
@@ -1224,6 +1345,9 @@ export default function ShoppingListView({
       {itemPages.hasMore && (
         <ListProgress shown={itemPages.shown} total={itemPages.total} onMore={itemPages.showMore} sentinelRef={itemPages.sentinelRef} />
       )}
+
+      {/* phones: the wished series follow the volumes, so "Gekauft" is in sight when the list opens */}
+      {narrow && wishedSection && <div className="pt-3">{wishedSection}</div>}
 
       {/* Volumes that other users own in series I also collect */}
       {visibleOthers.length > 0 && (

@@ -595,7 +595,7 @@ describe('useVolumeActions', () => {
     const vol = { id: 9, volume_number: '4', type: 'volume', status: 'Vorbestellt', owners: [] };
     await act(() => result.current.handleToggleVolume(vol));
     const toast = toasts.last();
-    expect(toast).toMatchObject({ kind: 'success', message: '„Band 4“ als vorhanden markiert', action: { label: 'Rückgängig' } });
+    expect(toast).toMatchObject({ kind: 'success', message: '„Band 4“ als „Im Besitz“ markiert', action: { label: 'Rückgängig' } });
     await act(async () => { await toast.action.onClick(); });
     expect(fetchMock.mock.calls[1][0]).toBe('/api/volumes/9/owners');
     expect(bodyOf(fetchMock.mock.calls[1])).toEqual({ owned: false, previous_status: 'Vorbestellt', previous_purchase_date: null });

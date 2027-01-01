@@ -11,7 +11,7 @@ const access = require('../lib/access');
 const { lookupBookByIsbn, matchCollection } = require('../isbnLookup');
 const { placeBook } = require('../bookSeries');
 const { namesOf } = require('../lib/bookEdition');
-const { novelTitle } = require('../lib/bookFormat');
+const { isNovelPart, novelTitle } = require('../lib/bookFormat');
 const { ownedElsewhere } = require('../lib/ownedElsewhere');
 const { fetchImage } = require('../lib/imageCheck');
 const { anySignal } = require('../lib/signals');
@@ -347,6 +347,7 @@ async function lookupIsbn(ctx, { query }) {
         // a series of its own that is not there yet gets the name of its edition, so the next volume finds it
         if (!match.manga && !match.candidates.length && placed.title) bookData.series = placed.title;
     }
+    if (isNovelPart(bookData.series)) bookData.series = novelTitle(bookData.series);
     if (match.number_in_title) {
         // "Eyeshield 21": the number belongs to the series name, the catalogue did not say which volume this is
         bookData.volume_number = '1';

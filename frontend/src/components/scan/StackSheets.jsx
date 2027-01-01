@@ -1,46 +1,13 @@
 // The small dialogs over the scan list: choices for the whole list, one entry, and the question before discarding.
 import { useId, useState } from 'react';
-import { X } from 'lucide-react';
-import useDialogA11y from '../../hooks/useDialogA11y';
+import { Trash2 } from 'lucide-react';
 import { currencySymbol } from '../../utils/format';
-import { editionLanguage } from '../../utils/editions';
-import { foldText } from '../../utils/search';
 import { FOR_ME, FOR_NOBODY } from '../../utils/volumeHelpers';
-import { readPriceInput } from '../../utils/stackScan';
+import { openSiblings, readPriceInput, takenSeries } from '../../utils/stackScan';
 import { EntryCover, EntryNote, entryName } from './StackRows';
+import ScanSheet, { SheetFooter } from './ScanSheet';
+import StackSeriesForm from './StackSeriesForm';
 import { t, tn } from '../../i18n/index.js';
-
-function Sheet({ title, onClose, children }) {
-  const dialogRef = useDialogA11y(true, { onClose });
-  const titleId = useId();
-  return (
-    <div
-      ref={dialogRef}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby={titleId}
-      tabIndex={-1}
-      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
-      onKeyDown={(e) => {
-        e.stopPropagation();
-        if (e.key !== 'Escape') return;
-        e.preventDefault();
-        onClose();
-      }}
-      className="outline-none dialog-overlay z-[70] bg-black/70 animate-fade-in"
-    >
-      <div className="dialog-box glass-panel max-w-md rounded-2xl p-5 short:p-4 border border-slate-700/80 shadow-2xl space-y-4">
-        <div className="flex items-start justify-between gap-3">
-          <h2 id={titleId} className="text-lg font-bold text-white min-w-0 break-words">{title}</h2>
-          <button type="button" onClick={onClose} aria-label={t('Schließen')} className="hit-44 text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 transition-colors shrink-0">
-            <X className="w-5 h-5" aria-hidden="true" />
-          </button>
-        </div>
-        {children}
-      </div>
-    </div>
-  );
-}
 
 function Choices({ label, options, value, onChange }) {
   return (
@@ -67,7 +34,7 @@ function Choices({ label, options, value, onChange }) {
 export function OptionsSheet({ options, setOptions, ownerChoices, shelves, onClose }) {
   const set = (fields) => setOptions((prev) => ({ ...prev, ...fields }));
   return (
-    <Sheet title={t('Gilt für die ganze Liste')} onClose={onClose}>
+    <ScanSheet title={t('Gilt für die ganze Liste')} onClose={onClose}>
       {ownerChoices.length > 0 && <Choices label={t('Für wen?')} options={ownerChoices} value={options.who} onChange={(who) => set({ who })} />}
       <div className="space-y-1.5">
         <Choices
@@ -86,57 +53,34 @@ export function OptionsSheet({ options, setOptions, ownerChoices, shelves, onClo
           onChange={(shelfId) => set({ shelfId })}
         />
       )}
-      <button type="button" onClick={onClose} className="btn-primary w-full min-h-[44px] text-sm">{t('Übernehmen')}</button>
-    </Sheet>
+      <SheetFooter>
+        <button type="button" onClick={onClose} className="btn-primary w-full min-h-[48px] text-sm">{t('Übernehmen')}</button>
+      </SheetFooter>
+    </ScanSheet>
   );
 }
 
-/** Series and number by hand, for a barcode no catalogue knows or one that was taken for another volume. */
-function ManualForm({ item, mangas, onResolve }) {
-  const ids = useId();
-  const { book = {}, matched_manga: matched } = item.entry.data || {};
-  const [title, setTitle] = useState(matched?.title || item.title || '');
-  const [number, setNumber] = useState(book.volume_number_known ? String(book.volume_number) : '');
-  const [busy, setBusy] = useState(false);
-  const named = mangas.filter((m) => m.format !== 'webtoon' && foldText(m.title) === foldText(title));
-  // among several editions the one in the language of the ISBN
-  const known = named.find((m) => book.language && editionLanguage(m) === book.language) || named[0];
-  const submit = async (e) => {
-    e.preventDefault();
-    if (!title.trim() || !number.trim() || busy) return;
-    setBusy(true);
-    const manga = known || (matched && foldText(matched.title) === foldText(title) ? matched : null);
-    await onResolve({ manga, title: title.trim(), number: number.trim() });
-  };
+/** What "Übernehmen" would do with series and number as chosen now. */
+function Outcome({ icon: Icon, tone, text }) {
   return (
-    <form onSubmit={submit} className="space-y-3">
-      {item.candidates?.length > 0 && (
-        <Choices label={t('Welche Reihe ist es?')} options={item.candidates.map((c) => ({ value: c.title, text: c.title }))} value={title} onChange={setTitle} />
-      )}
-      <div>
-        <label htmlFor={`${ids}-title`} className="block text-xs font-semibold text-slate-300 mb-1">{t('Reihe')}</label>
-        <input id={`${ids}-title`} className="input-field" value={title} onChange={(e) => setTitle(e.target.value)} list={`${ids}-series`} maxLength={300} autoComplete="off" />
-        <datalist id={`${ids}-series`}>{mangas.map((m) => <option key={m.id} value={m.title} />)}</datalist>
-        {title.trim() && !known && <p className="mt-1 text-xs text-sky-300">{t('Diese Reihe hast du noch nicht. Sie wird beim Speichern mit angelegt.')}</p>}
-      </div>
-      <div>
-        <label htmlFor={`${ids}-number`} className="block text-xs font-semibold text-slate-300 mb-1">{t('Bandnummer')}</label>
-        <input id={`${ids}-number`} className="input-field" value={number} onChange={(e) => setNumber(e.target.value)} inputMode="decimal" maxLength={80} autoComplete="off" />
-      </div>
-      <p className="text-xs text-slate-400">{t('Die ISBN wird mitgespeichert, damit der Band beim nächsten Scan gefunden wird.')}</p>
-      <button type="submit" disabled={busy || !title.trim() || !number.trim()} className="btn-primary w-full min-h-[44px] text-sm">{t('Übernehmen')}</button>
-    </form>
+    <span className={`flex items-center gap-1.5 text-sm ${tone}`}>
+      <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+      <span className="min-w-0 break-words">{text}</span>
+    </span>
   );
 }
 
 /** One entry: price, owner, a new series' title, a further copy, series and number by hand; "Aus der Liste nehmen". */
-export function EntrySheet({ item, scan, mangas, ownerChoices, onClose }) {
+export function EntrySheet({ item, scan, mangas, readOnlySeries, shelf, ownerChoices, onClose }) {
   const ids = useId();
   const { entry } = item;
   const [price, setPrice] = useState(item.price === null ? '' : String(item.price).replace('.', ','));
   const [seriesTitle, setSeriesTitle] = useState(item.title);
   const [manual, setManual] = useState(['unknown', 'check'].includes(item.kind));
   const parsed = readPriceInput(price);
+  const renamed = item.kind === 'new' && seriesTitle.trim() !== item.title;
+  const taken = renamed ? takenSeries(mangas, seriesTitle, { shelfId: shelf?.id, language: entry.data?.book?.language }) : null;
+  const blocked = parsed === null || Boolean(taken) || (item.kind === 'new' && !seriesTitle.trim());
   const patch = (fields) => scan.patch(entry.isbn, fields);
   const done = (action) => () => {
     action();
@@ -144,42 +88,53 @@ export function EntrySheet({ item, scan, mangas, ownerChoices, onClose }) {
   };
   const submit = (e) => {
     e.preventDefault();
-    if (parsed === null || (item.kind === 'new' && !seriesTitle.trim())) return;
+    if (blocked) return;
     // an untouched field keeps following the volume's own price
     const before = item.price === null ? '' : String(item.price);
     if (parsed !== before) patch({ price: parsed });
     patch({ error: undefined });
-    if (item.kind === 'new' && seriesTitle.trim() !== item.title) scan.renameSeries(item.seriesKey, seriesTitle.trim());
+    if (renamed) scan.renameSeries(item.seriesKey, seriesTitle.trim());
     onClose();
   };
-  return (
-    <Sheet title={item.title ? entryName(item) : t('Welcher Band ist das?')} onClose={onClose}>
-      <div className="flex items-center gap-3">
-        <EntryCover item={item} className="w-14 h-20" />
-        <div className="min-w-0 space-y-1">
-          <EntryNote item={item} className="text-sm [&>span]:whitespace-normal" />
-          <p className="text-xs text-slate-400">{t('ISBN {isbn}', { isbn: item.isbn })}</p>
-          {item.elsewhere && <p className="text-xs text-amber-300">{item.elsewhere}</p>}
+  // `outcome`: what the form for series and number would do now; without one, what the list says
+  const head = (outcome) => (
+    <div className="flex items-center gap-3">
+      <EntryCover item={item} className="w-14 h-20" />
+      <div className="min-w-0 space-y-1">
+        <div role={manual ? 'status' : undefined}>
+          {outcome
+            ? <Outcome {...outcome} />
+            : <EntryNote item={item} className="text-sm [&>span]:whitespace-normal" />}
         </div>
+        <p className="text-xs text-slate-400">{t('ISBN {isbn}', { isbn: item.isbn })}</p>
+        {item.elsewhere && <p className="text-xs text-amber-300">{item.elsewhere}</p>}
       </div>
-
-      {manual && (
-        <ManualForm
+    </div>
+  );
+  return (
+    <ScanSheet title={item.title ? entryName(item) : t('Welcher Band ist das?')} onClose={onClose}>
+      {manual ? (
+        <StackSeriesForm
           item={item}
           mangas={mangas}
-          onResolve={async (value) => {
-            await scan.resolve(entry.isbn, value);
+          readOnlySeries={readOnlySeries}
+          shelf={shelf}
+          siblings={openSiblings(scan.items, item)}
+          head={head}
+          onResolve={async (targets, answer) => {
+            await scan.resolve(targets, answer);
             onClose();
           }}
         />
-      )}
+      ) : head(null)}
 
       {!manual && item.ready && (
-        <form onSubmit={submit} className="space-y-3">
+        <form id={`${ids}-entry`} onSubmit={submit} className="space-y-3">
           {item.kind === 'new' && (
             <div>
               <label htmlFor={`${ids}-series`} className="block text-xs font-semibold text-slate-300 mb-1">{t('Name der neuen Reihe')}</label>
-              <input id={`${ids}-series`} className="input-field" value={seriesTitle} onChange={(e) => setSeriesTitle(e.target.value)} maxLength={300} autoComplete="off" />
+              <input id={`${ids}-series`} className="input-field" value={seriesTitle} onChange={(e) => setSeriesTitle(e.target.value)} maxLength={300} autoComplete="off" aria-invalid={taken ? true : undefined} aria-describedby={taken ? `${ids}-taken` : undefined} />
+              {taken && <p id={`${ids}-taken`} role="alert" className="mt-1 text-xs text-amber-300">{t('„{title}“ hast du schon in deiner Sammlung.', { title: taken.title })}</p>}
             </div>
           )}
           <div>
@@ -199,15 +154,17 @@ export function EntrySheet({ item, scan, mangas, ownerChoices, onClose }) {
           {ownerChoices.length > 0 && !item.copy && (
             <Choices label={t('Für wen?')} options={ownerChoices} value={item.who} onChange={(who) => patch({ who })} />
           )}
-          <button type="submit" disabled={parsed === null} className="btn-primary w-full min-h-[44px] text-sm">{t('Übernehmen')}</button>
+          <SheetFooter>
+            <button type="submit" form={`${ids}-entry`} disabled={blocked} className="btn-primary w-full min-h-[48px] text-sm">{t('Übernehmen')}</button>
+          </SheetFooter>
         </form>
       )}
 
       <div className="flex flex-col gap-2">
-        {item.kind === 'mine' && !item.copy && (
+        {!manual && item.kind === 'mine' && !item.copy && (
           <button type="button" onClick={done(() => patch({ copy: true }))} className="btn-primary min-h-[44px] text-sm">{t('Als weiteres Exemplar eintragen')}</button>
         )}
-        {item.kind === 'partner' && !item.ready && item.who !== FOR_NOBODY && (
+        {!manual && item.kind === 'partner' && !item.ready && item.who !== FOR_NOBODY && (
           <button type="button" onClick={done(() => patch({ alsoMine: true }))} className="btn-primary min-h-[44px] text-sm">
             {item.who === FOR_ME ? t('Auch für mich eintragen') : t('Trotzdem eintragen')}
           </button>
@@ -216,22 +173,24 @@ export function EntrySheet({ item, scan, mangas, ownerChoices, onClose }) {
           <button type="button" onClick={done(() => scan.recheck())} className="btn-primary min-h-[44px] text-sm">{t('Erneut prüfen')}</button>
         )}
         {!manual && entry.state === 'done' && (
-          <button type="button" onClick={() => setManual(true)} className="btn-secondary min-h-[44px] text-sm">{t('Es ist ein anderer Band')}</button>
+          <button type="button" onClick={() => setManual(true)} className="btn-secondary min-h-[44px] text-sm">{t('Reihe oder Band ändern')}</button>
         )}
-        <button type="button" onClick={done(() => scan.remove(entry.isbn))} className="btn-secondary min-h-[44px] text-sm">{t('Aus der Liste nehmen')}</button>
+        <button type="button" onClick={done(() => scan.takeOut(entry.isbn, item.number || item.title || t('ISBN {isbn}', { isbn: item.isbn })))} className="self-start mt-1 min-h-[44px] -ml-2 px-2 rounded-lg inline-flex items-center gap-2 text-sm font-medium text-red-300 hover:text-red-200 hover:bg-red-950/40">
+          <Trash2 className="w-4 h-4" aria-hidden="true" /> {t('Aus der Liste nehmen')}
+        </button>
       </div>
-    </Sheet>
+    </ScanSheet>
   );
 }
 
 export function DiscardSheet({ count, onDiscard, onClose }) {
   return (
-    <Sheet title={tn('Liste mit {n} Band verwerfen?', 'Liste mit {n} Bänden verwerfen?', count)} onClose={onClose}>
+    <ScanSheet title={tn('Liste mit {n} Band verwerfen?', 'Liste mit {n} Bänden verwerfen?', count)} onClose={onClose}>
       <p className="text-sm text-slate-300">{t('Davon wird nichts gespeichert. Deine Sammlung bleibt, wie sie ist.')}</p>
       <div className="flex flex-col gap-2">
         <button type="button" onClick={onDiscard} className="btn-danger min-h-[44px] text-sm">{t('Ja, verwerfen')}</button>
         <button type="button" onClick={onClose} className="btn-secondary min-h-[44px] text-sm">{t('Abbrechen')}</button>
       </div>
-    </Sheet>
+    </ScanSheet>
   );
 }

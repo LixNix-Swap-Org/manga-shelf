@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { loadMangaDetail, updateCachedManga, syncOfflineCopy } from '../utils/offlineStore';
 import { prefillTotalVolumes } from '../utils/scanHelpers';
 import { readApiError, UPLOAD_CANCELLED, notifyTrashed } from './useVolumeActions';
-import { apiFetch, isAbortError, MESSAGES, readJson, TIMEOUTS } from '../utils/api';
+import { apiFetch, isAbortError, isServerFault, MESSAGES, readJson, TIMEOUTS } from '../utils/api';
 import { notify, notifyResponseError, UNDO_MS } from '../utils/notify';
 import {
   readCache, writeCache, touchCache, dropCache, revalidateHeaders, cacheOwner, detailKey, LIST_KEY
@@ -157,11 +157,15 @@ const REFRESH_FAILED = 'Aktualisierung fehlgeschlagen: Der Server ist gerade nic
 // i18n
 const SHOWING_OFFLINE_COPY = 'Server nicht erreichbar: Angezeigt wird die Offline-Kopie.';
 // i18n
+const FAULT_REFRESH = 'Der Server meldet einen Fehler. Angezeigt wird der letzte Stand.';
+// i18n
+const FAULT_COPY = 'Der Server meldet einen Fehler. Angezeigt wird die Offline-Kopie.';
+// i18n
 const SESSION_EXPIRED = 'Sitzung abgelaufen. Bitte melde dich neu an.';
 
 /**
  * Loads one manga (server, else the offline copy) and owns its edit form, cover upload and Manga-Passion metadata lookup.
- * loadError (nothing to show): 'server' | 'offline-missing' | 'unauthorized'. refreshError: a failed reload while data is shown.
+ * loadError (nothing to show): 'server' | 'fault' (the server answers with an error) | 'offline-missing' | 'unauthorized'. refreshError: a failed reload while data is shown.
  */
 export default function useMangaData({ id, user, canEdit, onUnauthorized }) {
   const navigate = useNavigate();
@@ -334,6 +338,7 @@ export default function useMangaData({ id, user, canEdit, onUnauthorized }) {
         setLoadError(null);
       }
     }
+    let fault = false;
     try {
       if (!user?.offline) {
         const entry = readCache(ownerRef.current, key);
@@ -374,8 +379,9 @@ export default function useMangaData({ id, user, canEdit, onUnauthorized }) {
           return;
         }
         // 5xx (restore running, proxy while the server restarts), a non-JSON answer or no connection
+        fault = Boolean(res) && isServerFault(res.status);
         if (showing) {
-          setRefreshError(t(REFRESH_FAILED));
+          setRefreshError(t(fault ? FAULT_REFRESH : REFRESH_FAILED));
           return;
         }
       }
@@ -383,9 +389,9 @@ export default function useMangaData({ id, user, canEdit, onUnauthorized }) {
       if (!isLatest()) return;
       if (cached) {
         applyMangaData(cached);
-        if (!user?.offline) setRefreshError(t(SHOWING_OFFLINE_COPY));
+        if (!user?.offline) setRefreshError(t(fault ? FAULT_COPY : SHOWING_OFFLINE_COPY));
       } else {
-        setLoadError(user?.offline ? 'offline-missing' : 'server');
+        setLoadError(user?.offline ? 'offline-missing' : fault ? 'fault' : 'server');
       }
     } finally {
       if (isLatest()) setLoading(false);

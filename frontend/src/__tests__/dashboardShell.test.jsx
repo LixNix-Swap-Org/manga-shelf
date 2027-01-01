@@ -143,10 +143,11 @@ describe('scanDashboardAction', () => {
     expect(action.candidates).toEqual(candidates);
   });
 
-  it('opens a single candidate directly', () => {
-    const only = { id: 7, title: 'Kaguya-sama: Love is War' };
-    const action = scanDashboardAction({ ok: true, data: { found: true, book: { title: 'Mein kleiner Bruder!' }, matched_candidates: [only] }, canEdit: false });
-    expect(action).toEqual({ type: 'navigate', manga: only });
+  it('asks about a single candidate too instead of opening it: it is a guess (issue 288)', () => {
+    const only = { id: 7, title: 'Lycoris Recoil' };
+    const novel = { title: 'Lycoris recoil - ganz normale Tage' };
+    const action = scanDashboardAction({ ok: true, data: { found: true, book: novel, matched_manga: null, matched_candidates: [only] }, canEdit: true });
+    expect(action).toEqual({ type: 'choose', candidates: [only], book: novel });
   });
 
   it('prefills the add dialog for editors and names the series for read-only users', () => {
@@ -441,7 +442,7 @@ describe('DashboardHeader', () => {
   });
 
   it('typing in the header search on another view stays there; the list or Enter shows the shelf with the search', () => {
-    const { props, rerender } = renderHeader({ activeMainView: 'shopping' });
+    const { props, rerender } = renderHeader({ activeMainView: 'shopping', mangas: [{ id: 1, title: 'Berserk' }, { id: 2, title: 'Berserk Deluxe' }] });
     const input = document.getElementById('main-search-input');
     fireEvent.focus(input);
     fireEvent.change(input, { target: { value: 'Berserk' } });
@@ -458,6 +459,14 @@ describe('DashboardHeader', () => {
     props.setView.mockClear();
     fireEvent.keyDown(input, { key: 'Enter' });
     expect(props.setView).toHaveBeenCalledWith('shelf');
+  });
+
+  it('on another view a search without a matching series offers no way to an empty shelf', () => {
+    const { props, rerender } = renderHeader({ activeMainView: 'shopping', mangas: [{ id: 1, title: 'Berserk' }], animeList: [] });
+    fireEvent.focus(document.getElementById('main-search-input'));
+    rerender(<DashboardHeader {...props} search="kaiju nr 8" />);
+    expect(screen.queryByText('„kaiju nr 8“ in der Sammlung zeigen')).toBeNull();
+    expect(screen.getByText('Keine Treffer für „kaiju nr 8“')).toBeTruthy();
   });
 
   it('on the shelf the list offers no „in der Sammlung zeigen“', () => {

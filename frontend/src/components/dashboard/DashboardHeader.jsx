@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { createPortal, flushSync } from 'react-dom';
 import { Link, useNavigate } from 'react-router-dom';
 import BarcodeScannerButton from '../common/BarcodeScannerButton';
 import BottomNav, { useIsNarrow } from '../common/BottomNav';
@@ -24,6 +24,9 @@ const AdminCenter = lazy(() => import('./AdminCenter'));
 const QUICK_SHORTCUTS = 'Control+K Meta+K'; // i18n-ignore: key names (aria-keyshortcuts syntax)
 // i18n
 const SEARCH_PLACEHOLDER = 'Titel, Autor, Tag, ISBN oder Notiz suchen...';
+// phones have room for about 30 characters
+// i18n
+const SEARCH_PLACEHOLDER_SHORT = 'Titel, Autor, ISBN…';
 // BarcodeScannerButton's look plus the touch hit area
 const HEADER_SCAN_CLASS = 'hit-44 flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600/80 hover:bg-indigo-600 active:bg-indigo-700 text-white transition shadow-sm active:scale-95 disabled:opacity-50';
 
@@ -178,6 +181,7 @@ export default function DashboardHeader({
   isInstallable,
   isInstalledApp,
   isOfflineMode,
+  serverFault = false,
   isVisitor,
   mangas = [],
   matchCount = 0,
@@ -193,6 +197,8 @@ export default function DashboardHeader({
   searchInputRef,
   searchScope = null,
   quickOnline = null,
+  animeList = null,
+  onOpenAnime,
   setMobileMenuOpen,
   setSearch,
   setView,
@@ -246,7 +252,7 @@ export default function DashboardHeader({
   const showScope = Boolean(searchScope) && !user?.offline;
   const searchOnline = showScope && searchScope.scope === 'online';
   useCoverPreconnect(searchOnline, Boolean(searchScope?.pending));
-  let searchPlaceholder = activeMainView === 'shelf' ? t(SEARCH_PLACEHOLDER) : t('In der Sammlung suchen...');
+  let searchPlaceholder = activeMainView === 'shelf' ? t(narrow ? SEARCH_PLACEHOLDER_SHORT : SEARCH_PLACEHOLDER) : t('In der Sammlung suchen...');
   if (searchOnline) searchPlaceholder = t('Sammlung und online suchen…');
 
   // a plain disclosure: a click or focus outside closes it; Escape closes it, hands focus back to the trigger and is
@@ -309,6 +315,10 @@ export default function DashboardHeader({
 
   // quick access: the search field opens a list of series and actions (Ctrl+K / Cmd+K focuses it)
   const [quickOpen, setQuickOpen] = useState(false);
+  // phones: beside the collection's cards there is one search field, elsewhere a view searches itself and this field only
+  // comes on request, so that no two fields stand on top of each other (null: nothing to fold)
+  const [searchWanted, setSearchWanted] = useState(false);
+  const searchFolded = narrow && activeMainView !== 'shelf' ? !searchWanted : null;
   const [quickIndex, setQuickIndex] = useState(-1);
   const quickActions = useMemo(() => {
     const list = [];
@@ -330,6 +340,7 @@ export default function DashboardHeader({
         id: 'search-shelf',
         label: t('„{query}“ in der Sammlung zeigen', { query: typed }),
         hint: t('Suche'),
+        needsSeries: true,
         run: () => { setView('shelf'); setSearch(search); }
       });
     }
@@ -366,8 +377,8 @@ export default function DashboardHeader({
     }))
   }));
   const quick = useMemo(
-    () => (quickOpen ? quickAccessEntries({ query: search, mangas, recentIds: getRecentSeries(user?.id), actions: quickActions }) : { sections: [], items: [] }),
-    [quickOpen, search, mangas, user?.id, quickActions]
+    () => (quickOpen ? quickAccessEntries({ query: search, mangas, recentIds: getRecentSeries(user?.id), actions: quickActions, animeList, onAllAnime: () => setView('anime') }) : { sections: [], items: [] }),
+    [quickOpen, search, mangas, user?.id, quickActions, animeList, setView]
   );
   const activeQuick = quickIndex >= 0 && quickIndex < quick.items.length ? quickIndex : -1;
   useEffect(() => { setQuickIndex(-1); }, [search, quickOpen]);
@@ -377,6 +388,7 @@ export default function DashboardHeader({
     searchInputRef.current?.blur();
     if (search) setSearch('');
     if (item.kind === 'series') onOpenSeries?.(item.manga.id);
+    else if (item.kind === 'anime') onOpenAnime?.(item.anime);
     else item.run?.();
   };
 
@@ -387,6 +399,7 @@ export default function DashboardHeader({
       e.preventDefault();
       const input = searchInputRef.current;
       if (!input) return;
+      flushSync(() => setSearchWanted(true)); // a narrow window with the field folded
       input.focus();
       input.select();
       setQuickOpen(true);
@@ -440,11 +453,37 @@ export default function DashboardHeader({
               ) : (
                 <p className="text-[11px] sm:text-xs text-slate-400 flex items-center gap-1.5 mt-0.5 truncate">
                   <span aria-hidden="true" className={`w-1.5 h-1.5 rounded-full ${isOfflineMode ? 'bg-amber-400 animate-pulse' : 'bg-emerald-400 animate-pulse'} inline-block shrink-0`}></span>
-                  <span className="truncate">{isOfflineMode ? t('Offline-Modus') : t('Sammlung & Tracker')}</span>
+                  <span className="truncate">{serverFault ? t('Serverfehler') : isOfflineMode ? t('Offline-Modus') : t('Sammlung & Tracker')}</span>
                 </p>
               )}
             </div>
           </div>
+
+          {/* phones, outside the collection: the view has its own search field, so this one waits behind the magnifier */}
+          {searchFolded !== null && (
+            <button
+              id="btn-header-search"
+              type="button"
+              onClick={() => {
+                if (searchWanted) {
+                  searchInputRef.current?.blur();
+                  return;
+                }
+                setMobileMenuOpen(false);
+                // the phone's keyboard opens only for a focus inside the tap
+                flushSync(() => setSearchWanted(true));
+                searchInputRef.current?.focus();
+              }}
+              onMouseDown={(e) => e.preventDefault() /* the field keeps its focus, so a second tap closes it */}
+              aria-expanded={!searchFolded}
+              aria-controls="main-search-box"
+              aria-label={t('Sammlung durchsuchen')}
+              title={t('Sammlung durchsuchen')}
+              className="hit-44 ml-auto shrink-0 flex items-center justify-center rounded-xl border border-slate-700/80 bg-slate-900/80 w-9 h-[34px] text-slate-300 hover:text-white"
+            >
+              <Search className="w-4 h-4" aria-hidden="true" />
+            </button>
+          )}
 
           {/* phones: Anime is not in the bottom navigation and the view tabs are hidden, so it gets one tap here */}
           {narrow && showAnime && (
@@ -509,7 +548,7 @@ export default function DashboardHeader({
             if (e.target instanceof Element && e.target.closest('button, input[type="file"]')) return;
             searchInputRef.current?.focus();
           }}
-          className="relative flex items-center gap-2.5 bg-slate-950/80 border border-slate-700/80 hover:border-slate-600 rounded-xl px-3.5 w-full xl:flex-1 xl:max-w-md 2xl:max-w-md xl:min-w-[260px] 2xl:min-w-[280px] focus-within:ring-2 focus-within:ring-brand-400 focus-within:border-brand-400 transition-all cursor-text shadow-inner"
+          className={`relative ${searchFolded ? 'hidden' : 'flex'} items-center gap-2.5 bg-slate-950/80 border border-slate-700/80 hover:border-slate-600 rounded-xl px-3.5 w-full xl:flex-1 xl:max-w-md 2xl:max-w-md xl:min-w-[260px] 2xl:min-w-[280px] focus-within:ring-2 focus-within:ring-brand-400 focus-within:border-brand-400 transition-all cursor-text shadow-inner`}
         >
           <Search className="w-4 h-4 text-slate-400 shrink-0 pointer-events-none" aria-hidden="true" />
           <input 
@@ -527,7 +566,7 @@ export default function DashboardHeader({
             className="w-full min-w-0 bg-transparent border-0 px-0 py-2.5 text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-0 text-base sm:text-sm" 
             value={search} 
             onFocus={() => { searchTypedRef.current = false; setQuickOpen(true); }}
-            onBlur={() => setQuickOpen(false)}
+            onBlur={() => { setQuickOpen(false); setSearchWanted(false); }}
             onChange={e => {
               searchTypedRef.current = true;
               if (!quickOpen) setQuickOpen(true);
@@ -558,12 +597,15 @@ export default function DashboardHeader({
                 chooseQuick(quick.items[activeQuick]);
                 return;
               }
-              // "Enter öffnen" without a chosen entry: exactly one matching series opens at once
+              // "Enter öffnen" without a chosen entry: exactly one matching series opens at once, without a series the only
+              // anime hit
               if (e.key === 'Enter' && quickOpen && !searchOnline && search.trim()) {
-                const series = quick.items.filter((item) => item.kind === 'series');
-                if (series.length === 1) {
+                const ofKind = (kind) => quick.items.filter((item) => item.kind === kind);
+                const series = ofKind('series');
+                const single = series.length ? series : ofKind('anime');
+                if (single.length === 1) {
                   e.preventDefault();
-                  chooseQuick(series[0]);
+                  chooseQuick(single[0]);
                   return;
                 }
               }
@@ -626,6 +668,8 @@ export default function DashboardHeader({
                 onHover={setQuickIndex}
                 onClose={() => searchInputRef.current?.blur()}
                 narrow={narrow}
+                query={String(search || '').trim()}
+                animeSearched={Array.isArray(animeList)}
                 anchorRef={searchInputRef}
                 showAll={String(search || '').trim() ? {
                   count: matchCount,
@@ -706,7 +750,7 @@ export default function DashboardHeader({
               {whatsNewUnseen && <NewDot />}
             </button>
             {accountOpen && (
-              <div id="account-menu" className="absolute right-0 mt-2 w-72 glass-panel border border-slate-700/80 rounded-2xl shadow-2xl p-2 z-50 animate-fade-in">
+              <div id="account-menu" className="absolute right-0 mt-2 w-72 bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl p-2 z-50 animate-fade-in">
                 <div className="flex items-center justify-between gap-2 px-2.5 py-2 text-xs">
                   <span className="text-slate-400 truncate">{t('Angemeldet als:')} <span className="font-semibold text-slate-100">{user?.username}</span></span>
                   <span className={`${roleBadgeClass(user)} border text-[10px] px-1.5 py-px rounded font-mono font-bold uppercase shrink-0`}>{roleLabel(user)}</span>

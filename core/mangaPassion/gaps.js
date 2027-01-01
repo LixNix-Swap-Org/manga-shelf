@@ -418,7 +418,8 @@ async function batchImportGaps(ctx, mangaId, gapVolumeNumbers, targetStatus = 'F
       }
     }
 
-    ctx.db.prepare('UPDATE mangas SET updated_at = CURRENT_TIMESTAMP WHERE id = ?').run(mangaId);
+    // the daily check runs without a user and is nobody's change
+    if (ctx.user?.id) ctx.db.prepare('UPDATE mangas SET updated_at = CURRENT_TIMESTAMP, updated_by = ? WHERE id = ?').run(ctx.user.id, mangaId);
   });
 
   return {
@@ -472,7 +473,10 @@ async function syncMangaWithEdition(ctx, mangaId, editionId, options = {}) {
     params.push(knownPublisher(edition.publisher));
   }
 
-  updates.push('updated_at = CURRENT_TIMESTAMP');
+  if (ctx.user?.id) {
+    updates.push('updated_at = CURRENT_TIMESTAMP', 'updated_by = ?');
+    params.push(ctx.user.id);
+  }
   params.push(mangaId);
 
   const sql = `UPDATE mangas SET ${updates.join(', ')} WHERE id = ?`;

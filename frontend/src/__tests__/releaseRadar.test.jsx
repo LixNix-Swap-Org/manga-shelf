@@ -1,11 +1,12 @@
 // Release radar hook and views: month nav, tabs, timelines, filters and summary.
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { renderHook, act, render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { renderHook, act, render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { StrictMode } from 'react';
 import useReleaseRadar from '../hooks/useReleaseRadar';
 import ReleaseRadarView from '../components/dashboard/ReleaseRadarView';
 import MpMonthNav from '../components/dashboard/radar/MpMonthNav';
+import MpFilters from '../components/dashboard/radar/MpFilters';
 import MpTimeline, { isDroppedSeries } from '../components/dashboard/radar/MpTimeline';
 import RadarTabs from '../components/dashboard/radar/RadarTabs';
 import PersonalTimeline from '../components/dashboard/radar/PersonalTimeline';
@@ -256,7 +257,7 @@ describe('MpMonthNav', () => {
     const props = monthNavProps({ mpYear: 2023, mpMonth: 12, mpData: null, mpCurrent: false });
     render(<MpMonthNav {...props} />);
     expect(screen.getByLabelText('Jahr').value).toBe('2023');
-    fireEvent.click(screen.getByText('Aktueller Monat'));
+    fireEvent.click(screen.getByRole('button', { name: 'Heute' }));
     expect(props.handleCurrentMonth).toHaveBeenCalled();
   });
 
@@ -267,7 +268,7 @@ describe('MpMonthNav', () => {
     const prev = screen.getByRole('button', { name: 'Vorheriger Monat' });
     const next = screen.getByRole('button', { name: 'Nächster Monat' });
     expect(row.contains(prev) && row.contains(next) && row.contains(screen.getByLabelText('Monat'))).toBe(true);
-    expect(row.contains(screen.getByText('Aktueller Monat'))).toBe(false);
+    expect(row.contains(screen.getByRole('button', { name: 'Heute' }))).toBe(false);
     expect(prev.querySelector('span').className).toContain('hidden xl:inline');
     expect(prev.className).toMatch(/sm:w-11 sm:h-11/);
     expect(prev.textContent).toBe('Vorheriger Monat');
@@ -280,12 +281,59 @@ describe('MpMonthNav', () => {
   it('hides the current-month button on the current month and counts print entries of my series', () => {
     const now = new Date();
     render(<MpMonthNav {...monthNavProps({ mpYear: now.getFullYear(), mpMonth: now.getMonth() + 1 })} />);
-    expect(screen.queryByText('Aktueller Monat')).toBe(null);
+    expect(screen.queryByRole('button', { name: 'Heute' })).toBe(null);
     expect(screen.getByText('Aus deinen Reihen').parentElement.textContent).toContain('2');
   });
 });
 
+describe('MpMonthNav and MpFilters on phones', () => {
+  it('one row with month, arrows and reload; count, "Heute" and "Nur meine Reihen" below', () => {
+    const setMpMySeriesOnly = vi.fn();
+    render(<MpMonthNav {...monthNavProps({ narrow: true, mpYear: 2023, mpMonth: 12, mpMySeriesOnly: false, setMpMySeriesOnly })} />);
+    const row = document.getElementById('mp-month-nav');
+    for (const name of ['Vorheriger Monat', 'Nächster Monat', 'Manga-Passion-Daten neu laden']) {
+      expect(row.contains(screen.getByRole('button', { name }))).toBe(true);
+    }
+    expect(document.getElementById('mp-month-count').textContent).toBe('5 Print');
+    expect(screen.queryByText('Aus deinen Reihen')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Heute' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Nur meine Reihen (2)' }));
+    expect(setMpMySeriesOnly).toHaveBeenCalledWith(true);
+  });
+
+  it('print and publisher wait behind "Filter", whose badge counts the active ones', () => {
+    const setMpPrintOnly = vi.fn();
+    const props = {
+      mpData: { publishers: [{ name: 'Carlsen Manga', count: 3 }] }, mpCurrent: true, mpPrintOnly: true, setMpPrintOnly, mpMySeriesOnly: false,
+      setMpMySeriesOnly: vi.fn(), mpPublisherFilter: 'ALL', setMpPublisherFilter: vi.fn(), mpSearch: '', setMpSearch: vi.fn(),
+      filtersActive: false, onResetFilters: vi.fn(), narrow: true
+    };
+    const { rerender } = render(<MpFilters {...props} />);
+    const button = screen.getByRole('button', { name: 'Filter (1 aktiv)' });
+    const panel = document.getElementById(button.getAttribute('aria-controls'));
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect(panel.className).toContain('hidden');
+    fireEvent.click(button);
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    expect(panel.className).not.toContain('hidden');
+    fireEvent.click(within(panel).getByRole('button', { name: 'Nur Print-Bände' }));
+    expect(setMpPrintOnly).toHaveBeenCalledWith(false);
+    expect(within(panel).getByLabelText('Verlag')).toBeTruthy();
+    expect(screen.queryByText(/Nur meine Reihen/)).toBeNull();
+    rerender(<MpFilters {...props} mpPublisherFilter="Carlsen Manga" filtersActive />);
+    expect(screen.getByRole('button', { name: 'Filter (2 aktiv)' })).toBeTruthy();
+    rerender(<MpFilters {...props} mpPrintOnly={false} />);
+    expect(screen.getByRole('button', { name: 'Filter' })).toBeTruthy();
+  });
+});
+
 describe('RadarTabs', () => {
+  it('phones: the count stands below the month and the source below the list', () => {
+    render(<RadarTabs radarSubView="passion" setRadarSubView={vi.fn()} radarData={null} mpCount={202} mpYear={2026} mpMonth={10} narrow />);
+    expect(screen.queryByText('202')).toBeNull();
+    expect(screen.queryByText('manga-passion.de')).toBeNull();
+  });
+
   it('has short and full labels and no calendar count while the month is not loaded', () => {
     render(<RadarTabs radarSubView="passion" setRadarSubView={vi.fn()} radarData={null} mpCount={null} mpYear={2026} mpMonth={10} />);
     expect(screen.getByText('Neuheiten').className).toContain('lg:hidden');
@@ -391,6 +439,82 @@ describe('MpTimeline', () => {
     expect(screen.getByText(/nicht alle Einträge/)).toBeTruthy();
     const buttons = screen.getAllByText('Vorbestellen').map(el => el.closest('button'));
     expect(buttons.map(b => b.disabled)).toEqual([true, false]);
+  });
+});
+
+describe('MpTimeline: the current month starts at the next date', () => {
+  // a fixed day in the middle of a month, so there are days before and after it
+  beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(2026, 11, 28, 12)); });
+  afterEach(() => vi.useRealTimers());
+  const items = () => [
+    card({ id: 1, title: 'Alt A', date: '2026-12-01', in_collection: false, user_manga_id: null }),
+    card({ id: 2, title: 'Alt B', date: '2026-12-01', in_collection: false, user_manga_id: null }),
+    card({ id: 3, title: 'Alt C', date: '2026-12-23', in_collection: false, user_manga_id: null }),
+    card({ id: 4, title: 'Heute raus', date: '2026-12-28', in_collection: false, user_manga_id: null }),
+    card({ id: 5, title: 'Morgen raus', date: '2026-12-29', in_collection: false, user_manga_id: null }),
+    ...[6, 7, 8, 9].map((id) => card({ id, title: `Offen ${id}`, date: '2026-12', in_collection: false, user_manga_id: null }))
+  ];
+  const december = (props = {}) => ({ mpData: { items: items() }, mpYear: 2026, mpMonth: 12, onNextMonth: vi.fn(), ...props });
+
+  it('past days wait behind "Schon erschienen": first the days, then their volumes', () => {
+    renderTimeline(december());
+    expect(screen.queryByText('Alt A')).toBeNull();
+    expect(screen.getAllByRole('heading', { level: 3 })[0].textContent).toBe('Montag, 28. Dezember 2026heute(1 Band)');
+    expect(screen.getAllByRole('heading', { level: 3 })[1].textContent).toContain('morgen');
+    const row = document.getElementById('btn-mp-past');
+    expect(row.textContent).toBe('Schon erschienen3 Bände bis 23. Dez.');
+    expect(row.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(row);
+    expect(row.getAttribute('aria-expanded')).toBe('true');
+    const first = screen.getByRole('button', { name: /01\. Dezember 2026/ });
+    expect(first.textContent).toContain('2 Bände');
+    expect(screen.queryByText('Alt A')).toBeNull();
+    fireEvent.click(first);
+    expect(screen.getByText('Alt A')).toBeTruthy();
+    expect(screen.queryByText('Alt C')).toBeNull();
+    fireEvent.click(first);
+    expect(screen.queryByText('Alt A')).toBeNull();
+  });
+
+  it('a search shows its hits on past days without a tap', () => {
+    renderTimeline(december({ searching: true, filtersActive: true, mpDateGroups: groupMpItemsByDate(items().slice(0, 1)) }));
+    expect(screen.getByText('Alt A')).toBeTruthy();
+    expect(screen.getByText('Bis zum Monatsende kommt mit diesen Filtern nichts mehr.')).toBeTruthy();
+  });
+
+  it('another month shows all its days, also a past one', () => {
+    renderTimeline({ mpData: { items: [card({ id: 1, title: 'Alt', date: '2026-10-02' })] }, mpYear: 2026, mpMonth: 10 });
+    expect(document.getElementById('btn-mp-past')).toBeNull();
+    expect(screen.getByText('Alt')).toBeTruthy();
+  });
+
+  it('the end of the list leads into the next month, past the turn of the year', () => {
+    const props = december();
+    renderTimeline(props);
+    fireEvent.click(screen.getByRole('button', { name: 'Weiter mit Januar 2027' }));
+    expect(props.onNextMonth).toHaveBeenCalledTimes(1);
+  });
+
+  it('phones: flat cards without "Neuheit" and date, day headings without the year, undated volumes folded', () => {
+    renderTimeline(december({ narrow: true }));
+    expect(screen.queryByText('Neuheit')).toBeNull();
+    expect(screen.queryByText('29.12.2026')).toBeNull();
+    expect(screen.getByText('Dienstag, 29. Dezember')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Band 42 von Morgen raus vorbestellen' })).toBeTruthy();
+    expect(screen.getByText('Offen 6')).toBeTruthy();
+    expect(screen.queryByText('Offen 7')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: '3 weitere Bände zeigen' }));
+    expect(screen.getByText('Offen 9')).toBeTruthy();
+  });
+
+  it('phones: an owned volume says so once, other states keep their badge and the title links to the series', () => {
+    renderTimeline(december({ narrow: true, mpData: { items: [
+      card({ id: 1, date: '2026-12-29', user_volume_status: 'Vorhanden' }),
+      card({ id: 2, date: '2026-12-29', volume_number: '43', user_volume_status: 'Vorbestellt' })
+    ] } }));
+    expect(screen.getAllByText('Im Besitz')).toHaveLength(1);
+    expect(screen.getByText('Vorbestellt')).toBeTruthy();
+    expect(screen.getAllByText('Berserk')[0].closest('a').getAttribute('href')).toBe('/manga/4');
   });
 });
 

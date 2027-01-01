@@ -184,6 +184,9 @@ describe('useShoppingList', () => {
     stubFetch({ listResponse: () => next() });
     const { result } = renderList({ id: 1 });
     await act(() => result.current.fetchShoppingList());
+    expect(result.current.shoppingError).toBe('fault');
+    next = () => json(502);
+    await act(() => result.current.fetchShoppingList());
     expect(result.current.shoppingError).toBe('server');
     next = () => json(401, { code: 'SESSION_INVALID' });
     await act(() => result.current.fetchShoppingList());

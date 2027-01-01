@@ -96,7 +96,7 @@ export default function ContinueReading({ userId, enabled = true, canMark = fals
               {canMark && (
                 <button
                   type="button"
-                  className="continue-reading-mark absolute right-2.5 top-1/2 -translate-y-1/2 sm:top-auto sm:bottom-2.5 sm:left-2.5 sm:translate-y-0 sm:justify-center sm:min-h-[44px] xl:left-auto xl:bottom-auto xl:top-1/2 xl:-translate-y-1/2 xl:justify-start xl:min-h-[36px] inline-flex items-center gap-1 min-h-[36px] px-2.5 rounded-xl text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 disabled:opacity-50"
+                  className="continue-reading-mark hit-44 absolute right-2.5 top-1/2 -translate-y-1/2 sm:top-auto sm:bottom-2.5 sm:left-2.5 sm:translate-y-0 sm:justify-center sm:min-h-[44px] xl:left-auto xl:bottom-auto xl:top-1/2 xl:-translate-y-1/2 xl:justify-start xl:min-h-[36px] inline-flex items-center gap-1 min-h-[36px] px-2.5 rounded-xl text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 disabled:opacity-50"
                   aria-label={t('Band {volume} von „{title}“ als gelesen markieren', { volume: next.volume_number, title: item.title || t('Ohne Titel') })}
                   disabled={busy === item.manga_id}
                   onClick={() => markNext(item)}

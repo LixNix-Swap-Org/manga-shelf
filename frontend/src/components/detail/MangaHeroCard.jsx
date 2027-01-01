@@ -415,7 +415,7 @@ export default function MangaHeroCard({
                 <div id="detail-description-excerpt" className="max-w-2xl mb-6">
                   <p className="text-sm text-slate-300 leading-relaxed line-clamp-3 break-words" lang={langFor(manga.description) || undefined}>{manga.description}</p>
                   {onShowInfo && (
-                    <button type="button" id="btn-show-info" onClick={onShowInfo} className="mt-1.5 text-xs font-semibold text-brand-300 hover:text-brand-200">
+                    <button type="button" id="btn-show-info" onClick={onShowInfo} className="hit-44 mt-1.5 text-xs font-semibold text-brand-300 hover:text-brand-200">
                       {tr('Mehr unter „Infos“')}
                     </button>
                   )}

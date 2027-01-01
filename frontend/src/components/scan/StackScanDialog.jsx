@@ -2,7 +2,7 @@
 // at the overview (hooks/useStackScan.js). The camera of the page runs here in the apps too, since ML Kit's window reads
 // one barcode per opening; that window stays the way out when the page camera does not start.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { createPortal, flushSync } from 'react-dom';
 import { ArrowLeft, Camera, Keyboard, LoaderCircle, RotateCcw, ScanBarcode, User, X } from 'lucide-react';
 import useDialogA11y from '../../hooks/useDialogA11y';
 import useCameraScan from '../../hooks/useCameraScan';
@@ -16,6 +16,7 @@ import { NO_BARCODE_TEXT, readBarcodePhoto } from '../../utils/barcodePhoto';
 import { isIsbnBarcode, liveScanSupported, pickIsbnBarcode } from '../../utils/scanHelpers';
 import { isOpenKind, stackTotals } from '../../utils/stackScan';
 import { ownerOptions } from '../../utils/volumeHelpers';
+import IsbnInput from './IsbnInput';
 import ScanModeSwitch from './ScanModeSwitch';
 import StackSummary from './StackSummary';
 import { DiscardSheet, EntrySheet, OptionsSheet } from './StackSheets';
@@ -25,10 +26,12 @@ import { t, tn } from '../../i18n/index.js';
 const isTyping = (el) => ['INPUT', 'TEXTAREA', 'SELECT'].includes(el?.tagName);
 
 /** The page camera with the last volume over it; light and photo go to `tools`, the row of "Fertig" at the bottom. */
-function StackCamera({ onDetected, onPhoto, onNative, reading, tools, children }) {
+function StackCamera({ onDetected, onPhoto, onNative, onFailed, reading, tools, children }) {
   const camera = useCameraScan({
     onDetected, continuous: true, hold: true, mediaDevices: pageMediaDevices(), Detector: pageDetector()
   });
+  const failed = camera.phase === 'error';
+  useEffect(() => { if (failed) onFailed?.(); }, [failed]); // eslint-disable-line react-hooks/exhaustive-deps -- once per failure
   return (
     <>
       <div className="relative h-[30dvh] min-h-[9rem] short:h-auto short:flex-1 lg:h-72 overflow-hidden bg-black lg:rounded-2xl">
@@ -90,37 +93,6 @@ function LastScan({ last, items, onRemove }) {
   );
 }
 
-function IsbnInput({ onSubmit, inputRef, className }) {
-  const [value, setValue] = useState('');
-  return (
-    <form
-      className={className}
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (!value.trim()) return;
-        onSubmit(value);
-        setValue('');
-      }}
-    >
-      <div className="flex gap-2">
-        <input
-          ref={inputRef}
-          className="input-field"
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          aria-label={t('ISBN eintippen')}
-          placeholder={t('ISBN eintippen')}
-          inputMode="numeric"
-          autoComplete="off"
-          maxLength={20}
-        />
-        <button type="submit" className="btn-secondary text-sm shrink-0">{t('Eintragen')}</button>
-      </div>
-      <p className="mt-1.5 text-xs text-slate-400 flex items-center gap-1.5"><Keyboard className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> {t('Geht auch mit einem Handscanner am USB-Anschluss.')}</p>
-    </form>
-  );
-}
-
 /** `onSingle` (absent without a live scanner) switches back to one volume at a time. */
 export default function StackScanDialog({ user, people, shelves, mangas = [], readOnlySeries, shelfId = null, onClose, onSingle = null, onReopen, onSaved }) {
   const editable = useMemo(() => (Array.isArray(shelves) ? shelves : []).filter((s) => s.role !== 'viewer'), [shelves]);
@@ -130,6 +102,8 @@ export default function StackScanDialog({ user, people, shelves, mangas = [], re
   const [sheet, setSheet] = useState(null); // 'options', 'discard' or the ISBN of an entry
   const [reading, setReading] = useState(false);
   const [tools, setTools] = useState(null);
+  // phones and tablets show the ISBN field on request, or at once when the camera does not start; a PC always has it
+  const [typing, setTyping] = useState(false);
   const photoRef = useRef(null);
   const isbnRef = useRef(null);
   const listRef = useRef(null);
@@ -168,6 +142,11 @@ export default function StackScanDialog({ user, people, shelves, mangas = [], re
   useEffect(() => { if (listRef.current) listRef.current.scrollTop = 0; }, [newest]);
 
   const openPhoto = () => photoRef.current?.click();
+  const toggleTyping = () => {
+    const next = !typing;
+    flushSync(() => setTyping(next)); // the phone's keyboard opens only for a focus inside the tap
+    if (next) isbnRef.current?.focus();
+  };
   const handlePhoto = async (e) => {
     const file = e.target.files?.[0];
     e.target.value = '';
@@ -245,9 +224,9 @@ export default function StackScanDialog({ user, people, shelves, mangas = [], re
           <div className="flex-1 min-h-0 flex flex-col short:grid short:grid-cols-2 lg:grid lg:grid-cols-2 lg:gap-5 lg:px-4">
             <div className="flex flex-col min-h-0">
               {live
-                ? <StackCamera onDetected={detected} onPhoto={openPhoto} onNative={native && openNative} reading={reading} tools={tools}>{lastScan}</StackCamera>
+                ? <StackCamera onDetected={detected} onPhoto={openPhoto} onNative={native && openNative} onFailed={() => setTyping(true)} reading={reading} tools={tools}>{lastScan}</StackCamera>
                 : <PhotoOnly onPhoto={openPhoto} reading={reading}>{lastScan}</PhotoOnly>}
-              <IsbnInput onSubmit={detected} inputRef={isbnRef} className={`px-4 pt-3 lg:px-0 ${live ? 'hidden lg:block' : ''}`} />
+              <IsbnInput onSubmit={(value) => { detected(value); }} inputRef={isbnRef} handheld className={`px-4 pt-3 lg:px-0 ${live && !typing ? 'hidden lg:block' : ''}`} />
             </div>
             <div className="flex-1 min-h-0 flex flex-col px-4 lg:px-0 pt-3 short:pt-0 lg:pt-0">
               <button
@@ -297,6 +276,11 @@ export default function StackScanDialog({ user, people, shelves, mangas = [], re
             ) : (
               <>
                 <div ref={setTools} className="flex items-center gap-2 empty:hidden" />
+                {live && (
+                  <button type="button" onClick={toggleTyping} aria-pressed={typing} aria-label={t('ISBN eintippen')} title={t('ISBN eintippen')} className={`${ROUND_BUTTON} lg:hidden ${typing ? 'ring-1 ring-indigo-300' : ''}`}>
+                    <Keyboard className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                )}
                 {items.some((item) => item.kind === 'offline') && (
                   <button type="button" onClick={scan.recheck} className={ROUND_BUTTON}>
                     <RotateCcw className="w-4 h-4" aria-hidden="true" /> {t('Erneut prüfen')}
@@ -328,7 +312,7 @@ export default function StackScanDialog({ user, people, shelves, mangas = [], re
           }}
         />
       )}
-      {sheetItem && <EntrySheet key={sheetItem.isbn} item={sheetItem} scan={scan} mangas={mangas} ownerChoices={ownerChoices} onClose={() => setSheet(null)} />}
+      {sheetItem && <EntrySheet key={sheetItem.isbn} item={sheetItem} scan={scan} mangas={mangas} readOnlySeries={readOnlySeries} shelf={shelf} ownerChoices={ownerChoices} onClose={() => setSheet(null)} />}
     </div>
   );
 }

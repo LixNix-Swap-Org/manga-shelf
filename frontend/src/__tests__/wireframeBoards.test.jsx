@@ -138,13 +138,13 @@ describe('list row between 640 and 1023 px', () => {
 
 describe('phone search', () => {
   const mangas = [{ id: 1, title: 'One Piece', author: 'Oda' }, { id: 2, title: 'One Punch-Man', author: 'ONE' }];
-  function Header({ matchCount }) {
+  function Header({ matchCount, view = 'shelf' }) {
     const [search, setSearch] = useState('');
     const inputRef = useRef(null);
     return (
       <MemoryRouter>
         <DashboardHeader
-          activeMainView="collection" canEdit handleBarcodeDetected={vi.fn()} handleInstallClick={vi.fn()} handleOpenCsvModal={vi.fn()}
+          activeMainView={view} canEdit handleBarcodeDetected={vi.fn()} handleInstallClick={vi.fn()} handleOpenCsvModal={vi.fn()}
           handleOpenModal={vi.fn()} handleOpenPasswordModal={vi.fn()} handleOpenRestoreModal={vi.fn()} handleOpenStats={vi.fn()}
           handleOpenUsersModal={vi.fn()} handleOpenTool={vi.fn()} isInstallable={false} isInstalledApp={false} isOfflineMode={false}
           isVisitor={false} mangas={mangas} mobileMenuOpen={false} onLogout={vi.fn()} onOpenSeries={vi.fn()} radarData={null}
@@ -154,6 +154,33 @@ describe('phone search', () => {
       </MemoryRouter>
     );
   }
+
+  it('outside the collection the field waits behind the magnifier and folds again when it loses the focus', () => {
+    stubNarrow(true);
+    render(<Header matchCount={0} view="shopping" />);
+    const box = document.getElementById('main-search-box');
+    const button = screen.getByRole('button', { name: 'Sammlung durchsuchen' });
+    expect(box.classList.contains('hidden')).toBe(true);
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(button);
+    expect(box.classList.contains('hidden')).toBe(false);
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    expect(document.activeElement).toBe(document.getElementById('main-search-input'));
+    fireEvent.click(button);
+    expect(box.classList.contains('hidden')).toBe(true);
+  });
+
+  it('the collection keeps its field and shows no magnifier; so does every view on a wide screen', () => {
+    stubNarrow(true);
+    const phone = render(<Header matchCount={0} />);
+    expect(document.getElementById('main-search-box').classList.contains('hidden')).toBe(false);
+    expect(document.getElementById('btn-header-search')).toBeNull();
+    phone.unmount();
+    stubNarrow(false);
+    render(<Header matchCount={0} view="shopping" />);
+    expect(document.getElementById('main-search-box').classList.contains('hidden')).toBe(false);
+    expect(document.getElementById('btn-header-search')).toBeNull();
+  });
 
   it('offers all matches of the collection; the first Escape only closes the list, typing opens it again', () => {
     stubNarrow(true);

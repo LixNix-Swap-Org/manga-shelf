@@ -220,7 +220,7 @@ describe('server texts', () => {
 
 describe('labels of stored values', () => {
   it('show the stored value in German and pass unknown values through', () => {
-    expect(statusLabel('Vorhanden')).toBe('Vorhanden');
+    expect(statusLabel('Vorhanden')).toBe('Im Besitz');
     expect(mangaStatusLabel('Laufend')).toBe('Laufend');
     expect(conditionLabel('frei getippt')).toBe('frei getippt');
     expect(collectingLabel('abgebrochen')).toBe('Nicht mehr gesammelt');
@@ -229,12 +229,12 @@ describe('labels of stored values', () => {
   });
 
   it('translate in another language; values stay untouched', () => {
-    __setCatalogForTests('en', { Vorhanden: 'Owned', Abenteuer: 'Adventure', 'Wird gesammelt': 'Collecting', Schaue: 'Watching' });
+    __setCatalogForTests('en', { 'Im Besitz': 'Owned', Abenteuer: 'Adventure', 'Wird gesammelt': 'Collecting', Schaue: 'Watching' });
     expect(statusLabel('Vorhanden')).toBe('Owned');
     expect(genreLabel('Abenteuer')).toBe('Adventure');
     expect(collectingLabel('aktiv')).toBe('Collecting');
     expect(animeProgressLabel('Schaue')).toBe('Watching');
-    expect(statusLabel('Fehlt')).toBe('Fehlt');
+    expect(statusLabel('Fehlt')).toBe('Fehlt noch');
   });
 
   it('cover every stored value of the frontend lists', () => {

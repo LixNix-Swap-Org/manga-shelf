@@ -283,6 +283,38 @@ describe('Dashboard', () => {
     back.mockRestore();
   });
 
+  it('a scan that may fit one series asks and offers a new one, it does not open it unasked (issue 288)', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => json(200, {
+      found: true, isbn: state.scanCode, book: { title: 'Lycoris recoil - ganz normale Tage' }, matched_manga: null, matched_candidates: [{ id: 1, title: 'Lycoris Recoil' }]
+    })));
+    renderDashboard('/');
+    fireEvent.click(headerScan());
+    expect(await screen.findByText('Welche Reihe ist es?')).toBeTruthy();
+    expect(screen.getByText('Gescannt: Lycoris recoil - ganz normale Tage')).toBeTruthy();
+    expect(currentUrl()).toBe('/');
+    // the row says which name the new series would get
+    const dialog = screen.getByRole('dialog', { name: 'Welche Reihe ist es?' });
+    expect(within(dialog).queryByRole('button', { name: 'Abbrechen' })).toBeNull();
+    const create = within(dialog).getByRole('button', { name: /^Neue Reihe anlegen/ });
+    expect(create.textContent).toContain('Lycoris recoil - ganz normale Tage');
+    fireEvent.click(create);
+    expect(await screen.findByText(`Anlegen-Dialog mit Lycoris recoil - ganz normale Tage ${state.scanCode}`)).toBeTruthy();
+  });
+
+  it('a reader finds another series of the collection by its title, but cannot create one', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => json(200, {
+      found: true, isbn: state.scanCode, book: { title: 'Lycoris recoil - ganz normale Tage' }, matched_manga: null, matched_candidates: [{ id: 9, title: 'Lycoris Recoil' }]
+    })));
+    renderDashboard('/', { id: 2, username: 'gast', role: 'reader' });
+    fireEvent.click(headerScan());
+    const dialog = await screen.findByRole('dialog', { name: 'Welche Reihe ist es?' });
+    expect(within(dialog).queryByRole('button', { name: /^Neue Reihe anlegen/ })).toBeNull();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Andere Reihe aus der Sammlung' }));
+    fireEvent.change(within(dialog).getByLabelText('Reihe in der Sammlung suchen'), { target: { value: 'naru' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: /^Naruto/ }));
+    expect(currentUrl()).toBe('/manga/1');
+  });
+
   it('an unknown ISBN shows the server message, keeps the digits out of the search and offers to add', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => json(200, { found: false, isbn: state.scanCode, message: 'Keine Metadaten für diese ISBN gefunden.' })));
     renderDashboard('/');

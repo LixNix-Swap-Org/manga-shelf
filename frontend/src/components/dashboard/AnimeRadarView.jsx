@@ -262,6 +262,8 @@ export default function AnimeRadarView({ list, mangas, loaded, error, canEdit, u
       )}
       <div {...panelProps}>
         {!loaded && !list.length ? <Empty>{t('Lädt…')}</Empty>
+          // after a failed load the message above says it; "no episodes" would be a guess. "Entdecken" does not need the list.
+          : error && !list.length && shown !== 'discover' ? null
           : shown === 'episodes' ? <EpisodesTab list={list} now={now} onOpen={onOpen} alerts={alerts} />
             : shown === 'calendar' ? <AnimeCalendarTab list={list} now={now} onOpen={onOpen} />
               : shown === 'together' ? <AnimeTogetherTab list={list} userId={userId} username={username} onOpen={onOpen} />

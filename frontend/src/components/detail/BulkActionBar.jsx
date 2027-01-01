@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { BookCheck, BookX, Calendar, Check, CircleCheck, Coins, Handshake, ListChecks, Tag, Trash, X } from 'lucide-react';
+import { BookCheck, BookX, Calendar, Check, CircleCheck, Coins, Handshake, ListChecks, Tag, Trash, Users, X } from 'lucide-react';
 import { lendChoices, lendEntries } from './OwnerBadges';
 import { currencySymbol, formatCount, formatNumber } from '../../utils/format';
 import { localDateString } from '../../hooks/useVolumeActions';
@@ -11,35 +11,13 @@ import { askConfirm } from '../modals/askConfirm.jsx';
 // i18n
 export const BULK_STATUSES = ['Vorhanden', 'Fehlt', 'Vorbestellt', 'Erscheint bald', 'Bestellt'];
 const READ_ONLY_ROLES = ['visitor', 'guest']; // i18n-ignore: role ids
-
-/**
- * Phones and short screens scroll the actions sideways: `data-more` names the side(s) with hidden buttons ("start",
- * "end" or "both"), and index.css fades that edge, so the row shows that it goes on.
- */
-function useScrollEdges(ref) {
-  const [more, setMore] = useState('');
-  useEffect(() => {
-    const row = ref.current;
-    if (!row) return undefined;
-    const update = () => {
-      const scrollable = row.scrollWidth > row.clientWidth + 1;
-      const start = scrollable && row.scrollLeft > 1;
-      const end = scrollable && row.scrollLeft + row.clientWidth < row.scrollWidth - 1;
-      setMore(start && end ? 'both' : start ? 'start' : end ? 'end' : '');
-    };
-    update();
-    row.addEventListener('scroll', update, { passive: true });
-    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(update) : null;
-    observer?.observe(row);
-    window.addEventListener('resize', update);
-    return () => {
-      row.removeEventListener('scroll', update);
-      observer?.disconnect();
-      window.removeEventListener('resize', update);
-    };
-  }, [ref]);
-  return more;
-}
+const TILE = 'max-sm:flex-col max-sm:justify-center max-sm:gap-1 max-sm:min-w-0 max-sm:min-h-[48px] max-sm:px-0.5 max-sm:py-1 max-sm:hyphens-auto max-sm:[overflow-wrap:anywhere] max-sm:text-[11px] max-sm:leading-tight max-sm:whitespace-normal max-sm:text-center'
+  + ' short:flex-col short:justify-center short:gap-0.5 short:min-w-0 short:min-h-[44px] short:px-0.5 short:py-1 short:text-[11px] short:leading-tight short:whitespace-normal short:text-center';
+// one field with "Übernehmen" beside it, on phones as wide as the bar allows
+const FIELD = 'input-field sm:text-xs py-2 !w-auto max-sm:flex-1 max-sm:min-w-0';
+const ICON = 'w-3.5 h-3.5 max-sm:w-4 max-sm:h-4 shrink-0';
+/** "…" after a word that opens a row of fields; the tiles have no room for it and show the open state by their border. */
+const Dots = () => <span className="max-sm:hidden short:hidden" aria-hidden="true">…</span>;
 
 /** Keyboard focus and anchor jumps stop above the sticky bar (and the phone's detail bar below it) while it is shown. */
 function useScrollPaddingAbove(ref) {
@@ -90,8 +68,6 @@ export default function BulkActionBar({
   confirmStatus = (text) => askConfirm(text, { title: t('Status ändern'), confirmLabel: t('Trotzdem speichern') })
 }) {
   const barRef = useRef(null);
-  const actionsRef = useRef(null);
-  const moreActions = useScrollEdges(actionsRef);
   useScrollPaddingAbove(barRef);
   const [panel, setPanel] = useState(null);
   const [status, setStatus] = useState('Vorhanden'); // i18n-ignore: stored status value
@@ -174,7 +150,9 @@ export default function BulkActionBar({
   };
 
   const button = 'btn-secondary text-xs py-2 px-3 min-h-[40px] flex shrink-0 items-center gap-1.5 whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed';
-  const panelButton = (name) => `${button} ${panel === name ? '!border-brand-400 text-white' : ''}`;
+  // phones and short screens show every action at once: the icon over a short word, five to a row (phones) or all in one
+  const action = `${button} ${TILE}`;
+  const panelButton = (name) => `${action} ${panel === name ? '!border-brand-400 text-white' : ''}`;
 
   return (
     <div
@@ -182,7 +160,7 @@ export default function BulkActionBar({
       id="bulk-action-bar"
       role="region"
       aria-label={t('Sammelbearbeitung')}
-      className="sticky bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 my-4 p-3 rounded-2xl border border-brand-500/50 bg-slate-950/95 backdrop-blur shadow-2xl shadow-brand-950/40 space-y-3 max-sm:space-y-2 short:space-y-2"
+      className="sticky bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 my-4 p-3 rounded-2xl border border-brand-500/50 bg-slate-950/95 backdrop-blur shadow-2xl shadow-brand-950/40 space-y-3 max-sm:space-y-2 short:space-y-2 max-sm:w-[calc(100vw-1rem)] max-sm:ml-[calc(50%-50vw+0.5rem)]"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 max-sm:flex-nowrap">
         <p className="min-w-0 text-sm max-sm:text-xs max-sm:leading-tight font-bold text-white flex items-center gap-2" aria-live="polite">
@@ -208,43 +186,45 @@ export default function BulkActionBar({
         </div>
       </div>
 
-      <div ref={actionsRef} data-bulk-actions data-more={moreActions || undefined} className="flex flex-wrap items-center gap-2 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:-mx-3 max-sm:px-3 short:flex-nowrap short:overflow-x-auto short:-mx-3 short:px-3 custom-scrollbar">
+      {count === 0 && <p className="text-xs text-slate-300 sm:hidden short:block">{t('Tippe die Bände an, die du ändern willst.')}</p>}
+      <div data-bulk-actions className={`${count === 0 ? 'max-sm:!hidden short:!hidden' : ''} flex flex-wrap items-center gap-2 max-sm:grid max-sm:grid-cols-5 max-sm:gap-1.5 max-sm:items-stretch short:grid short:grid-flow-col short:auto-cols-fr short:gap-1.5 short:items-stretch`}>
         <button
           type="button"
           id="btn-bulk-owned"
           disabled={disabled}
-          onClick={() => apply({ owners: { add: [userId] }, set: { purchase_date: localDateString() } }, t('als vorhanden (mir) markiert'))}
-          className={`${button} text-emerald-300 border-emerald-500/40`}
+          title={t('Dich als Besitzer eintragen')}
+          onClick={() => apply({ owners: { add: [userId] }, set: { purchase_date: localDateString() } }, t('als „Im Besitz“ (du) markiert'))}
+          className={`${action} !text-emerald-300 !border-emerald-500/40`}
         >
-          <Check className="w-3.5 h-3.5" aria-hidden="true" /> {t('Als vorhanden (mir)')}
+          <Check className={ICON} aria-hidden="true" /> {t('Im Besitz')}
+        </button>
+        <button type="button" disabled={disabled} onClick={() => apply({ read: { read: true, user_id: reader } }, t('als gelesen markiert'))} className={action}>
+          <BookCheck className={ICON} aria-hidden="true" /> {t('Gelesen')}
+        </button>
+        <button type="button" disabled={disabled} onClick={() => apply({ read: { read: false, user_id: reader } }, t('als ungelesen markiert'))} className={action}>
+          <BookX className={ICON} aria-hidden="true" /> {t('Ungelesen')}
+        </button>
+        <button type="button" disabled={disabled} aria-expanded={panel === 'status'} onClick={() => togglePanel('status')} className={panelButton('status')}>
+          <Tag className={ICON} aria-hidden="true" /> <span>{t('Status')}<Dots /></span>
+        </button>
+        <button type="button" disabled={disabled} aria-expanded={panel === 'price'} onClick={() => togglePanel('price')} className={panelButton('price')}>
+          <Coins className={ICON} aria-hidden="true" /> <span>{t('Preis')}<Dots /></span>
+        </button>
+        <button type="button" disabled={disabled} aria-expanded={panel === 'date'} onClick={() => togglePanel('date')} className={panelButton('date')}>
+          <Calendar className={ICON} aria-hidden="true" /> <span>{t('Kaufdatum')}<Dots /></span>
         </button>
         {lendRecent && (
           <button type="button" id="btn-bulk-lend" disabled={disabled} aria-expanded={panel === 'lend'} onClick={() => togglePanel('lend')} className={panelButton('lend')}>
-            <Handshake className="w-3.5 h-3.5 text-violet-300" aria-hidden="true" /> {t('Verleihen…')}
+            <Handshake className={`${ICON} text-violet-300`} aria-hidden="true" /> <span>{t('Verleihen')}<Dots /></span>
           </button>
         )}
         {canBulkOwners && (
           <button type="button" disabled={disabled} aria-expanded={panel === 'owners'} onClick={() => togglePanel('owners')} className={panelButton('owners')}>
-            <Check className="w-3.5 h-3.5" aria-hidden="true" /> {t('Besitzer')}
+            <Users className={ICON} aria-hidden="true" /> <span>{t('Besitzer')}<Dots /></span>
           </button>
         )}
-        <button type="button" disabled={disabled} aria-expanded={panel === 'status'} onClick={() => togglePanel('status')} className={panelButton('status')}>
-          <Tag className="w-3.5 h-3.5" aria-hidden="true" /> {t('Status…')}
-        </button>
-        <button type="button" disabled={disabled} aria-expanded={panel === 'price'} onClick={() => togglePanel('price')} className={panelButton('price')}>
-          <Coins className="w-3.5 h-3.5" aria-hidden="true" /> {t('Preis…')}
-        </button>
-        <button type="button" disabled={disabled} aria-expanded={panel === 'date'} onClick={() => togglePanel('date')} className={panelButton('date')}>
-          <Calendar className="w-3.5 h-3.5" aria-hidden="true" /> {t('Kaufdatum…')}
-        </button>
-        <button type="button" disabled={disabled} onClick={() => apply({ read: { read: true, user_id: reader } }, t('als gelesen markiert'))} className={button}>
-          <BookCheck className="w-3.5 h-3.5" aria-hidden="true" /> {t('Gelesen')}
-        </button>
-        <button type="button" disabled={disabled} onClick={() => apply({ read: { read: false, user_id: reader } }, t('als ungelesen markiert'))} className={button}>
-          <BookX className="w-3.5 h-3.5" aria-hidden="true" /> {t('Ungelesen')}
-        </button>
-        <button type="button" id="btn-bulk-delete" disabled={disabled} onClick={remove} className={`${button} text-rose-300 border-rose-800/60`}>
-          <Trash className="w-3.5 h-3.5" aria-hidden="true" /> {t('Löschen')}
+        <button type="button" id="btn-bulk-delete" disabled={disabled} onClick={remove} className={`${action} !text-rose-300 !border-rose-800/60 max-sm:col-start-5`}>
+          <Trash className={ICON} aria-hidden="true" /> {t('Löschen')}
         </button>
       </div>
 
@@ -343,8 +323,8 @@ export default function BulkActionBar({
           className="flex flex-wrap items-center gap-2"
           onSubmit={submitStatus}
         >
-          <label htmlFor="bulk-status" className="text-xs text-slate-400">{t('Neuer Status')}</label>
-          <select id="bulk-status" value={status} onChange={(e) => setStatus(e.target.value)} className="input-field text-base sm:text-xs py-2 w-auto">
+          <label htmlFor="bulk-status" className="text-xs text-slate-400 max-sm:w-full">{t('Neuer Status')}</label>
+          <select id="bulk-status" value={status} onChange={(e) => setStatus(e.target.value)} className={`text-base ${FIELD}`}>
             {BULK_STATUSES.map((s) => <option key={s} value={s}>{statusLabel(s)}</option>)}
           </select>
           <button type="submit" disabled={disabled} className="btn-primary text-xs py-2 px-3 disabled:opacity-40">{t('Übernehmen')}</button>
@@ -355,8 +335,8 @@ export default function BulkActionBar({
           className="flex flex-wrap items-center gap-2"
           onSubmit={(e) => { e.preventDefault(); apply({ set: { price: price.trim() } }, price.trim() ? t('mit Preis {price} {symbol} gespeichert', { price: price.trim(), symbol: currencySymbol(currency) }) : t('ohne Preis gespeichert')); }}
         >
-          <label htmlFor="bulk-price" className="text-xs text-slate-400">{t('Preis in {symbol}', { symbol: currencySymbol(currency) })}</label>
-          <input id="bulk-price" type="text" inputMode="decimal" placeholder={formatNumber(7.5, 2, { fixed: true })} value={price} onChange={(e) => setPrice(e.target.value)} className="input-field text-base sm:text-xs py-2 w-28" />
+          <label htmlFor="bulk-price" className="text-xs text-slate-400 max-sm:w-full">{t('Preis in {symbol}', { symbol: currencySymbol(currency) })}</label>
+          <input id="bulk-price" type="text" inputMode="decimal" placeholder={formatNumber(7.5, 2, { fixed: true })} value={price} onChange={(e) => setPrice(e.target.value)} className={`text-base ${FIELD} sm:!w-28`} />
           <button type="submit" disabled={disabled} className="btn-primary text-xs py-2 px-3 disabled:opacity-40">{t('Übernehmen')}</button>
         </form>
       )}
@@ -365,8 +345,8 @@ export default function BulkActionBar({
           className="flex flex-wrap items-center gap-2"
           onSubmit={(e) => { e.preventDefault(); apply({ set: { purchase_date: date } }, date ? t('mit neuem Kaufdatum gespeichert') : t('ohne Kaufdatum gespeichert')); }}
         >
-          <label htmlFor="bulk-date" className="text-xs text-slate-400">{t('Kaufdatum')}</label>
-          <input id="bulk-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} className="input-field text-base sm:text-xs py-2 w-auto" />
+          <label htmlFor="bulk-date" className="text-xs text-slate-400 max-sm:w-full">{t('Kaufdatum')}</label>
+          <input id="bulk-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} className={`text-base ${FIELD}`} />
           <button type="submit" disabled={disabled} className="btn-primary text-xs py-2 px-3 disabled:opacity-40">{t('Übernehmen')}</button>
         </form>
       )}

@@ -16,12 +16,12 @@ export const CHECKS = {
   series_without_mp_link: { label: 'Reihen ohne Manga-Passion-Verknüpfung', hint: 'Ohne Verknüpfung gibt es keine Lückenprüfung und keine Erscheinungstermine.', kind: 'series' },
   series_without_author: { label: 'Reihen ohne Autor', kind: 'series' },
   series_without_total: { label: 'Reihen ohne Gesamtbände', kind: 'series' },
-  volumes_without_price: { label: 'Vorhandene Bände ohne Preis', hint: 'Fehlen im Sammlungswert.', kind: 'volumes' },
-  volumes_without_purchase_date: { label: 'Vorhandene Bände ohne Kaufdatum', hint: 'Fehlen in den Monatsausgaben.', kind: 'volumes' },
-  volumes_without_isbn: { label: 'Vorhandene Bände ohne ISBN', hint: 'Werden beim Scannen im Laden nicht erkannt.', kind: 'volumes' },
+  volumes_without_price: { label: 'Bände im Besitz ohne Preis', hint: 'Fehlen im Sammlungswert.', kind: 'volumes' },
+  volumes_without_purchase_date: { label: 'Bände im Besitz ohne Kaufdatum', hint: 'Fehlen in den Monatsausgaben.', kind: 'volumes' },
+  volumes_without_isbn: { label: 'Bände im Besitz ohne ISBN', hint: 'Werden beim Scannen im Laden nicht erkannt.', kind: 'volumes' },
   invalid_isbns: { label: 'Ungültige ISBNs', hint: 'Prüfziffer falsch oder keine Buchnummer.', kind: 'volumes' },
   overdue_preorders: { label: 'Vorbestellungen, vermutlich erschienen', hint: 'Der Erscheinungstag ist vorbei.', kind: 'volumes' },
-  legacy_read_status: { label: 'Alter Status „Gelesen“', hint: 'Wird zu „Vorhanden“ plus Lesestand.', kind: 'volumes' },
+  legacy_read_status: { label: 'Alter Status „Gelesen“', hint: 'Wird zu „Im Besitz“ plus Lesestand.', kind: 'volumes' },
   owned_without_owner: { label: 'Im Besitz, aber ohne Besitzer', hint: 'Zählen als Besitz, gehören aber niemandem. Die Korrektur trägt dich als Besitzer ein.', kind: 'volumes' },
   owners_not_owned: { label: 'Bände mit Besitzer, aber nicht im Besitz', hint: 'Jemand besitzt den Band, der Status sagt etwas anderes. Die Korrektur setzt ihn auf „Im Besitz“.', kind: 'volumes' },
   publishers_outdated: { label: 'Verlage in alter Schreibweise', kind: 'publishers' },
@@ -118,7 +118,7 @@ export default function CleanupModal({ onClose, user, onChanged, onOpenPublisher
   const editableItems = (check) => check.items.filter((item) => canEditEntry(canEdit, item));
   const markOwned = (check) => run(check.id, async () => {
     const res = await api.post('/api/volumes/bulk', { ids: editableItems(check).map(v => v.id), set: { status: 'Vorhanden' } });
-    notify.success(t('{count} als vorhanden markiert', { count: formatCount(res.updated, 'Band', 'Bände') }));
+    notify.success(t('{count} als „Im Besitz“ markiert', { count: formatCount(res.updated, 'Band', 'Bände') }));
   });
 
   const checks = data?.checks || [];
@@ -160,10 +160,10 @@ export default function CleanupModal({ onClose, user, onChanged, onOpenPublisher
                   {check.id === 'overdue_preorders' && editableItems(check).length > 0 && (
                     confirm === check.id ? (
                       <button type="button" onClick={() => markOwned(check)} disabled={busy !== null} className="btn-primary text-xs px-3 py-1.5">
-                        {t('{count} wirklich als vorhanden markieren?', { count: formatCount(editableItems(check).length, 'Band', 'Bände') })}
+                        {t('{count} wirklich als „Im Besitz“ markieren?', { count: formatCount(editableItems(check).length, 'Band', 'Bände') })}
                       </button>
                     ) : (
-                      <button type="button" onClick={() => setConfirm(check.id)} className="btn-secondary text-xs px-3 py-1.5">{t('Als vorhanden markieren…')}</button>
+                      <button type="button" onClick={() => setConfirm(check.id)} className="btn-secondary text-xs px-3 py-1.5">{t('Als „Im Besitz“ markieren…')}</button>
                     )
                   )}
                   {user?.role === 'admin' && onOpenPublishers && check.id.startsWith('publishers_') && (

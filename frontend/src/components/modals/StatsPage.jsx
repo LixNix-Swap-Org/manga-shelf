@@ -253,7 +253,7 @@ export default function StatsPage({
         </div>
 
         {/* phones scroll the tabs sideways (an arrow shows that more follow); from 640 px they wrap, so every tab is in view */}
-        <ScrollTabRow active={statsTab} aria-label={t('Bereiche')} className="pt-4 pb-2 border-b border-slate-800/80">
+        <ScrollTabRow active={statsTab} aria-label={t('Bereiche')} className="tap-group pt-4 pb-2 border-b border-slate-800/80">
           {tabs.map(({ id, label, Icon }) => (
             <button
               key={id}

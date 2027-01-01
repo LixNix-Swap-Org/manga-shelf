@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Clapperboard, RefreshCw } from 'lucide-react';
+import { Clapperboard, KeyRound, RefreshCw } from 'lucide-react';
 import api from '../../utils/api';
 import { formatDate } from '../../utils/format';
 import { animeProgressLabel } from '../../utils/enumLabels';
@@ -15,7 +15,7 @@ const chip = (active) => `text-xs px-3 py-1.5 rounded-full border whitespace-now
  * "Film-Termine" in the Radar tab (module "Filme & Serien", board 6): the next 60 days of cinema, streaming/digital and
  * disc releases of the films on the own list (or of every film in the list), from TMDb, for Germany where known.
  */
-export default function FilmReleasesView({ onOpenTitle }) {
+export default function FilmReleasesView({ onOpenTitle, onOpenKeys = null }) {
   const [scope, setScope] = useState('list');
   const [types, setTypes] = useState(TYPES);
   const [data, setData] = useState(null);
@@ -50,7 +50,12 @@ export default function FilmReleasesView({ onOpenTitle }) {
         </label>
         <button type="button" onClick={load} title={t('Aktualisieren')} className="hit-44 btn-secondary text-xs py-2 px-2.5"><RefreshCw className={`w-4 h-4${loading ? ' animate-spin' : ''}`} aria-hidden="true" /><span className="sr-only">{t('Aktualisieren')}</span></button>
       </div>
-      {data?.reason === 'no_key' && <p className="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-xl px-3 py-2">{t('Für Film-Termine braucht es einen TMDB-Schlüssel (Einstellungen → Dienste).')}</p>}
+      {data?.reason === 'no_key' && (
+        <div className="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-xl px-3 py-2 flex flex-wrap items-center gap-x-3 gap-y-2">
+          <p>{t('Für Film-Termine braucht es einen TMDB-Schlüssel (Einstellungen → Dienste).')}</p>
+          {onOpenKeys && <button type="button" id="btn-film-dates-key" onClick={onOpenKeys} className="hit-44 btn-secondary text-xs py-2 px-3 flex items-center gap-1.5"><KeyRound className="w-3.5 h-3.5" aria-hidden="true" /> {t('Schlüssel hinterlegen')}</button>}
+        </div>
+      )}
       {data?.reason === 'unavailable' && <p className="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-xl px-3 py-2">{t('TMDB antwortet gerade nicht; ein Teil der Termine fehlt.')}</p>}
       {data?.pending > 0 && data?.reason !== 'no_key' && <p className="text-xs text-slate-400">{t('Weitere Filme folgen beim nächsten Laden ({count}).', { count: data.pending })}</p>}
       {error && <p role="alert" className="text-sm text-rose-300">{error}</p>}

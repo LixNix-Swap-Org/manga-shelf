@@ -290,7 +290,7 @@ export function QuickOnlineHits({ query, seq = 0, mangas = [], canEdit = false, 
               <>
                 <QuickCover hit={hit} />
                 <span className="min-w-0 flex-1 flex flex-col">
-                  <span className="truncate text-sm font-medium text-slate-100">{hit.title}</span>
+                  <span className="line-clamp-2 break-words text-sm font-medium text-slate-100">{hit.title}</span>
                   <span className="truncate text-xs text-slate-400">{owned ? t('In der Sammlung') : meta}</span>
                 </span>
                 <span className={`shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded border ${mp

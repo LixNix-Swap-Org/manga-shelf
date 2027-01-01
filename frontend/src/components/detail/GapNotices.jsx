@@ -165,7 +165,7 @@ export default function GapNotices({
               <button
                 type="button"
                 onClick={() => setShowMpEditionModal(true)}
-                className="px-2.5 py-1 bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 cursor-pointer"
+                className="tap px-2.5 py-1 bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 cursor-pointer"
                 title={canEdit ? t('Manga-Passion-Edition prüfen oder wechseln') : t('Manga-Passion-Edition ansehen')}
               >
                 <Search className="w-3 h-3 text-brand-400" aria-hidden="true" />
@@ -178,7 +178,7 @@ export default function GapNotices({
                 onClick={() => handleBatchFillGaps('Fehlt')}
                 disabled={fillDisabled}
                 title={fillTitle}
-                className="px-2.5 py-1 bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/50 rounded-lg text-amber-200 font-semibold transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="tap px-2.5 py-1 bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/50 rounded-lg text-amber-200 font-semibold transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {fillingGapLoading ? (
                   <div aria-hidden="true" className="w-3 h-3 border-2 border-amber-300 border-t-transparent rounded-full animate-spin" />
@@ -194,7 +194,7 @@ export default function GapNotices({
                 onClick={() => handleBatchFillGaps('Fehlt', { extrasOnly: true })}
                 disabled={fillDisabled}
                 title={fillTitle}
-                className="px-1 py-1 text-amber-200 hover:text-amber-100 underline underline-offset-2 font-medium transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="tap px-1 py-1 text-amber-200 hover:text-amber-100 underline underline-offset-2 font-medium transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {tn('Auch {n} Sonderausgabe/Schuber', 'Auch {n} Sonderausgaben/Schuber', extraGapCount)}
               </button>

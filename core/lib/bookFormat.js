@@ -10,8 +10,15 @@ const isNovelTitle = (title) => NOVEL_MARKER.test(String(title || ''));
 /** The title without its marker, for the comparison: "Overlord – Light Novel" -> "Overlord". */
 const withoutNovelMarker = (title) => String(title || '').replace(NOVEL_MARKER, ' ').replace(/\s+/g, ' ').trim();
 
+// "Solo Leveling: Ragnarok. Roman": the DNB sets the novels apart as a part of the series, Manga Passion calls them "Solo Leveling: Ragnarok Roman"
+const NOVEL_PART = /\.\s*(novel|roman)\s*$/i;
+const isNovelPart = (title) => NOVEL_PART.test(String(title || ''));
+
 /** Name for the novel next to a manga series of the same title, spelled like the editions at Manga Passion. */
-const novelTitle = (title) => (isNovelTitle(title) ? title : `${title} – Light Novel`);
+const novelTitle = (title) => {
+    if (isNovelPart(title)) return title.replace(NOVEL_PART, ' $1');
+    return isNovelTitle(title) ? title : `${title} – Light Novel`;
+};
 
 /**
  * Format of a MARC 21 record. `values(tag, code)` lists all values of a subfield. A picture content type settles it, then a
@@ -44,4 +51,4 @@ function googleBookFormat({ title, subtitle, categories }) {
     return (Array.isArray(categories) ? categories : []).some((name) => /comics|manga/i.test(name)) ? 'comic' : null;
 }
 
-module.exports = { isNovelTitle, withoutNovelMarker, novelTitle, marcBookFormat, googleBookFormat };
+module.exports = { isNovelTitle, withoutNovelMarker, isNovelPart, novelTitle, marcBookFormat, googleBookFormat };

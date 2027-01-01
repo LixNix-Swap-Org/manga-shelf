@@ -360,7 +360,10 @@ const DNB_BOOKS = {
     9783551750501: [['082', [['a', '741.5']]], ['245', [['a', 'Overlord'], ['n', '16']]], ['336', [['b', 'txt']]], ['336', [['b', 'sti']]], ['655', [['a', 'Comic']]]],
     9783551750600: [['082', [['a', '741.5']]], ['245', [['a', 'Overlord'], ['n', '17']]], ['336', [['b', 'txt']]], ['336', [['b', 'sti']]], ['655', [['a', 'Comic']]]],
     9783759309877: [['082', [['a', 'K']]], ['245', [['a', 'Eindringlinge in der großen Gruft']]], ['336', [['b', 'txt']]], ['490', [['a', 'Overlord'], ['v', '7']]], ['490', [['a', 'Light Novel']]], ['653', [['a', 'light novel']]]],
-    9783759309631: [['082', [['a', 'K']]], ['245', [['a', 'Die zwei Anführer']]], ['336', [['b', 'txt']]], ['490', [['a', 'Overlord'], ['v', '8']]], ['490', [['a', 'Light Novel']]], ['653', [['a', 'light novel']]]]
+    9783759309631: [['082', [['a', 'K']]], ['245', [['a', 'Die zwei Anführer']]], ['336', [['b', 'txt']]], ['490', [['a', 'Overlord'], ['v', '8']]], ['490', [['a', 'Light Novel']]], ['653', [['a', 'light novel']]]],
+    // Solo Leveling: Ragnarok, light novel 1 and 2
+    9783753945460: [['082', [['a', '741.5']]], ['245', [['a', 'Solo Leveling: Ragnarok Roman 01'], ['c', 'Daul']]], ['336', [['b', 'txt']]], ['490', [['a', 'Solo Leveling: Ragnarok. Roman'], ['v', '1']]], ['653', [['a', 'Roman']]]],
+    9783753953281: [['082', [['a', '741.5']]], ['245', [['a', 'Solo Leveling: Ragnarok Roman 02'], ['c', 'Daul']]], ['336', [['b', 'txt']]], ['490', [['a', 'Solo Leveling: Ragnarok. Roman'], ['v', '2']]], ['653', [['a', 'Roman']]]]
 };
 
 test('lookup/isbn: a light novel is not put into the manga series of the same title, nor the manga into the novel (issue 288)', async (t) => {
@@ -410,6 +413,13 @@ test('lookup/isbn: a light novel is not put into the manga series of the same ti
     assert.equal((await scan('9783551750600')).matched_manga.id, overlord);
     await admin('DELETE', `/mangas/${overlord}`);
     assert.equal((await scan('9783551750600')).matched_manga, null, 'the manga is no volume of the novel');
+
+    // the DNB calls the novels a part of the series, Manga Passion names them "Solo Leveling: Ragnarok Roman"; the next one finds its series
+    const ragnarok = await scan('9783753945460');
+    assert.deepEqual([ragnarok.matched_manga, ragnarok.book.series], [null, 'Solo Leveling: Ragnarok Roman']);
+    const roman = await series(ragnarok.book.series);
+    await volume(roman, '1', '9783753945460');
+    assert.equal((await scan('9783753953281')).matched_manga.id, roman);
 
     // an answer cached by an older version is read differently now: asked again, and kept when no catalogue answers
     const stale = () => db.prepare('UPDATE api_cache SET json_data = json_remove(json_data, \'$.version\') WHERE cache_key = ?').run('isbn:9783833245657');

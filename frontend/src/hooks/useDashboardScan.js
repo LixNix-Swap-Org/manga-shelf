@@ -15,7 +15,7 @@ const ANIME_VIEW = 'anime';
 // i18n
 export const SHARED_NO_ISBN_MESSAGE = 'Im geteilten Text wurde keine ISBN gefunden.';
 // i18n
-export const SHARED_MP_LINK_MESSAGE = 'Manga-Passion-Link erkannt: Lege die Reihe an und übernimm die Daten per Auto-Fill.';
+export const SHARED_MP_LINK_MESSAGE = 'Manga-Passion-Link erkannt: Tippe auf „Suchen“, um die Daten der Reihe zu übernehmen.';
 
 export default function useDashboardScan({ isOfflineMode, canEdit, openSeries, openAddWithPrefill, setScanChoice, share, location, navigate }) {
   const scanRequestRef = useRef(0);

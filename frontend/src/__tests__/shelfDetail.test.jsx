@@ -194,7 +194,7 @@ describe('MangaDetail: a viewer of the shelf', () => {
     renderPage({ id: 2, username: 'ben', role: 'editor' });
     expect(await screen.findByText('Nur Leseansicht (Leser)')).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Bearbeiten/ })).toBeNull();
-    expect(screen.getByRole('button', { name: /^Status: Vorhanden/ }).disabled).toBe(true);
+    expect(screen.getByRole('button', { name: /^Status: Im Besitz/ }).disabled).toBe(true);
     expect(screen.getByRole('button', { name: /Bis Band X als gelesen/ })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Mehrere Bände anlegen/ })).toBeNull();
     const read = screen.getByRole('button', { name: 'Ungelesen – Band 1' });

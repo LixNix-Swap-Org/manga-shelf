@@ -9,6 +9,12 @@ import { t } from '../../i18n/index.js';
 const MISSING = 'Fehlt'; // i18n-ignore: stored status value
 const TONES = { ok: 'text-emerald-300', new: 'text-sky-300', open: 'text-amber-300', off: 'text-slate-400' };
 
+/** Why an entry waits: several series fit, one may fit, or only the number is missing. */
+function checkText(candidates) {
+  if (candidates.length > 1) return t('Passt zu mehreren Reihen');
+  return candidates.length ? t('Vielleicht „{series}“, bitte prüfen', { series: candidates[0].title }) : t('Bandnummer fehlt');
+}
+
 /** Icon, colour and text of what saving does with an entry (utils/stackScan.js, classifyStack). */
 export function entryMeta(item) {
   if (item.entry.error) return { icon: TriangleExclamationPoint, tone: 'open', text: item.entry.error };
@@ -16,7 +22,7 @@ export function entryMeta(item) {
     case 'pending': return { icon: LoaderCircle, tone: 'off', text: t('Wird gesucht…'), spin: true };
     case 'offline': return { icon: WifiOff, tone: 'open', text: t('Noch nicht geprüft') };
     case 'unknown': return { icon: CircleQuestionMark, tone: 'open', text: t('Nicht gefunden') };
-    case 'check': return { icon: CircleQuestionMark, tone: 'open', text: item.candidates?.length ? t('Passt zu mehreren Reihen') : t('Bandnummer fehlt') };
+    case 'check': return { icon: CircleQuestionMark, tone: 'open', text: checkText(item.candidates || []) };
     case 'blocked': return { icon: BookX, tone: 'off', text: t('In diesem Regal darfst du nur lesen') };
     case 'double': return { icon: CircleCheck, tone: 'off', text: t('Steht schon in der Liste, zählt nur einmal') };
     case 'mine':

@@ -747,3 +747,6 @@ export function peopleOnEveryShelf(shelves) {
   const restIds = rest.map(idsOf);
   return (Array.isArray(first.people) ? first.people : []).filter((p) => restIds.every((ids) => ids.has(String(p.user_id ?? p.id))));
 }
+
+/** "Band 14" never breaks; longer names ("Band 1 (Special Edition)", "Special Fanbook") still wrap at their other spaces. */
+export const keepNumberWithWord = (text) => String(text ?? '').replace(/ (?=\d)/, '\u00a0');

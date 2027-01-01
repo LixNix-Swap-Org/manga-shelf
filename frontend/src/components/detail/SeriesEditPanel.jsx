@@ -285,7 +285,7 @@ export default function SeriesEditPanel({
                   ) : (
                     <>
                       <Sparkles className="w-3.5 h-3.5 text-brand-400" />
-                      <span>{tr('Auto-Fill')}</span>
+                      <span>{tr('Daten suchen')}</span>
                     </>
                   )}
                 </button>
@@ -350,7 +350,7 @@ export default function SeriesEditPanel({
                               </span>
                             ))}
                           </div>
-                          <p className="text-xs font-semibold text-white truncate group-hover:text-brand-300">
+                          <p className="text-xs font-semibold text-white leading-snug line-clamp-3 break-words group-hover:text-brand-300">
                             {item.title}
                           </p>
                           <p className="text-[11px] text-slate-400 truncate">

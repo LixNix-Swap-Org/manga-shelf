@@ -66,4 +66,11 @@ describe('CollectionStats', () => {
     for (const tile of tiles) expect(tile.className).toContain('md:hidden xl:flex');
     expect(screen.getByText('6.488,50 €').className).toContain('whitespace-nowrap');
   });
+
+  it('while the collection is not known every figure is a dash, never a 0', () => {
+    render(<CollectionStats known={false} totalSeries={0} totalOwnedVolumes={0} totalCollectionValue={0} completedSeries={0} handleOpenStats={vi.fn()} />);
+    for (const label of ['Reihen', 'Bände im Besitz', 'Komplett']) expect(stat(label)).toBe('–noch nicht geladen');
+    expect(screen.queryByText('0,00 €')).toBeNull();
+    expect(screen.getAllByText('noch nicht geladen')).toHaveLength(4);
+  });
 });

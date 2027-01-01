@@ -461,3 +461,15 @@ test('a run cut short switches nothing to "Fehlt": the next run does it after th
     await run();
     assert.equal(statusOf(id)['1'], 'Fehlt');
 });
+
+test('the daily check is nobody\'s edit: "Zuletzt geändert von" keeps its date and person', async () => {
+    const editor = Number(db.prepare("INSERT INTO users (username, password_hash, role) VALUES ('lena', 'x', 'editor')").run().lastInsertRowid);
+    const edition = seedEdition([ov(1, '2024-01-10'), ov(2, '2026-11-10')], { status: 'Abgeschlossen', total_volumes: 2 });
+    const id = createManga({ edition, total: 1, title: 'Unberührt' });
+    addVolume(id, 1);
+    db.prepare("UPDATE mangas SET status = 'Laufend', updated_at = '2026-10-01 08:00:00', updated_by = ? WHERE id = ?").run(editor, id);
+    await run();
+    const after = db.prepare('SELECT status, total_volumes, updated_at, updated_by FROM mangas WHERE id = ?').get(id);
+    assert.deepEqual({ ...after }, { status: 'Abgeschlossen', total_volumes: 2, updated_at: '2026-10-01 08:00:00', updated_by: editor });
+    assert.deepEqual(volumesOf(id), ['1:Vorhanden', '2:Fehlt']);
+});

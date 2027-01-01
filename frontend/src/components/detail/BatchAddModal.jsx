@@ -46,7 +46,7 @@ export function batchResultText({ created, skipped } = {}) {
 
 export { FOR_ME, FOR_NOBODY, ownerOptions, ownerBody };
 
-const pillClass = (active, tone) => `py-2 px-2.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 select-none ${
+const pillClass = (active, tone) => `py-2 px-1 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1 select-none ${
   active
     ? (tone === 'emerald'
       ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/50 shadow-sm shadow-emerald-950/30'
@@ -194,14 +194,14 @@ export default function BatchAddModal({ isOpen, onClose, manga, mangaId, onSucce
               <span id={`${ids}-status`} className="block text-xs font-semibold text-slate-300 mb-1.5 flex items-center gap-1.5">
                 <Bookmark className="w-3.5 h-3.5 text-brand-400" aria-hidden="true" /> {tr('Startstatus')}
               </span>
-              <div role="group" aria-labelledby={`${ids}-status`} className="grid grid-cols-2 p-1 bg-slate-950/90 rounded-xl border border-slate-800 gap-1.5 shadow-inner">
+              <div role="group" aria-labelledby={`${ids}-status`} className="grid grid-cols-2 p-1 bg-slate-950/90 rounded-xl border border-slate-800 gap-1 shadow-inner">
                 <button
                   type="button"
                   aria-pressed={batchStatus === 'Vorhanden'}
                   onClick={() => setBatchStatus('Vorhanden') /* i18n-ignore: stored status value */}
                   className={pillClass(batchStatus === 'Vorhanden', 'emerald')}
                 >
-                  <Check className="w-3.5 h-3.5 text-emerald-400 stroke-[2.5]" aria-hidden="true" />
+                  <Check className="w-3.5 h-3.5 shrink-0 text-emerald-400 stroke-[2.5]" aria-hidden="true" />
                   <span>{tr('Im Besitz')}</span>
                 </button>
                 <button
@@ -210,7 +210,7 @@ export default function BatchAddModal({ isOpen, onClose, manga, mangaId, onSucce
                   onClick={() => setBatchStatus('Fehlt') /* i18n-ignore: stored status value */}
                   className={pillClass(batchStatus === 'Fehlt', 'rose')}
                 >
-                  <X className="w-3.5 h-3.5 text-rose-400 stroke-[2.5]" aria-hidden="true" />
+                  <X className="w-3.5 h-3.5 shrink-0 text-rose-400 stroke-[2.5]" aria-hidden="true" />
                   <span>{tr('Fehlt noch')}</span>
                 </button>
               </div>

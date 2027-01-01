@@ -523,7 +523,8 @@ test('book format: light novel, manga, or null when the record does not say (rec
     assert.deepEqual(['Overlord – Light Novel', 'Overlord (Light Novel)', 'Titel (Roman)', 'Light Novel: Titel', 'A Graphic Novel', 'Roman Holiday', 'Novel Lovers'].map(isNovelTitle),
         [true, true, true, true, false, false, false]);
     assert.deepEqual(['Overlord – Light Novel', 'Overlord (Light Novel)', 'Overlord'].map(withoutNovelMarker), ['Overlord', 'Overlord', 'Overlord']);
-    assert.deepEqual(['Overlord', 'Overlord (Light Novel)'].map(novelTitle), ['Overlord – Light Novel', 'Overlord (Light Novel)']);
+    assert.deepEqual(['Overlord', 'Overlord (Light Novel)', 'Solo Leveling: Ragnarok. Roman'].map(novelTitle),
+        ['Overlord – Light Novel', 'Overlord (Light Novel)', 'Solo Leveling: Ragnarok Roman'], 'the last one as Manga Passion names what the DNB calls a part');
     assert.equal(googleBookFormat({ title: 'Overlord, Vol. 1 (light novel)', categories: ['Fiction'] }), 'novel');
     assert.equal(googleBookFormat({ title: 'Overlord, Vol. 1', categories: ['Comics & Graphic Novels'] }), 'comic');
     assert.equal(googleBookFormat({ title: 'Overlord, Vol. 1', categories: ['Juvenile Fiction'] }), null);

@@ -1,11 +1,16 @@
 import { useLayoutEffect, useState } from 'react';
-import { BookOpen, ChevronRight } from 'lucide-react';
+import { BookOpen, ChevronRight, Globe, SearchX, Tv } from 'lucide-react';
 import CoverImage from '../common/CoverImage';
 import { t, tn } from '../../i18n/index.js';
 import { seriesSearch } from '../../utils/collectionHelpers';
 import { prepareQuery } from '../../utils/search';
+import { displayTitle, kindLabel, kindOf } from '../../utils/animeHelpers';
+import { animeProgressLabel } from '../../utils/enumLabels';
+import { animeSearchHits, ANIME_HIT_LIMIT } from './AnimeSearchHits';
+import { langFor } from '../common/lang';
 
 export const QUICK_SERIES_LIMIT = 6;
+const COVER = 'w-[30px] h-[43px] rounded shrink-0';
 export const QUICK_LISTBOX_ID = 'quick-access-list';
 export const quickOptionId = (index) => `quick-access-option-${index}`;
 
@@ -30,12 +35,30 @@ function quickSeries(mangas, query) {
   return ranked.sort((a, b) => a.rank - b.rank || a.i - b.i).map((r) => r.m);
 }
 
+// my status of an anime hit: the colours of the anime tab
+// i18n-ignore: stored status values
+const PROGRESS_TONE = { Gesehen: 'text-emerald-300', Schaue: 'text-sky-300' };
+
+const animeItem = (anime) => {
+  const status = anime.my_progress?.status || null;
+  return {
+    key: `anime-${anime.id}`,
+    kind: 'anime',
+    label: displayTitle(anime),
+    sub: [kindLabel(kindOf(anime)), anime.season_year].filter(Boolean).join(' · '),
+    hint: status ? animeProgressLabel(status) : '',
+    tone: PROGRESS_TONE[status] || 'text-slate-400',
+    anime
+  };
+};
+
 /**
- * The entries of the quick access for a query: series (see quickSeries; without a query the recently opened ones)
- * and the actions whose label or hint contains it. Returns { sections, items } where items is
- * the flat list in display order, each { key, kind: 'series' | 'action', label, hint, manga?, run? }.
+ * The entries of the quick access for a query: series (see quickSeries; without a query the recently opened ones), up to
+ * ANIME_HIT_LIMIT entries of the own anime list (`animeList`; `onAllAnime` adds "Alle im Anime-Tab" when there are more)
+ * and the actions whose label or hint contains it (one with `needsSeries` only when a series matches). Returns
+ * { sections, items } where items is the flat list in display order, each { key, kind: 'series' | 'anime' | 'action', label, sub?, hint, manga?, anime?, run? }.
  */
-export function quickAccessEntries({ query = '', mangas = [], recentIds = [], actions = [] }) {
+export function quickAccessEntries({ query = '', mangas = [], recentIds = [], actions = [], animeList = null, onAllAnime = null }) {
   const q = norm(query).trim();
   let series;
   let seriesTitle;
@@ -51,16 +74,23 @@ export function quickAccessEntries({ query = '', mangas = [], recentIds = [], ac
     key: `series-${m.id}`,
     kind: 'series',
     label: m.title || t('Ohne Titel'),
-    hint: m.author || m.publisher || '',
+    sub: m.author || m.publisher || '',
+    hint: '',
     manga: m
   }));
+  const animeHits = q ? animeSearchHits(animeList, query) : [];
+  const animeItems = animeHits.slice(0, ANIME_HIT_LIMIT).map(animeItem);
+  if (animeHits.length > ANIME_HIT_LIMIT && onAllAnime) {
+    animeItems.push({ key: 'anime-all', kind: 'action', label: t('Alle im Anime-Tab'), hint: tn('{n} Treffer', '{n} Treffer', animeHits.length), run: onAllAnime });
+  }
   const actionItems = actions
-    .filter((a) => !q || norm(a.label).includes(q) || norm(a.hint).includes(q))
+    .filter((a) => (!q || norm(a.label).includes(q) || norm(a.hint).includes(q)) && (!a.needsSeries || series.length > 0))
     .map((a) => ({ key: `action-${a.id}`, kind: 'action', label: a.label, hint: a.hint || '', run: a.run }));
   const sections = [];
   if (seriesItems.length) sections.push({ id: 'series', title: seriesTitle, items: seriesItems });
+  if (animeItems.length) sections.push({ id: 'anime', title: t('In deiner Anime-Liste'), items: animeItems });
   if (actionItems.length) sections.push({ id: 'actions', title: t('Aktionen'), items: actionItems });
-  return { sections, items: [...seriesItems, ...actionItems] };
+  return { sections, items: sections.flatMap((section) => section.items) };
 }
 
 /**
@@ -96,10 +126,15 @@ function useTopBelowField(narrow, anchorRef) {
  * (`onShow` also switches to the collection when the panel was opened on another view).
  * `anchorRef` is the search field; on short screens the phone panel starts below it. `online` ({ section, query,
  * onSearchOnline }) adds the online hits below the listbox (`section`, already rendered), or with the globe off a button
- * that searches online once for `query`.
+ * that searches online once for `query`. `query` is what is typed, `animeSearched` whether the anime list was searched
+ * too: only then the panel says that nothing matches anywhere.
  */
-export default function QuickAccessPanel({ sections, activeIndex, onChoose, onHover, onClose, narrow, showAll = null, anchorRef = null, online = null }) {
+export default function QuickAccessPanel({
+  sections, activeIndex, onChoose, onHover, onClose, narrow, showAll = null, anchorRef = null, online = null, query = '', animeSearched = false
+}) {
   let index = -1;
+  const has = (id) => sections.some((section) => section.id === id);
+  const onlyAnime = has('anime') && !has('series');
   const top = useTopBelowField(narrow, anchorRef);
   const frame = narrow
     ? 'fixed inset-x-0 bottom-0 top-[var(--sticky-header-h,64px)] z-50 bg-slate-950 overflow-y-auto overscroll-contain'
@@ -127,12 +162,21 @@ export default function QuickAccessPanel({ sections, activeIndex, onChoose, onHo
         </div>
       )}
       <div id={QUICK_LISTBOX_ID} role="listbox" aria-label={t('Schnellzugriff')} className="py-2">
-        {sections.length === 0 && (
-          <p className="px-4 py-3 text-sm text-slate-400">{online ? t('Keine Treffer in deiner Sammlung.') : t('Keine Treffer – Enter durchsucht weiter die Sammlung.')}</p>
-        )}
+        {sections.length === 0 && (animeSearched && query && !online?.section ? (
+          <div id="quick-access-nothing" className="px-8 pt-6 pb-4 text-center">
+            <SearchX className="w-8 h-8 mx-auto mb-3 text-slate-400" aria-hidden="true" />
+            <p className="text-[15px] font-bold text-white break-words">{t('Keine Treffer für „{q}“', { q: query })}</p>
+            <p className="mt-1.5 text-sm text-slate-400">{t('Weder in deiner Sammlung noch in deiner Anime-Liste.')}</p>
+          </div>
+        ) : (
+          <p className="px-4 py-3 text-sm text-slate-400">{animeSearched ? t('Weder in deiner Sammlung noch in deiner Anime-Liste.') : t('Keine Treffer in deiner Sammlung.')}</p>
+        ))}
         {sections.map((section) => (
           <div key={section.id} role="group" aria-labelledby={`quick-access-${section.id}`}>
-            <div id={`quick-access-${section.id}`} className="px-4 pt-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">{section.title}</div>
+            <div id={`quick-access-${section.id}`} className="px-4 pt-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+              {section.id === 'anime' && <Tv className="w-3.5 h-3.5 text-fuchsia-400" aria-hidden="true" />}
+              {section.title}
+            </div>
             {section.items.map((item) => {
               index += 1;
               const i = index;
@@ -147,23 +191,29 @@ export default function QuickAccessPanel({ sections, activeIndex, onChoose, onHo
                   onMouseMove={() => onHover(i)}
                   className={`flex items-center gap-3 px-4 min-h-[44px] py-1.5 cursor-pointer text-sm ${active ? 'bg-brand-600/25 text-white' : 'text-slate-200 hover:bg-slate-800/70'}`}
                 >
-                  {item.kind === 'series' ? (
+                  {item.kind !== 'action' ? (
                     <CoverImage
-                      src={item.manga.cover_image}
-                      className="w-7 h-10 rounded object-cover shrink-0"
-                      fallback={<span className="w-7 h-10 rounded bg-slate-800 flex items-center justify-center text-slate-400 shrink-0"><BookOpen className="w-3.5 h-3.5" aria-hidden="true" /></span>}
+                      src={(item.manga || item.anime).cover_image}
+                      className={`${COVER} object-cover`}
+                      fallback={<span className={`${COVER} bg-slate-800 flex items-center justify-center text-slate-400`}>{item.anime ? <Tv className="w-3.5 h-3.5" aria-hidden="true" /> : <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />}</span>}
                     />
                   ) : (
                     <ChevronRight className="w-4 h-4 text-brand-300 shrink-0" aria-hidden="true" />
                   )}
-                  <span className="min-w-0 flex-1 truncate font-medium">{item.label}{/* i18n-ignore: translated where the entry is made */}</span>
-                  {item.hint && <span className="text-xs text-slate-400 truncate max-w-[45%]">{item.hint}{/* i18n-ignore: translated where the entry is made */}</span>}
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-medium" lang={item.anime ? langFor(item.label) || undefined : undefined}>{item.label}{/* i18n-ignore: translated where the entry is made */}</span>
+                    {item.sub && <span className="block truncate text-xs text-slate-400">{item.sub}{/* i18n-ignore: translated where the entry is made */}</span>}
+                  </span>
+                  {item.hint && <span className={`text-xs truncate max-w-[45%] ${item.anime ? `font-semibold ${item.tone}` : 'text-slate-400'}`}>{item.hint}{/* i18n-ignore: translated where the entry is made */}</span>}
                 </div>
               );
             })}
           </div>
         ))}
       </div>
+      {onlyAnime && query && (
+        <p id="quick-access-no-manga" className="mx-4 pt-3 pb-2.5 border-t border-slate-800 text-sm text-slate-400 break-words">{t('Als Manga hast du „{q}“ noch nicht in der Sammlung.', { q: query })}</p>
+      )}
       {online?.section}
       {online && !online.section && online.onSearchOnline && (
         <div className="px-4 pb-3">
@@ -171,9 +221,10 @@ export default function QuickAccessPanel({ sections, activeIndex, onChoose, onHo
             type="button"
             id="btn-quick-access-search-online"
             onClick={online.onSearchOnline}
-            className="w-full min-h-[48px] rounded-xl border border-sky-700/60 bg-sky-950/60 text-sky-300 text-sm font-semibold hover:bg-sky-900/60"
+            className="w-full min-h-[48px] px-3 rounded-xl border border-sky-700/60 bg-sky-950/60 text-sky-300 text-sm font-semibold hover:bg-sky-900/60 flex items-center justify-center gap-2"
           >
-            {t('Online nach „{q}“ suchen', { q: online.query })}
+            <Globe className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span className="min-w-0 truncate">{t('Online nach „{q}“ suchen', { q: online.query })}</span>
           </button>
         </div>
       )}

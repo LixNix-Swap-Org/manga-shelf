@@ -65,7 +65,7 @@ export default function CollectingControl({ manga, canEdit = false, isOffline = 
       <select
         id={`${id}-collecting`}
         data-testid="collecting-select"
-        className="filter-chip-select absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-wait"
+        className="filter-chip-select absolute inset-0 w-full h-full [@media(pointer:coarse)]:-top-2.5 [@media(pointer:coarse)]:h-[calc(100%+1.25rem)] opacity-0 cursor-pointer disabled:cursor-wait"
         value={value}
         disabled={saving}
         onChange={(e) => change(e.target.value)}

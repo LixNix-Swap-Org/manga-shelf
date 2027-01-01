@@ -82,7 +82,7 @@ export const SCAN_OFFLINE_MESSAGE = 'Die ISBN-Suche braucht eine Verbindung zum 
 export const SCAN_FAILED_MESSAGE = 'ISBN-Suche fehlgeschlagen (Server nicht erreichbar).';
 
 /**
- * Dashboard action for an /api/lookup/isbn answer: navigate (one series), choose (several), prefill (unknown, editor),
+ * Dashboard action for an /api/lookup/isbn answer: navigate (a certain series), choose (one or more that may fit), prefill (unknown, editor),
  * notice (unknown, read-only user), notFound, error.
  */
 export const scanDashboardAction = ({ ok, data, canEdit }) => {
@@ -92,8 +92,8 @@ export const scanDashboardAction = ({ ok, data, canEdit }) => {
   // the scanned volume itself (matched_volume) lets the series open right at it
   if (data.found && data.matched_manga) return { type: 'navigate', manga: data.matched_manga, volume: data.matched_volume || null };
   const candidates = Array.isArray(data.matched_candidates) ? data.matched_candidates.filter((c) => c && c.id != null) : [];
-  if (candidates.length === 1) return { type: 'navigate', manga: candidates[0] };
-  if (candidates.length > 1) return { type: 'choose', candidates, book: data.book || null };
+  // a single candidate is a guess as well (a light novel next to a manga of unknown kind, a spin-off): the person decides
+  if (candidates.length > 0) return { type: 'choose', candidates, book: data.book || null };
   if (data.found && data.book) {
     if (canEdit) return { type: 'prefill', book: data.book };
     const name = scanSeriesTitle(data.book);
