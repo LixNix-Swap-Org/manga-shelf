@@ -16,6 +16,7 @@
 
 ### Development
 - **Steadier test for "Ansicht anpassen":** `seriesView.test.jsx` waits longer than the 1 s after which the app goes on without the browser's "back".
+- **Updated libraries:** `minimatch`, `glob`, `tar`, `ws` and `js-yaml` have no known security issues any more. Only `minimatch` and `glob` are part of the server, where the one pattern from outside comes from Sigstore's signed metadata when an update is checked; the others are build and test tools.
 
 ## 4.6.1 – 2026-12-27
 
